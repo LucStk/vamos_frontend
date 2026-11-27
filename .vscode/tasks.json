@@ -1,0 +1,11 @@
+// .vscode/tasks.json
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "adb-reverse",
+      "type": "shell",
+      "command": "adb reverse tcp:8000 tcp:8000 && adb reverse tcp:8333 tcp:8333"
+    }
+  ]
+}

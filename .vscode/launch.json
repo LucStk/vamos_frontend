@@ -1,0 +1,23 @@
+// .vscode/launch.json
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Preview (Linux, X11)",
+      "type": "dart",
+      "request": "launch",
+      "cwd": "apps/vamos_cartographie",
+      "program": "lib/main_preview.dart",
+      "deviceId": "linux",
+      "env": { "GDK_BACKEND": "x11" }
+    },
+    {
+      "name": "Téléphone USB",
+      "type": "dart",
+      "request": "launch",
+      "cwd": "apps/vamos_cartographie",
+      "program": "lib/main.dart",
+      "preLaunchTask": "adb-reverse"
+    }
+  ]
+}

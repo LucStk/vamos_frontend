@@ -43,3 +43,5 @@ apps/auth_test/macos/*
 apps/auth_test/linux/*
 apps/auth_test/web/*
 apps/auth_test/ios/*
+# Widget Preview related
+.widget_preview/
