@@ -213,16 +213,13 @@ class _InlineEditableTextState extends State<InlineEditableText> {
             // Modifiable : un appui sur le texte lui-même l'ouvre en
             // édition, sans crayon à côté.
             child: widget.canEdit
-                ? MouseRegion(
-                    cursor: SystemMouseCursors.text,
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: _start,
-                      child: Semantics(
-                        button: true,
-                        hint: 'Modifier',
-                        child: text,
-                      ),
+                ? GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: _start,
+                    child: Semantics(
+                      button: true,
+                      hint: 'Modifier',
+                      child: text,
                     ),
                   )
                 : text,
@@ -307,7 +304,8 @@ class _InlineEditableTextState extends State<InlineEditableText> {
     );
   }
 
-  /// Valider / annuler, ou l'indicateur d'envoi.
+  /// Annuler (la saisie, elle, s'enregistre en quittant le champ), ou
+  /// l'indicateur d'envoi.
   Widget _buildActions() {
     if (_saving) {
       return const Padding(
@@ -322,13 +320,6 @@ class _InlineEditableTextState extends State<InlineEditableText> {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (widget.multiline)
-          IconButton(
-            icon: const Icon(Icons.check),
-            tooltip: 'Enregistrer',
-            visualDensity: VisualDensity.compact,
-            onPressed: _submit,
-          ),
         IconButton(
           icon: const Icon(Icons.close),
           tooltip: 'Annuler',

@@ -84,7 +84,7 @@ class _TripReadyUiState extends ConsumerState<TripReadyUi> {
     // - tirées vers le bas (leur barre, elle, règle leur taille), elles se
     //   ferment et l'on remonte d'un niveau, à la même taille :
     //   morceau ou étape → son jour (s'il y a des jours) ou la fiche du
-    //   voyage ; jour → la fiche du voyage ; voyage → replié en bouton.
+    //   voyage ; jour → la fiche du voyage ; voyage → l'exploration.
     final days = ref.watch(routeDaysProvider(mode.tripId));
     final hasDays = days.length > 1;
     VoidCallback select(MapObject object) => () => ref.applyTransition(
@@ -94,7 +94,6 @@ class _TripReadyUiState extends ConsumerState<TripReadyUi> {
         select(MapDaySegment(tripId: mode.tripId, endsAt: day.endsAt));
     // La fiche du voyage, au-dessus de tout le reste.
     void toTrip() => ref.applyTransition(mode.showInfo);
-    void close() => ref.applyTransition(mode.closeSheet);
 
     Widget? dialog;
     switch (selected) {
@@ -102,7 +101,8 @@ class _TripReadyUiState extends ConsumerState<TripReadyUi> {
         dialog = TripInfoDialog(
           key: const ValueKey('trip_dialog'),
           mode: mode,
-          onClose: close,
+          // Tirée vers le bas : on quitte le voyage, qui reste en avant.
+          onClose: () => ref.applyTransition(mode.toExplore),
           onSettle: _onSheetSettled,
         );
       case MapWaypoint(:final id):
