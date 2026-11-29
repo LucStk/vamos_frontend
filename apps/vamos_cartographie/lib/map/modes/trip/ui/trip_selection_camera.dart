@@ -21,16 +21,17 @@ const _margin = 24.0;
 /// droit ne zoome pas à l'infini.
 const _minSpan = 0.004;
 
-/// Les marges de cadrage quand une fiche est ouverte (à sa hauteur
-/// d'ouverture) : la carte n'est visible qu'au-dessus d'elle, c'est là qu'on
-/// cadre.
-MapEdgeInsets selectionFramePadding(BuildContext context) {
+/// Les marges de cadrage quand le bas de l'écran est couvert sur [covered] px
+/// (une fiche posée, le bouton de la fiche repliée) : la carte n'est visible
+/// qu'au-dessus, c'est là qu'on cadre. Par défaut, une fiche à sa hauteur
+/// d'ouverture.
+MapEdgeInsets selectionFramePadding(BuildContext context, {double? covered}) {
   final media = MediaQuery.of(context);
   final height = media.size.height;
   // Même calcul que [InfoDialog] : la place qui reste entre la zone sûre et
   // ses marges.
   final available = height - media.padding.vertical - 2 * kInfoDialogMargin;
-  final covered =
+  covered ??=
       media.padding.bottom +
       kInfoDialogMargin +
       available * kPartialDialogHeightFactor;

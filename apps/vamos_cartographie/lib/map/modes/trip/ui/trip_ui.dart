@@ -35,24 +35,17 @@ class TripReadyUi extends ConsumerStatefulWidget {
 class _TripReadyUiState extends ConsumerState<TripReadyUi> {
   TripReadyMode get mode => widget.mode;
 
-  @override
-  void initState() {
-    super.initState();
-    // On arrive avec une fiche déjà ouverte (celle du voyage, depuis sa carte
-    // en exploration ; ou retour d'un autre mode : déplacement d'une étape,
-    // sélection d'une portion, édition) : la sélection n'a pas changé, rien
-    // ne la cadre. On le fait ici, une fois la fiche en place.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final selected = ref.read(modeSelectionProvider);
-      if (selected == null) return;
-      frameSelection(
-        ref,
-        mode.tripId,
-        selected,
-        padding: selectionFramePadding(context),
-      );
-    });
+  /// Une fiche s'est posée (ouverte, repliée, ou montre un autre contenu) en
+  /// couvrant [covered] px du bas de l'écran : la caméra cadre ce qu'elle
+  /// montre dans la carte qui reste visible. Rien quand elle prend toute la
+  /// hauteur : elle ne s'annonce pas.
+  void _onSheetSettled(double covered) {
+    frameSelection(
+      ref,
+      mode.tripId,
+      ref.read(modeSelectionProvider),
+      padding: selectionFramePadding(context, covered: covered),
+    );
   }
 
   @override
@@ -63,11 +56,24 @@ class _TripReadyUiState extends ConsumerState<TripReadyUi> {
         ? null
         : ref.watch(modeSlotProvider(searchResultMarkerSlot));
 
-    // Le voyage, un jour, un morceau ou un waypoint choisi : la caméra le
-    // cadre, dans la partie de la carte que sa fiche laisse libre.
-    final framePadding = selectionFramePadding(context);
+    // Une fiche ouverte cadre elle-même ce qu'elle montre, à chaque fois
+    // qu'elle se pose ([_onSheetSettled]). Plus rien d'ouvert (la fiche du
+    // voyage repliée en bouton, une fiche refermée) : la carte reprend tout
+    // le voyage, au-dessus du bouton. Sauf pour un curseur qu'on vient de
+    // poser : la caméra va à lui.
     ref.listen(modeSelectionProvider, (previous, next) {
-      frameSelection(ref, mode.tripId, next, padding: framePadding);
+      if (next != null || previous == null) return;
+      if (ref.read(modeSlotProvider(searchResultMarkerSlot)) != null) return;
+      frameSelection(
+        ref,
+        mode.tripId,
+        MapTrip(mode.tripId),
+        padding: selectionFramePadding(
+          context,
+          covered: MediaQuery.paddingOf(context).bottom +
+              TripReadyDock.clearance,
+        ),
+      );
     });
 
     // Le voyage, un jour, un de ses morceaux et un waypoint sont des fiches
@@ -96,6 +102,7 @@ class _TripReadyUiState extends ConsumerState<TripReadyUi> {
           key: const ValueKey('trip_dialog'),
           mode: mode,
           onClose: close,
+          onSettle: _onSheetSettled,
         );
       case MapWaypoint(:final id):
         final waypoint = ref.watch(waypointProvider(mode.tripId, id));
@@ -128,6 +135,7 @@ class _TripReadyUiState extends ConsumerState<TripReadyUi> {
           onMove: mode.readOnly
               ? null
               : () => ref.applyTransition(mode.editWaypoint(id)),
+          onSettle: _onSheetSettled,
         );
       // Un seul widget pour le jour et ses morceaux : passer de l'un à
       // l'autre ne referme pas le dialog.
@@ -146,6 +154,7 @@ class _TripReadyUiState extends ConsumerState<TripReadyUi> {
           onClose: toTrip,
           onPrevious: previous == null ? null : goToDay(previous),
           onNext: next == null ? null : goToDay(next),
+          onSettle: _onSheetSettled,
         );
       case MapDayRun(:final endsAt, :final spanId):
         // Les morceaux de toute la route, jour après jour : un même tronçon
@@ -175,6 +184,7 @@ class _TripReadyUiState extends ConsumerState<TripReadyUi> {
           onClose: hasDays && day != null ? goToDay(day) : toTrip,
           onPrevious: neighbour(i - 1),
           onNext: neighbour(i + 1),
+          onSettle: _onSheetSettled,
         );
       default:
         break;

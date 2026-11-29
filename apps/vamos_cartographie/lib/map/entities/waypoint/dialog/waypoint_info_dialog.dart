@@ -34,6 +34,7 @@ class WaypointInfoDialog extends ConsumerWidget {
     this.onPrevious,
     this.onNext,
     this.onMove,
+    this.onSettle,
   });
 
   final TripReadyMode mode;
@@ -46,6 +47,9 @@ class WaypointInfoDialog extends ConsumerWidget {
 
   /// Déplacer l'étape (propriétaire) ; null : pas de bouton.
   final VoidCallback? onMove;
+
+  /// Voir [InfoDialog.onSettle].
+  final ValueChanged<double>? onSettle;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -81,6 +85,7 @@ class WaypointInfoDialog extends ConsumerWidget {
       ],
       onPrevious: onPrevious,
       onNext: onNext,
+      onSettle: onSettle,
       contentKey: id,
       header: InfoDialogHeader(
         // Le propriétaire change la catégorie d'ici ; les autres la voient.

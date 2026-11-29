@@ -13,10 +13,18 @@ import 'package:vamos_cartographie/map/ui/chrome/dialog/info_dialog.dart';
 /// se tire vers le haut jusqu'à tout l'écran disponible. Sa taille ne dépend
 /// pas de l'onglet (aperçu, statistiques) ; leur contenu défile si besoin.
 class TripInfoDialog extends ConsumerWidget {
-  const TripInfoDialog({super.key, required this.mode, required this.onClose});
+  const TripInfoDialog({
+    super.key,
+    required this.mode,
+    required this.onClose,
+    this.onSettle,
+  });
 
   final TripReadyMode mode;
   final VoidCallback onClose;
+
+  /// Voir [InfoDialog.onSettle].
+  final ValueChanged<double>? onSettle;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -24,6 +32,7 @@ class TripInfoDialog extends ConsumerWidget {
 
     return InfoDialog(
       onClose: onClose,
+      onSettle: onSettle,
       // Repliée, elle devient le bouton du bas : pas d'en-tête seul.
       minimal: false,
       // Le titre du voyage, modifiable par son propriétaire.
