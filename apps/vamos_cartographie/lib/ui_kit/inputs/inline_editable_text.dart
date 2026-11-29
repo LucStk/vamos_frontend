@@ -17,7 +17,6 @@ class InlineEditableText extends StatefulWidget {
     this.maxLines = 2,
     this.minFontSize = 11,
     this.expand = false,
-    this.textAlign = TextAlign.start,
   });
 
   final String text;
@@ -39,9 +38,6 @@ class InlineEditableText extends StatefulWidget {
   /// Pas de limite d'affichage : le texte garde sa taille et toutes ses
   /// lignes (c'est au parent de défiler), au lieu d'être réduit puis tronqué.
   final bool expand;
-
-  /// Alignement du texte, en lecture comme en édition.
-  final TextAlign textAlign;
 
   /// Renvoie un [Failure] (ou lève) en cas d'échec : le widget reste alors
   /// en édition et le texte saisi n'est pas perdu.
@@ -207,13 +203,12 @@ class _InlineEditableTextState extends State<InlineEditableText> {
         children: [
           Expanded(
             child: widget.expand
-                ? Text(shown, style: shownStyle, textAlign: widget.textAlign)
+                ? Text(shown, style: shownStyle)
                 : _ShrinkToFitText(
                     text: shown,
                     style: shownStyle,
                     maxLines: widget.maxLines,
                     minFontSize: widget.minFontSize,
-                    textAlign: widget.textAlign,
                   ),
           ),
           if (widget.canEdit)
@@ -248,7 +243,6 @@ class _InlineEditableTextState extends State<InlineEditableText> {
           autofocus: true,
           enabled: !_saving,
           style: style,
-          textAlign: widget.textAlign,
           maxLength: widget.maxLength,
           maxLines: widget.multiline || widget.expand ? null : widget.maxLines,
           minLines: 1,
@@ -344,14 +338,12 @@ class _ShrinkToFitText extends StatelessWidget {
     required this.style,
     required this.maxLines,
     required this.minFontSize,
-    required this.textAlign,
   });
 
   final String text;
   final TextStyle style;
   final int maxLines;
   final double minFontSize;
-  final TextAlign textAlign;
 
   @override
   Widget build(BuildContext context) {
@@ -369,7 +361,6 @@ class _ShrinkToFitText extends StatelessWidget {
         return Text(
           text,
           style: fitted,
-          textAlign: textAlign,
           maxLines: maxLines,
           overflow: TextOverflow.ellipsis,
         );

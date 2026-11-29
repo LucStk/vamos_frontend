@@ -1,22 +1,25 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:vamos_cartographie/map/ui/chrome/dock/dock_button.dart';
 import 'package:vamos_cartographie/map/ui/chrome/sheets/sheet_metrics.dart';
 import 'package:vamos_cartographie/ui_kit/inputs/pinned_actions.dart';
 
-/// Part de la hauteur disponible prise par un dialog qui laisse voir la carte
-/// (jour, morceau, waypoint) ; la fiche du voyage prend tout.
+/// Part de la hauteur disponible prise par une fiche à son ouverture (voyage,
+/// jour, morceau, waypoint) : la carte reste visible au-dessus.
 const kPartialDialogHeightFactor = 0.55;
 
-/// Marge autour d'un [InfoDialog], en haut comme en bas : il n'y a plus de
+/// Marge autour d'un [InfoDialog], en haut comme en bas : il n'y a pas de
 /// dock sous une fiche ouverte, ses boutons sont dans son en-tête.
 const kInfoDialogMargin = 12.0;
 
+/// Hauteur d'une fiche repliée au minimum ([InfoDialog.minimal]) : sa poignée
+/// et son en-tête (son nom).
+const kInfoDialogMinimalHeight = 80.0;
+
 /// Clé commune des dialogs qui laissent la carte visible (jour, morceau,
 /// waypoint) : passer de l'un à l'autre garde le même [InfoDialog] (même
-/// cadre, pas de réapparition), seuls son contenu et ses onglets changent.
-/// Un seul de ces dialogs existe à la fois.
+/// cadre, même hauteur, pas de réapparition), seuls son contenu et ses
+/// onglets changent. Un seul de ces dialogs existe à la fois.
 final kSelectionDialogKey = GlobalKey(debugLabel: 'selection_dialog');
 
 /// Un onglet d'un [InfoDialog].
@@ -34,19 +37,23 @@ class InfoDialogPage {
   final Widget child;
 }
 
-/// Fiche en dialog, posée en bas de l'écran : un en-tête (titre et ses
-/// boutons), des onglets, un contenu qui défile. La croix est à l'extérieur,
-/// dans sa propre boîte, au-dessus du coin haut droit.
+/// Hauteurs où une fiche se pose.
+enum _Snap { closed, minimal, open, full }
+
+/// Fiche en dialog, posée en bas de l'écran : une poignée, un en-tête (titre
+/// et ses boutons), des onglets, un contenu qui défile. Pas de croix.
 ///
-/// Sa taille ne dépend pas de l'onglet. Une fiche [expandable] se tire
-/// (par sa poignée et son en-tête) de [heightFactor] jusqu'à toute la hauteur,
-/// et revient ; les autres ont une taille fixe. Les boutons valider / annuler
-/// d'un champ multiligne en édition y sont épinglés sous le contenu (voir
+/// Elle se tire par sa poignée et son en-tête :
+/// - vers le haut, de [heightFactor] (son ouverture) jusqu'à toute la hauteur ;
+/// - vers le bas, jusqu'à son seul en-tête ([minimal]), puis jusqu'à se
+///   fermer : elle glisse hors de l'écran et appelle [onClose].
+///
+/// Glissée de côté, elle passe à sa voisine ([onPrevious], [onNext]) : elle
+/// sort d'un côté, la voisine entre de l'autre.
+///
+/// Sa taille ne dépend pas de l'onglet. Les boutons valider / annuler d'un
+/// champ multiligne en édition y sont épinglés sous le contenu (voir
 /// [PinnedActionsHost]), donc toujours visibles.
-///
-/// Partagée par la fiche du voyage (à mi-hauteur, à développer) et celles
-/// d'une journée, d'un morceau, d'une étape (une partie, pour garder la carte
-/// visible).
 class InfoDialog extends StatefulWidget {
   const InfoDialog({
     super.key,
@@ -54,9 +61,10 @@ class InfoDialog extends StatefulWidget {
     required this.pages,
     required this.onClose,
     this.actions = const [],
-    this.heightFactor = 1,
-    this.expandable = false,
-    this.closeButton = true,
+    this.heightFactor = kPartialDialogHeightFactor,
+    this.minimal = true,
+    this.onPrevious,
+    this.onNext,
     this.contentKey,
     this.footer,
   }) : assert(pages.length > 0);
@@ -67,24 +75,24 @@ class InfoDialog extends StatefulWidget {
   /// Un seul onglet : la barre d'onglets est alors masquée.
   final List<InfoDialogPage> pages;
 
-  /// Ferme la fiche : sa croix ([closeButton]) et, pour une fiche
-  /// [expandable], le glissement vers le bas.
+  /// La fiche, tirée tout en bas, se ferme : au parent de dire où l'on va.
   final VoidCallback onClose;
 
-  /// Boutons posés entre le titre et la croix (ex. déplacer une étape).
+  /// Boutons posés à droite du titre (ex. déplacer une étape).
   final List<Widget> actions;
 
-  /// Part (0..1] de la hauteur disponible occupée par le dialog (à
-  /// l'ouverture, pour une fiche [expandable]).
+  /// Part (0..1] de la hauteur disponible occupée par la fiche à son
+  /// ouverture.
   final double heightFactor;
 
-  /// Se tire vers le haut jusqu'à toute la hauteur disponible, et vers le
-  /// bas pour se fermer.
-  final bool expandable;
+  /// Se replie jusqu'à son seul en-tête avant de se fermer. Faux : sous sa
+  /// hauteur d'ouverture, elle se ferme directement.
+  final bool minimal;
 
-  /// La croix, dans sa propre boîte au-dessus du coin haut droit. Sans elle,
-  /// une fiche [expandable] se ferme en la tirant vers le bas.
-  final bool closeButton;
+  /// La fiche voisine, glissée vers la droite (précédente) ou la gauche
+  /// (suivante). Null : pas de voisine de ce côté, la fiche résiste.
+  final VoidCallback? onPrevious;
+  final VoidCallback? onNext;
 
   /// Identité de ce que montre le dialog (un autre jour, un autre morceau) :
   /// quand elle change, on revient au premier onglet.
@@ -98,39 +106,80 @@ class InfoDialog extends StatefulWidget {
   State<InfoDialog> createState() => _InfoDialogState();
 }
 
-class _InfoDialogState extends State<InfoDialog> {
-  /// Hauteur prise par la croix au-dessus de la fiche (rien sans croix).
-  double get _closeSpace =>
-      widget.closeButton ? DockButton.size + DockButton.gap : 0;
-
-  /// Au-delà (px/s), un glissement franc décide seul du sens.
+class _InfoDialogState extends State<InfoDialog>
+    with SingleTickerProviderStateMixin {
+  /// Au-delà (px/s), un glissement vertical franc va au cran suivant.
   static const _flickVelocity = 200.0;
+
+  /// Au-delà (px/s), un glissement de côté passe à la voisine.
+  static const _swipeVelocity = 300.0;
+
+  static const _settle = Duration(milliseconds: 220);
 
   int _tab = 0;
   final _pinned = PinnedActionsHost();
 
-  /// Fiche développée à toute la hauteur ([InfoDialog.expandable]).
-  bool _expanded = false;
+  _Snap _snap = _Snap.open;
 
-  /// Part de la hauteur pendant un glissement : la fiche suit le doigt. Null
-  /// hors glissement.
+  /// Part de la hauteur pendant un glissement vertical : la fiche suit le
+  /// doigt. Null hors glissement.
   double? _dragFactor;
 
-  /// Hauteur que se partage la fiche (sans la croix), au dernier build.
+  /// Place disponible, au dernier build.
   double _available = 0;
+  double _width = 0;
 
-  /// Tirée vers le bas jusqu'à se fermer : elle glisse hors de l'écran, puis
-  /// [InfoDialog.onClose].
-  bool _closing = false;
+  /// Décalage horizontal (px) pendant un glissement de côté.
+  late final AnimationController _slide = AnimationController.unbounded(
+    vsync: this,
+  );
 
-  double get _factor =>
-      _dragFactor ??
-      (_closing ? 0 : (_expanded ? 1 : widget.heightFactor));
+  double get _minimalFactor => _available <= 0
+      ? 0
+      : math.min(kInfoDialogMinimalHeight / _available, widget.heightFactor);
+
+  /// La plus petite hauteur où la fiche se pose ; en dessous, elle glisse
+  /// vers le bas pour se fermer.
+  double get _floor => widget.minimal ? _minimalFactor : widget.heightFactor;
+
+  double _factorOf(_Snap s) => switch (s) {
+    _Snap.closed => 0,
+    _Snap.minimal => _minimalFactor,
+    _Snap.open => widget.heightFactor,
+    _Snap.full => 1,
+  };
+
+  double get _factor => _dragFactor ?? _factorOf(_snap);
+
+  List<_Snap> get _stops => [
+    if (widget.minimal) _Snap.minimal,
+    _Snap.open,
+    _Snap.full,
+  ];
+
+  @override
+  void didUpdateWidget(InfoDialog old) {
+    super.didUpdateWidget(old);
+    if (old.contentKey != widget.contentKey) {
+      _tab = 0;
+      // Une autre fiche reprend ce cadre (on est remonté d'un niveau) : elle
+      // s'ouvre, au lieu d'hériter de la fermeture.
+      if (_snap == _Snap.closed) _snap = _Snap.open;
+    }
+  }
+
+  @override
+  void dispose() {
+    _slide.dispose();
+    _pinned.dispose();
+    super.dispose();
+  }
+
+  // ------------------------------------------------------ Vers le haut / bas
 
   void _onDragUpdate(DragUpdateDetails d) {
     if (_available <= 0) return;
     setState(() {
-      // Sous sa hauteur d'ouverture, elle glisse vers le bas (fermeture).
       _dragFactor = (_factor - (d.primaryDelta ?? 0) / _available).clamp(
         0.0,
         1.0,
@@ -138,62 +187,99 @@ class _InfoDialogState extends State<InfoDialog> {
     });
   }
 
-  /// Au relâcher : la direction d'un geste franc, sinon la position la plus
-  /// proche. Vers le bas depuis la hauteur d'ouverture, elle se ferme.
+  /// Au relâcher : un geste franc va au cran suivant dans son sens (sous le
+  /// plus bas, la fermeture) ; sinon, le cran le plus proche.
   void _onDragEnd(DragEndDetails d) {
     final factor = _factor;
-    final low = widget.heightFactor;
+    final stops = _stops;
+    final v = d.primaryVelocity ?? 0;
+    const eps = 1e-3;
+    final _Snap target;
+    if (v < -_flickVelocity) {
+      target = stops.firstWhere(
+        (s) => _factorOf(s) > factor + eps,
+        orElse: () => stops.last,
+      );
+    } else if (v > _flickVelocity) {
+      target = stops.lastWhere(
+        (s) => _factorOf(s) < factor - eps,
+        orElse: () => _Snap.closed,
+      );
+    } else if (factor < _floor / 2) {
+      target = _Snap.closed;
+    } else {
+      target = stops.reduce(
+        (a, b) => (_factorOf(a) - factor).abs() <= (_factorOf(b) - factor).abs()
+            ? a
+            : b,
+      );
+    }
     setState(() {
       _dragFactor = null;
-      switch (d.primaryVelocity ?? 0) {
-        case < -_flickVelocity:
-          _expanded = true;
-        case > _flickVelocity:
-          // Développée : elle revient à sa hauteur d'ouverture ; sinon, elle
-          // se ferme.
-          if (_expanded && factor > low) {
-            _expanded = false;
-          } else {
-            _closing = true;
-          }
-        default:
-          if (factor < low / 2) {
-            _closing = true;
-          } else {
-            _expanded = factor > (low + 1) / 2;
-          }
-      }
+      _snap = target;
     });
     // Déjà tout en bas : plus rien à animer, donc pas d'`onEnd` à attendre.
-    if (_closing && factor <= 0) widget.onClose();
+    if (target == _Snap.closed && factor <= 0) widget.onClose();
   }
 
-  @override
-  void didUpdateWidget(InfoDialog old) {
-    super.didUpdateWidget(old);
-    if (old.contentKey != widget.contentKey) _tab = 0;
+  /// La poignée : un appui ouvre la fiche repliée, ou bascule entre son
+  /// ouverture et toute la hauteur.
+  void _toggle() => setState(() {
+    _snap = _snap == _Snap.open ? _Snap.full : _Snap.open;
+  });
+
+  // ------------------------------------------------------------ De côté
+
+  void _onSwipeUpdate(DragUpdateDetails d) {
+    final dx = d.primaryDelta ?? 0;
+    final x = _slide.value + dx;
+    // Sans voisine de ce côté, la fiche résiste.
+    final free = x > 0 ? widget.onPrevious != null : widget.onNext != null;
+    _slide.value += free ? dx : dx * 0.3;
   }
 
-  @override
-  void dispose() {
-    _pinned.dispose();
-    super.dispose();
+  Future<void> _onSwipeEnd(DragEndDetails d) async {
+    final x = _slide.value;
+    final v = d.primaryVelocity ?? 0;
+    final flick = v.abs() > _swipeVelocity;
+    // Vers la gauche : la suivante ; vers la droite : la précédente.
+    final toNext = (flick ? v : x) < 0;
+    final go = flick || x.abs() > _width * 0.25;
+    final neighbour = toNext ? widget.onNext : widget.onPrevious;
+
+    if (!go || neighbour == null || _width <= 0) {
+      await _slide.animateTo(0, duration: _settle, curve: Curves.easeOut);
+      return;
+    }
+    final out = toNext ? -_width : _width;
+    await _slide.animateTo(
+      out,
+      duration: const Duration(milliseconds: 150),
+      curve: Curves.easeIn,
+    );
+    if (!mounted) return;
+    neighbour();
+    // La voisine est construite à la prochaine image : elle entre alors par
+    // l'autre côté.
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) return;
+    _slide.value = -out;
+    await _slide.animateTo(0, duration: _settle, curve: Curves.easeOutCubic);
   }
 
-  /// Poignée et en-tête : de quoi tirer une fiche [InfoDialog.expandable].
-  Widget _grab(Widget child) => !widget.expandable
-      ? child
-      : GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onVerticalDragUpdate: _onDragUpdate,
-          onVerticalDragEnd: _onDragEnd,
-          child: child,
-        );
+  // -------------------------------------------------------------- Rendu
 
-  /// La poignée, en haut de la fiche : un appui la développe ou la réduit.
+  /// Poignée et en-tête : ce qu'on tire vers le haut ou le bas.
+  Widget _grab(Widget child) => GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    onVerticalDragUpdate: _onDragUpdate,
+    onVerticalDragEnd: _onDragEnd,
+    child: child,
+  );
+
   Widget _handle(BuildContext context) => GestureDetector(
     behavior: HitTestBehavior.opaque,
-    onTap: () => setState(() => _expanded = !_expanded),
+    onTap: _toggle,
     child: SizedBox(
       height: 16,
       child: Center(
@@ -209,6 +295,149 @@ class _InfoDialogState extends State<InfoDialog> {
     ),
   );
 
+  /// Le contenu de la fiche, à sa hauteur d'ouverture au moins : repliée, la
+  /// fiche le coupe et n'en montre que le haut (poignée et en-tête).
+  Widget _content(BuildContext context, List<InfoDialogPage> pages, int tab) =>
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _grab(
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _handle(context),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 8, 0),
+                  child: Row(
+                    children: [
+                      Expanded(child: widget.header),
+                      ...widget.actions,
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (pages.length > 1)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+              child: SegmentedButton<int>(
+                showSelectedIcon: false,
+                segments: [
+                  for (final (i, page) in pages.indexed)
+                    ButtonSegment(
+                      value: i,
+                      icon: Icon(
+                        i == tab ? page.selectedIcon ?? page.icon : page.icon,
+                      ),
+                      label: Text(page.label),
+                    ),
+                ],
+                selected: {tab},
+                onSelectionChanged: (s) => setState(() => _tab = s.first),
+              ),
+            ),
+          // Le contenu défile ; la barre des boutons d'édition vient juste
+          // dessous (collée au texte s'il tient, au bas du dialog s'il défile).
+          Expanded(
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: PinnedActionsScope(
+                host: _pinned,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Flexible(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.all(16),
+                        child: AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 200),
+                          layoutBuilder: (current, previous) => Stack(
+                            alignment: Alignment.topCenter,
+                            children: [...previous, ?current],
+                          ),
+                          child: KeyedSubtree(
+                            key: ValueKey((widget.contentKey, tab)),
+                            child: pages[tab].child,
+                          ),
+                        ),
+                      ),
+                    ),
+                    PinnedActionsBar(host: _pinned),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          if (widget.footer != null)
+            DecoratedBox(
+              decoration: BoxDecoration(
+                border: Border(
+                  top: BorderSide(color: Theme.of(context).dividerColor),
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: widget.footer,
+              ),
+            ),
+        ],
+      );
+
+  /// Le cadre de la fiche, à [height] (visible), son contenu posé à
+  /// [contentHeight] et coupé au besoin. Il surgit du bas à l'ouverture et
+  /// suit le doigt de côté.
+  Widget _sheet(
+    BuildContext context, {
+    required double height,
+    required double contentHeight,
+    required Widget content,
+  }) {
+    final hasNeighbour = widget.onPrevious != null || widget.onNext != null;
+    return SizedBox(
+      width: double.infinity,
+      height: height,
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0, end: 1),
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOutCubic,
+        builder: (context, t, child) => Opacity(
+          opacity: t,
+          child: Transform.scale(
+            scale: 0.92 + 0.08 * t,
+            alignment: Alignment.bottomCenter,
+            child: child,
+          ),
+        ),
+        child: AnimatedBuilder(
+          animation: _slide,
+          builder: (context, child) => Transform.translate(
+            offset: Offset(_slide.value, 0),
+            child: child,
+          ),
+          child: GestureDetector(
+            onHorizontalDragUpdate: hasNeighbour ? _onSwipeUpdate : null,
+            onHorizontalDragEnd: hasNeighbour ? _onSwipeEnd : null,
+            child: Material(
+              elevation: kSheetElevation,
+              borderRadius: BorderRadius.circular(20),
+              clipBehavior: Clip.antiAlias,
+              color: Theme.of(context).colorScheme.surface,
+              child: OverflowBox(
+                alignment: Alignment.topCenter,
+                minHeight: contentHeight,
+                maxHeight: contentHeight,
+                child: content,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final pages = widget.pages;
@@ -223,176 +452,36 @@ class _InfoDialogState extends State<InfoDialog> {
             constraints: const BoxConstraints(maxWidth: kSheetMaxWidth),
             child: LayoutBuilder(
               builder: (context, constraints) {
-                // La croix, au-dessus, prend sa part de place avant le
-                // partage.
-                _available = constraints.maxHeight - _closeSpace;
-                // Une taille déduite de la place disponible, et non du
-                // contenu : le dialog ne bouge pas quand on change d'onglet.
-                // Pendant un glissement, il suit le doigt ; au relâcher, il
-                // rejoint sa position.
-                // Sous sa hauteur d'ouverture, elle ne rétrécit plus : elle
-                // glisse vers le bas, jusqu'à sortir de l'écran.
+                _available = constraints.maxHeight;
+                _width = constraints.maxWidth;
                 final low = widget.heightFactor;
+                // Une taille déduite de la place disponible, et non du
+                // contenu : la fiche ne bouge pas quand on change d'onglet.
+                // Pendant un glissement, elle suit le doigt ; au relâcher,
+                // elle rejoint son cran.
                 return TweenAnimationBuilder<double>(
                   tween: Tween(end: _factor),
-                  duration: _dragFactor == null
-                      ? const Duration(milliseconds: 220)
-                      : Duration.zero,
+                  duration: _dragFactor == null ? _settle : Duration.zero,
                   curve: Curves.easeOutCubic,
-                  onEnd: _closing ? widget.onClose : null,
-                  builder: (context, factor, child) => Transform.translate(
-                    offset: Offset(0, math.max(0, low - factor) * _available),
-                    child: SizedBox(
-                      width: double.infinity,
-                      height: _closeSpace + _available * math.max(factor, low),
-                      child: child,
-                    ),
-                  ),
-                  // Surgit du bas de l'écran.
-                  child: TweenAnimationBuilder<double>(
-                    tween: Tween(begin: 0, end: 1),
-                    duration: const Duration(milliseconds: 180),
-                    curve: Curves.easeOutCubic,
-                    builder: (context, t, child) => Opacity(
-                      opacity: t,
-                      child: Transform.scale(
-                        scale: 0.92 + 0.08 * t,
-                        alignment: Alignment.bottomCenter,
-                        child: child,
+                  onEnd: _snap == _Snap.closed ? widget.onClose : null,
+                  builder: (context, factor, content) {
+                    final floor = _floor;
+                    // Sous son cran le plus bas, elle ne rétrécit plus : elle
+                    // glisse vers le bas, jusqu'à sortir de l'écran.
+                    return Transform.translate(
+                      offset: Offset(
+                        0,
+                        math.max(0.0, floor - factor) * _available,
                       ),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        // La croix, dans sa propre boîte, à l'extérieur de la
-                        // fiche, au-dessus de son coin haut droit.
-                        if (widget.closeButton) ...[
-                          Align(
-                            alignment: Alignment.centerRight,
-                            child: DockButton(
-                              icon: Icons.close,
-                              tooltip: 'Fermer',
-                              onPressed: widget.onClose,
-                            ),
-                          ),
-                          const SizedBox(height: DockButton.gap),
-                        ],
-                        Expanded(
-                          child: Material(
-                            elevation: kSheetElevation,
-                            borderRadius: BorderRadius.circular(20),
-                            clipBehavior: Clip.antiAlias,
-                            color: Theme.of(context).colorScheme.surface,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                _grab(
-                                  Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.stretch,
-                                    children: [
-                                      if (widget.expandable) _handle(context),
-                                      Padding(
-                                        padding: EdgeInsets.fromLTRB(
-                                          16,
-                                          widget.expandable ? 4 : 12,
-                                          8,
-                                          0,
-                                        ),
-                                        child: Row(
-                                          children: [
-                                            Expanded(child: widget.header),
-                                            ...widget.actions,
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                if (pages.length > 1)
-                                  Padding(
-                                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-                                    child: SegmentedButton<int>(
-                                      showSelectedIcon: false,
-                                      segments: [
-                                        for (final (i, page) in pages.indexed)
-                                          ButtonSegment(
-                                            value: i,
-                                            icon: Icon(
-                                              i == tab
-                                                  ? page.selectedIcon ?? page.icon
-                                                  : page.icon,
-                                            ),
-                                            label: Text(page.label),
-                                          ),
-                                      ],
-                                      selected: {tab},
-                                      onSelectionChanged: (s) =>
-                                          setState(() => _tab = s.first),
-                                    ),
-                                  ),
-                                // Le contenu défile ; la barre des boutons d'édition
-                                // vient juste dessous (collée au texte s'il tient, au
-                                // bas du dialog s'il défile).
-                                Expanded(
-                                  child: Align(
-                                    alignment: Alignment.topCenter,
-                                    child: PinnedActionsScope(
-                                      host: _pinned,
-                                      child: Column(
-                                        mainAxisSize: MainAxisSize.min,
-                                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                                        children: [
-                                          Flexible(
-                                            child: SingleChildScrollView(
-                                              padding: const EdgeInsets.all(16),
-                                              child: AnimatedSwitcher(
-                                                duration: const Duration(
-                                                  milliseconds: 200,
-                                                ),
-                                                layoutBuilder: (current, previous) =>
-                                                    Stack(
-                                                      alignment: Alignment.topCenter,
-                                                      children: [...previous, ?current],
-                                                    ),
-                                                child: KeyedSubtree(
-                                                  key: ValueKey((
-                                                    widget.contentKey,
-                                                    tab,
-                                                  )),
-                                                  child: pages[tab].child,
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                          PinnedActionsBar(host: _pinned),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                if (widget.footer != null)
-                                  DecoratedBox(
-                                    decoration: BoxDecoration(
-                                      border: Border(
-                                        top: BorderSide(
-                                          color: Theme.of(context).dividerColor,
-                                        ),
-                                      ),
-                                    ),
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(vertical: 8),
-                                      child: widget.footer,
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                      child: _sheet(
+                        context,
+                        height: _available * math.max(factor, floor),
+                        contentHeight: _available * math.max(factor, low),
+                        content: content!,
+                      ),
+                    );
+                  },
+                  child: _content(context, pages, tab),
                 );
               },
             ),

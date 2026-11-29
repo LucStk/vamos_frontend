@@ -22,16 +22,17 @@ import 'package:vamos_cartographie/ui_kit/theme/theme.dart';
 ///
 /// En-tête : sa catégorie (modifiable par le propriétaire) et son titre
 /// (modifiable en place). Onglets : aperçu (photos, description, fin d'étape)
-/// et détails. Ses boutons y sont aussi : le retour à gauche, la croix à
-/// droite et, juste avant elle, le déplacement de l'étape.
+/// et détails. À droite du titre, le déplacement de l'étape. Glissée de
+/// côté, elle passe à l'étape précédente ou suivante (ordre des ancres) ;
+/// tirée tout en bas, elle se ferme ([onClose] : on remonte d'un niveau).
 class WaypointInfoDialog extends ConsumerWidget {
   const WaypointInfoDialog({
     super.key,
     required this.mode,
     required this.id,
     required this.onClose,
-    required this.onBack,
-    this.backTooltip = 'Retour',
+    this.onPrevious,
+    this.onNext,
     this.onMove,
   });
 
@@ -39,9 +40,9 @@ class WaypointInfoDialog extends ConsumerWidget {
   final WaypointId id;
   final VoidCallback onClose;
 
-  /// Retour à son jour (ou, sans jour, au niveau d'avant).
-  final VoidCallback onBack;
-  final String backTooltip;
+  /// L'étape précédente, suivante sur la route : null quand il n'y en a pas.
+  final VoidCallback? onPrevious;
+  final VoidCallback? onNext;
 
   /// Déplacer l'étape (propriétaire) ; null : pas de bouton.
   final VoidCallback? onMove;
@@ -78,11 +79,10 @@ class WaypointInfoDialog extends ConsumerWidget {
             onPressed: onMove,
           ),
       ],
-      heightFactor: kPartialDialogHeightFactor,
+      onPrevious: onPrevious,
+      onNext: onNext,
       contentKey: id,
       header: InfoDialogHeader(
-        onBack: onBack,
-        backTooltip: backTooltip,
         // Le propriétaire change la catégorie d'ici ; les autres la voient.
         leading: editable
             ? WaypointKindMenu(

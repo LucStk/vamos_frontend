@@ -50,10 +50,7 @@ class _TripReadyUiState extends ConsumerState<TripReadyUi> {
         ref,
         mode.tripId,
         selected,
-        padding: selectionFramePadding(
-          context,
-          closeButton: selected is! MapTrip,
-        ),
+        padding: selectionFramePadding(context),
       );
     });
   }
@@ -67,35 +64,29 @@ class _TripReadyUiState extends ConsumerState<TripReadyUi> {
         : ref.watch(modeSlotProvider(searchResultMarkerSlot));
 
     // Le voyage, un jour, un morceau ou un waypoint choisi : la caméra le
-    // cadre, dans la partie de la carte que son dialog laisse libre (la fiche
-    // du voyage n'a pas de croix au-dessus d'elle).
+    // cadre, dans la partie de la carte que sa fiche laisse libre.
     final framePadding = selectionFramePadding(context);
-    final tripFramePadding = selectionFramePadding(context, closeButton: false);
     ref.listen(modeSelectionProvider, (previous, next) {
-      frameSelection(
-        ref,
-        mode.tripId,
-        next,
-        padding: next is MapTrip ? tripFramePadding : framePadding,
-      );
+      frameSelection(ref, mode.tripId, next, padding: framePadding);
     });
 
-    // Le voyage, un jour, un de ses morceaux et un waypoint sont des dialogs
-    // qui portent leurs boutons dans leur en-tête :
-    // - tous sauf le voyage : la croix, en haut à droite (celle du voyage se
-    //   ferme en la tirant vers le bas, et se replie en bouton) ;
-    // - un jour : jour précédent et jour suivant, autour de son titre (grisés
-    //   s'il n'y en a pas) ;
-    // - un morceau : retour au jour ;
-    // - une étape : retour à son jour, et (propriétaire) déplacement.
+    // Le voyage, un jour, un de ses morceaux et un waypoint sont des fiches
+    // sans croix ni flèche :
+    // - glissées de côté, elles passent à leur voisine : jour précédent ou
+    //   suivant ; morceau précédent ou suivant sur la route (découpée par
+    //   jours) ; étape précédente ou suivante (ordre des ancres) ;
+    // - tirées tout en bas, elles se ferment et l'on remonte d'un niveau :
+    //   morceau ou étape → son jour (s'il y a des jours) ou la fiche du
+    //   voyage ; jour → la fiche du voyage ; voyage → replié en bouton.
     final days = ref.watch(routeDaysProvider(mode.tripId));
-    VoidCallback goToDay(RouteDay day) => () => ref.applyTransition(
-      Transition.set<MapObject>(
-        selectionSlot,
-        MapDaySegment(tripId: mode.tripId, endsAt: day.endsAt),
-      ),
+    final hasDays = days.length > 1;
+    VoidCallback select(MapObject object) => () => ref.applyTransition(
+      Transition.set<MapObject>(selectionSlot, object),
     );
-    void back() => ref.applyTransition(mode.back);
+    VoidCallback goToDay(RouteDay day) =>
+        select(MapDaySegment(tripId: mode.tripId, endsAt: day.endsAt));
+    // La fiche du voyage, au-dessus de tout le reste.
+    void toTrip() => ref.applyTransition(mode.showInfo);
     void close() => ref.applyTransition(mode.closeSheet);
 
     Widget? dialog;
@@ -109,13 +100,31 @@ class _TripReadyUiState extends ConsumerState<TripReadyUi> {
       case MapWaypoint(:final id):
         final waypoint = ref.watch(waypointProvider(mode.tripId, id));
         final day = dayOfWaypoint(waypoint, days);
+        // Les étapes dans l'ordre de leurs ancres sur la route.
+        final ordered = [
+          for (final w in ref.watch(allWaypointIdsProvider(mode.tripId)))
+            (
+              id: w,
+              at: ref.watch(
+                waypointProvider(
+                  mode.tripId,
+                  w,
+                ).select((x) => x.anchorPosition),
+              ),
+            ),
+        ]..sort((a, b) => a.at.compareTo(b.at));
+        final i = ordered.indexWhere((w) => w.id == id);
+        VoidCallback? neighbour(int at) =>
+            i < 0 || at < 0 || at >= ordered.length
+            ? null
+            : select(MapWaypoint(tripId: mode.tripId, id: ordered[at].id));
         dialog = WaypointInfoDialog(
           key: const ValueKey('waypoint_dialog'),
           mode: mode,
           id: id,
-          onClose: close,
-          onBack: day == null ? back : goToDay(day),
-          backTooltip: day == null ? 'Retour' : 'Retour à la journée',
+          onClose: hasDays && day != null ? goToDay(day) : toTrip,
+          onPrevious: neighbour(i - 1),
+          onNext: neighbour(i + 1),
           onMove: mode.readOnly
               ? null
               : () => ref.applyTransition(mode.editWaypoint(id)),
@@ -134,18 +143,38 @@ class _TripReadyUiState extends ConsumerState<TripReadyUi> {
           key: const ValueKey('day_dialog'),
           mode: mode,
           endsAt: endsAt,
-          onClose: close,
+          onClose: toTrip,
           onPrevious: previous == null ? null : goToDay(previous),
           onNext: next == null ? null : goToDay(next),
         );
       case MapDayRun(:final endsAt, :final spanId):
+        // Les morceaux de toute la route, jour après jour : un même tronçon
+        // de mobilité coupé par une halte en fait deux.
+        final runs = [
+          for (final d in days)
+            for (final r
+                in ref.watch(dayRunsProvider(mode.tripId, d.endsAt))?.runs ??
+                    const <MobilityRun>[])
+              MapDayRun(
+                tripId: mode.tripId,
+                endsAt: d.endsAt,
+                spanId: r.mobilityId,
+              ),
+        ];
+        final i = runs.indexWhere(
+          (r) => r.endsAt == endsAt && r.spanId == spanId,
+        );
+        VoidCallback? neighbour(int at) =>
+            i < 0 || at < 0 || at >= runs.length ? null : select(runs[at]);
+        final day = days.where((d) => d.endsAt == endsAt).firstOrNull;
         dialog = DayInfoDialog(
           key: const ValueKey('day_dialog'),
           mode: mode,
           endsAt: endsAt,
           spanId: spanId,
-          onClose: close,
-          onBack: back,
+          onClose: hasDays && day != null ? goToDay(day) : toTrip,
+          onPrevious: neighbour(i - 1),
+          onNext: neighbour(i + 1),
         );
       default:
         break;

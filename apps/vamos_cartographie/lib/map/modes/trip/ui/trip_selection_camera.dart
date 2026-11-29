@@ -13,7 +13,6 @@ import 'package:vamos_cartographie/map/camera/camera_director_provider.dart';
 import 'package:vamos_cartographie/map/camera/map_camera_provider.dart';
 import 'package:vamos_cartographie/map/modes/shared/helpers/section_slice.dart';
 import 'package:vamos_cartographie/map/ui/chrome/dialog/info_dialog.dart';
-import 'package:vamos_cartographie/map/ui/chrome/dock/dock_button.dart';
 
 /// Marge laissée autour de ce qu'on cadre, en pixels.
 const _margin = 24.0;
@@ -22,28 +21,19 @@ const _margin = 24.0;
 /// droit ne zoome pas à l'infini.
 const _minSpan = 0.004;
 
-/// Les marges de cadrage quand un dialog à hauteur partielle est ouvert : la
-/// carte n'est visible qu'au-dessus de lui, c'est là qu'on cadre.
-///
-/// [closeButton] : la fiche porte sa croix au-dessus d'elle (toutes sauf
-/// celle du voyage).
-MapEdgeInsets selectionFramePadding(
-  BuildContext context, {
-  bool closeButton = true,
-}) {
+/// Les marges de cadrage quand une fiche est ouverte (à sa hauteur
+/// d'ouverture) : la carte n'est visible qu'au-dessus d'elle, c'est là qu'on
+/// cadre.
+MapEdgeInsets selectionFramePadding(BuildContext context) {
   final media = MediaQuery.of(context);
   final height = media.size.height;
   // Même calcul que [InfoDialog] : la place qui reste entre la zone sûre et
-  // ses marges, moins la croix posée au-dessus de la fiche (qu'on laisse
-  // aussi hors du cadrage).
-  final close = closeButton ? DockButton.size + DockButton.gap : 0.0;
-  final available =
-      height - media.padding.vertical - 2 * kInfoDialogMargin - close;
+  // ses marges.
+  final available = height - media.padding.vertical - 2 * kInfoDialogMargin;
   final covered =
       media.padding.bottom +
       kInfoDialogMargin +
-      available * kPartialDialogHeightFactor +
-      close;
+      available * kPartialDialogHeightFactor;
   return MapEdgeInsets.only(
     left: 40,
     right: 40,
