@@ -10,7 +10,7 @@ export 'src/graph/road_profile.dart';
 export 'src/graph/tile_roads.dart';
 export 'src/match_job.dart';
 export 'src/matching/hmm_matcher.dart'
-    show HmmMatcher, MatchedChain, SketchSample, cleanPath;
+    show HmmMatcher, MatchedChain, SketchSample, cleanPath, simplifyPolyline;
 export 'src/matching/match_params.dart';
 export 'src/matching/match_result.dart';
 export 'src/mvt/mvt_decoder.dart';

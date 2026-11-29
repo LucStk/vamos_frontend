@@ -59,8 +59,12 @@ class HmmMatcher {
   /// Recherches de plus court chemin lancées (pour les statistiques).
   int searches = 0;
 
-  /// Rééchantillonne [sketch] (x0, y0, x1, y1…, en mètres) à pas constant.
-  List<SketchSample> resample(List<double> sketch) {
+  /// Rééchantillonne [sketch] (x0, y0, x1, y1…, en mètres) à pas constant,
+  /// après l'avoir simplifié : un doigt tremble à l'échelle du pixel (des
+  /// dizaines de mètres à faible zoom), et suivre chaque tremblement
+  /// multiplierait les points et pousserait aux détours.
+  List<SketchSample> resample(List<double> rawSketch) {
+    final sketch = simplifyPolyline(rawSketch, sigma / 2);
     final step = params.stepFor(sigma);
     final out = <SketchSample>[];
     if (sketch.length < 2) return out;
@@ -392,4 +396,41 @@ List<double> cleanPath(List<double> xy, {double tolerance = 0.5}) {
     pts.add(p);
   }
   return [for (final p in pts) ...[p.$1, p.$2]];
+}
+
+/// Simplifie une ligne (x0, y0…) par Douglas–Peucker : on ne garde que les
+/// points qui s'écartent de plus de [tolerance] mètres de la corde.
+List<double> simplifyPolyline(List<double> xy, double tolerance) {
+  final n = xy.length ~/ 2;
+  if (n < 3) return List.of(xy);
+  final keep = List<bool>.filled(n, false);
+  keep[0] = true;
+  keep[n - 1] = true;
+  final stack = <(int, int)>[(0, n - 1)];
+  while (stack.isNotEmpty) {
+    final (i, j) = stack.removeLast();
+    if (j <= i + 1) continue;
+    final ax = xy[i * 2], ay = xy[i * 2 + 1];
+    final bx = xy[j * 2], by = xy[j * 2 + 1];
+    var best = -1;
+    var bestD = tolerance;
+    for (var k = i + 1; k < j; k++) {
+      final d = projectOnSegment(xy[k * 2], xy[k * 2 + 1], ax, ay, bx, by)
+          .distance;
+      if (d > bestD) {
+        bestD = d;
+        best = k;
+      }
+    }
+    if (best >= 0) {
+      keep[best] = true;
+      stack
+        ..add((i, best))
+        ..add((best, j));
+    }
+  }
+  return [
+    for (var k = 0; k < n; k++)
+      if (keep[k]) ...[xy[k * 2], xy[k * 2 + 1]],
+  ];
 }

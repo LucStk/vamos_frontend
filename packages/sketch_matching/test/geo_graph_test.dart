@@ -148,6 +148,24 @@ void main() {
     });
   });
 
+  test('simplifyPolyline garde les coins, efface le tremblement', () {
+    final shaky = <double>[];
+    for (var x = 0; x <= 100; x += 5) {
+      shaky.addAll([x.toDouble(), x.isEven ? 1 : -1]);
+    }
+    for (var y = 5; y <= 100; y += 5) {
+      shaky.addAll([y.isEven ? 101 : 99, y.toDouble()]);
+    }
+    final simple = simplifyPolyline(shaky, 5);
+    expect(simple.length, lessThanOrEqualTo(8));
+    // Le coin (≈ 100, 0) est gardé.
+    var corner = false;
+    for (var i = 0; i + 1 < simple.length; i += 2) {
+      if ((simple[i] - 100).abs() < 3 && simple[i + 1].abs() < 3) corner = true;
+    }
+    expect(corner, isTrue);
+  });
+
   test('cleanPath retire les allers-retours', () {
     expect(cleanPath([0, 0, 10, 0, 20, 0, 10, 0, 10, 10]), [
       0.0,
