@@ -1,0 +1,75 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:map_engine/map_engine.dart';
+import 'package:sketch_matching/sketch_matching.dart';
+import 'package:trip_application/trip_application.dart';
+import 'package:vamos_cartographie/map/engine/mode_machine.dart';
+import 'package:vamos_cartographie/map/modes/trip_edit/sketch/local_match/match_tile_loader.dart';
+import 'package:vamos_cartographie/map/modes/trip_edit/sketch/providers/sketch_mobility_type_provider.dart';
+
+/// Prototype : recale le tracé en cours côté client, et l'affiche par-dessus
+/// le trait (voir `localMatchItems`). Le passer à false le coupe entièrement
+/// (aucune tuile chargée, rien d'affiché).
+const kLocalSketchMatchPreview = true;
+
+/// Délai après le dernier point dessiné avant de recaler : on ne relance pas
+/// le calcul à chaque point pendant que le doigt bouge.
+const _debounce = Duration(milliseconds: 350);
+
+/// La mobilité du recalage ; null : pas de réseau routier à suivre (bateau,
+/// train).
+MatchMobility? matchMobilityOf(MobilityType type) => switch (type) {
+  MobilityType.walk => MatchMobility.foot,
+  MobilityType.bike => MatchMobility.bike,
+  MobilityType.car || MobilityType.bus => MatchMobility.car,
+  MobilityType.boat || MobilityType.train => null,
+};
+
+/// Le tracé en cours, recalé localement sur les tuiles z14. Null : rien à
+/// recaler (pas de tracé, mobilité sans route, prototype coupé).
+///
+/// Le calcul tourne dans un isolate (`compute`) ; sur le web, `compute`
+/// s'exécute sur le fil principal, l'interface peut alors marquer un temps.
+final localSketchMatchProvider = FutureProvider.autoDispose
+    .family<MatchResult?, MapCameraReader>((ref, camera) async {
+      if (!kLocalSketchMatchPreview) return null;
+      final trace = ref.watch(modeSlotProvider(sketchTraceSlot));
+      final mobility = matchMobilityOf(ref.watch(sketchMobilityTypeProvider));
+      if (trace == null || mobility == null || !trace.hasSegment) return null;
+
+      // Un nouveau point avant la fin du délai : ce calcul est abandonné.
+      var cancelled = false;
+      ref.onDispose(() => cancelled = true);
+      await Future<void>.delayed(_debounce);
+      if (cancelled) return null;
+
+      final sketch = <LatLng>[
+        camera.worldOffsetToLatLng(trace.startAnchor.point),
+        for (final p in trace.points) camera.worldOffsetToLatLng(p),
+      ];
+      // Le zoom du moment : celui auquel on dessine.
+      final drawZoom = camera.pose.zoom;
+
+      final clock = Stopwatch()..start();
+      final tiles = await ref
+          .read(matchTileLoaderProvider)
+          .load(tilesFor(sketch, drawZoom));
+      final loadMs = clock.elapsedMilliseconds;
+      if (cancelled) return null;
+
+      final result = await compute(
+        runMatchJob,
+        MatchJob(
+          sketch: sketch,
+          drawZoom: drawZoom,
+          mobility: mobility,
+          tiles: tiles,
+        ),
+      );
+      debugPrint(
+        'Recalage local : ${result.stats} ; tuiles chargées en $loadMs ms, '
+        'total ${clock.elapsedMilliseconds} ms',
+      );
+      return cancelled ? null : result;
+    });

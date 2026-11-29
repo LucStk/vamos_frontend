@@ -2,6 +2,8 @@
 import 'package:map_engine/map_engine.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/proposal_ways_provider.dart';
+import 'package:vamos_cartographie/map/modes/trip_edit/sketch/local_match/local_match_item.dart';
+import 'package:vamos_cartographie/map/modes/trip_edit/sketch/local_match/local_sketch_match.dart';
 import 'package:vamos_cartographie/map/objects/annotations/providers/localization_item_provider.dart';
 import 'package:vamos_cartographie/map/objects/annotations/providers/search_result_item_provider.dart';
 import 'package:vamos_cartographie/map/objects/pencil/providers/pencil_item_provider.dart';
@@ -16,6 +18,9 @@ SceneSpec sketchScene(TripId tripId) => SceneSpec(
     (ref, cam) => [?ref.watch(sketchOriginItemProvider(tripId, cam))],
     (ref, cam) => [?ref.watch(sketchEndItemProvider(tripId, cam))],
     (ref, cam) => [?ref.watch(pencilItemProvider(cam))],
+    // Prototype : le tracé recalé localement, par-dessus le trait.
+    (ref, cam) =>
+        localMatchItems(ref.watch(localSketchMatchProvider(cam)).value, cam),
     (ref, cam) => [?ref.watch(sketchTraceItemProvider(false, cam))],
     (ref, cam) => ref.watch(allSegmentItemProvider(tripId, cam)),
   ],
