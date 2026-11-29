@@ -9,6 +9,7 @@ workspace:
   - packages/domain_core
   - packages/map_canvas
   - packages/map_engine
+  - packages/sketch_matching
   - packages/stored_file_application
   - packages/trip_application
   - packages/user_profile_application

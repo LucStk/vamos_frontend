@@ -1,0 +1,17 @@
+name: sketch_matching
+description: "Recalage d'un tracé à main levée sur le réseau routier des tuiles vectorielles (OpenMapTiles), côté client."
+publish_to: "none"
+
+version: 0.1.0
+
+environment:
+  sdk: ^3.11.4
+
+resolution: workspace
+
+# Dart pur : utilisable dans un isolate, testable sans Flutter.
+dependencies:
+  latlong2: ^0.9.1
+
+dev_dependencies:
+  test: ^1.30.0
