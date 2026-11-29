@@ -65,9 +65,11 @@ final class TripReadyMode extends TripMode {
       MapDaySegment() ||
       MapWaypoint() ||
       MapMobilitySpan() => Transition.set<MapObject>(selectionSlot, null),
+      // Rien d'ouvert : on quitte le voyage pour l'explorateur, où il reste
+      // en avant, pour que le panneau s'ouvre sur sa carte.
       _ => Transition.to(
         ExploreMode(),
-      ).and<MapObject>(selectionSlot, tripSelectionOnly(selected)),
+      ).and<MapObject>(selectionSlot, MapTrip(tripId)),
     };
   });
 
