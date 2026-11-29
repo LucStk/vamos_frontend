@@ -17,10 +17,10 @@ const kInfoDialogMargin = 12.0;
 /// et son en-tête (son nom).
 const kInfoDialogMinimalHeight = 80.0;
 
-/// Clé commune des dialogs qui laissent la carte visible (jour, morceau,
-/// waypoint) : passer de l'un à l'autre garde le même [InfoDialog] (même
+/// Clé commune des fiches de la lecture d'un voyage (voyage, jour, morceau,
+/// waypoint) : passer de l'une à l'autre garde le même [InfoDialog] (même
 /// cadre, même hauteur, pas de réapparition), seuls son contenu et ses
-/// onglets changent. Un seul de ces dialogs existe à la fois.
+/// onglets changent. Une seule de ces fiches existe à la fois.
 final kSelectionDialogKey = GlobalKey(debugLabel: 'selection_dialog');
 
 /// Un onglet d'un [InfoDialog].
@@ -41,17 +41,20 @@ class InfoDialogPage {
 /// Hauteurs où une fiche se pose.
 enum _Snap { closed, minimal, open, full }
 
-/// Fiche en dialog, posée en bas de l'écran : une poignée, un en-tête (titre
-/// et ses boutons), des onglets, un contenu qui défile. Pas de croix.
+/// Fiche en dialog, posée en bas de l'écran : une barre de développement, un
+/// en-tête (titre et ses boutons), des onglets, un contenu qui défile. Pas de
+/// croix.
 ///
-/// Elle se tire de partout : par sa poignée et son en-tête, et par son
-/// contenu une fois celui-ci en haut (ou s'il ne défile pas) :
-/// - vers le haut, de [heightFactor] (son ouverture) jusqu'à toute la hauteur ;
-/// - vers le bas, jusqu'à son seul en-tête ([minimal]), puis jusqu'à se
-///   fermer : elle glisse hors de l'écran et appelle [onClose] (retour en
-///   arrière). Un geste vif vers le bas ferme depuis n'importe quelle
-///   hauteur. Sous sa plus petite taille, elle pâlit, et un léger retour
-///   haptique dit qu'en la lâchant, on revient en arrière.
+/// Deux gestes verticaux, distincts :
+/// - **la barre** règle la taille : de son seul en-tête ([minimal]) à son
+///   ouverture ([heightFactor]) et à toute la hauteur ; tirée sous sa plus
+///   petite taille, elle ferme. Un appui bascule entre ouverture et toute la
+///   hauteur.
+/// - **la fiche** (son en-tête, son contenu une fois en haut, la place vide
+///   sous un contenu court), tirée vers le bas, revient en arrière : elle
+///   suit le doigt, pâlit, et passé le seuil (retour haptique, barre colorée),
+///   la lâcher la fait sortir par le bas et appelle [onClose], quelle que
+///   soit sa taille.
 ///
 /// Posée à une hauteur qui laisse voir la carte (repliée ou à son ouverture,
 /// pas à toute la hauteur), elle le dit à [onSettle] : le parent y recadre la
@@ -59,6 +62,9 @@ enum _Snap { closed, minimal, open, full }
 ///
 /// Glissée de côté, elle passe à sa voisine ([onPrevious], [onNext]) : elle
 /// sort d'un côté, la voisine entre de l'autre.
+///
+/// Sous [kSelectionDialogKey], elle garde sa taille quand une autre fiche
+/// prend sa place (voisine, niveau du dessus ou du dessous).
 ///
 /// Sa taille ne dépend pas de l'onglet. Les boutons valider / annuler d'un
 /// champ multiligne en édition y sont épinglés sous le contenu (voir
@@ -85,7 +91,7 @@ class InfoDialog extends StatefulWidget {
   /// Un seul onglet : la barre d'onglets est alors masquée.
   final List<InfoDialogPage> pages;
 
-  /// La fiche, tirée tout en bas, se ferme : au parent de dire où l'on va.
+  /// La fiche est fermée (tirée vers le bas) : au parent de dire où l'on va.
   final VoidCallback onClose;
 
   /// Boutons posés à droite du titre (ex. déplacer une étape).
@@ -95,8 +101,8 @@ class InfoDialog extends StatefulWidget {
   /// ouverture.
   final double heightFactor;
 
-  /// Se replie jusqu'à son seul en-tête avant de se fermer. Faux : sous sa
-  /// hauteur d'ouverture, elle se ferme directement.
+  /// Se replie (par sa barre) jusqu'à son seul en-tête. Faux : sa plus petite
+  /// taille est son ouverture.
   final bool minimal;
 
   /// La fiche voisine, glissée vers la droite (précédente) ou la gauche
@@ -121,17 +127,17 @@ class InfoDialog extends StatefulWidget {
   State<InfoDialog> createState() => _InfoDialogState();
 }
 
-class _InfoDialogState extends State<InfoDialog>
-    with SingleTickerProviderStateMixin {
-  /// Au-delà (px/s), un glissement vertical franc va au cran suivant.
+class _InfoDialogState extends State<InfoDialog> with TickerProviderStateMixin {
+  /// Au-delà (px/s), un glissement franc de la barre va au cran suivant.
   static const _flickVelocity = 200.0;
 
-  /// Au-delà (px/s) vers le bas, le geste ferme la fiche, d'où qu'elle parte.
-  static const _closeVelocity = 1400.0;
-
-  /// Tirée de tant (px) sous sa plus petite taille, la fiche se ferme au
-  /// relâcher.
+  /// Barre tirée de tant (px) sous la plus petite taille : la lâcher ferme.
   static const _closeDistance = 48.0;
+
+  /// Fiche tirée de tant (px) vers le bas, ou lancée plus vite (px/s) : la
+  /// lâcher revient en arrière.
+  static const _backDistance = 96.0;
+  static const _backVelocity = 700.0;
 
   /// Au-delà (px/s), un glissement de côté passe à la voisine.
   static const _swipeVelocity = 300.0;
@@ -143,7 +149,7 @@ class _InfoDialogState extends State<InfoDialog>
 
   _Snap _snap = _Snap.open;
 
-  /// Part de la hauteur pendant un glissement vertical : la fiche suit le
+  /// Part de la hauteur pendant un glissement de la barre : la fiche suit le
   /// doigt. Null hors glissement.
   double? _dragFactor;
 
@@ -151,11 +157,16 @@ class _InfoDialogState extends State<InfoDialog>
   double _available = 0;
   double _width = 0;
 
-  /// Le contenu, tiré au-delà de son haut (ou de son bas), tire la fiche.
+  /// La fiche, tirée vers le bas pour revenir en arrière : décalage (px).
+  late final AnimationController _pull = AnimationController.unbounded(
+    vsync: this,
+  );
+
+  /// Le contenu, tiré au-delà de son haut, tire la fiche.
   bool _pullingContent = false;
 
-  /// Le glissement en cours la fermera si on lâche : retour haptique au
-  /// passage, la fiche pâlit.
+  /// Lâcher maintenant ferme la fiche : retour haptique au passage, la barre
+  /// prend la couleur principale.
   bool _willClose = false;
 
   /// Décalage horizontal (px) pendant un glissement de côté.
@@ -167,7 +178,7 @@ class _InfoDialogState extends State<InfoDialog>
       ? 0
       : math.min(kInfoDialogMinimalHeight / _available, widget.heightFactor);
 
-  /// La plus petite hauteur où la fiche se pose ; en dessous, elle glisse
+  /// La plus petite taille où la fiche se pose ; en dessous, elle glisse
   /// vers le bas pour se fermer.
   double get _floor => widget.minimal ? _minimalFactor : widget.heightFactor;
 
@@ -186,7 +197,7 @@ class _InfoDialogState extends State<InfoDialog>
     _Snap.full,
   ];
 
-  /// Sous cette part de la hauteur, lâcher la fiche la ferme.
+  /// Sous cette part de la hauteur, lâcher la barre ferme la fiche.
   double get _closeLine =>
       _available <= 0 ? 0 : _floor - _closeDistance / _available;
 
@@ -201,12 +212,28 @@ class _InfoDialogState extends State<InfoDialog>
     super.didUpdateWidget(old);
     if (old.contentKey != widget.contentKey) {
       _tab = 0;
-      // Une autre fiche reprend ce cadre (on est remonté d'un niveau) : elle
-      // s'ouvre, au lieu d'hériter de la fermeture.
-      if (_snap == _Snap.closed) _snap = _Snap.open;
-      // Autre contenu (voisine, niveau du dessus) : la caméra le cadre.
+      // Une autre fiche reprend ce cadre (voisine, niveau du dessus) : elle
+      // garde sa taille. Si l'on est remonté en fermant par la barre, elle
+      // reprend la plus petite ; une fiche sans état replié, son ouverture.
+      if (_snap == _Snap.closed) {
+        _snap = widget.minimal ? _Snap.minimal : _Snap.open;
+      }
+      if (_snap == _Snap.minimal && !widget.minimal) _snap = _Snap.open;
+      // Sortie par le bas : la nouvelle fiche remonte à sa place.
+      if (_pull.value != 0) {
+        _pull.animateTo(0, duration: _settle, curve: Curves.easeOutCubic);
+      }
+      _willClose = false;
       _reportAfterLayout();
     }
+  }
+
+  @override
+  void dispose() {
+    _pull.dispose();
+    _slide.dispose();
+    _pinned.dispose();
+    super.dispose();
   }
 
   /// Dit au parent la hauteur où la fiche se pose ([InfoDialog.onSettle]),
@@ -229,42 +256,35 @@ class _InfoDialogState extends State<InfoDialog>
     });
   }
 
-  @override
-  void dispose() {
-    _slide.dispose();
-    _pinned.dispose();
-    super.dispose();
+  /// Le seuil de fermeture franchi, dans un sens ou dans l'autre : on le
+  /// sent, et la barre le montre.
+  void _setWillClose(bool value) {
+    if (value == _willClose) return;
+    HapticFeedback.selectionClick();
+    setState(() => _willClose = value);
   }
 
-  // ------------------------------------------------------ Vers le haut / bas
+  // ------------------------------------------------- La barre : la taille
 
-  void _onDragUpdate(DragUpdateDetails d) => _dragBy(d.primaryDelta ?? 0);
-
-  void _onDragEnd(DragEndDetails d) => _release(d.primaryVelocity ?? 0);
-
-  /// La fiche suit le doigt ([dy] > 0 : vers le bas).
-  void _dragBy(double dy) {
+  void _onResizeUpdate(DragUpdateDetails d) {
     if (_available <= 0) return;
-    final factor = (_factor - dy / _available).clamp(0.0, 1.0);
-    final willClose = factor < _closeLine;
-    // Le seuil franchi, dans un sens ou dans l'autre : on le sent.
-    if (willClose != _willClose) HapticFeedback.selectionClick();
-    setState(() {
-      _dragFactor = factor;
-      _willClose = willClose;
-    });
+    final factor = (_factor - (d.primaryDelta ?? 0) / _available).clamp(
+      0.0,
+      1.0,
+    );
+    setState(() => _dragFactor = factor);
+    _setWillClose(factor < _closeLine);
   }
 
-  /// Au relâcher ([v] px/s, > 0 vers le bas) : un geste vif vers le bas, ou
-  /// la fiche tirée sous sa plus petite taille, ferme ; un geste franc va au
-  /// cran suivant dans son sens (sous le plus bas, la fermeture) ; sinon, le
-  /// cran le plus proche.
-  void _release(double v) {
+  /// Au relâcher : sous la plus petite taille, la fiche se ferme ; un geste
+  /// franc va au cran suivant dans son sens ; sinon, le cran le plus proche.
+  void _onResizeEnd(DragEndDetails d) {
     final factor = _factor;
     final stops = _stops;
+    final v = d.primaryVelocity ?? 0;
     const eps = 1e-3;
     final _Snap target;
-    if (v > _closeVelocity || factor < _closeLine) {
+    if (factor < _closeLine) {
       target = _Snap.closed;
     } else if (v < -_flickVelocity) {
       target = stops.firstWhere(
@@ -274,7 +294,7 @@ class _InfoDialogState extends State<InfoDialog>
     } else if (v > _flickVelocity) {
       target = stops.lastWhere(
         (s) => _factorOf(s) < factor - eps,
-        orElse: () => _Snap.closed,
+        orElse: () => stops.first,
       );
     } else {
       target = stops.reduce(
@@ -294,26 +314,57 @@ class _InfoDialogState extends State<InfoDialog>
     if (target == _Snap.closed && factor <= 0) widget.onClose();
   }
 
-  /// Le contenu défile tant qu'il le peut ; tiré au-delà de son haut (ou de
-  /// son bas), c'est la fiche qu'il tire.
-  bool _onContentScroll(ScrollNotification n) {
-    if (n.depth != 0) return false;
-    if (n is OverscrollNotification && n.dragDetails != null) {
-      _pullingContent = true;
-      _dragBy(-n.overscroll);
-    } else if (n is ScrollEndNotification && _pullingContent) {
-      _pullingContent = false;
-      _release(n.dragDetails?.primaryVelocity ?? 0);
-    }
-    return false;
-  }
-
-  /// La poignée : un appui ouvre la fiche repliée, ou bascule entre son
-  /// ouverture et toute la hauteur.
+  /// Un appui sur la barre : la fiche repliée s'ouvre, l'ouverte prend toute
+  /// la hauteur, et celle-ci revient à l'ouverture.
   void _toggle() {
     final target = _snap == _Snap.open ? _Snap.full : _Snap.open;
     setState(() => _snap = target);
     _report(target);
+  }
+
+  // ------------------------------------------- La fiche : retour en arrière
+
+  void _pullBy(double dy) {
+    _pull.value = math.max(0.0, _pull.value + dy);
+    _setWillClose(_pull.value > _backDistance);
+  }
+
+  /// Au relâcher ([v] px/s, > 0 vers le bas) : tirée assez loin ou lancée
+  /// vers le bas, la fiche sort par le bas et l'on revient en arrière ;
+  /// sinon, elle remonte à sa place.
+  Future<void> _pullEnd(double v) async {
+    final back = _pull.value > _backDistance || v > _backVelocity;
+    setState(() => _willClose = false);
+    if (!back) {
+      await _pull.animateTo(0, duration: _settle, curve: Curves.easeOutCubic);
+      return;
+    }
+    await _pull.animateTo(
+      _available * _factor + kInfoDialogMargin + 48,
+      duration: const Duration(milliseconds: 160),
+      curve: Curves.easeIn,
+    );
+    if (mounted) widget.onClose();
+  }
+
+  void _onPullUpdate(DragUpdateDetails d) => _pullBy(d.primaryDelta ?? 0);
+
+  void _onPullEnd(DragEndDetails d) => _pullEnd(d.primaryVelocity ?? 0);
+
+  /// Le contenu défile tant qu'il le peut ; tiré au-delà de son haut, c'est
+  /// la fiche qu'il tire vers le bas.
+  bool _onContentScroll(ScrollNotification n) {
+    if (n.depth != 0) return false;
+    if (n is OverscrollNotification &&
+        n.dragDetails != null &&
+        (n.overscroll < 0 || _pullingContent)) {
+      _pullingContent = true;
+      _pullBy(-n.overscroll);
+    } else if (n is ScrollEndNotification && _pullingContent) {
+      _pullingContent = false;
+      _pullEnd(n.dragDetails?.primaryVelocity ?? 0);
+    }
+    return false;
   }
 
   // ------------------------------------------------------------ De côté
@@ -357,57 +408,57 @@ class _InfoDialogState extends State<InfoDialog>
 
   // -------------------------------------------------------------- Rendu
 
-  /// Poignée et en-tête : ce qu'on tire vers le haut ou le bas.
+  /// L'en-tête, la place vide sous le contenu : de quoi tirer la fiche vers
+  /// le bas.
   Widget _grab(Widget child) => GestureDetector(
     behavior: HitTestBehavior.opaque,
-    onVerticalDragUpdate: _onDragUpdate,
-    onVerticalDragEnd: _onDragEnd,
+    onVerticalDragUpdate: _onPullUpdate,
+    onVerticalDragEnd: _onPullEnd,
     child: child,
   );
 
-  Widget _handle(BuildContext context) => GestureDetector(
-    behavior: HitTestBehavior.opaque,
-    onTap: _toggle,
-    child: SizedBox(
-      height: 16,
-      child: Center(
-        child: Container(
-          width: 36,
-          height: 4,
-          decoration: BoxDecoration(
-            // Lâcher fermera la fiche : la poignée le dit aussi.
-            color: _willClose
-                ? Theme.of(context).colorScheme.primary
-                : Theme.of(context).colorScheme.outline,
-            borderRadius: BorderRadius.circular(2),
+  /// La barre de développement : elle règle la taille de la fiche.
+  Widget _handle(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: _toggle,
+      onVerticalDragUpdate: _onResizeUpdate,
+      onVerticalDragEnd: _onResizeEnd,
+      child: SizedBox(
+        height: 20,
+        child: Center(
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 120),
+            width: _willClose ? 48 : 36,
+            height: 4,
+            decoration: BoxDecoration(
+              // Lâcher fermera la fiche : la barre le dit.
+              color: _willClose ? colors.primary : colors.outline,
+              borderRadius: BorderRadius.circular(2),
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 
   /// Le contenu de la fiche, à sa hauteur d'ouverture au moins : repliée, la
-  /// fiche le coupe et n'en montre que le haut (poignée et en-tête).
+  /// fiche le coupe et n'en montre que le haut (barre et en-tête).
   Widget _content(BuildContext context, List<InfoDialogPage> pages, int tab) =>
       Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          _handle(context),
           _grab(
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _handle(context),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 8, 0),
-                  child: Row(
-                    children: [
-                      Expanded(child: widget.header),
-                      ...widget.actions,
-                    ],
-                  ),
-                ),
-              ],
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 8, 0),
+              child: Row(
+                children: [
+                  Expanded(child: widget.header),
+                  ...widget.actions,
+                ],
+              ),
             ),
           ),
           if (pages.length > 1)
@@ -447,9 +498,10 @@ class _InfoDialogState extends State<InfoDialog>
                         child: NotificationListener<ScrollNotification>(
                           onNotification: _onContentScroll,
                           child: SingleChildScrollView(
-                            // Même un contenu court se tire : il entraîne alors
-                            // la fiche. Sans rebond, pour que le dépassement
-                            // revienne à la fiche, sur tous les systèmes.
+                            // Même un contenu court se tire : il entraîne
+                            // alors la fiche. Sans rebond, pour que le
+                            // dépassement revienne à la fiche, sur tous les
+                            // systèmes.
                             physics: const AlwaysScrollableScrollPhysics(
                               parent: ClampingScrollPhysics(),
                             ),
@@ -492,7 +544,7 @@ class _InfoDialogState extends State<InfoDialog>
 
   /// Le cadre de la fiche, à [height] (visible), son contenu posé à
   /// [contentHeight] et coupé au besoin. Il surgit du bas à l'ouverture et
-  /// suit le doigt de côté.
+  /// suit le doigt : de côté (voisine) et vers le bas (retour).
   Widget _sheet(
     BuildContext context, {
     required double height,
@@ -516,10 +568,14 @@ class _InfoDialogState extends State<InfoDialog>
           ),
         ),
         child: AnimatedBuilder(
-          animation: _slide,
+          animation: Listenable.merge([_slide, _pull]),
           builder: (context, child) => Transform.translate(
-            offset: Offset(_slide.value, 0),
-            child: child,
+            offset: Offset(_slide.value, _pull.value),
+            // Tirée vers le bas, elle pâlit à mesure qu'on approche du seuil.
+            child: Opacity(
+              opacity: 1 - 0.5 * (_pull.value / _backDistance).clamp(0.0, 1.0),
+              child: child,
+            ),
           ),
           child: GestureDetector(
             onHorizontalDragUpdate: hasNeighbour ? _onSwipeUpdate : null,
@@ -561,8 +617,8 @@ class _InfoDialogState extends State<InfoDialog>
                 final low = widget.heightFactor;
                 // Une taille déduite de la place disponible, et non du
                 // contenu : la fiche ne bouge pas quand on change d'onglet.
-                // Pendant un glissement, elle suit le doigt ; au relâcher,
-                // elle rejoint son cran.
+                // Pendant un glissement de la barre, elle suit le doigt ; au
+                // relâcher, elle rejoint son cran.
                 return TweenAnimationBuilder<double>(
                   tween: Tween(end: _factor),
                   duration: _dragFactor == null ? _settle : Duration.zero,
@@ -570,14 +626,13 @@ class _InfoDialogState extends State<InfoDialog>
                   onEnd: _snap == _Snap.closed ? widget.onClose : null,
                   builder: (context, factor, content) {
                     final floor = _floor;
-                    // Sous son cran le plus bas, elle ne rétrécit plus : elle
-                    // glisse vers le bas, jusqu'à sortir de l'écran.
+                    // Sous sa plus petite taille, elle ne rétrécit plus : elle
+                    // glisse vers le bas, et pâlit, jusqu'à sortir de l'écran.
                     return Transform.translate(
                       offset: Offset(
                         0,
                         math.max(0.0, floor - factor) * _available,
                       ),
-                      // Sous sa plus petite taille, elle pâlit : on la quitte.
                       child: Opacity(
                         opacity: floor <= 0
                             ? 1

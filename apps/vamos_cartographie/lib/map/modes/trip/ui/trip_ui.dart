@@ -81,7 +81,8 @@ class _TripReadyUiState extends ConsumerState<TripReadyUi> {
     // - glissées de côté, elles passent à leur voisine : jour précédent ou
     //   suivant ; morceau précédent ou suivant sur la route (découpée par
     //   jours) ; étape précédente ou suivante (ordre des ancres) ;
-    // - tirées tout en bas, elles se ferment et l'on remonte d'un niveau :
+    // - tirées vers le bas (leur barre, elle, règle leur taille), elles se
+    //   ferment et l'on remonte d'un niveau, à la même taille :
     //   morceau ou étape → son jour (s'il y a des jours) ou la fiche du
     //   voyage ; jour → la fiche du voyage ; voyage → replié en bouton.
     final days = ref.watch(routeDaysProvider(mode.tripId));

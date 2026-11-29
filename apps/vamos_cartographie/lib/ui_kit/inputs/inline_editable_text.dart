@@ -196,28 +196,37 @@ class _InlineEditableTextState extends State<InlineEditableText> {
               fontWeight: FontWeight.normal,
             )
           : _baseStyle;
+      final text = widget.expand
+          ? Text(shown, style: shownStyle)
+          : _ShrinkToFitText(
+              text: shown,
+              style: shownStyle,
+              maxLines: widget.maxLines,
+              minFontSize: widget.minFontSize,
+            );
       return Row(
         crossAxisAlignment: widget.expand
             ? CrossAxisAlignment.start
             : CrossAxisAlignment.center,
         children: [
           Expanded(
-            child: widget.expand
-                ? Text(shown, style: shownStyle)
-                : _ShrinkToFitText(
-                    text: shown,
-                    style: shownStyle,
-                    maxLines: widget.maxLines,
-                    minFontSize: widget.minFontSize,
-                  ),
+            // Modifiable : un appui sur le texte lui-même l'ouvre en
+            // édition, sans crayon à côté.
+            child: widget.canEdit
+                ? MouseRegion(
+                    cursor: SystemMouseCursors.text,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: _start,
+                      child: Semantics(
+                        button: true,
+                        hint: 'Modifier',
+                        child: text,
+                      ),
+                    ),
+                  )
+                : text,
           ),
-          if (widget.canEdit)
-            IconButton(
-              icon: const Icon(Icons.edit_outlined, size: 20),
-              tooltip: 'Modifier',
-              visualDensity: VisualDensity.compact,
-              onPressed: _start,
-            ),
         ],
       );
     }

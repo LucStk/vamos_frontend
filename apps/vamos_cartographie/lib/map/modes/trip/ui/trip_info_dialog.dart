@@ -7,7 +7,8 @@ import 'package:vamos_cartographie/domain_features/trip/presentation/trip_header
 import 'package:vamos_cartographie/map/ui/chrome/dialog/info_dialog.dart';
 
 /// La fiche du voyage, en dialog : tirée vers le bas, elle se ferme (et se
-/// replie en bouton, voir `TripReadyDock`), sans état intermédiaire.
+/// replie en bouton, voir `TripReadyDock`) ; sa barre règle sa taille, de son
+/// ouverture à toute la hauteur.
 ///
 /// Elle s'ouvre à mi-hauteur, comme les fiches d'un jour ou d'une étape, et
 /// se tire vers le haut jusqu'à tout l'écran disponible. Sa taille ne dépend
@@ -31,10 +32,14 @@ class TripInfoDialog extends ConsumerWidget {
     final trip = ref.watch(tripRequiredProvider(mode.tripId));
 
     return InfoDialog(
+      // Le même cadre que les fiches d'un jour, d'un morceau, d'une étape :
+      // en remontant de l'une à celle du voyage, la taille reste.
+      key: kSelectionDialogKey,
       onClose: onClose,
       onSettle: onSettle,
       // Repliée, elle devient le bouton du bas : pas d'en-tête seul.
       minimal: false,
+      contentKey: mode.tripId,
       // Le titre du voyage, modifiable par son propriétaire.
       header: TripHeader(
         title: trip.title,
