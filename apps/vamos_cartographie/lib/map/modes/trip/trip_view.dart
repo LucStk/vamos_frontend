@@ -2,6 +2,7 @@
 import 'package:map_engine/map_engine.dart';
 import 'package:vamos_cartographie/map/modes/mode_view.dart';
 import 'package:vamos_cartographie/map/modes/trip/dim_outside_day.dart';
+import 'package:vamos_cartographie/map/modes/trip/trip_ready_points.dart';
 import 'package:vamos_cartographie/map/modes/trip/trip_route_items.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/waypoint/waypoint_scene.dart'
     show cursorCovers;
@@ -10,7 +11,6 @@ import 'package:vamos_cartographie/map/scene/scene_spec.dart';
 import 'package:vamos_cartographie/map/objects/annotations/providers/localization_item_provider.dart';
 import 'package:vamos_cartographie/map/objects/annotations/providers/search_result_item_provider.dart';
 import 'package:vamos_cartographie/map/objects/route/route.dart';
-import 'package:vamos_cartographie/map/objects/waypoint/providers/waypoint_item_provider.dart';
 
 ModeView tripReadyView(TripReadyMode m) => ModeView(
   scene: SceneSpec(
@@ -29,7 +29,10 @@ ModeView tripReadyView(TripReadyMode m) => ModeView(
           ?ref.watch(tripOriginItemProvider(m.tripId, cam)),
       ],
       (ref, cam) => ref.watch(allMobilityBadgeItemProvider(m.tripId, cam)),
-      (ref, cam) => ref.watch(allWaypointItemProvider(m.tripId, cam)),
+      // Les étapes du jour ouvert (toutes, sans jours), et sous elles les
+      // jonctions entre les jours.
+      (ref, cam) => tripReadyWaypointItems(ref, m.tripId, cam),
+      (ref, cam) => dayJunctionItems(ref, m.tripId, cam),
       (ref, cam) => tripRouteItems(ref, m.tripId, cam),
     ],
     // Un jour sélectionné : le reste de la route s'efface.

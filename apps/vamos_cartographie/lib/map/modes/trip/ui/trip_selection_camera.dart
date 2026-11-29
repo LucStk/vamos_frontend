@@ -24,13 +24,19 @@ const _minSpan = 0.004;
 
 /// Les marges de cadrage quand un dialog à hauteur partielle est ouvert : la
 /// carte n'est visible qu'au-dessus de lui, c'est là qu'on cadre.
-MapEdgeInsets selectionFramePadding(BuildContext context) {
+///
+/// [closeButton] : la fiche porte sa croix au-dessus d'elle (toutes sauf
+/// celle du voyage).
+MapEdgeInsets selectionFramePadding(
+  BuildContext context, {
+  bool closeButton = true,
+}) {
   final media = MediaQuery.of(context);
   final height = media.size.height;
   // Même calcul que [InfoDialog] : la place qui reste entre la zone sûre et
   // ses marges, moins la croix posée au-dessus de la fiche (qu'on laisse
   // aussi hors du cadrage).
-  const close = DockButton.size + DockButton.gap;
+  final close = closeButton ? DockButton.size + DockButton.gap : 0.0;
   final available =
       height - media.padding.vertical - 2 * kInfoDialogMargin - close;
   final covered =
@@ -46,9 +52,9 @@ MapEdgeInsets selectionFramePadding(BuildContext context) {
   );
 }
 
-/// Cadre la caméra sur [selected] : la portion de route d'un jour ou d'un
-/// morceau ; pour un waypoint, elle le centre sans changer le zoom. Sans effet
-/// pour le reste.
+/// Cadre la caméra sur [selected] : tout le voyage (sa fiche ouverte), la
+/// portion de route d'un jour ou d'un morceau ; pour un waypoint, elle le
+/// centre sans changer le zoom. Sans effet pour le reste.
 void frameSelection(
   WidgetRef ref,
   TripId tripId,
@@ -56,6 +62,10 @@ void frameSelection(
   required MapEdgeInsets padding,
 }) {
   final target = switch (selected) {
+    MapTrip() => _fit(
+      ref.read(routeStoreProvider(tripId)).route?.current.bounds,
+      padding,
+    ),
     MapDaySegment(:final endsAt) => _fit(
       _dayBounds(ref, tripId, endsAt),
       padding,

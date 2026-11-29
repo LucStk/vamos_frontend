@@ -12,17 +12,12 @@ import 'package:vamos_cartographie/routing/routes/auth_routes.dart';
 /// profil), le bouton « suivre » et la mise en favori du voyage.
 ///
 /// À n'afficher que pour le voyage de quelqu'un d'autre : c'est l'écran qui
-/// en décide (`isTripOwnedProvider`), parce qu'il place aussi la bannière de
-/// titre en conséquence.
+/// en décide (`isTripOwnedProvider`).
 class TripAuthorBar extends ConsumerWidget {
   const TripAuthorBar({super.key, required this.tripId});
 
   /// Sous la rangée du compte et de la recherche (qui reste utilisable).
   static const _top = 76.0;
-
-  /// Hauteur à laisser libre sous la barre pour ce qui se place dessous (la
-  /// bannière de titre) : un bouton et un peu d'air.
-  static const clearance = 56.0;
 
   final TripId tripId;
 

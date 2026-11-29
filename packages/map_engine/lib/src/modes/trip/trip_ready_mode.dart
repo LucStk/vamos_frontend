@@ -47,6 +47,12 @@ final class TripReadyMode extends TripMode {
   /// [MoveWaypointMode], l'étape et son ancre manipulables.
   Transition editWaypoint(WaypointId id) => MoveWaypointMode.start(tripId, id);
 
+  /// Quitte le voyage pour l'explorateur, où il reste en avant : le panneau
+  /// s'y ouvre sur sa carte.
+  Transition get toExplore => Transition.to(
+    ExploreMode(),
+  ).and<MapObject>(selectionSlot, MapTrip(tripId));
+
   /// Remonte d'un niveau : morceau → jour, puis fiche fermée ; sans fiche
   /// ouverte, on quitte le trip pour l'explorateur.
   @override
@@ -65,11 +71,8 @@ final class TripReadyMode extends TripMode {
       MapDaySegment() ||
       MapWaypoint() ||
       MapMobilitySpan() => Transition.set<MapObject>(selectionSlot, null),
-      // Rien d'ouvert : on quitte le voyage pour l'explorateur, où il reste
-      // en avant, pour que le panneau s'ouvre sur sa carte.
-      _ => Transition.to(
-        ExploreMode(),
-      ).and<MapObject>(selectionSlot, MapTrip(tripId)),
+      // Rien d'ouvert : on quitte le voyage.
+      _ => toExplore,
     };
   });
 
@@ -143,14 +146,20 @@ final class TripReadyMode extends TripMode {
       });
     }
 
-    // Dans le vide, sans fiche ouverte : le curseur se pose (propriétaire).
-    // Sinon, ou sur un élément non sélectionnable : tout se referme.
-    if (!readOnly && e == null) {
-      return Transition.withState(
-        (st) => st.slots.get(selectionSlot) == null
-            ? _placeCursor(g.hit?.point ?? g.world)
-            : _select(null),
-      );
+    // Dans le vide : un curseur posé s'efface, la fiche d'un jour, d'un
+    // morceau ou d'une étape se referme ; sinon (rien d'ouvert, ou la fiche
+    // du voyage), on quitte le voyage pour l'explorateur. Plus de curseur
+    // posé ici. Sur un élément non sélectionnable : tout se referme.
+    if (e == null) {
+      return Transition.withState((st) {
+        if (st.slots.get(searchResultMarkerSlot) != null) {
+          return CursorActions.clear();
+        }
+        return switch (st.slots.get(selectionSlot)) {
+          null || MapTrip() => toExplore,
+          _ => _select(null),
+        };
+      });
     }
     return _select(null);
   }

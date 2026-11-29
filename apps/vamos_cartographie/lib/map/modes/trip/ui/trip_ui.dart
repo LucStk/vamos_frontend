@@ -8,6 +8,7 @@ import 'package:vamos_cartographie/domain_features/waypoint/injection/waypoint_q
 import 'package:vamos_cartographie/map/entities/day/dialog/day_of_waypoint.dart';
 import 'package:vamos_cartographie/domain_features/day/providers/day_providers.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/route_store.dart';
+import 'package:vamos_cartographie/domain_features/trip/injection/trip_store.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/entities/day/dialog/day_info_dialog.dart';
 import 'package:vamos_cartographie/map/entities/waypoint/dialog/waypoint_info_dialog.dart';
@@ -20,7 +21,6 @@ import 'package:vamos_cartographie/map/modes/trip/ui/trip_info_dialog.dart';
 import 'package:vamos_cartographie/map/modes/trip/ui/trip_origin_panel.dart';
 import 'package:vamos_cartographie/map/modes/trip/ui/trip_ready_dock.dart';
 import 'package:vamos_cartographie/map/modes/trip/ui/trip_selection_camera.dart';
-import 'package:vamos_cartographie/map/modes/trip/ui/trip_title_banner.dart';
 import 'package:vamos_cartographie/map/ui/chrome/dock/edit_dock.dart';
 
 class TripReadyUi extends ConsumerStatefulWidget {
@@ -38,9 +38,10 @@ class _TripReadyUiState extends ConsumerState<TripReadyUi> {
   @override
   void initState() {
     super.initState();
-    // On revient d'un autre mode (déplacement d'une étape, sélection d'une
-    // portion, édition) avec une fiche déjà ouverte : la sélection n'a pas
-    // changé, rien ne la cadre. On le fait ici, une fois la fiche en place.
+    // On arrive avec une fiche déjà ouverte (celle du voyage, depuis sa carte
+    // en exploration ; ou retour d'un autre mode : déplacement d'une étape,
+    // sélection d'une portion, édition) : la sélection n'a pas changé, rien
+    // ne la cadre. On le fait ici, une fois la fiche en place.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final selected = ref.read(modeSelectionProvider);
@@ -49,7 +50,10 @@ class _TripReadyUiState extends ConsumerState<TripReadyUi> {
         ref,
         mode.tripId,
         selected,
-        padding: selectionFramePadding(context),
+        padding: selectionFramePadding(
+          context,
+          closeButton: selected is! MapTrip,
+        ),
       );
     });
   }
@@ -62,16 +66,24 @@ class _TripReadyUiState extends ConsumerState<TripReadyUi> {
         ? null
         : ref.watch(modeSlotProvider(searchResultMarkerSlot));
 
-    // Un jour, un morceau ou un waypoint choisi : la caméra le cadre, dans la
-    // partie de la carte que son dialog laisse libre.
+    // Le voyage, un jour, un morceau ou un waypoint choisi : la caméra le
+    // cadre, dans la partie de la carte que son dialog laisse libre (la fiche
+    // du voyage n'a pas de croix au-dessus d'elle).
     final framePadding = selectionFramePadding(context);
+    final tripFramePadding = selectionFramePadding(context, closeButton: false);
     ref.listen(modeSelectionProvider, (previous, next) {
-      frameSelection(ref, mode.tripId, next, padding: framePadding);
+      frameSelection(
+        ref,
+        mode.tripId,
+        next,
+        padding: next is MapTrip ? tripFramePadding : framePadding,
+      );
     });
 
     // Le voyage, un jour, un de ses morceaux et un waypoint sont des dialogs
     // qui portent leurs boutons dans leur en-tête :
-    // - tous : la croix, en haut à droite ;
+    // - tous sauf le voyage : la croix, en haut à droite (celle du voyage se
+    //   ferme en la tirant vers le bas, et se replie en bouton) ;
     // - un jour : jour précédent et jour suivant, autour de son titre (grisés
     //   s'il n'y en a pas) ;
     // - un morceau : retour au jour ;
@@ -139,6 +151,9 @@ class _TripReadyUiState extends ConsumerState<TripReadyUi> {
         break;
     }
     final infoOpen = dialog != null;
+    final title = ref.watch(
+      tripRequiredProvider(mode.tripId).select((t) => t.title),
+    );
     final hideChrome = ref.watch(tripDialogHidesChromeProvider);
     // Un voyage qui n'a que son départ : on y trace, on déplace l'origine,
     // mais on n'y pose pas d'étape — il n'y a pas encore de route où
@@ -199,19 +214,10 @@ class _TripReadyUiState extends ConsumerState<TripReadyUi> {
                     onBack: () => ref.applyTransition(mode.back),
                     onClose: () => ref.applyTransition(CursorActions.clear()),
                   )
-                // Rien d'ouvert : retour à la carte principale, et la fiche
-                // du voyage à droite.
+                // Rien d'ouvert : la fiche du voyage, repliée en bouton.
                 : TripReadyDock(
-                    left: (
-                      icon: Icons.map_outlined,
-                      tooltip: 'Retour à la carte',
-                      onPressed: back,
-                    ),
-                    right: (
-                      icon: TripReadyDock.infoIcon,
-                      tooltip: 'Informations du voyage',
-                      onPressed: () => ref.applyTransition(mode.showInfo),
-                    ),
+                    title: title,
+                    onOpen: () => ref.applyTransition(mode.showInfo),
                   ),
           ),
         // Rien d'ouvert sur un voyage réduit à son départ : de quoi le
@@ -222,14 +228,6 @@ class _TripReadyUiState extends ConsumerState<TripReadyUi> {
             child: TripOriginPanel(mode: mode),
           ),
         KeyedSubtree(key: const ValueKey('menus'), child: TripEditMenus(mode)),
-        // À l'entrée dans le trip : son titre, qui s'efface de lui-même. Par
-        // trip, pour rejouer l'animation si on en ouvre un autre.
-        TripTitleBanner(
-          key: ValueKey('title_${mode.tripId}'),
-          tripId: mode.tripId,
-          // Passe sous la barre d'auteur quand il y en a une.
-          topOffset: hideChrome || !mode.readOnly ? 0 : TripAuthorBar.clearance,
-        ),
       ],
     );
   }

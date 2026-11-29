@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:vamos_cartographie/map/ui/chrome/dock/dock_button.dart';
 import 'package:vamos_cartographie/map/ui/chrome/sheets/sheet_metrics.dart';
@@ -54,6 +56,7 @@ class InfoDialog extends StatefulWidget {
     this.actions = const [],
     this.heightFactor = 1,
     this.expandable = false,
+    this.closeButton = true,
     this.contentKey,
     this.footer,
   }) : assert(pages.length > 0);
@@ -64,8 +67,8 @@ class InfoDialog extends StatefulWidget {
   /// Un seul onglet : la barre d'onglets est alors masquée.
   final List<InfoDialogPage> pages;
 
-  /// La croix, dans sa propre boîte au-dessus du coin haut droit : ferme la
-  /// fiche.
+  /// Ferme la fiche : sa croix ([closeButton]) et, pour une fiche
+  /// [expandable], le glissement vers le bas.
   final VoidCallback onClose;
 
   /// Boutons posés entre le titre et la croix (ex. déplacer une étape).
@@ -75,8 +78,13 @@ class InfoDialog extends StatefulWidget {
   /// l'ouverture, pour une fiche [expandable]).
   final double heightFactor;
 
-  /// Se tire vers le haut jusqu'à toute la hauteur disponible.
+  /// Se tire vers le haut jusqu'à toute la hauteur disponible, et vers le
+  /// bas pour se fermer.
   final bool expandable;
+
+  /// La croix, dans sa propre boîte au-dessus du coin haut droit. Sans elle,
+  /// une fiche [expandable] se ferme en la tirant vers le bas.
+  final bool closeButton;
 
   /// Identité de ce que montre le dialog (un autre jour, un autre morceau) :
   /// quand elle change, on revient au premier onglet.
@@ -91,8 +99,9 @@ class InfoDialog extends StatefulWidget {
 }
 
 class _InfoDialogState extends State<InfoDialog> {
-  /// Hauteur prise par la croix au-dessus de la fiche.
-  static const _closeSpace = DockButton.size + DockButton.gap;
+  /// Hauteur prise par la croix au-dessus de la fiche (rien sans croix).
+  double get _closeSpace =>
+      widget.closeButton ? DockButton.size + DockButton.gap : 0;
 
   /// Au-delà (px/s), un glissement franc décide seul du sens.
   static const _flickVelocity = 200.0;
@@ -110,30 +119,53 @@ class _InfoDialogState extends State<InfoDialog> {
   /// Hauteur que se partage la fiche (sans la croix), au dernier build.
   double _available = 0;
 
-  double get _factor => _dragFactor ?? (_expanded ? 1 : widget.heightFactor);
+  /// Tirée vers le bas jusqu'à se fermer : elle glisse hors de l'écran, puis
+  /// [InfoDialog.onClose].
+  bool _closing = false;
+
+  double get _factor =>
+      _dragFactor ??
+      (_closing ? 0 : (_expanded ? 1 : widget.heightFactor));
 
   void _onDragUpdate(DragUpdateDetails d) {
     if (_available <= 0) return;
     setState(() {
+      // Sous sa hauteur d'ouverture, elle glisse vers le bas (fermeture).
       _dragFactor = (_factor - (d.primaryDelta ?? 0) / _available).clamp(
-        widget.heightFactor,
+        0.0,
         1.0,
       );
     });
   }
 
   /// Au relâcher : la direction d'un geste franc, sinon la position la plus
-  /// proche.
+  /// proche. Vers le bas depuis la hauteur d'ouverture, elle se ferme.
   void _onDragEnd(DragEndDetails d) {
     final factor = _factor;
+    final low = widget.heightFactor;
     setState(() {
       _dragFactor = null;
-      _expanded = switch (d.primaryVelocity ?? 0) {
-        < -_flickVelocity => true,
-        > _flickVelocity => false,
-        _ => factor > (widget.heightFactor + 1) / 2,
-      };
+      switch (d.primaryVelocity ?? 0) {
+        case < -_flickVelocity:
+          _expanded = true;
+        case > _flickVelocity:
+          // Développée : elle revient à sa hauteur d'ouverture ; sinon, elle
+          // se ferme.
+          if (_expanded && factor > low) {
+            _expanded = false;
+          } else {
+            _closing = true;
+          }
+        default:
+          if (factor < low / 2) {
+            _closing = true;
+          } else {
+            _expanded = factor > (low + 1) / 2;
+          }
+      }
     });
+    // Déjà tout en bas : plus rien à animer, donc pas d'`onEnd` à attendre.
+    if (_closing && factor <= 0) widget.onClose();
   }
 
   @override
@@ -198,16 +230,23 @@ class _InfoDialogState extends State<InfoDialog> {
                 // contenu : le dialog ne bouge pas quand on change d'onglet.
                 // Pendant un glissement, il suit le doigt ; au relâcher, il
                 // rejoint sa position.
+                // Sous sa hauteur d'ouverture, elle ne rétrécit plus : elle
+                // glisse vers le bas, jusqu'à sortir de l'écran.
+                final low = widget.heightFactor;
                 return TweenAnimationBuilder<double>(
                   tween: Tween(end: _factor),
                   duration: _dragFactor == null
                       ? const Duration(milliseconds: 220)
                       : Duration.zero,
                   curve: Curves.easeOutCubic,
-                  builder: (context, factor, child) => SizedBox(
-                    width: double.infinity,
-                    height: _closeSpace + _available * factor,
-                    child: child,
+                  onEnd: _closing ? widget.onClose : null,
+                  builder: (context, factor, child) => Transform.translate(
+                    offset: Offset(0, math.max(0, low - factor) * _available),
+                    child: SizedBox(
+                      width: double.infinity,
+                      height: _closeSpace + _available * math.max(factor, low),
+                      child: child,
+                    ),
                   ),
                   // Surgit du bas de l'écran.
                   child: TweenAnimationBuilder<double>(
@@ -227,15 +266,17 @@ class _InfoDialogState extends State<InfoDialog> {
                       children: [
                         // La croix, dans sa propre boîte, à l'extérieur de la
                         // fiche, au-dessus de son coin haut droit.
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: DockButton(
-                            icon: Icons.close,
-                            tooltip: 'Fermer',
-                            onPressed: widget.onClose,
+                        if (widget.closeButton) ...[
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: DockButton(
+                              icon: Icons.close,
+                              tooltip: 'Fermer',
+                              onPressed: widget.onClose,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: DockButton.gap),
+                          const SizedBox(height: DockButton.gap),
+                        ],
                         Expanded(
                           child: Material(
                             elevation: kSheetElevation,

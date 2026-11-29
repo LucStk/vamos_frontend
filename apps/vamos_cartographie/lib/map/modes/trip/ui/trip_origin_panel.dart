@@ -12,9 +12,9 @@ import 'package:vamos_cartographie/map/ui/chrome/toolbox/tool_panel.dart';
 /// Le voyage n'a encore que son départ : de quoi le déplacer, ou commencer à
 /// tracer depuis lui.
 ///
-/// Posé au-dessus du dock, qu'il laisse intact : on peut toujours quitter le
-/// voyage et ouvrir sa fiche. Toucher la carte pose le curseur, dont le
-/// panneau propose alors d'aller jusqu'au point touché.
+/// Posé au-dessus du dock (la fiche repliée), qu'il laisse intact : on peut
+/// toujours ouvrir la fiche. Un lieu cherché pose le curseur, dont le panneau
+/// propose alors d'y aller ; toucher la carte, lui, ramène à l'exploration.
 @Dependencies([modeSelection, ModeMachine])
 class TripOriginPanel extends ConsumerWidget {
   const TripOriginPanel({super.key, required this.mode});
@@ -56,7 +56,7 @@ class TripOriginPanel extends ConsumerWidget {
                 child: ToolPanel(
                   hint:
                       'Ce voyage n’a que son départ. Tracez depuis lui, ou '
-                      'touchez la carte pour aller jusqu’à un point.',
+                      'cherchez un lieu pour y aller.',
                   secondary: ToolAction(
                     icon: Icons.open_with,
                     label: 'Déplacer le départ',

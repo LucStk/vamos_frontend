@@ -233,9 +233,11 @@ class _PanelState extends ConsumerState<_Panel> {
     });
   }
 
-  /// Entre dans le voyage, sa fiche déjà ouverte (à mi-hauteur).
+  /// Entre dans le voyage, sa fiche déjà ouverte (à mi-hauteur). Pas de
+  /// cadrage plein écran ([TripMode.open] `focus`) : c'est la lecture qui
+  /// cadre le voyage au-dessus de sa fiche.
   void _enter(TripId id) =>
-      ref.applyTransition(TripMode.open(id, focus: true, showInfo: true));
+      ref.applyTransition(TripMode.open(id, showInfo: true));
 
   @override
   Widget build(BuildContext context) {
