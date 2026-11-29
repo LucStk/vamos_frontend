@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 // material_ui réexporte package:flutter/widgets.dart, qui ne laisse passer de
 // painting que quelques fournisseurs d'images, sans ResizeImage.
-import 'package:flutter/painting.dart' show ResizeImage;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:user_profile_application/domain/domain.dart';

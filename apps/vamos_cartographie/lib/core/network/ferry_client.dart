@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:ferry/ferry.dart';
 import 'package:gql_exec/gql_exec.dart' show Response;
-import 'package:gql_link/gql_link.dart' show ResponseFormatException;
 import 'package:gql_http_link/gql_http_link.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:vamos_cartographie/core/network/backend_health.dart';

@@ -126,7 +126,7 @@ class AsyncUserList extends StatelessWidget {
         padding: EdgeInsets.all(24),
         child: Center(child: CircularProgressIndicator()),
       ),
-      error: (_, __) => Row(
+      error: (_, _) => Row(
         children: [
           const Expanded(child: Text('Impossible de charger la liste.')),
           TextButton(onPressed: onRetry, child: const Text('Réessayer')),

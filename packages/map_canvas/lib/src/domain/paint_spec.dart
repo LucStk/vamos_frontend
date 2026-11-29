@@ -2,7 +2,7 @@
 import 'dart:ui';
 import 'package:map_canvas/src/domain/icon/icon_glyph.dart';
 
-import 'length.dart';
+import 'package:map_canvas/src/domain/length.dart';
 
 // paint_spec.dart
 sealed class PaintSpec {

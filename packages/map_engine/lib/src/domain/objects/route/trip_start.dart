@@ -1,5 +1,4 @@
 import 'package:map_engine/src/domain/objects/objects.dart';
-import 'package:map_engine/src/domain/objects/route/route_elements.dart';
 import 'package:trip_application/trip_application.dart';
 
 /// Un point d'origine : avec route (MapTripStart) ou sans (MapTmpOrigin).

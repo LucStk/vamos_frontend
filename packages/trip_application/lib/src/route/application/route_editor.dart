@@ -1,7 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:domain_core/domain_core.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:trip_application/src/route/application/route_payloads.dart';
 
 import 'package:trip_application/trip_application.dart';
 

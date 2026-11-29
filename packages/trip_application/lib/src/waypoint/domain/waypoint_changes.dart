@@ -1,6 +1,5 @@
 import 'package:latlong2/latlong.dart';
 import 'package:trip_application/src/waypoint/domain/domain.dart';
-import 'package:trip_application/src/waypoint/domain/waypoint_model.dart';
 
 class WaypointChanges {
   const WaypointChanges({

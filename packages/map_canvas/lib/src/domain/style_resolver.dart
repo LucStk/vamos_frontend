@@ -1,5 +1,4 @@
 import 'package:map_canvas/src/domain/domain.dart';
-import 'package:map_canvas/src/domain/visual_trait.dart';
 
 abstract interface class Lerpable<T> {
   T lerp(T other, double t);

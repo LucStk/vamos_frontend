@@ -1,4 +1,4 @@
-import 'map_pointure_gesture_state.dart';
+import 'package:map_engine/src/gesture_engine/map_pointure_gesture_state.dart';
 
 import 'dart:async';
 

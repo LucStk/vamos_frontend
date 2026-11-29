@@ -1,4 +1,3 @@
-import 'dart:collection';
 
 import 'package:domain_core/domain_core.dart';
 import 'package:latlong2/latlong.dart';
@@ -56,7 +55,7 @@ class TripDiscoveryCache {
   final Duration ttl;
 
   // Ordre d'insertion = ordre d'usage : la première entrée est la plus ancienne.
-  final _entries = LinkedHashMap<_Key, _Entry>();
+  final _entries = <_Key, _Entry>{};
 
   void put(
     TripDiscoveryFilters filters,

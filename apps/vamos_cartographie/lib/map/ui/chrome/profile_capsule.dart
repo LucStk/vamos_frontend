@@ -14,7 +14,7 @@ class ProfileCapsule extends StatelessWidget {
   Widget build(BuildContext context) {
     return profil.when(
       loading: () => const _CapsuleLoading(),
-      error: (_, __) => const _CapsuleError(),
+      error: (_, _) => const _CapsuleError(),
       data: (p) => p == null
           ? const _CapsuleError()
           : _CapsuleData(profil: p, onTap: onTap),

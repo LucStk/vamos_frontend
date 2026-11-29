@@ -1,4 +1,4 @@
-import 'visual_trait.dart';
+import 'package:map_canvas/src/domain/visual_trait.dart';
 
 /// Ce qui change d'une frame à l'autre pour un objet, alors que l'item,
 /// lui, reste en cache.

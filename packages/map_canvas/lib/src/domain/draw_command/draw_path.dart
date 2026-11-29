@@ -4,6 +4,7 @@ final class DrawPath extends DrawCommand {
   const DrawPath({required this.path, required this.style});
   final Path path;
   final PaintSpec style;
+  @override
   bool get dependsOnZoom => style.dependsOnZoom;
 }
 

@@ -3,8 +3,8 @@ import 'dart:io';
 import 'package:dartz/dartz.dart';
 import 'package:domain_core/domain_core.dart';
 import 'package:stored_file_application/application/upload_service.dart';
-import 'stored_file_store.dart';
-import '/domain/domain.dart';
+import 'package:stored_file_application/application/stored_file_store.dart';
+import 'package:stored_file_application/domain/domain.dart';
 
 mixin StoredFileEditor on OptimisticRunner<StoredFileStore> {
   StoredFileRepository get storedFileRepo;
