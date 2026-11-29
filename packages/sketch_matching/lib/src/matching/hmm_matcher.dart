@@ -300,7 +300,9 @@ class HmmMatcher {
     return (route: r, way: w);
   }
 
-  double get _stayTolerance => math.max(5.0, params.stepFor(sigma) / 2);
+  /// Recul toléré sur une même arête (m) : l'imprécision du dessin vaut
+  /// aussi le long de la voie.
+  double get _stayTolerance => math.max(5.0, sigma);
 
   /// La géométrie d'une chaîne : de candidat en candidat, la route trouvée.
   List<double> _reconstruct(List<_Candidate> picked) {
@@ -320,7 +322,9 @@ class HmmMatcher {
       }
       switch (best.way) {
         case _Way(kind: _WayKind.stay):
-          break;
+          // On reste au point d'avant : c'est de là que part la suite, sans
+          // quoi le tracé ferait un petit aller-retour.
+          picked[i] = picked[i - 1];
         case _Way(kind: _WayKind.along):
           xy.addAll(graph.slice(a.edge, a.offset, b.offset));
         case _Way(kind: _WayKind.via, :final node):
