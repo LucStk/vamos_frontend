@@ -12,8 +12,8 @@ import 'package:vamos_cartographie/domain_features/waypoint/injection/waypoint_q
 import 'package:vamos_cartographie/map/camera/camera_director_provider.dart';
 import 'package:vamos_cartographie/map/camera/map_camera_provider.dart';
 import 'package:vamos_cartographie/map/modes/shared/helpers/section_slice.dart';
-import 'package:vamos_cartographie/map/modes/trip/ui/trip_ready_dock.dart';
 import 'package:vamos_cartographie/map/ui/chrome/dialog/info_dialog.dart';
+import 'package:vamos_cartographie/map/ui/chrome/dock/dock_button.dart';
 
 /// Marge laissée autour de ce qu'on cadre, en pixels.
 const _margin = 24.0;
@@ -27,14 +27,17 @@ const _minSpan = 0.004;
 MapEdgeInsets selectionFramePadding(BuildContext context) {
   final media = MediaQuery.of(context);
   final height = media.size.height;
-  // Même calcul que [InfoDialog] : la place qui reste entre la zone sûre, la
-  // marge du haut et le dock.
+  // Même calcul que [InfoDialog] : la place qui reste entre la zone sûre et
+  // ses marges, moins la croix posée au-dessus de la fiche (qu'on laisse
+  // aussi hors du cadrage).
+  const close = DockButton.size + DockButton.gap;
   final available =
-      height - media.padding.vertical - 12 - TripReadyDock.clearance;
+      height - media.padding.vertical - 2 * kInfoDialogMargin - close;
   final covered =
       media.padding.bottom +
-      TripReadyDock.clearance +
-      available * kPartialDialogHeightFactor;
+      kInfoDialogMargin +
+      available * kPartialDialogHeightFactor +
+      close;
   return MapEdgeInsets.only(
     left: 40,
     right: 40,

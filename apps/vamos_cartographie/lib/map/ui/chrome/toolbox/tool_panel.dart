@@ -40,37 +40,16 @@ class ToolAction {
   final ToolConfirmation? confirmation;
 }
 
-/// Action « fermer » partagée avec les `ToolPanel` en dessous : `Toolbox` la
-/// fournit, chaque panneau affiche alors une croix sans la connaître.
-class ToolPanelScope extends InheritedWidget {
-  const ToolPanelScope({
-    super.key,
-    required this.onClose,
-    required super.child,
-  });
-
-  final VoidCallback onClose;
-
-  static VoidCallback? closeOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<ToolPanelScope>()?.onClose;
-
-  @override
-  bool updateShouldNotify(ToolPanelScope oldWidget) =>
-      onClose != oldWidget.onClose;
-}
-
-/// Panneau d'actions d'un outil de la boîte à outils.
-///
-/// Une croix ferme l'outil, à l'extrême droite de la première ligne : elle
-/// vient de [onClose], à défaut de la `Toolbox` qui contient le panneau.
+/// Panneau d'actions d'un outil.
 ///
 /// Ligne 1 : réglages de l'outil à gauche ([settings], ex. menu de mobilité),
 /// actions secondaires en icônes à droite ([trailing], ex. effacer).
 /// Ligne 2 : action d'appoint ([secondary], tonale) puis action principale
 /// ([primary], pleine, plus large).
 ///
-/// Chaque ligne n'apparaît que si elle a du contenu. Ni cadre ni bouton
-/// retour : `Toolbox` les fournit.
+/// Chaque ligne n'apparaît que si elle a du contenu. Ni cadre, ni retour, ni
+/// croix : le dock qui le porte (`EditDock`) les fournit, la croix dans sa
+/// propre boîte au-dessus du panneau, comme pour les fiches.
 class ToolPanel extends StatelessWidget {
   const ToolPanel({
     super.key,
@@ -80,12 +59,7 @@ class ToolPanel extends StatelessWidget {
     this.trailing = const [],
     this.secondary,
     this.primary,
-    this.onClose,
   });
-
-  /// Fermeture de l'outil ; null : celle de la `Toolbox` (aucune croix si
-  /// elle n'en a pas).
-  final VoidCallback? onClose;
 
   /// Consigne affichée en haut (ex. « Touchez la carte pour… »). Null : rien.
   final String? hint;
@@ -109,21 +83,7 @@ class ToolPanel extends StatelessWidget {
     final hint = this.hint;
     final error = this.error;
     final theme = Theme.of(context);
-
-    final close = onClose ?? ToolPanelScope.closeOf(context);
-    final closeButton = close == null
-        ? null
-        : IconButton(
-            tooltip: 'Fermer',
-            onPressed: close,
-            icon: const Icon(Icons.close),
-          );
-    // La croix partage la première ligne : celle des outils, à défaut celle du
-    // texte, à défaut une ligne à elle.
     final hasText = error != null || hint != null;
-    final closeInTools = closeButton != null && hasTools;
-    final closeInText = closeButton != null && !hasTools && hasText;
-    final closeAlone = closeButton != null && !hasTools && !hasText;
 
     Widget text() => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -165,20 +125,10 @@ class ToolPanel extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (closeAlone)
-          Align(alignment: Alignment.centerRight, child: closeButton),
         if (hasText)
           Padding(
             padding: EdgeInsets.only(bottom: hasTools || hasMain ? 8 : 0),
-            child: closeInText
-                ? Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(child: text()),
-                      closeButton,
-                    ],
-                  )
-                : text(),
+            child: text(),
           ),
         if (hasTools)
           Row(
@@ -186,7 +136,6 @@ class ToolPanel extends StatelessWidget {
               ...settings,
               const Spacer(),
               for (final a in trailing) _IconAction(a),
-              if (closeInTools) closeButton,
             ],
           ),
         if (hasTools && hasMain) const SizedBox(height: 8),

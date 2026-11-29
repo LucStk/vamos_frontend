@@ -12,7 +12,6 @@ import 'package:vamos_cartographie/map/entities/day/sheet_pages/run_stats.dart'
 import 'package:vamos_cartographie/map/entities/waypoint/menus/waypoint_kind_menu.dart';
 import 'package:vamos_cartographie/map/entities/waypoint/sheet_pages/overview/waypoint_overview_viewer.dart';
 import 'package:vamos_cartographie/map/entities/waypoint/sheet_pages/stats/waypoint_stats.dart';
-import 'package:vamos_cartographie/map/modes/trip/ui/trip_ready_dock.dart';
 import 'package:vamos_cartographie/map/ui/chrome/dialog/info_dialog.dart';
 import 'package:vamos_cartographie/map/ui/chrome/dialog/info_dialog_header.dart';
 import 'package:vamos_cartographie/ui_kit/inputs/inline_editable_text.dart';
@@ -23,12 +22,29 @@ import 'package:vamos_cartographie/ui_kit/theme/theme.dart';
 ///
 /// En-tête : sa catégorie (modifiable par le propriétaire) et son titre
 /// (modifiable en place). Onglets : aperçu (photos, description, fin d'étape)
-/// et détails.
+/// et détails. Ses boutons y sont aussi : le retour à gauche, la croix à
+/// droite et, juste avant elle, le déplacement de l'étape.
 class WaypointInfoDialog extends ConsumerWidget {
-  const WaypointInfoDialog({super.key, required this.mode, required this.id});
+  const WaypointInfoDialog({
+    super.key,
+    required this.mode,
+    required this.id,
+    required this.onClose,
+    required this.onBack,
+    this.backTooltip = 'Retour',
+    this.onMove,
+  });
 
   final TripReadyMode mode;
   final WaypointId id;
+  final VoidCallback onClose;
+
+  /// Retour à son jour (ou, sans jour, au niveau d'avant).
+  final VoidCallback onBack;
+  final String backTooltip;
+
+  /// Déplacer l'étape (propriétaire) ; null : pas de bouton.
+  final VoidCallback? onMove;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -51,10 +67,22 @@ class WaypointInfoDialog extends ConsumerWidget {
 
     return InfoDialog(
       key: kSelectionDialogKey,
-      bottomInset: TripReadyDock.clearance,
+      onClose: onClose,
+      actions: [
+        if (onMove != null)
+          IconButton(
+            // Pas un crayon : le titre, juste à côté, a déjà le sien.
+            icon: const Icon(Icons.open_with),
+            tooltip: 'Déplacer l’étape',
+            visualDensity: VisualDensity.compact,
+            onPressed: onMove,
+          ),
+      ],
       heightFactor: kPartialDialogHeightFactor,
       contentKey: id,
       header: InfoDialogHeader(
+        onBack: onBack,
+        backTooltip: backTooltip,
         // Le propriétaire change la catégorie d'ici ; les autres la voient.
         leading: editable
             ? WaypointKindMenu(

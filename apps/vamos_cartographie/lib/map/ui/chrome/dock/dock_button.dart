@@ -18,6 +18,10 @@ class DockButton extends StatelessWidget {
 
   static const size = 48.0;
 
+  /// Écart entre un bouton du dock et le panneau qu'il accompagne (la croix
+  /// au-dessus d'une fiche ou d'un panneau d'outil).
+  static const gap = 8.0;
+
   @override
   Widget build(BuildContext context) => Material(
     elevation: kSheetElevation,

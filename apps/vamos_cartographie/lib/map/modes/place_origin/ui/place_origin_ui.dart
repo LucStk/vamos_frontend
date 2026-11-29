@@ -6,10 +6,8 @@ import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 
 import 'package:vamos_cartographie/map/modes/place_origin/ui/trip_title_dialog.dart';
 import 'package:vamos_cartographie/map/modes/shared/search_top_sheet.dart';
-import 'package:vamos_cartographie/map/ui/chrome/back/back_tab.dart';
 import 'package:vamos_cartographie/map/ui/chrome/dock/edit_dock.dart';
 import 'package:vamos_cartographie/map/ui/chrome/toolbox/tool_panel.dart';
-import 'package:vamos_cartographie/map/ui/chrome/toolbox/toolbox.dart';
 
 class PlaceOriginUi extends ConsumerWidget {
   const PlaceOriginUi(this.mode, {super.key});
@@ -36,11 +34,11 @@ class _NewTripUi extends ConsumerWidget {
       fit: StackFit.expand,
       children: [
         SearchTopSheet(onPicked: mode.placeAt),
-        Toolbox(
-          items: const [],
-          activeIndex: null,
-          onSelect: (_) {},
-          leading: BackTab(onTap: () => ref.applyTransition(mode.cancel())),
+        // Le même dock que les autres outils : le panneau, et sa croix
+        // au-dessus de son coin haut droit, qui annule la création.
+        EditDock(
+          panelKey: 'new-trip-origin',
+          onBack: () => ref.applyTransition(mode.cancel()),
           onClose: () => ref.applyTransition(mode.cancel()),
           panel: ToolPanel(
             hint: origin == null

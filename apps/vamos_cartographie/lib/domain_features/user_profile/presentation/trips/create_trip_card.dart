@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:vamos_cartographie/ui_kit/theme/theme.dart';
 
 class CreateTripCard extends StatelessWidget {
   const CreateTripCard({super.key, required this.onTap});
@@ -10,9 +11,15 @@ class CreateTripCard extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
 
+    // Même cadre que [TripCard], sa voisine dans la grille.
     return Card(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
+      color: colors.surface,
+      elevation: 2,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(AppTokens.radiusSheet)),
+      ),
       child: InkWell(
         onTap: onTap,
         child: Column(

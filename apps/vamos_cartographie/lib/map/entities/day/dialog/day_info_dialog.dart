@@ -11,7 +11,6 @@ import 'package:vamos_cartographie/domain_features/waypoint/injection/waypoint_s
 import 'package:vamos_cartographie/map/entities/day/dialog/day_stats.dart';
 import 'package:vamos_cartographie/map/entities/day/sheet_pages/day_runs_list.dart';
 import 'package:vamos_cartographie/map/entities/day/sheet_pages/run_stats.dart';
-import 'package:vamos_cartographie/map/modes/trip/ui/trip_ready_dock.dart';
 import 'package:vamos_cartographie/map/ui/chrome/dialog/info_dialog.dart';
 import 'package:vamos_cartographie/map/ui/chrome/dialog/info_dialog_header.dart';
 import 'package:vamos_cartographie/ui_kit/inputs/inline_editable_text.dart';
@@ -23,17 +22,33 @@ import 'package:vamos_cartographie/ui_kit/theme/theme.dart';
 /// referme ni ne rouvre le dialog.
 ///
 /// [endsAt] : la halte qui termine la journée ; null pour la dernière.
+///
+/// Ses boutons sont dans l'en-tête : la croix à droite ; pour un jour, le
+/// jour précédent et le suivant de part et d'autre du titre ; pour un
+/// morceau, le retour au jour à gauche.
 class DayInfoDialog extends ConsumerStatefulWidget {
   const DayInfoDialog({
     super.key,
     required this.mode,
     required this.endsAt,
+    required this.onClose,
     this.spanId,
+    this.onPrevious,
+    this.onNext,
+    this.onBack,
   });
 
   final TripReadyMode mode;
   final WaypointId? endsAt;
   final SpanId? spanId;
+  final VoidCallback onClose;
+
+  /// Jour précédent, suivant : null quand il n'y en a pas (bouton grisé).
+  final VoidCallback? onPrevious;
+  final VoidCallback? onNext;
+
+  /// Morceau : retour à son jour.
+  final VoidCallback? onBack;
 
   @override
   ConsumerState<DayInfoDialog> createState() => _DayInfoDialogState();
@@ -117,7 +132,7 @@ class _DayInfoDialogState extends ConsumerState<DayInfoDialog> {
 
     return InfoDialog(
       key: kSelectionDialogKey,
-      bottomInset: TripReadyDock.clearance,
+      onClose: widget.onClose,
       heightFactor: kPartialDialogHeightFactor,
       contentKey: (widget.endsAt, null),
       // Le parcours du jour (morceaux et waypoints), toujours sous les yeux ;
@@ -125,23 +140,42 @@ class _DayInfoDialogState extends ConsumerState<DayInfoDialog> {
       footer: hasRuns
           ? DayRunsList(tripId: _tripId, endsAt: widget.endsAt)
           : null,
-      header: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      // Le titre du jour, encadré par le jour précédent et le suivant.
+      header: Row(
         children: [
-          InlineEditableText(
-            text: title,
-            placeholder: dayLabel,
-            canEdit: _editable,
-            onSave: (value) => _saveDayNote(title: value),
-            style: theme.textTheme.heading,
+          IconButton(
+            icon: Icon(Icons.adaptive.arrow_back),
+            tooltip: 'Jour précédent',
+            visualDensity: VisualDensity.compact,
+            onPressed: widget.onPrevious,
           ),
-          if (title.isNotEmpty)
-            Text(
-              dayLabel,
-              style: theme.textTheme.labelMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
+          Expanded(
+            child: Column(
+              children: [
+                InlineEditableText(
+                  text: title,
+                  placeholder: dayLabel,
+                  canEdit: _editable,
+                  onSave: (value) => _saveDayNote(title: value),
+                  style: theme.textTheme.heading,
+                  textAlign: TextAlign.center,
+                ),
+                if (title.isNotEmpty)
+                  Text(
+                    dayLabel,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+              ],
             ),
+          ),
+          IconButton(
+            icon: Icon(Icons.adaptive.arrow_forward),
+            tooltip: 'Jour suivant',
+            visualDensity: VisualDensity.compact,
+            onPressed: widget.onNext,
+          ),
         ],
       ),
       pages: [
@@ -200,11 +234,12 @@ class _DayInfoDialogState extends ConsumerState<DayInfoDialog> {
 
     return InfoDialog(
       key: kSelectionDialogKey,
-      bottomInset: TripReadyDock.clearance,
+      onClose: widget.onClose,
       heightFactor: kPartialDialogHeightFactor,
       contentKey: (widget.endsAt, spanId),
       header: InfoDialogHeader(
-        // Le retour au jour est le bouton en bas à gauche du dock.
+        onBack: widget.onBack,
+        backTooltip: 'Retour à la journée',
         leading: style == null
             ? null
             : Icon(style.icon, color: style.color, size: 20),

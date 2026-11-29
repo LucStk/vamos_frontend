@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:stored_file_application/stored_file_application.dart';
 import 'package:trip_application/trip_application.dart';
+import 'package:vamos_cartographie/domain_features/trip/presentation/trip_header.dart';
+import 'package:vamos_cartographie/ui_kit/theme/theme.dart';
 
 class TripCard extends StatelessWidget {
   const TripCard({
@@ -61,59 +63,81 @@ class TripCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final trip = tripSummary.trip;
+    final description = trip.description.trim();
 
+    // Même cadre et même présentation que la fiche du voyage (InfoDialog) :
+    // surface et coins de 20 ; la photo, puis le titre (son [TripHeader]), la
+    // date en sous-titre et la description comme dans son aperçu.
     return Card(
       clipBehavior: Clip.antiAlias,
       margin: EdgeInsets.zero,
+      color: theme.colorScheme.surface,
+      elevation: 2,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(AppTokens.radiusSheet)),
+      ),
       child: Stack(
         children: [
           InkWell(
             onTap: onTap,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(child: _TripCover(cover: _cover)),
-                Padding(
-                  padding: const EdgeInsets.all(10),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        trip.title.isEmpty ? 'Voyage sans titre' : trip.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleSmall,
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        trip.description.isEmpty
-                            ? 'Aucune description'
-                            : trip.description,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall,
-                      ),
-                      if (trip.date != null) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          MaterialLocalizations.of(
-                            context,
-                          ).formatMediumDate(trip.date!),
-                          style: theme.textTheme.labelSmall,
-                        ),
-                      ],
-                    ],
+            child: Padding(
+              padding: const EdgeInsets.all(8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(AppTokens.radiusM),
+                      child: _TripCover(cover: _cover),
+                    ),
                   ),
-                ),
-              ],
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(4, 8, 4, 4),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        TripHeader(
+                          title: trip.title,
+                          placeholder: 'Voyage sans titre',
+                        ),
+                        if (trip.date != null)
+                          Text(
+                            MaterialLocalizations.of(
+                              context,
+                            ).formatMediumDate(trip.date!),
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        const SizedBox(height: 4),
+                        description.isEmpty
+                            ? Text(
+                                'Aucune description',
+                                maxLines: 1,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                  fontStyle: FontStyle.italic,
+                                ),
+                              )
+                            : Text(
+                                description,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.prose,
+                              ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
 
           if (onDelete != null || onRemoveFavorite != null)
             Positioned(
-              top: 4,
-              right: 4,
+              top: 12,
+              right: 12,
               child: _TripCardMenu(
                 onDelete: onDelete == null
                     ? null

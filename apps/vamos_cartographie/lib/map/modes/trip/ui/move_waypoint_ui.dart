@@ -4,13 +4,11 @@ import 'package:map_engine/map_engine.dart';
 import 'package:vamos_cartographie/domain_features/waypoint/injection/waypoint_queries.dart';
 import 'package:vamos_cartographie/map/camera/camera_director_provider.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
-import 'package:vamos_cartographie/map/modes/trip/ui/trip_ready_dock.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/waypoint/selected_waypoint_panel.dart';
-import 'package:vamos_cartographie/map/ui/chrome/dock/dock_button.dart';
-import 'package:vamos_cartographie/map/ui/chrome/sheets/sheet_metrics.dart';
+import 'package:vamos_cartographie/map/ui/chrome/dock/edit_dock.dart';
 
-/// Déplacement d'une étape : le panneau de l'étape au-dessus d'un seul bouton,
-/// la croix, au centre en bas, qui ramène à la lecture du trip.
+/// Déplacement d'une étape : le panneau de l'étape, avec sa croix au-dessus
+/// de son coin haut droit, qui ramène à la lecture du trip.
 ///
 /// À l'ouverture, la caméra centre l'étape à l'écran (zoom inchangé).
 class MoveWaypointUi extends ConsumerStatefulWidget {
@@ -47,50 +45,15 @@ class _MoveWaypointUiState extends ConsumerState<MoveWaypointUi> {
   @override
   Widget build(BuildContext context) {
     final mode = widget.mode;
+    void close() => ref.applyTransition(mode.closeTool);
 
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              12,
-              12,
-              12,
-              TripReadyDock.clearance,
-            ),
-            child: Align(
-              alignment: Alignment.bottomCenter,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: kSheetMaxWidth),
-                child: Material(
-                  elevation: kSheetElevation,
-                  borderRadius: BorderRadius.circular(20),
-                  color: Theme.of(context).colorScheme.surface,
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: SelectedWaypointPanel(remove: mode.removeWaypoint()),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-        // Le même bouton du milieu qu'en lecture : ici, la croix.
-        SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Align(
-              alignment: Alignment.bottomCenter,
-              child: DockButton(
-                icon: Icons.close,
-                tooltip: 'Terminer le déplacement',
-                onPressed: () => ref.applyTransition(mode.closeTool),
-              ),
-            ),
-          ),
-        ),
-      ],
+    // Le même dock que les outils : le panneau de l'étape, et sa croix
+    // au-dessus de son coin haut droit, qui ramène à la lecture du trip.
+    return EditDock(
+      panelKey: 'move-waypoint',
+      panel: SelectedWaypointPanel(remove: mode.removeWaypoint()),
+      onBack: close,
+      onClose: close,
     );
   }
 }
