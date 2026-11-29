@@ -19,8 +19,8 @@ class RoadGraph {
     required this.edgeBackwardCost,
     required this.adjStart,
     required this.adjEntries,
-    required this._index,
-  });
+    required _SegmentGrid index,
+  }) : _index = index;
 
   final Float64List nodeX;
   final Float64List nodeY;

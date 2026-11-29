@@ -36,8 +36,20 @@ final result = runMatchJob(job); // synchrone : à lancer dans un isolate
 `tilesFor(sketch, drawZoom)` donne les tuiles à charger ; le chargement
 (réseau, cache, gzip) reste à l'application.
 
+## Prototype dans l'app
+
+En mode sketch, le tracé est recalé localement 350 ms après le dernier point
+et affiché par-dessus le trait (violet : suit des voies ; gris : reste
+dessiné). Voir `lib/map/modes/trip_edit/sketch/local_match/` ; la constante
+`kLocalSketchMatchPreview` coupe tout. Les statistiques (tuiles, graphe,
+temps) sortent en `debugPrint`.
+
 ## Tests
 
 ```
 cd packages/sketch_matching && dart test
 ```
+
+L'algorithme a été vérifié sur un portage Python fidèle (mêmes scénarios que
+les tests, plus une ville en damier de 3 km) ; le code Dart, lui, n'a pas pu
+être compilé là où il a été écrit : lancer `dart analyze` et `dart test`.
