@@ -34,12 +34,19 @@ abstract class TripMode extends AppMode {
   /// Ouvre le trip, sans rien de sélectionné : une sélection restée de la
   /// dernière visite ne doit pas revenir.
   ///
+  /// [showInfo] l'ouvre au contraire sur sa fiche (la sélection porte le trip
+  /// lui-même) : c'est le cas depuis sa carte résumé, en exploration.
+  ///
   /// [focus] cadre la caméra sur le voyage une fois chargé ([FocusTrip]) :
   /// c'est le cas quand on arrive d'ailleurs (clic sur la carte, voyage
   /// choisi dans un profil), là où la carte ne montre pas encore le voyage.
   /// On le laisse à `false` pour un simple retour à la lecture (sortie
   /// d'édition, d'un outil), qui ne doit pas rebouger la vue.
-  static Transition open(TripId id, {bool focus = false}) =>
+  static Transition open(
+    TripId id, {
+    bool focus = false,
+    bool showInfo = false,
+  }) =>
       Transition.run<TripEntry>(
         ResolveTripEntry(id),
         then: (_, entry) {
@@ -49,9 +56,13 @@ abstract class TripMode extends AppMode {
             ),
             TripUnavailable _ => throw Exception,
           };
-          // Aucune fiche d'ouverte en arrivant : ni jour, ni morceau, ni
-          // étape, ni le trip lui-même (sa sélection ouvre sa fiche).
-          final opened = next.and<MapObject>(selectionSlot, null);
+          // Aucune fiche d'ouverte en arrivant (ni jour, ni morceau, ni
+          // étape), sauf celle du trip si on la demande : sa sélection
+          // l'ouvre.
+          final opened = next.and<MapObject>(
+            selectionSlot,
+            showInfo ? MapTrip(id) : null,
+          );
           return focus ? opened.running(FocusTrip(id)) : opened;
         },
       );

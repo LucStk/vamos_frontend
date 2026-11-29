@@ -8,8 +8,9 @@ import 'package:vamos_cartographie/map/ui/chrome/dialog/info_dialog.dart';
 
 /// La fiche du voyage, en dialog : sa croix, en haut à droite, la ferme.
 ///
-/// Elle occupe tout l'écran disponible, pour garder la même taille d'un
-/// onglet (aperçu, statistiques) à l'autre ; leur contenu défile si besoin.
+/// Elle s'ouvre à mi-hauteur, comme les fiches d'un jour ou d'une étape, et
+/// se tire vers le haut jusqu'à tout l'écran disponible. Sa taille ne dépend
+/// pas de l'onglet (aperçu, statistiques) ; leur contenu défile si besoin.
 class TripInfoDialog extends ConsumerWidget {
   const TripInfoDialog({super.key, required this.mode, required this.onClose});
 
@@ -22,6 +23,8 @@ class TripInfoDialog extends ConsumerWidget {
 
     return InfoDialog(
       onClose: onClose,
+      heightFactor: kPartialDialogHeightFactor,
+      expandable: true,
       // Le titre du voyage, modifiable par son propriétaire.
       header: TripHeader(
         title: trip.title,

@@ -9,7 +9,6 @@ import 'package:stored_file_application/stored_file_application.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:user_profile_application/domain/domain.dart';
 import 'package:vamos_cartographie/domain_features/stored_file/injection/injection.dart';
-import 'package:vamos_cartographie/domain_features/stored_file/presentation/carousel_view.dart';
 import 'package:vamos_cartographie/domain_features/stored_file/presentation/image_gallery.dart';
 import 'package:vamos_cartographie/domain_features/stored_file/presentation/thumbnail_view.dart';
 import 'package:vamos_cartographie/domain_features/trip/injection/trip_discovery_provider.dart';
@@ -20,7 +19,6 @@ import 'package:vamos_cartographie/domain_features/user_profile/user_profile.dar
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/objects/trip/style/trip_palette.dart';
 import 'package:vamos_cartographie/routing/routes/auth_routes.dart';
-import 'package:vamos_cartographie/ui_kit/theme/theme.dart';
 
 /// Le panneau des voyages de la vue, en bas de l'écran. Un seul axe vertical,
 /// trois positions :
@@ -33,9 +31,7 @@ import 'package:vamos_cartographie/ui_kit/theme/theme.dart';
 ///
 /// Tirer vers le haut déplie (bouton → carrousel → liste), vers le bas replie.
 ///
-/// L'appui sur une carte ouvre la **description** du voyage à sa place, à la
-/// même taille : tirée vers le haut, elle s'agrandit ; vers le bas, elle
-/// redevient la carte. C'est d'elle qu'on entre dans le voyage.
+/// L'appui sur une carte entre dans le voyage, sa fiche ouverte à mi-hauteur.
 ///
 /// Une carte porte le titre, l'auteur, un aperçu des photos, le nombre de
 /// jours, la mobilité principale et les kilomètres, et son contour reprend la
@@ -139,11 +135,7 @@ class _PanelState extends ConsumerState<_Panel> {
   /// carte du voyage en avant quand c'est lui qui vient de glisser.
   late int _page = widget.initialIndex;
 
-  /// Déplié : la liste, ou la description agrandie.
   bool _expanded = false;
-
-  /// Le voyage dont la description remplace les cartes ; null : les cartes.
-  TripId? _details;
 
   /// Hauteur du contenu pendant un glissement : le panneau suit le doigt.
   /// `null` hors glissement, la hauteur est alors celle de la position.
@@ -153,14 +145,6 @@ class _PanelState extends ConsumerState<_Panel> {
   /// c'est en arrivant qu'on repose la sélection (sinon le panneau
   /// disparaîtrait d'un coup, sans se refermer).
   bool _closing = false;
-
-  @override
-  void didUpdateWidget(_Panel old) {
-    super.didUpdateWidget(old);
-    // Un autre voyage passe en avant (son tracé touché sur la carte) : sa
-    // carte remplace la description ouverte.
-    if (_details != null && widget.frontId != _details) _closeDetails();
-  }
 
   @override
   void dispose() {
@@ -193,17 +177,6 @@ class _PanelState extends ConsumerState<_Panel> {
       > _flickVelocity => _expanded ? _Position.cards : _Position.closed,
       _ => _nearest(height, listHeight),
     };
-
-    // La description : agrandie en haut, à la taille de la carte au milieu ;
-    // tout en bas, elle redevient la carte (le panneau, lui, reste ouvert).
-    if (_details != null) {
-      setState(() {
-        _dragging = null;
-        _expanded = target == _Position.list;
-        if (target == _Position.closed) _closeDetails();
-      });
-      return;
-    }
 
     if (target == _Position.closed && height <= 0.5) {
       // Déjà à ras : plus rien à animer, donc pas d'`onEnd` à attendre.
@@ -260,28 +233,9 @@ class _PanelState extends ConsumerState<_Panel> {
     });
   }
 
-  void _enter(TripId id) => ref.applyTransition(TripMode.open(id, focus: true));
-
-  /// Appui sur une carte : sa description la remplace, à la même taille. Le
-  /// voyage passe en avant s'il ne l'était pas (ligne de la liste, carte
-  /// voisine du carrousel).
-  void _openDetails(int index, TripId id) {
-    setState(() {
-      _details = id;
-      _expanded = false;
-      _page = index;
-    });
-    if (id != widget.frontId) {
-      ref.applyTransition(ExploreMode.selectTrip(MapTrip(id)));
-    }
-  }
-
-  /// Retour aux cartes. Le `PageView` a été démonté pendant la description :
-  /// il reprend sur la carte du voyage, comme en revenant de la liste.
-  void _closeDetails() {
-    _details = null;
-    _resetPages();
-  }
+  /// Entre dans le voyage, sa fiche déjà ouverte (à mi-hauteur).
+  void _enter(TripId id) =>
+      ref.applyTransition(TripMode.open(id, focus: true, showInfo: true));
 
   @override
   Widget build(BuildContext context) {
@@ -332,11 +286,9 @@ class _PanelState extends ConsumerState<_Panel> {
                   alignment: Alignment.topCenter,
                   minHeight: committed,
                   maxHeight: committed,
-                  child: switch (_details) {
-                    final id? => _detailsView(id, listHeight),
-                    null when _expanded => _list(discovery),
-                    null => _cards(discovery, listHeight),
-                  },
+                  child: _expanded
+                      ? _list(discovery)
+                      : _cards(discovery, listHeight),
                 ),
               ),
             ),
@@ -390,28 +342,10 @@ class _PanelState extends ConsumerState<_Panel> {
     }
 
     final trip = trips[at];
-    // L'appui sur la carte ouvre sa description, d'où qu'elle vienne.
-    return _TripCard(trip: trip, onTap: () => _openDetails(at, trip.id));
+    // L'appui sur la carte entre dans le voyage, d'où qu'elle vienne, et y
+    // ouvre sa fiche.
+    return _TripCard(trip: trip, onTap: () => _enter(trip.id));
   }
-
-  /// La description, à la place exacte de la carte du carrousel
-  /// (`viewportFraction` de 0.9, marges de 4) : elle en part, à sa taille, et
-  /// s'agrandit vers le haut.
-  Widget _detailsView(TripId id, double listHeight) => LayoutBuilder(
-    builder: (context, constraints) {
-      final side = constraints.maxWidth * 0.05 + 4;
-      return Padding(
-        padding: EdgeInsets.fromLTRB(side, 0, side, 12),
-        child: _TripDetails(
-          tripId: id,
-          expanded: _expanded,
-          onEnter: () => _enter(id),
-          onDragUpdate: (d) => _onDragUpdate(d, listHeight),
-          onDragEnd: (d) => _onDragEnd(d, listHeight),
-        ),
-      );
-    },
-  );
 }
 
 /// La barre de développement : ce qu'on tire pour ouvrir ou refermer le
@@ -519,7 +453,7 @@ class _TripCard extends ConsumerWidget {
 
   final VisibleTrip trip;
 
-  /// Appui sur la carte : sa description s'ouvre.
+  /// Appui sur la carte : on entre dans le voyage, sa fiche ouverte.
   final VoidCallback onTap;
 
   @override
@@ -593,141 +527,6 @@ class _TripCard extends ConsumerWidget {
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// La description d'un voyage, ouverte par l'appui sur sa carte : même cadre
-/// et même en-tête que la carte (titre, auteur, favori), puis sa description
-/// et ses photos, et de quoi entrer dans le voyage.
-///
-/// Elle se saisit : réduite (à la taille de la carte), on la tire de partout ;
-/// agrandie, son contenu défile et on la tire par son en-tête (ou la barre du
-/// panneau).
-class _TripDetails extends ConsumerWidget {
-  const _TripDetails({
-    required this.tripId,
-    required this.expanded,
-    required this.onEnter,
-    required this.onDragUpdate,
-    required this.onDragEnd,
-  });
-
-  final TripId tripId;
-  final bool expanded;
-
-  /// Entrer dans le voyage.
-  final VoidCallback onEnter;
-
-  final void Function(DragUpdateDetails) onDragUpdate;
-  final void Function(DragEndDetails) onDragEnd;
-
-  Widget _grab(Widget child) => GestureDetector(
-    behavior: HitTestBehavior.opaque,
-    onVerticalDragUpdate: onDragUpdate,
-    onVerticalDragEnd: onDragEnd,
-    child: child,
-  );
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final color = tripColor(tripId);
-
-    // Arrivé avec la découverte, comme pour la carte : rien à charger.
-    final summary = ref.watch(tripProvider(tripId));
-    final owner = ref.watch(
-      profileStoreProvider.select(
-        (s) => summary == null ? null : s.profileStore.get(summary.ownerId),
-      ),
-    );
-    final hasPhotos = ref.watch(
-      tripImagesProvider(tripId).select((images) => images.isNotEmpty),
-    );
-    final title = summary?.title ?? '';
-    final description = summary?.description.trim() ?? '';
-
-    final body = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (description.isEmpty)
-          Text(
-            'Aucune description',
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-              fontStyle: FontStyle.italic,
-            ),
-          )
-        else
-          Text(description, style: theme.textTheme.prose),
-        if (hasPhotos) ...[
-          const SizedBox(height: 16),
-          ImageCarouselView(id: tripId),
-        ],
-      ],
-    );
-
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      margin: EdgeInsets.zero,
-      // Le cadre de la carte résumé : la description en est le prolongement.
-      color: Colors.transparent,
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: color, width: 3),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _grab(
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          title.isEmpty ? 'Voyage sans titre' : title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.titleMedium,
-                        ),
-                        if (owner != null) _Author(owner: owner),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  TripFavoriteButton(tripId: tripId, askVisitorToSignIn: true),
-                ],
-              ),
-            ),
-            const SizedBox(height: 10),
-            Expanded(
-              child: expanded
-                  ? SingleChildScrollView(child: body)
-                  // Réduite : ce qui ne tient pas est coupé, et tout le
-                  // contenu sert de poignée pour l'agrandir.
-                  : _grab(
-                      SingleChildScrollView(
-                        physics: const NeverScrollableScrollPhysics(),
-                        child: body,
-                      ),
-                    ),
-            ),
-            const SizedBox(height: 8),
-            FilledButton.icon(
-              onPressed: onEnter,
-              icon: const Icon(Icons.map_outlined),
-              label: const Text('Ouvrir le voyage'),
-            ),
-          ],
         ),
       ),
     );
