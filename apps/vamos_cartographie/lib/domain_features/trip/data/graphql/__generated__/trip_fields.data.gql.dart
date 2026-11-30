@@ -21,6 +21,7 @@ abstract class GTripSummary {
   String get title;
   String? get date;
   String get description;
+  _i1.GStoredFile? get coverImage;
   List<_i1.GFileAttachment> get files;
   _i2.GUserProfileDetails get owner;
   String get G__typename;
@@ -32,6 +33,7 @@ class GTripSummaryData implements GTripSummary {
     required this.title,
     this.date,
     required this.description,
+    this.coverImage,
     required this.files,
     required this.owner,
     this.G__typename = 'TripType',
@@ -43,6 +45,10 @@ class GTripSummaryData implements GTripSummary {
       title: (json['title'] as String),
       date: json['date'] == null ? null : (json['date'] as String),
       description: (json['description'] as String),
+      coverImage: json['coverImage'] == null
+          ? null
+          : _i1.GStoredFileData.fromJson(
+              (json['coverImage'] as Map<String, dynamic>)),
       files: (json['files'] as List<dynamic>)
           .map((_$e) =>
               _i1.GFileAttachmentData.fromJson((_$e as Map<String, dynamic>)))
@@ -61,6 +67,8 @@ class GTripSummaryData implements GTripSummary {
 
   final String description;
 
+  final _i1.GStoredFileData? coverImage;
+
   final List<_i1.GFileAttachmentData> files;
 
   final _i2.GUserProfileDetailsData owner;
@@ -74,6 +82,9 @@ class GTripSummaryData implements GTripSummary {
     final _$dateValue = this.date;
     _$result['date'] = _$dateValue == null ? null : _$dateValue;
     _$result['description'] = this.description;
+    final _$coverImageValue = this.coverImage;
+    _$result['coverImage'] =
+        _$coverImageValue == null ? null : _$coverImageValue.toJson();
     _$result['files'] = this.files.map((_$e) => _$e.toJson()).toList();
     _$result['owner'] = this.owner.toJson();
     _$result['__typename'] = this.G__typename;
@@ -86,6 +97,8 @@ class GTripSummaryData implements GTripSummary {
     String? date,
     bool dateIsSet = false,
     String? description,
+    _i1.GStoredFileData? coverImage,
+    bool coverImageIsSet = false,
     List<_i1.GFileAttachmentData>? files,
     _i2.GUserProfileDetailsData? owner,
     String? G__typename,
@@ -95,6 +108,8 @@ class GTripSummaryData implements GTripSummary {
       title: title ?? this.title,
       date: date != null || dateIsSet ? date : this.date,
       description: description ?? this.description,
+      coverImage:
+          coverImage != null || coverImageIsSet ? coverImage : this.coverImage,
       files: files ?? this.files,
       owner: owner ?? this.owner,
       G__typename: G__typename ?? this.G__typename,
@@ -109,6 +124,7 @@ class GTripSummaryData implements GTripSummary {
             title == other.title &&
             date == other.date &&
             description == other.description &&
+            coverImage == other.coverImage &&
             _gqlUtils.listEquals(files, other.files) &&
             owner == other.owner &&
             G__typename == other.G__typename);
@@ -116,13 +132,13 @@ class GTripSummaryData implements GTripSummary {
 
   @override
   int get hashCode {
-    return Object.hash(runtimeType, id, title, date, description,
+    return Object.hash(runtimeType, id, title, date, description, coverImage,
         _gqlUtils.listHash(files), owner, G__typename);
   }
 
   @override
   String toString() {
-    return 'GTripSummaryData(id: $id, title: $title, date: $date, description: $description, files: $files, owner: $owner, G__typename: $G__typename)';
+    return 'GTripSummaryData(id: $id, title: $title, date: $date, description: $description, coverImage: $coverImage, files: $files, owner: $owner, G__typename: $G__typename)';
   }
 }
 
@@ -131,6 +147,7 @@ abstract class GTripFull {
   String get title;
   String? get date;
   String get description;
+  _i1.GStoredFile? get coverImage;
   List<_i1.GFileAttachment> get files;
   _i2.GUserProfileDetails get owner;
   String get G__typename;
@@ -150,6 +167,7 @@ class GTripFullData
     required this.title,
     this.date,
     required this.description,
+    this.coverImage,
     required this.files,
     required this.owner,
     this.G__typename = 'TripType',
@@ -168,6 +186,10 @@ class GTripFullData
       title: (json['title'] as String),
       date: json['date'] == null ? null : (json['date'] as String),
       description: (json['description'] as String),
+      coverImage: json['coverImage'] == null
+          ? null
+          : _i1.GStoredFileData.fromJson(
+              (json['coverImage'] as Map<String, dynamic>)),
       files: (json['files'] as List<dynamic>)
           .map((_$e) =>
               _i1.GFileAttachmentData.fromJson((_$e as Map<String, dynamic>)))
@@ -209,6 +231,8 @@ class GTripFullData
 
   final String description;
 
+  final _i1.GStoredFileData? coverImage;
+
   final List<_i1.GFileAttachmentData> files;
 
   final _i2.GUserProfileDetailsData owner;
@@ -236,6 +260,9 @@ class GTripFullData
     final _$dateValue = this.date;
     _$result['date'] = _$dateValue == null ? null : _$dateValue;
     _$result['description'] = this.description;
+    final _$coverImageValue = this.coverImage;
+    _$result['coverImage'] =
+        _$coverImageValue == null ? null : _$coverImageValue.toJson();
     _$result['files'] = this.files.map((_$e) => _$e.toJson()).toList();
     _$result['owner'] = this.owner.toJson();
     _$result['__typename'] = this.G__typename;
@@ -259,6 +286,8 @@ class GTripFullData
     String? date,
     bool dateIsSet = false,
     String? description,
+    _i1.GStoredFileData? coverImage,
+    bool coverImageIsSet = false,
     List<_i1.GFileAttachmentData>? files,
     _i2.GUserProfileDetailsData? owner,
     String? G__typename,
@@ -277,6 +306,8 @@ class GTripFullData
       title: title ?? this.title,
       date: date != null || dateIsSet ? date : this.date,
       description: description ?? this.description,
+      coverImage:
+          coverImage != null || coverImageIsSet ? coverImage : this.coverImage,
       files: files ?? this.files,
       owner: owner ?? this.owner,
       G__typename: G__typename ?? this.G__typename,
@@ -300,6 +331,7 @@ class GTripFullData
             title == other.title &&
             date == other.date &&
             description == other.description &&
+            coverImage == other.coverImage &&
             _gqlUtils.listEquals(files, other.files) &&
             owner == other.owner &&
             G__typename == other.G__typename &&
@@ -320,6 +352,7 @@ class GTripFullData
         title,
         date,
         description,
+        coverImage,
         _gqlUtils.listHash(files),
         owner,
         G__typename,
@@ -334,6 +367,6 @@ class GTripFullData
 
   @override
   String toString() {
-    return 'GTripFullData(id: $id, title: $title, date: $date, description: $description, files: $files, owner: $owner, G__typename: $G__typename, routeUpdatedAt: $routeUpdatedAt, bounds: $bounds, startPoint: $startPoint, route: $route, mobilitySpans: $mobilitySpans, editSpans: $editSpans, waypoints: $waypoints)';
+    return 'GTripFullData(id: $id, title: $title, date: $date, description: $description, coverImage: $coverImage, files: $files, owner: $owner, G__typename: $G__typename, routeUpdatedAt: $routeUpdatedAt, bounds: $bounds, startPoint: $startPoint, route: $route, mobilitySpans: $mobilitySpans, editSpans: $editSpans, waypoints: $waypoints)';
   }
 }
