@@ -43,12 +43,6 @@ mixin WaypointEditor on OptimisticRunner<WaypointStore> {
     state = state.rollbackWaypoint(waypointId);
   }
 
-  Future<Either<Failure, WaypointRemoteModel>> updateDescription(
-    WaypointFields current,
-    String description,
-  ) => updateWaypoint(
-    WaypointPatchModel.fromFields(current).copyWith(description: description),
-  );
   Future<Either<Failure, WaypointRemoteModel>> updateTitle(
     WaypointFields current,
     String title,

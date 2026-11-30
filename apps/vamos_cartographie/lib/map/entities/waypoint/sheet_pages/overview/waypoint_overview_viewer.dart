@@ -58,9 +58,11 @@ class WaypointOverviewViewer extends ConsumerWidget {
       editor.setStay(waypoint.id, 1);
       return;
     }
-    // Les notes des jours de la halte disparaissent avec elle.
-    final hasNotes = waypoint.stay?.dayNotes.isNotEmpty ?? false;
-    if (hasNotes && !await _confirmClearStay(context)) return;
+    // Les journées de la halte disparaissent avec elle, et leur contenu avec
+    // elles. On demande toujours : ce contenu n'est pas chargé ici, et un
+    // test sur les seules notes d'autrefois laisserait partir les photos sans
+    // un mot.
+    if (!await _confirmClearStay(context)) return;
     editor.clearStay(waypoint.id);
   }
 
@@ -70,7 +72,9 @@ class WaypointOverviewViewer extends ConsumerWidget {
       builder: (dialogContext) => AlertDialog(
         title: const Text("Retirer la fin d'étape ?"),
         content: const Text(
-          'Les notes des journées de cette halte seront supprimées.',
+          'Les journées de cette halte disparaissent, et avec elles les '
+          'photos et les notes qu’elles contiennent. Les contenus des '
+          'morceaux, eux, rejoignent la journée suivante.',
         ),
         actions: [
           TextButton(
