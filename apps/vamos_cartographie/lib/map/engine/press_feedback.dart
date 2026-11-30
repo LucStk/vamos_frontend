@@ -6,8 +6,10 @@ import 'package:material_ui/material_ui.dart';
 /// l'appui long se décide, et qui est plein juste quand la commande part.
 ///
 /// Il est là pour dire que tenir est une commande, et non un tap qui aurait
-/// raté. C'est [MapGestureBridge] qui le pose et l'efface : dès que le doigt
-/// glisse, se lève, ou que la commande est partie.
+/// raté. Il ne se montre pas tout de suite : le début de l'attente passe à
+/// blanc, de quoi laisser un panoramique ou un tap filer sans le faire
+/// clignoter. C'est [MapGestureBridge] qui le pose et l'efface : dès que le
+/// doigt glisse, se lève, ou que la commande est partie.
 class PressFeedback extends StatelessWidget {
   const PressFeedback({super.key, required this.at, required this.progress});
 
@@ -39,22 +41,33 @@ class _PressPainter extends CustomPainter {
 
   static const _radius = 20.0;
 
+  /// Part de l'attente laissée passer avant de se montrer. Le doigt qui part
+  /// en panoramique a franchi son seuil bien avant, le repère ne s'affiche
+  /// donc jamais pour lui.
+  static const _appearAt = 0.4;
+
   @override
   void paint(Canvas canvas, Size size) {
+    if (t <= _appearAt) return;
+    // Le reste de l'attente, ramené sur 0..1 : l'anneau part donc vide et
+    // arrive plein, et il arrive en fondu plutôt qu'en surgissant.
+    final p = (t - _appearAt) / (1 - _appearAt);
+    final fade = (p / 0.25).clamp(0.0, 1.0);
+
     // Le disque grandit et se teinte : l'appui « se pose ».
     canvas.drawCircle(
       at,
-      _radius * (0.55 + 0.45 * t),
-      Paint()..color = color.withValues(alpha: 0.10 + 0.12 * t),
+      _radius * (0.55 + 0.45 * p),
+      Paint()..color = color.withValues(alpha: (0.10 + 0.12 * p) * fade),
     );
     // L'anneau se referme, départ en haut, dans le sens des aiguilles.
     canvas.drawArc(
       Rect.fromCircle(center: at, radius: _radius),
       -math.pi / 2,
-      2 * math.pi * t,
+      2 * math.pi * p,
       false,
       Paint()
-        ..color = color
+        ..color = color.withValues(alpha: fade)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2.5
         ..strokeCap = StrokeCap.round,
