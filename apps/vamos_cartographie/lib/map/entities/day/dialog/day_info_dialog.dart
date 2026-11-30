@@ -3,6 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:map_engine/map_engine.dart';
 import 'package:trip_application/trip_application.dart';
+import 'package:vamos_cartographie/domain_features/content/domain/content_container.dart';
+import 'package:vamos_cartographie/domain_features/content/presentation/content_blocks_view.dart';
+import 'package:vamos_cartographie/domain_features/content/presentation/content_carousel_picker.dart';
 import 'package:vamos_cartographie/domain_features/day/injection/run_note_providers.dart';
 import 'package:vamos_cartographie/domain_features/day/providers/day_providers.dart';
 import 'package:vamos_cartographie/domain_features/trip/presentation/mobility_type_display.dart';
@@ -99,25 +102,33 @@ class _DayInfoDialogState extends ConsumerState<DayInfoDialog> {
           ).select((w) => w.stay?.noteAt(0)),
         );
 
-  /// Titre et notes se modifient séparément mais s'enregistrent ensemble :
-  /// l'autre champ garde sa valeur actuelle.
-  Future<Failure?> _saveDayNote({String? title, String? notes}) async {
+  /// Enregistre le titre de la journée. Le corps, lui, est passé aux blocs de
+  /// contenu : on renvoie au serveur les notes actuelles pour ne rien effacer
+  /// (l'écriture prend les deux champs ensemble).
+  Future<Failure?> _saveDayTitle(String title) async {
     final current = widget.endsAt == null
         ? ref.read(waypointStoreProvider(_tripId)).finalDayNote
         : ref.read(waypointProvider(_tripId, widget.endsAt!)).stay?.noteAt(0);
     final editor = ref.read(waypointStoreProvider(_tripId).notifier);
-    final newTitle = title ?? current?.title ?? '';
-    final newNotes = notes ?? current?.notes ?? '';
+    final notes = current?.notes ?? '';
     final result = widget.endsAt == null
-        ? await editor.setFinalDayNote(title: newTitle, notes: newNotes)
+        ? await editor.setFinalDayNote(title: title, notes: notes)
         : await editor.setStayDayNote(
             widget.endsAt!,
             0,
-            title: newTitle,
-            notes: newNotes,
+            title: title,
+            notes: notes,
           );
     return result.fold<Failure?>((failure) => failure, (_) => null);
   }
+
+  /// La halte qui termine la journée montrée. Null a deux sens : la dernière
+  /// journée (pas de halte), ou une halte que le serveur ne connaît pas encore
+  /// — [_stayKnown] les départage.
+  StayId? get _stayId =>
+      ref.watch(stayIdProvider((_tripId, widget.endsAt)));
+
+  bool get _stayKnown => widget.endsAt == null || _stayId != null;
 
   Widget _buildDay() {
     final number = ref.watch(
@@ -126,7 +137,6 @@ class _DayInfoDialogState extends ConsumerState<DayInfoDialog> {
     final dayLabel = number == null ? 'Journée' : 'Jour $number';
     final note = _watchNote();
     final title = note?.title.trim() ?? '';
-    final notes = note?.notes.trim() ?? '';
     final theme = Theme.of(context);
 
     return InfoDialog(
@@ -146,7 +156,7 @@ class _DayInfoDialogState extends ConsumerState<DayInfoDialog> {
             text: title,
             placeholder: dayLabel,
             canEdit: _editable,
-            onSave: (value) => _saveDayNote(title: value),
+            onSave: _saveDayTitle,
             style: theme.textTheme.heading,
           ),
           if (title.isNotEmpty)
@@ -159,19 +169,10 @@ class _DayInfoDialogState extends ConsumerState<DayInfoDialog> {
         ],
       ),
       sections: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _SectionTitle('Notes'),
-            const SizedBox(height: 8),
-            _NotesField(
-              text: notes,
-              editable: _editable,
-              emptyHint: 'Aucune note',
-              placeholder: 'Ajoutez des notes sur cette journée…',
-              onSave: (value) => _saveDayNote(notes: value),
-            ),
-          ],
+        _Content(
+          container: dayContainer(_tripId, stayId: _stayId),
+          editable: _editable,
+          available: _stayKnown,
         ),
         DayStatsView(tripId: _tripId, endsAt: widget.endsAt),
       ],
@@ -189,15 +190,16 @@ class _DayInfoDialogState extends ConsumerState<DayInfoDialog> {
     );
     final style = stats?.mobility.display;
     final title = note?.title.trim() ?? '';
-    final notes = note?.notes.trim() ?? '';
     final theme = Theme.of(context);
 
-    Future<Failure?> save({String? newTitle, String? newNotes}) async {
+    // Comme pour la journée : seul le titre s'écrit ici, les notes actuelles
+    // repartent telles quelles.
+    Future<Failure?> saveTitle(String newTitle) async {
       final result = await saveRunNote(
         ref,
         key,
-        title: newTitle ?? title,
-        notes: newNotes ?? notes,
+        title: newTitle,
+        notes: note?.notes ?? '',
       );
       return result.fold<Failure?>((failure) => failure, (_) => null);
     }
@@ -223,7 +225,7 @@ class _DayInfoDialogState extends ConsumerState<DayInfoDialog> {
               text: title,
               placeholder: style?.label ?? 'Morceau',
               canEdit: _editable && stats != null,
-              onSave: (value) => save(newTitle: value),
+              onSave: saveTitle,
               style: theme.textTheme.heading,
             ),
             Text(
@@ -246,82 +248,54 @@ class _DayInfoDialogState extends ConsumerState<DayInfoDialog> {
             style: theme.textTheme.bodyMedium,
           )
         else
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _SectionTitle('Notes'),
-              const SizedBox(height: 8),
-              _NotesField(
-                text: notes,
-                editable: _editable,
-                emptyHint: 'Aucune note',
-                placeholder: 'Ajoutez des notes sur ce morceau…',
-                onSave: (value) => save(newNotes: value),
-              ),
-            ],
+          _Content(
+            container: runContainer(_tripId, stayId: _stayId, spanId: spanId),
+            editable: _editable,
+            available: _stayKnown,
           ),
       ],
     );
   }
 }
 
-/// Les notes : modifiables en place pour le propriétaire, sinon un texte (ou
-/// une mention discrète s'il n'y en a pas).
-class _NotesField extends StatelessWidget {
-  const _NotesField({
-    required this.text,
+/// Le contenu de la journée ou du morceau : photos et notes mêlées, dans
+/// l'ordre choisi par l'éditeur. Il compose dans un carrousel réordonnable, le
+/// lecteur parcourt la suite.
+///
+/// [available] faux quand la halte qui identifie la journée vient d'être
+/// créée : le serveur ne lui a pas encore donné d'identifiant, et écrire
+/// maintenant attacherait le contenu à la dernière journée.
+class _Content extends StatelessWidget {
+  const _Content({
+    required this.container,
     required this.editable,
-    required this.emptyHint,
-    required this.placeholder,
-    required this.onSave,
+    required this.available,
   });
 
-  final String text;
+  final ContentContainer container;
   final bool editable;
-  final String emptyHint;
-  final String placeholder;
-  final Future<Failure?> Function(String value) onSave;
+  final bool available;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final style = theme.textTheme.prose;
-    if (editable) {
-      return InlineEditableText(
-        text: text,
-        canEdit: true,
-        multiline: true,
-        expand: true,
-        maxLength: 1000,
-        placeholder: placeholder,
-        style: style,
-        onSave: onSave,
+    if (!available) {
+      final theme = Theme.of(context);
+      return Text(
+        'Contenu disponible dès que la halte est enregistrée.',
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+          fontStyle: FontStyle.italic,
+        ),
       );
     }
-    if (text.isNotEmpty) return Text(text, style: style);
-    return Text(
-      emptyHint,
-      style: theme.textTheme.bodySmall?.copyWith(
-        color: theme.colorScheme.onSurfaceVariant,
-        fontStyle: FontStyle.italic,
-      ),
-    );
-  }
-}
-
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.label);
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Text(
-      label,
-      style: theme.textTheme.labelLarge?.copyWith(
-        color: theme.colorScheme.onSurfaceVariant,
-      ),
-    );
+    return editable
+        ? ContentCarouselPicker(
+            key: const ValueKey('content_picker'),
+            container: container,
+          )
+        : ContentBlocksView(
+            key: const ValueKey('content_blocks'),
+            container: container,
+          );
   }
 }

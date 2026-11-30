@@ -46,7 +46,7 @@ final runNoteProvider = Provider.autoDispose.family<RunNote?, RunKey>((
   ref,
   key,
 ) {
-  final stayId = ref.watch(_stayIdProvider((key.tripId, key.endsAt)));
+  final stayId = ref.watch(stayIdProvider((key.tripId, key.endsAt)));
   // Halte pas encore connue du serveur : aucune note.
   if (key.endsAt != null && stayId == null) return null;
   final notes = ref.watch(runNotesProvider(key.tripId)).value ?? const [];
@@ -57,8 +57,9 @@ final runNoteProvider = Provider.autoDispose.family<RunNote?, RunKey>((
 });
 
 /// Halte qui termine la journée ; null pour la dernière journée (et tant que
-/// le serveur n'a pas donné d'id à une halte créée à l'instant).
-final _stayIdProvider = Provider.autoDispose
+/// le serveur n'a pas donné d'id à une halte créée à l'instant). Les deux cas
+/// se distinguent par le waypoint demandé : null pour la dernière journée.
+final stayIdProvider = Provider.autoDispose
     .family<StayId?, (TripId, WaypointId?)>((ref, key) {
       final (tripId, endsAt) = key;
       if (endsAt == null) return null;
@@ -74,7 +75,7 @@ Future<Either<Failure, void>> saveRunNote(
   required String title,
   required String notes,
 }) async {
-  final stayId = ref.read(_stayIdProvider((key.tripId, key.endsAt)));
+  final stayId = ref.read(stayIdProvider((key.tripId, key.endsAt)));
   if (key.endsAt != null && stayId == null) {
     // La halte vient d'être créée : le serveur ne la connaît pas encore.
     return Left(
