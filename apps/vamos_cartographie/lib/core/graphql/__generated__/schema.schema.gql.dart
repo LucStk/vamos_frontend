@@ -77,6 +77,178 @@ class GAttachFileInput {
   }
 }
 
+enum GContentBlockKind {
+  IMAGE,
+  NOTE,
+  gUnknownEnumValue;
+
+  static GContentBlockKind fromJson(String value) {
+    switch (value) {
+      case r'IMAGE':
+        return GContentBlockKind.IMAGE;
+      case r'NOTE':
+        return GContentBlockKind.NOTE;
+      default:
+        return GContentBlockKind.gUnknownEnumValue;
+    }
+  }
+
+  String toJson() {
+    switch (this) {
+      case GContentBlockKind.IMAGE:
+        return r'IMAGE';
+      case GContentBlockKind.NOTE:
+        return r'NOTE';
+      case GContentBlockKind.gUnknownEnumValue:
+        return r'gUnknownEnumValue';
+    }
+  }
+}
+
+class GContentContainerInput {
+  const GContentContainerInput({
+    required this.type,
+    required this.tripId,
+    this.waypointId = const Value.absent(),
+    this.stayId = const Value.absent(),
+    required this.dayOffset,
+    this.spanId = const Value.absent(),
+  });
+
+  factory GContentContainerInput.fromJson(Map<String, dynamic> json) {
+    return GContentContainerInput(
+      type: GContentContainerTypeEnum.fromJson((json['type'] as String)),
+      tripId: (json['tripId'] as String),
+      waypointId: json.containsKey('waypointId')
+          ? Value.present(json['waypointId'] == null
+              ? null
+              : (json['waypointId'] as String))
+          : Value.absent(),
+      stayId: json.containsKey('stayId')
+          ? Value.present(
+              json['stayId'] == null ? null : (json['stayId'] as String))
+          : Value.absent(),
+      dayOffset: (json['dayOffset'] as int),
+      spanId: json.containsKey('spanId')
+          ? Value.present(
+              json['spanId'] == null ? null : (json['spanId'] as String))
+          : Value.absent(),
+    );
+  }
+
+  final GContentContainerTypeEnum type;
+
+  final String tripId;
+
+  final Value<String> waypointId;
+
+  final Value<String> stayId;
+
+  final int dayOffset;
+
+  final Value<String> spanId;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    final _$typeValue = this.type;
+    _$result['type'] = _$typeValue.toJson();
+    final _$tripIdValue = this.tripId;
+    _$result['tripId'] = _$tripIdValue;
+    final _$waypointIdValue = this.waypointId;
+    if (_$waypointIdValue.isPresent) {
+      final _$waypointIdRequired = _$waypointIdValue.requireValue;
+      _$result['waypointId'] =
+          _$waypointIdRequired == null ? null : _$waypointIdRequired;
+    }
+    final _$stayIdValue = this.stayId;
+    if (_$stayIdValue.isPresent) {
+      final _$stayIdRequired = _$stayIdValue.requireValue;
+      _$result['stayId'] = _$stayIdRequired == null ? null : _$stayIdRequired;
+    }
+    final _$dayOffsetValue = this.dayOffset;
+    _$result['dayOffset'] = _$dayOffsetValue;
+    final _$spanIdValue = this.spanId;
+    if (_$spanIdValue.isPresent) {
+      final _$spanIdRequired = _$spanIdValue.requireValue;
+      _$result['spanId'] = _$spanIdRequired == null ? null : _$spanIdRequired;
+    }
+    return _$result;
+  }
+
+  GContentContainerInput copyWith({
+    GContentContainerTypeEnum? type,
+    String? tripId,
+    Value<String>? waypointId,
+    Value<String>? stayId,
+    int? dayOffset,
+    Value<String>? spanId,
+  }) {
+    return GContentContainerInput(
+      type: type ?? this.type,
+      tripId: tripId ?? this.tripId,
+      waypointId: waypointId ?? this.waypointId,
+      stayId: stayId ?? this.stayId,
+      dayOffset: dayOffset ?? this.dayOffset,
+      spanId: spanId ?? this.spanId,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GContentContainerInput &&
+            _gqlUtils.deepEquals(toJson(), other.toJson()));
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(runtimeType, _gqlUtils.deepHash(toJson()));
+  }
+
+  @override
+  String toString() {
+    return 'GContentContainerInput(type: $type, tripId: $tripId, waypointId: $waypointId, stayId: $stayId, dayOffset: $dayOffset, spanId: $spanId)';
+  }
+}
+
+enum GContentContainerTypeEnum {
+  TRIP,
+  WAYPOINT,
+  DAY,
+  RUN,
+  gUnknownEnumValue;
+
+  static GContentContainerTypeEnum fromJson(String value) {
+    switch (value) {
+      case r'TRIP':
+        return GContentContainerTypeEnum.TRIP;
+      case r'WAYPOINT':
+        return GContentContainerTypeEnum.WAYPOINT;
+      case r'DAY':
+        return GContentContainerTypeEnum.DAY;
+      case r'RUN':
+        return GContentContainerTypeEnum.RUN;
+      default:
+        return GContentContainerTypeEnum.gUnknownEnumValue;
+    }
+  }
+
+  String toJson() {
+    switch (this) {
+      case GContentContainerTypeEnum.TRIP:
+        return r'TRIP';
+      case GContentContainerTypeEnum.WAYPOINT:
+        return r'WAYPOINT';
+      case GContentContainerTypeEnum.DAY:
+        return r'DAY';
+      case GContentContainerTypeEnum.RUN:
+        return r'RUN';
+      case GContentContainerTypeEnum.gUnknownEnumValue:
+        return r'gUnknownEnumValue';
+    }
+  }
+}
+
 enum GCreateProfileErrorCode {
   USERNAME_ALREADY_TAKEN,
   INVALID_USERNAME,
