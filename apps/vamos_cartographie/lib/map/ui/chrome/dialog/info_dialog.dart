@@ -63,13 +63,17 @@ enum _Snap { minimal, open, full }
 /// pas à toute la hauteur), elle le dit à [onSettle] : le parent y recadre la
 /// caméra.
 ///
-/// Glissée de côté, elle passe à sa voisine ([onPrevious], [onNext]). Ce
-/// qu'on atteint s'affiche derrière elle, du bord qu'elle découvre
-/// ([previousLabel], [nextLabel]) ; passé le quart de sa largeur, elle y
-/// passe aussitôt, sans attendre le relâcher, et revient sous le doigt :
-/// le même geste, sans le lever, enchaîne les voisines dans les deux sens.
-/// Lâchée avant le seuil, elle revient à sa place — à moins d'un lancer
-/// franc, qui la fait sortir d'un côté, la voisine entrant de l'autre.
+/// Glissée de côté, elle passe à sa voisine ([onPrevious], [onNext]) ; passé
+/// le seuil, elle y passe aussitôt, sans attendre le relâcher, et revient
+/// sous le doigt : le même geste, sans le lever, enchaîne les voisines dans
+/// les deux sens. Lâchée avant le seuil, elle revient à sa place — à moins
+/// d'un lancer franc, qui la fait sortir d'un côté, la voisine entrant de
+/// l'autre.
+///
+/// Quel que soit le geste, elle s'écarte en découvrant derrière elle, du bord
+/// d'où elle vient, le nom de ce qu'il atteint : la voisine de côté
+/// ([previousLabel], [nextLabel]), le niveau du dessus par le haut quand on
+/// la tire vers le bas ([backLabel]).
 ///
 /// Sous [kSelectionDialogKey], elle garde sa taille quand une autre fiche
 /// prend sa place (voisine, niveau du dessus ou du dessous).
@@ -89,6 +93,7 @@ class InfoDialog extends StatefulWidget {
     this.onNext,
     this.previousLabel,
     this.nextLabel,
+    this.backLabel,
     this.onSettle,
     this.contentKey,
     this.footer,
@@ -121,6 +126,10 @@ class InfoDialog extends StatefulWidget {
   /// nommé avant d'aboutir.
   final String? previousLabel;
   final String? nextLabel;
+
+  /// Le niveau du dessus, celui où mène [onClose] (« Voyage », « Jour ») :
+  /// montré de la même façon derrière la fiche tirée vers le bas.
+  final String? backLabel;
 
   /// La fiche s'est posée (ouverte, repliée, ou montre un autre contenu) à
   /// une hauteur qui laisse voir la carte : [covered] px depuis le bas de
@@ -156,9 +165,11 @@ class _InfoDialogState extends State<InfoDialog> with TickerProviderStateMixin {
   /// Au-delà (px/s), un glissement de côté passe à la voisine.
   static const _swipeVelocity = 300.0;
 
-  /// Part de la largeur au-delà de laquelle le glissement de côté passe à la
-  /// voisine sans attendre le relâcher.
-  static const _swipeCommitFactor = 0.25;
+  /// Distance (px) au-delà de laquelle le glissement de côté passe à la
+  /// voisine sans attendre le relâcher. De quoi laisser le temps de lire ce
+  /// qu'on découvre derrière la fiche ; sur une fiche étroite, elle reste
+  /// atteignable (jamais plus des trois cinquièmes de sa largeur).
+  static const _swipeCommitDistance = 160.0;
 
   static const _settle = Duration(milliseconds: 220);
 
@@ -222,6 +233,10 @@ class _InfoDialogState extends State<InfoDialog> with TickerProviderStateMixin {
   /// reste la même du début à la fin.
   double get _backThreshold =>
       _snap == _Snap.minimal ? _minimalBackDistance : _backDistance;
+
+  /// Distance (px) de glissement de côté au-delà de laquelle on passe à la
+  /// voisine.
+  double get _swipeThreshold => math.min(_swipeCommitDistance, _width * 0.6);
 
   @override
   void initState() {
@@ -421,7 +436,7 @@ class _InfoDialogState extends State<InfoDialog> with TickerProviderStateMixin {
   void _commitSwipe() {
     if (_width <= 0) return;
     final x = _slide.value;
-    if (x.abs() < _width * _swipeCommitFactor) return;
+    if (x.abs() < _swipeThreshold) return;
     // Vers la gauche : la suivante ; vers la droite : la précédente.
     final neighbour = x < 0 ? widget.onNext : widget.onPrevious;
     if (neighbour == null) return;
@@ -489,7 +504,9 @@ class _InfoDialogState extends State<InfoDialog> with TickerProviderStateMixin {
             behavior: HitTestBehavior.opaque,
             onTap: _toggle,
             child: SizedBox(
-              height: 28,
+              // Autant d'air au-dessus du titre que la marge sous lui : ainsi
+              // centré, il tient le milieu de la fiche repliée au maximum.
+              height: 20,
               child: Center(
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 120),
@@ -505,7 +522,7 @@ class _InfoDialogState extends State<InfoDialog> with TickerProviderStateMixin {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 8, 12),
+            padding: const EdgeInsets.fromLTRB(16, 0, 8, 20),
             child: Row(
               children: [
                 Expanded(child: widget.header),
@@ -611,29 +628,40 @@ class _InfoDialogState extends State<InfoDialog> with TickerProviderStateMixin {
         ],
       );
 
-  /// Derrière la fiche et à sa taille : ce que l'on atteint en la glissant de
-  /// côté. Fixe — c'est la fiche qui s'écarte et le découvre, du bord d'où
-  /// elle vient. Rien tant qu'elle n'a pas bougé, ni sans voisine de ce côté.
-  Widget _swipeHint(BuildContext context) {
+  /// Ce que le geste en cours atteint, et le bord d'où la fiche s'écarte pour
+  /// le découvrir : une voisine sur les côtés, le niveau du dessus par le
+  /// haut. Rien tant que la fiche n'a pas bougé, ni sans nom à donner.
+  (String?, Alignment) get _hint {
+    final x = _slide.value;
+    if (x != 0) {
+      final toNext = x < 0;
+      final neighbour = toNext ? widget.onNext : widget.onPrevious;
+      if (neighbour == null) return (null, Alignment.center);
+      final label = toNext ? widget.nextLabel : widget.previousLabel;
+      return (label, toNext ? Alignment.centerRight : Alignment.centerLeft);
+    }
+    if (_pull.value > 0) return (widget.backLabel, Alignment.topCenter);
+    return (null, Alignment.center);
+  }
+
+  /// Derrière la fiche et à sa taille : le repère nommant [_hint]. Fixe —
+  /// c'est la fiche qui s'écarte et le découvre peu à peu, de son bord.
+  Widget _dragHint(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return AnimatedBuilder(
-      animation: _slide,
+      animation: Listenable.merge([_slide, _pull]),
       builder: (context, _) {
-        final x = _slide.value;
-        if (x == 0) return const SizedBox.shrink();
-        final toNext = x < 0;
-        final label = toNext ? widget.nextLabel : widget.previousLabel;
-        final neighbour = toNext ? widget.onNext : widget.onPrevious;
-        if (label == null || neighbour == null) return const SizedBox.shrink();
+        final (label, alignment) = _hint;
+        if (label == null) return const SizedBox.shrink();
         return Material(
           elevation: kSheetElevation,
           borderRadius: BorderRadius.circular(20),
           clipBehavior: Clip.antiAlias,
           color: colors.primaryContainer,
           child: Align(
-            alignment: toNext ? Alignment.centerRight : Alignment.centerLeft,
+            alignment: alignment,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
               child: Text(
                 label,
                 maxLines: 1,
@@ -678,7 +706,7 @@ class _InfoDialogState extends State<InfoDialog> with TickerProviderStateMixin {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            if (hasNeighbour) _swipeHint(context),
+            _dragHint(context),
             AnimatedBuilder(
               animation: Listenable.merge([_slide, _pull]),
               builder: (context, child) => Transform.translate(

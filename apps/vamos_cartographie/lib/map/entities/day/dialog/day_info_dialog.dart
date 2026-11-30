@@ -31,6 +31,7 @@ class DayInfoDialog extends ConsumerStatefulWidget {
     required this.mode,
     required this.endsAt,
     required this.onClose,
+    required this.backLabel,
     this.spanId,
     this.onPrevious,
     this.onNext,
@@ -41,6 +42,9 @@ class DayInfoDialog extends ConsumerStatefulWidget {
   final WaypointId? endsAt;
   final SpanId? spanId;
   final VoidCallback onClose;
+
+  /// Voir [InfoDialog.backLabel] : le niveau où mène [onClose].
+  final String backLabel;
 
   /// Le jour (ou le morceau) précédent, suivant : null quand il n'y en a pas.
   final VoidCallback? onPrevious;
@@ -136,6 +140,7 @@ class _DayInfoDialogState extends ConsumerState<DayInfoDialog> {
       onNext: widget.onNext,
       previousLabel: 'Jour précédent',
       nextLabel: 'Jour suivant',
+      backLabel: widget.backLabel,
       onSettle: widget.onSettle,
       contentKey: (widget.endsAt, null),
       // Le parcours du jour (morceaux et waypoints), toujours sous les yeux ;
@@ -223,6 +228,7 @@ class _DayInfoDialogState extends ConsumerState<DayInfoDialog> {
       onNext: widget.onNext,
       previousLabel: 'Morceau précédent',
       nextLabel: 'Morceau suivant',
+      backLabel: widget.backLabel,
       onSettle: widget.onSettle,
       contentKey: (widget.endsAt, spanId),
       header: InfoDialogHeader(

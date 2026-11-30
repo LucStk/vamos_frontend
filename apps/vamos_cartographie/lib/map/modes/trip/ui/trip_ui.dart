@@ -135,6 +135,7 @@ class _TripReadyUiState extends ConsumerState<TripReadyUi> {
           mode: mode,
           id: id,
           onClose: hasDays && day != null ? goToDay(day) : toTrip,
+          backLabel: hasDays && day != null ? 'Jour' : 'Voyage',
           onPrevious: neighbour(i - 1),
           onNext: neighbour(i + 1),
           onMove: mode.readOnly
@@ -157,6 +158,7 @@ class _TripReadyUiState extends ConsumerState<TripReadyUi> {
           mode: mode,
           endsAt: endsAt,
           onClose: toTrip,
+          backLabel: 'Voyage',
           onPrevious: previous == null ? null : goToDay(previous),
           onNext: next == null ? null : goToDay(next),
           onSettle: _onSheetSettled,
@@ -187,6 +189,7 @@ class _TripReadyUiState extends ConsumerState<TripReadyUi> {
           endsAt: endsAt,
           spanId: spanId,
           onClose: hasDays && day != null ? goToDay(day) : toTrip,
+          backLabel: hasDays && day != null ? 'Jour' : 'Voyage',
           onPrevious: neighbour(i - 1),
           onNext: neighbour(i + 1),
           onSettle: _onSheetSettled,

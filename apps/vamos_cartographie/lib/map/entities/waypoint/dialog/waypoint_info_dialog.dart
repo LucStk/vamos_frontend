@@ -31,6 +31,7 @@ class WaypointInfoDialog extends ConsumerWidget {
     required this.mode,
     required this.id,
     required this.onClose,
+    required this.backLabel,
     this.onPrevious,
     this.onNext,
     this.onMove,
@@ -40,6 +41,9 @@ class WaypointInfoDialog extends ConsumerWidget {
   final TripReadyMode mode;
   final WaypointId id;
   final VoidCallback onClose;
+
+  /// Voir [InfoDialog.backLabel] : le niveau où mène [onClose].
+  final String backLabel;
 
   /// L'étape précédente, suivante sur la route : null quand il n'y en a pas.
   final VoidCallback? onPrevious;
@@ -87,6 +91,7 @@ class WaypointInfoDialog extends ConsumerWidget {
       onNext: onNext,
       previousLabel: 'Étape précédente',
       nextLabel: 'Étape suivante',
+      backLabel: backLabel,
       onSettle: onSettle,
       contentKey: id,
       header: InfoDialogHeader(

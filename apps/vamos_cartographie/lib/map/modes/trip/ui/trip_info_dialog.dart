@@ -36,6 +36,8 @@ class TripInfoDialog extends ConsumerWidget {
       // en remontant de l'une à celle du voyage, la taille reste.
       key: kSelectionDialogKey,
       onClose: onClose,
+      // Tirée vers le bas, la fiche du voyage rend la main à la découverte.
+      backLabel: 'Quitter le voyage',
       onSettle: onSettle,
       contentKey: mode.tripId,
       // Le titre du voyage, modifiable par son propriétaire.
