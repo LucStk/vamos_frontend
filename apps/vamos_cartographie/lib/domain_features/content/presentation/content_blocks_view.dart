@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vamos_cartographie/domain_features/content/domain/content_block.dart';
 import 'package:vamos_cartographie/domain_features/content/domain/content_container.dart';
 import 'package:vamos_cartographie/domain_features/content/injection/content_providers.dart';
+import 'package:vamos_cartographie/domain_features/content/presentation/content_story_view.dart';
 import 'package:vamos_cartographie/ui_kit/theme/theme.dart';
 
 /// Le contenu d'un objet du voyage, en lecture : images et notes à la suite,
@@ -12,7 +13,7 @@ import 'package:vamos_cartographie/ui_kit/theme/theme.dart';
 /// note prend toute la largeur : l'ordre est respecté, sans qu'une suite de
 /// photos occupe une pleine hauteur chacune.
 ///
-/// Toucher une image n'ouvre encore rien : la story viendra s'y accrocher.
+/// Toucher un bloc ouvre la story du contenant à ce bloc.
 class ContentBlocksView extends ConsumerWidget {
   const ContentBlocksView({
     super.key,
@@ -37,20 +38,32 @@ class ContentBlocksView extends ConsumerWidget {
           ? _Hint(emptyHint, theme: theme)
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: _rows(blocks, theme),
+              children: _rows(
+                blocks,
+                theme,
+                (block) => showContentStory(
+                  context,
+                  container: container,
+                  initialIndex: blocks.indexOf(block),
+                ),
+              ),
             ),
     );
   }
 
   /// Découpe la suite de blocs en rangées : une rangée de vignettes par suite
-  /// d'images, une rangée par note.
-  List<Widget> _rows(List<ContentBlock> blocks, ThemeData theme) {
+  /// d'images, une rangée par note. [open] ouvre la story sur le bloc touché.
+  List<Widget> _rows(
+    List<ContentBlock> blocks,
+    ThemeData theme,
+    void Function(ContentBlock block) open,
+  ) {
     final rows = <Widget>[];
     final pending = <ImageBlock>[];
 
     void flushImages() {
       if (pending.isEmpty) return;
-      rows.add(_Thumbnails(images: List.of(pending)));
+      rows.add(_Thumbnails(images: List.of(pending), onOpen: open));
       pending.clear();
     }
 
@@ -60,7 +73,9 @@ class ContentBlocksView extends ConsumerWidget {
           pending.add(block);
         case NoteBlock():
           flushImages();
-          if (!block.isEmpty) rows.add(_Note(block, theme: theme));
+          if (!block.isEmpty) {
+            rows.add(_Note(block, theme: theme, onOpen: open));
+          }
       }
     }
     flushImages();
@@ -75,9 +90,10 @@ class ContentBlocksView extends ConsumerWidget {
 }
 
 class _Thumbnails extends StatelessWidget {
-  const _Thumbnails({required this.images});
+  const _Thumbnails({required this.images, required this.onOpen});
 
   final List<ImageBlock> images;
+  final void Function(ContentBlock block) onOpen;
 
   static const _size = 80.0;
 
@@ -87,15 +103,18 @@ class _Thumbnails extends StatelessWidget {
     runSpacing: 8,
     children: [
       for (final image in images)
-        ClipRRect(
+        GestureDetector(
           key: ValueKey(image.id),
-          borderRadius: BorderRadius.circular(8),
-          child: Image.network(
-            image.url,
-            width: _size,
-            height: _size,
-            fit: BoxFit.cover,
-            errorBuilder: (context, _, _) => _Broken(size: _size),
+          onTap: () => onOpen(image),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: Image.network(
+              image.url,
+              width: _size,
+              height: _size,
+              fit: BoxFit.cover,
+              errorBuilder: (context, _, _) => _Broken(size: _size),
+            ),
           ),
         ),
     ],
@@ -120,30 +139,34 @@ class _Broken extends StatelessWidget {
 }
 
 class _Note extends StatelessWidget {
-  const _Note(this.note, {required this.theme});
+  const _Note(this.note, {required this.theme, required this.onOpen});
 
   final NoteBlock note;
   final ThemeData theme;
+  final void Function(ContentBlock block) onOpen;
 
   @override
   Widget build(BuildContext context) {
     final title = note.title.trim();
     final text = note.text.trim();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // Le titre est facultatif : beaucoup de notes n'en ont pas.
-        if (title.isNotEmpty) ...[
-          Text(
-            title,
-            style: theme.textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w600,
+    return GestureDetector(
+      onTap: () => onOpen(note),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Le titre est facultatif : beaucoup de notes n'en ont pas.
+          if (title.isNotEmpty) ...[
+            Text(
+              title,
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
             ),
-          ),
-          const SizedBox(height: 4),
+            const SizedBox(height: 4),
+          ],
+          if (text.isNotEmpty) Text(text, style: theme.textTheme.prose),
         ],
-        if (text.isNotEmpty) Text(text, style: theme.textTheme.prose),
-      ],
+      ),
     );
   }
 }

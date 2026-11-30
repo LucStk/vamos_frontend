@@ -6,6 +6,7 @@ import 'package:vamos_cartographie/domain_features/content/domain/content_block.
 import 'package:vamos_cartographie/domain_features/content/domain/content_container.dart';
 import 'package:vamos_cartographie/domain_features/content/injection/content_providers.dart';
 import 'package:vamos_cartographie/domain_features/content/presentation/content_block_editors.dart';
+import 'package:vamos_cartographie/domain_features/content/presentation/content_story_view.dart';
 import 'package:vamos_cartographie/domain_features/stored_file/injection/injection.dart';
 
 /// Le contenu d'un objet du voyage, à composer : notes et photos dans **une
@@ -128,6 +129,18 @@ class _ContentCarouselPickerState
             color: theme.colorScheme.onSurfaceVariant,
           ),
         ),
+        // L'éditeur choisit cet ordre : il doit pouvoir le voir rendu comme
+        // ses lecteurs le verront.
+        if (blocks.isNotEmpty)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: () =>
+                  showContentStory(context, container: widget.container),
+              icon: const Icon(Icons.play_circle_outline, size: 18),
+              label: const Text('Aperçu'),
+            ),
+          ),
       ],
     );
   }
