@@ -41,7 +41,6 @@ class GTripSummaryReq
   static const _i3.DocumentNode _document = _i3.DocumentNode(definitions: [
     _i4.TripSummary,
     _i5.StoredFile,
-    _i5.FileAttachment,
     _i6.UserProfileDetails,
   ]);
 
@@ -117,7 +116,6 @@ class GTripFullReq implements _i1.FragmentRequest<_i2.GTripFullData, Null> {
     _i9.StayDetails,
     _i9.WaypointDetails,
     _i5.StoredFile,
-    _i5.FileAttachment,
     _i6.UserProfileDetails,
   ]);
 

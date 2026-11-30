@@ -9,8 +9,6 @@ import 'package:vamos_cartographie/core/graphql/__generated__/schema.schema.gql.
     as _i1;
 import 'package:vamos_cartographie/core/graphql/__generated__/schema.utils.gql.dart'
     as _gqlUtils;
-import 'package:vamos_cartographie/domain_features/stored_file/data/graphql/__generated__/file_storage_fields.data.gql.dart'
-    as _i3;
 
 abstract class GDayNoteDetails {
   String get id;
@@ -197,7 +195,6 @@ abstract class GWaypointDetails {
   String get title;
   String get description;
   _i2.GLatLng get location;
-  List<_i3.GFileAttachment> get files;
   GStayDetails? get stay;
   String get G__typename;
 }
@@ -211,7 +208,6 @@ class GWaypointDetailsData implements GWaypointDetails {
     required this.title,
     required this.description,
     required this.location,
-    required this.files,
     this.stay,
     this.G__typename = 'WaypointType',
   });
@@ -230,10 +226,6 @@ class GWaypointDetailsData implements GWaypointDetails {
       description: (json['description'] as String),
       location:
           _i2.GLatLngData.fromJson((json['location'] as Map<String, dynamic>)),
-      files: (json['files'] as List<dynamic>)
-          .map((_$e) =>
-              _i3.GFileAttachmentData.fromJson((_$e as Map<String, dynamic>)))
-          .toList(),
       stay: json['stay'] == null
           ? null
           : GStayDetailsData.fromJson((json['stay'] as Map<String, dynamic>)),
@@ -255,8 +247,6 @@ class GWaypointDetailsData implements GWaypointDetails {
 
   final _i2.GLatLngData location;
 
-  final List<_i3.GFileAttachmentData> files;
-
   final GStayDetailsData? stay;
 
   final String G__typename;
@@ -273,7 +263,6 @@ class GWaypointDetailsData implements GWaypointDetails {
     _$result['title'] = this.title;
     _$result['description'] = this.description;
     _$result['location'] = this.location.toJson();
-    _$result['files'] = this.files.map((_$e) => _$e.toJson()).toList();
     final _$stayValue = this.stay;
     _$result['stay'] = _$stayValue == null ? null : _$stayValue.toJson();
     _$result['__typename'] = this.G__typename;
@@ -290,7 +279,6 @@ class GWaypointDetailsData implements GWaypointDetails {
     String? title,
     String? description,
     _i2.GLatLngData? location,
-    List<_i3.GFileAttachmentData>? files,
     GStayDetailsData? stay,
     bool stayIsSet = false,
     String? G__typename,
@@ -306,7 +294,6 @@ class GWaypointDetailsData implements GWaypointDetails {
       title: title ?? this.title,
       description: description ?? this.description,
       location: location ?? this.location,
-      files: files ?? this.files,
       stay: stay != null || stayIsSet ? stay : this.stay,
       G__typename: G__typename ?? this.G__typename,
     );
@@ -323,29 +310,18 @@ class GWaypointDetailsData implements GWaypointDetails {
             title == other.title &&
             description == other.description &&
             location == other.location &&
-            _gqlUtils.listEquals(files, other.files) &&
             stay == other.stay &&
             G__typename == other.G__typename);
   }
 
   @override
   int get hashCode {
-    return Object.hash(
-        runtimeType,
-        id,
-        anchorPosition,
-        distanceAlongRouteM,
-        kind,
-        title,
-        description,
-        location,
-        _gqlUtils.listHash(files),
-        stay,
-        G__typename);
+    return Object.hash(runtimeType, id, anchorPosition, distanceAlongRouteM,
+        kind, title, description, location, stay, G__typename);
   }
 
   @override
   String toString() {
-    return 'GWaypointDetailsData(id: $id, anchorPosition: $anchorPosition, distanceAlongRouteM: $distanceAlongRouteM, kind: $kind, title: $title, description: $description, location: $location, files: $files, stay: $stay, G__typename: $G__typename)';
+    return 'GWaypointDetailsData(id: $id, anchorPosition: $anchorPosition, distanceAlongRouteM: $distanceAlongRouteM, kind: $kind, title: $title, description: $description, location: $location, stay: $stay, G__typename: $G__typename)';
   }
 }

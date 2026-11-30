@@ -78,7 +78,6 @@ class GGetAllTripBundlesReq
     _i9.StayDetails,
     _i9.WaypointDetails,
     _i10.StoredFile,
-    _i10.FileAttachment,
     _i11.UserProfileDetails,
   ]);
 
@@ -255,7 +254,6 @@ class GGetTripBundleReq
     _i9.StayDetails,
     _i9.WaypointDetails,
     _i10.StoredFile,
-    _i10.FileAttachment,
     _i11.UserProfileDetails,
   ]);
 
@@ -425,7 +423,6 @@ class GGetTripSummaryReq
     _i5.GetTripSummary,
     _i7.TripSummary,
     _i10.StoredFile,
-    _i10.FileAttachment,
     _i11.UserProfileDetails,
   ]);
 
@@ -593,7 +590,6 @@ class GGetMeTripsSummaryReq
     _i5.GetMeTripsSummary,
     _i7.TripSummary,
     _i10.StoredFile,
-    _i10.FileAttachment,
     _i11.UserProfileDetails,
   ]);
 
@@ -761,7 +757,6 @@ class GGetUserTripsSummaryReq
     _i5.GetUserTripsSummary,
     _i7.TripSummary,
     _i10.StoredFile,
-    _i10.FileAttachment,
     _i11.UserProfileDetails,
   ]);
 
@@ -930,7 +925,6 @@ class GGetMeSavedTripsReq
     _i5.GetMeSavedTrips,
     _i7.TripSummary,
     _i10.StoredFile,
-    _i10.FileAttachment,
     _i11.UserProfileDetails,
   ]);
 
@@ -1098,7 +1092,6 @@ class GGetUserSavedTripsReq
     _i5.GetUserSavedTrips,
     _i7.TripSummary,
     _i10.StoredFile,
-    _i10.FileAttachment,
     _i11.UserProfileDetails,
   ]);
 
@@ -1269,7 +1262,6 @@ class GDiscoverTripsReq
     _i6.LatLng,
     _i7.TripSummary,
     _i10.StoredFile,
-    _i10.FileAttachment,
     _i11.UserProfileDetails,
   ]);
 

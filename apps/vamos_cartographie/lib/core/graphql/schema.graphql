@@ -491,7 +491,6 @@ input TripDiscoveryFilters {
 type TripType {
   id: UUID!
   title: String!
-  description: String!
   date: Date
   waypoints: [WaypointType!]!
   routeUpdatedAt: DateTime
@@ -499,7 +498,7 @@ type TripType {
   startPoint: LatLngType!
   endPoint: LatLngType
   owner: UserProfileType!
-  files: [FileAttachmentType!]!
+  description: String!
   coverImage: StoredFileType
   route: [LatLngType!]!
   mobilitySpans: [MobilitySpanType!]!
@@ -510,7 +509,6 @@ type TripType {
 
 input TripUpdateInput {
   title: String
-  description: String
   date: Date
   origin: LatLngInput = null
 }
@@ -549,11 +547,10 @@ enum WaypointKind {
 type WaypointType {
   id: UUID!
   title: String!
-  description: String!
   kind: WaypointKind
   anchorPosition: Float!
   location: LatLngType!
-  files: [FileAttachmentType!]!
+  description: String!
   stay: StayType
   distanceAlongRouteM: Float
 }
@@ -564,7 +561,6 @@ input WaypointUpdateInput {
   title: String
   kind: WaypointKind
   vertexId: Int
-  description: String
 }
 
 type WayShareType {

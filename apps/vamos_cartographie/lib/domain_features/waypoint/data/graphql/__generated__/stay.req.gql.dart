@@ -10,8 +10,6 @@ import 'package:vamos_cartographie/core/graphql/__generated__/geo_fields.ast.gql
     as _i8;
 import 'package:vamos_cartographie/core/graphql/__generated__/schema.utils.gql.dart'
     as _gqlUtils;
-import 'package:vamos_cartographie/domain_features/stored_file/data/graphql/__generated__/file_storage_fields.ast.gql.dart'
-    as _i9;
 import 'package:vamos_cartographie/domain_features/waypoint/data/graphql/__generated__/stay.ast.gql.dart'
     as _i6;
 import 'package:vamos_cartographie/domain_features/waypoint/data/graphql/__generated__/stay.data.gql.dart'
@@ -65,8 +63,6 @@ class GSetStayReq
     _i7.StayDetails,
     _i7.WaypointDetails,
     _i8.LatLng,
-    _i9.StoredFile,
-    _i9.FileAttachment,
   ]);
 
   static const _i4.Operation _operation = _i4.Operation(
@@ -235,8 +231,6 @@ class GClearStayReq
     _i7.StayDetails,
     _i7.WaypointDetails,
     _i8.LatLng,
-    _i9.StoredFile,
-    _i9.FileAttachment,
   ]);
 
   static const _i4.Operation _operation = _i4.Operation(

@@ -66,7 +66,6 @@ class GUpdateTripReq
   static const _i5.DocumentNode _document = _i5.DocumentNode(definitions: [
     _i6.UpdateTrip,
     _i7.StoredFile,
-    _i7.FileAttachment,
     _i8.TripSummary,
     _i9.UserProfileDetails,
   ]);
@@ -236,7 +235,6 @@ class GCreateBlankTripReq
   static const _i5.DocumentNode _document = _i5.DocumentNode(definitions: [
     _i6.CreateBlankTrip,
     _i7.StoredFile,
-    _i7.FileAttachment,
     _i8.TripSummary,
     _i9.UserProfileDetails,
   ]);
@@ -740,7 +738,6 @@ class GSaveTripReq
   static const _i5.DocumentNode _document = _i5.DocumentNode(definitions: [
     _i6.SaveTrip,
     _i7.StoredFile,
-    _i7.FileAttachment,
     _i8.TripSummary,
     _i9.UserProfileDetails,
   ]);
@@ -908,7 +905,6 @@ class GUnSaveTripReq
   static const _i5.DocumentNode _document = _i5.DocumentNode(definitions: [
     _i6.UnSaveTrip,
     _i7.StoredFile,
-    _i7.FileAttachment,
     _i8.TripSummary,
     _i9.UserProfileDetails,
   ]);

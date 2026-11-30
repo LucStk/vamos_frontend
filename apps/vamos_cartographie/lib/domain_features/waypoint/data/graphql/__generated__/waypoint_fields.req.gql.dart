@@ -9,8 +9,6 @@ import 'package:vamos_cartographie/core/graphql/__generated__/geo_fields.ast.gql
     as _i5;
 import 'package:vamos_cartographie/core/graphql/__generated__/schema.utils.gql.dart'
     as _gqlUtils;
-import 'package:vamos_cartographie/domain_features/stored_file/data/graphql/__generated__/file_storage_fields.ast.gql.dart'
-    as _i6;
 import 'package:vamos_cartographie/domain_features/waypoint/data/graphql/__generated__/waypoint_fields.ast.gql.dart'
     as _i4;
 import 'package:vamos_cartographie/domain_features/waypoint/data/graphql/__generated__/waypoint_fields.data.gql.dart'
@@ -166,8 +164,6 @@ class GWaypointDetailsReq
     _i4.StayDetails,
     _i4.WaypointDetails,
     _i5.LatLng,
-    _i6.StoredFile,
-    _i6.FileAttachment,
   ]);
 
   _i2.GWaypointDetailsData? parseData(Map<String, dynamic> json) =>

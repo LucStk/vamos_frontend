@@ -8,8 +8,6 @@ import 'package:vamos_cartographie/core/graphql/__generated__/geo_fields.ast.gql
     as _i3;
 import 'package:vamos_cartographie/domain_features/route/data/graphql/__generated__/route_fields.ast.gql.dart'
     as _i2;
-import 'package:vamos_cartographie/domain_features/stored_file/data/graphql/__generated__/file_storage_fields.ast.gql.dart'
-    as _i5;
 import 'package:vamos_cartographie/domain_features/waypoint/data/graphql/__generated__/waypoint_fields.ast.gql.dart'
     as _i4;
 
@@ -318,7 +316,4 @@ const document = _i1.DocumentNode(definitions: [
   _i4.DayNoteDetails,
   _i4.StayDetails,
   _i4.WaypointDetails,
-  _i5.StoredFile,
-  _i5.FileAttachment,
-  _i5.UploadConfigFields,
 ]);

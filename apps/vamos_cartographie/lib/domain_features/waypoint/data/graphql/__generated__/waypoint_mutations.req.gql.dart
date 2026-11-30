@@ -7,13 +7,11 @@ import 'package:ferry_exec/ferry_exec.dart' as _i1;
 import 'package:gql/ast.dart' as _i5;
 import 'package:gql_exec/gql_exec.dart' as _i4;
 import 'package:vamos_cartographie/core/graphql/__generated__/geo_fields.ast.gql.dart'
-    as _i9;
+    as _i8;
 import 'package:vamos_cartographie/core/graphql/__generated__/schema.utils.gql.dart'
     as _gqlUtils;
-import 'package:vamos_cartographie/domain_features/stored_file/data/graphql/__generated__/file_storage_fields.ast.gql.dart'
-    as _i7;
 import 'package:vamos_cartographie/domain_features/waypoint/data/graphql/__generated__/waypoint_fields.ast.gql.dart'
-    as _i8;
+    as _i7;
 import 'package:vamos_cartographie/domain_features/waypoint/data/graphql/__generated__/waypoint_mutations.ast.gql.dart'
     as _i6;
 import 'package:vamos_cartographie/domain_features/waypoint/data/graphql/__generated__/waypoint_mutations.data.gql.dart'
@@ -62,12 +60,10 @@ class GUpdateWaypointReq
 
   static const _i5.DocumentNode _document = _i5.DocumentNode(definitions: [
     _i6.UpdateWaypoint,
-    _i7.StoredFile,
-    _i7.FileAttachment,
-    _i8.DayNoteDetails,
-    _i8.StayDetails,
-    _i8.WaypointDetails,
-    _i9.LatLng,
+    _i7.DayNoteDetails,
+    _i7.StayDetails,
+    _i7.WaypointDetails,
+    _i8.LatLng,
   ]);
 
   static const _i4.Operation _operation = _i4.Operation(
@@ -235,12 +231,10 @@ class GCreateBlankWaypointFromPositionReq
 
   static const _i5.DocumentNode _document = _i5.DocumentNode(definitions: [
     _i6.CreateBlankWaypointFromPosition,
-    _i7.StoredFile,
-    _i7.FileAttachment,
-    _i8.DayNoteDetails,
-    _i8.StayDetails,
-    _i8.WaypointDetails,
-    _i9.LatLng,
+    _i7.DayNoteDetails,
+    _i7.StayDetails,
+    _i7.WaypointDetails,
+    _i8.LatLng,
   ]);
 
   static const _i4.Operation _operation = _i4.Operation(

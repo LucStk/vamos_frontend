@@ -6,8 +6,6 @@
 import 'package:gql/ast.dart' as _i1;
 import 'package:vamos_cartographie/core/graphql/__generated__/geo_fields.ast.gql.dart'
     as _i3;
-import 'package:vamos_cartographie/domain_features/stored_file/data/graphql/__generated__/file_storage_fields.ast.gql.dart'
-    as _i4;
 import 'package:vamos_cartographie/domain_features/waypoint/data/graphql/__generated__/waypoint_fields.ast.gql.dart'
     as _i2;
 
@@ -282,7 +280,4 @@ const document = _i1.DocumentNode(definitions: [
   _i2.WaypointDetails,
   _i3.LatLng,
   _i3.Bounds,
-  _i4.StoredFile,
-  _i4.FileAttachment,
-  _i4.UploadConfigFields,
 ]);

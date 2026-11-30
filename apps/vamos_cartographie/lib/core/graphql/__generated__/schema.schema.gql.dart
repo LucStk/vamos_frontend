@@ -1616,7 +1616,6 @@ class GTripDiscoveryFilters {
 class GTripUpdateInput {
   const GTripUpdateInput({
     this.title = const Value.absent(),
-    this.description = const Value.absent(),
     this.date = const Value.absent(),
     this.origin = const Value.absent(),
   });
@@ -1626,11 +1625,6 @@ class GTripUpdateInput {
       title: json.containsKey('title')
           ? Value.present(
               json['title'] == null ? null : (json['title'] as String))
-          : Value.absent(),
-      description: json.containsKey('description')
-          ? Value.present(json['description'] == null
-              ? null
-              : (json['description'] as String))
           : Value.absent(),
       date: json.containsKey('date')
           ? Value.present(
@@ -1646,8 +1640,6 @@ class GTripUpdateInput {
 
   final Value<String> title;
 
-  final Value<String> description;
-
   final Value<String> date;
 
   final Value<GLatLngInput> origin;
@@ -1658,12 +1650,6 @@ class GTripUpdateInput {
     if (_$titleValue.isPresent) {
       final _$titleRequired = _$titleValue.requireValue;
       _$result['title'] = _$titleRequired == null ? null : _$titleRequired;
-    }
-    final _$descriptionValue = this.description;
-    if (_$descriptionValue.isPresent) {
-      final _$descriptionRequired = _$descriptionValue.requireValue;
-      _$result['description'] =
-          _$descriptionRequired == null ? null : _$descriptionRequired;
     }
     final _$dateValue = this.date;
     if (_$dateValue.isPresent) {
@@ -1681,13 +1667,11 @@ class GTripUpdateInput {
 
   GTripUpdateInput copyWith({
     Value<String>? title,
-    Value<String>? description,
     Value<String>? date,
     Value<GLatLngInput>? origin,
   }) {
     return GTripUpdateInput(
       title: title ?? this.title,
-      description: description ?? this.description,
       date: date ?? this.date,
       origin: origin ?? this.origin,
     );
@@ -1707,7 +1691,7 @@ class GTripUpdateInput {
 
   @override
   String toString() {
-    return 'GTripUpdateInput(title: $title, description: $description, date: $date, origin: $origin)';
+    return 'GTripUpdateInput(title: $title, date: $date, origin: $origin)';
   }
 }
 
@@ -1823,7 +1807,6 @@ class GWaypointUpdateInput {
     this.title = const Value.absent(),
     this.kind = const Value.absent(),
     this.vertexId = const Value.absent(),
-    this.description = const Value.absent(),
   });
 
   factory GWaypointUpdateInput.fromJson(Map<String, dynamic> json) {
@@ -1852,11 +1835,6 @@ class GWaypointUpdateInput {
           ? Value.present(
               json['vertexId'] == null ? null : (json['vertexId'] as int))
           : Value.absent(),
-      description: json.containsKey('description')
-          ? Value.present(json['description'] == null
-              ? null
-              : (json['description'] as String))
-          : Value.absent(),
     );
   }
 
@@ -1869,8 +1847,6 @@ class GWaypointUpdateInput {
   final Value<GWaypointKind> kind;
 
   final Value<int> vertexId;
-
-  final Value<String> description;
 
   Map<String, dynamic> toJson() {
     final _$result = <String, dynamic>{};
@@ -1903,12 +1879,6 @@ class GWaypointUpdateInput {
       _$result['vertexId'] =
           _$vertexIdRequired == null ? null : _$vertexIdRequired;
     }
-    final _$descriptionValue = this.description;
-    if (_$descriptionValue.isPresent) {
-      final _$descriptionRequired = _$descriptionValue.requireValue;
-      _$result['description'] =
-          _$descriptionRequired == null ? null : _$descriptionRequired;
-    }
     return _$result;
   }
 
@@ -1918,7 +1888,6 @@ class GWaypointUpdateInput {
     Value<String>? title,
     Value<GWaypointKind>? kind,
     Value<int>? vertexId,
-    Value<String>? description,
   }) {
     return GWaypointUpdateInput(
       anchorPosition: anchorPosition ?? this.anchorPosition,
@@ -1926,7 +1895,6 @@ class GWaypointUpdateInput {
       title: title ?? this.title,
       kind: kind ?? this.kind,
       vertexId: vertexId ?? this.vertexId,
-      description: description ?? this.description,
     );
   }
 
@@ -1944,7 +1912,7 @@ class GWaypointUpdateInput {
 
   @override
   String toString() {
-    return 'GWaypointUpdateInput(anchorPosition: $anchorPosition, location: $location, title: $title, kind: $kind, vertexId: $vertexId, description: $description)';
+    return 'GWaypointUpdateInput(anchorPosition: $anchorPosition, location: $location, title: $title, kind: $kind, vertexId: $vertexId)';
   }
 }
 
