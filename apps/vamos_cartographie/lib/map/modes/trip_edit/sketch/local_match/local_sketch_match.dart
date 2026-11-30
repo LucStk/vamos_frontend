@@ -53,10 +53,13 @@ final localSketchMatchProvider = FutureProvider.autoDispose
       // Le zoom du moment : celui auquel on dessine.
       final drawZoom = camera.pose.zoom;
 
+      final wanted = tilesFor(sketch, drawZoom, mobility: mobility);
+      debugPrint(
+        'Recalage local : ${wanted.length} tuiles à charger '
+        '(zoom du dessin ${drawZoom.toStringAsFixed(1)})',
+      );
       final clock = Stopwatch()..start();
-      final tiles = await ref
-          .read(matchTileLoaderProvider)
-          .load(tilesFor(sketch, drawZoom, mobility: mobility));
+      final tiles = await ref.read(matchTileLoaderProvider).load(wanted);
       final loadMs = clock.elapsedMilliseconds;
       if (cancelled) return null;
 
