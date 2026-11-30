@@ -64,6 +64,10 @@ class _TripReadyUiState extends ConsumerState<TripReadyUi> {
     ref.listen(modeSelectionProvider, (previous, next) {
       if (next != null || previous == null) return;
       if (ref.read(modeSlotProvider(searchResultMarkerSlot)) != null) return;
+      // Seules les sélections qui avaient ouvert un dialog (trip, jour,
+      // morceau, étape) recadrent la caméra en se fermant. Un span de
+      // mobilité ou un badge ne change pas la vue.
+      if (previous is MapMobilitySpan) return;
       frameSelection(
         ref,
         mode.tripId,
