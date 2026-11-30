@@ -85,6 +85,8 @@ class WaypointInfoDialog extends ConsumerWidget {
       ],
       onPrevious: onPrevious,
       onNext: onNext,
+      previousLabel: 'Étape précédente',
+      nextLabel: 'Étape suivante',
       onSettle: onSettle,
       contentKey: id,
       header: InfoDialogHeader(

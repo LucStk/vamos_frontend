@@ -134,6 +134,8 @@ class _DayInfoDialogState extends ConsumerState<DayInfoDialog> {
       onClose: widget.onClose,
       onPrevious: widget.onPrevious,
       onNext: widget.onNext,
+      previousLabel: 'Jour précédent',
+      nextLabel: 'Jour suivant',
       onSettle: widget.onSettle,
       contentKey: (widget.endsAt, null),
       // Le parcours du jour (morceaux et waypoints), toujours sous les yeux ;
@@ -219,6 +221,8 @@ class _DayInfoDialogState extends ConsumerState<DayInfoDialog> {
       onClose: widget.onClose,
       onPrevious: widget.onPrevious,
       onNext: widget.onNext,
+      previousLabel: 'Morceau précédent',
+      nextLabel: 'Morceau suivant',
       onSettle: widget.onSettle,
       contentKey: (widget.endsAt, spanId),
       header: InfoDialogHeader(
