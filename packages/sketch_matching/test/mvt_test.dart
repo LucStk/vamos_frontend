@@ -122,6 +122,12 @@ void main() {
       });
       expect(a.level, 1);
       expect(a.oneway, -1);
+      final rail = RoadAttributes.fromProperties({
+        'class': 'rail',
+        'subclass': 'rail',
+        'service': 'yard',
+      });
+      expect(rail.service, 'yard');
       final b = RoadAttributes.fromProperties({
         'class': 'path',
         'subclass': 'cycleway',
@@ -148,6 +154,48 @@ void main() {
 
       const noBikes = RoadAttributes(roadClass: 'minor', bicycle: 'no');
       expect(roadCost(noBikes, MatchMobility.bike).forward, isNull);
+    });
+
+    test('train : les voies ferrées seulement', () {
+      const rail = RoadAttributes(roadClass: 'rail', subclass: 'rail');
+      const tram = RoadAttributes(roadClass: 'transit', subclass: 'tram');
+      const siding = RoadAttributes(
+        roadClass: 'rail',
+        subclass: 'rail',
+        service: 'siding',
+      );
+      const road = RoadAttributes(roadClass: 'primary');
+      expect(roadCost(rail, MatchMobility.train).forward, 1.0);
+      expect(roadCost(tram, MatchMobility.train).forward, 1.0);
+      expect(roadCost(siding, MatchMobility.train).forward, 3.0);
+      expect(roadCost(road, MatchMobility.train).forward, isNull);
+      expect(roadCost(rail, MatchMobility.car).forward, isNull);
+    });
+
+    test('ferries : permis partout, seuls pour le bateau', () {
+      const ferry = RoadAttributes(roadClass: 'ferry');
+      for (final m in [
+        MatchMobility.foot,
+        MatchMobility.bike,
+        MatchMobility.car,
+        MatchMobility.bus,
+      ]) {
+        expect(roadCost(ferry, m).forward, 1.5, reason: '$m');
+      }
+      expect(roadCost(ferry, MatchMobility.boat).forward, 1.0);
+      expect(
+        roadCost(const RoadAttributes(roadClass: 'minor'), MatchMobility.boat)
+            .forward,
+        isNull,
+      );
+    });
+
+    test('bus : couloirs en priorité, sens uniques respectés', () {
+      const busway = RoadAttributes(roadClass: 'busway');
+      expect(roadCost(busway, MatchMobility.bus).forward, lessThan(1));
+      expect(roadCost(busway, MatchMobility.car).forward, isNull);
+      const oneway = RoadAttributes(roadClass: 'minor', oneway: 1);
+      expect(roadCost(oneway, MatchMobility.bus).backward, isNull);
     });
   });
 }

@@ -133,6 +133,116 @@ void main() {
     });
   });
 
+  group('mobilités', () {
+    /// Un dessin qui ondule autour de [path] (amplitude [amp] m).
+    List<double> wobble(List<double> path, double amp, {double step = 50}) {
+      final out = <double>[];
+      var u = 0.0;
+      for (var i = 2; i + 1 < path.length; i += 2) {
+        final ax = path[i - 2], ay = path[i - 1];
+        final bx = path[i], by = path[i + 1];
+        final len = math.sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay));
+        final n = math.max(1, (len / step).floor());
+        for (var k = 0; k < n; k++) {
+          final t = k / n;
+          out.addAll([
+            ax + (bx - ax) * t,
+            ay + (by - ay) * t + amp * math.sin(u / 3000),
+          ]);
+          u += step;
+        }
+      }
+      return out..addAll([path[path.length - 2], path.last]);
+    }
+
+    test('train : suit la bifurcation, ignore la route plus proche', () {
+      final b = RoadGraphBuilder(MatchMobility.train)
+        ..addLine([0, 0, 20000, 0], const RoadAttributes(roadClass: 'rail'))
+        ..addLine(
+          [20000, 0, 40000, 0],
+          const RoadAttributes(roadClass: 'rail'),
+        )
+        ..addLine(
+          [20000, 0, 30000, 2500, 40000, 6000],
+          const RoadAttributes(roadClass: 'rail'),
+        )
+        ..addLine(
+          [0, 300, 40000, 300],
+          const RoadAttributes(roadClass: 'primary'),
+        );
+      final m = HmmMatcher(
+        b.build(),
+        sigma: 1500,
+        params: MatchParams.forMobility(MatchMobility.train),
+      );
+      final chains = m.match(
+        m.resample(
+          wobble([0, 700, 20000, 700, 30000, 3200, 40000, 6700], 400),
+        ),
+      );
+      expect(chains, hasLength(1));
+      final xy = chains.single.xy;
+      for (var i = 1; i < xy.length; i += 2) {
+        expect((xy[i] - 300).abs(), greaterThan(1), reason: 'sur la route');
+      }
+      expect(xy.last, closeTo(6000, 200));
+    });
+
+    test('voiture : prend le ferry vers l\'île', () {
+      final b = RoadGraphBuilder(MatchMobility.car)
+        ..addLine([0, 0, 1000, 0], _minor)
+        ..addLine([1000, 0, 5000, 0], const RoadAttributes(roadClass: 'ferry'))
+        ..addLine([5000, 0, 6000, 0], _minor);
+      final m = HmmMatcher(b.build(), sigma: 30);
+      final chains = m.match(
+        m.resample(wobble([0, 10, 6000, 10], 10, step: 20)),
+      );
+      expect(chains, hasLength(1));
+      expect(_length(chains.single.xy), closeTo(6000, 60));
+    });
+
+    test('bateau : les ferries seulement', () {
+      final b = RoadGraphBuilder(MatchMobility.boat)
+        ..addLine([0, 0, 30000, 0], const RoadAttributes(roadClass: 'ferry'))
+        ..addLine(
+          [0, -200, 30000, -200],
+          const RoadAttributes(roadClass: 'primary'),
+        );
+      final g = b.build();
+      expect(g.edgeCount, 1);
+      final params = MatchParams.forMobility(MatchMobility.boat);
+      final near = HmmMatcher(g, sigma: 1000, params: params);
+      final chains = near.match(near.resample(wobble([0, 500, 30000, 500], 300)));
+      expect(chains, hasLength(1));
+      // Loin de toute ligne : rien à suivre, le dessin reste.
+      final far = HmmMatcher(g, sigma: 1000, params: params);
+      expect(far.match(far.resample(wobble([0, 20000, 30000, 20000], 300))),
+          isEmpty);
+    });
+
+    test('bus : préfère le couloir de bus', () {
+      final b = RoadGraphBuilder(MatchMobility.bus)
+        ..addLine([0, 0, 1000, 0], _minor)
+        ..addLine([0, 30, 1000, 30], const RoadAttributes(roadClass: 'busway'))
+        ..addLine([0, 0, 0, 30], _minor)
+        ..addLine([1000, 0, 1000, 30], _minor);
+      final m = HmmMatcher(b.build(), sigma: 25);
+      final xy = m.match(m.resample(wobble([0, 15, 1000, 15], 3, step: 10)))
+          .single
+          .xy;
+      for (var i = 0; i + 1 < xy.length; i += 2) {
+        if (xy[i] > 200 && xy[i] < 800) expect(xy[i + 1], closeTo(30, 1));
+      }
+    });
+
+    test('zoom des tuiles selon la mobilité', () {
+      expect(matchTileZoomFor(MatchMobility.bike, 100000), 14);
+      expect(matchTileZoomFor(MatchMobility.train, 5000), 14);
+      expect(matchTileZoomFor(MatchMobility.train, 200000), 12);
+      expect(matchTileZoomFor(MatchMobility.boat, 1000), 12);
+    });
+  });
+
   group('runMatchJob', () {
     test('de la tuile au tracé recalé', () {
       // Une tuile z14 en Lyon, avec une rue en L.
