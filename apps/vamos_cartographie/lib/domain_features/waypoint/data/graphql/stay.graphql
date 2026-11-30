@@ -13,19 +13,17 @@ mutation ClearStay($waypointId: UUID!) {
     }
 }
 
-mutation SetDayNote(
+mutation SetDayTitle(
     $tripId: UUID!
     $stayId: UUID
     $offset: Int!
     $title: String!
-    $notes: String!
 ) {
-    setDayNote(
+    setDayTitle(
         tripId: $tripId
         stayId: $stayId
         offset: $offset
         title: $title
-        notes: $notes
     ) {
         ...DayNoteDetails
     }

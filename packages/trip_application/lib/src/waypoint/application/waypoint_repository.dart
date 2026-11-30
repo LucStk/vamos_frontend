@@ -22,18 +22,15 @@ abstract class WaypointRepository {
     int nights,
   );
   Future<Either<Failure, WaypointRemoteModel>> clearStay(WaypointId waypointId);
-  Future<Either<Failure, DayNote?>> setDayNote({
+  Future<Either<Failure, DayNote?>> setDayTitle({
     required Id<Trip> tripId,
     required StayId stayId,
     required int offset,
     required String title,
-    required String notes,
   });
-  Future<Either<Failure, DayNote?>> setFinalDayNote({
+  Future<Either<Failure, DayNote?>> setFinalDayTitle({
     required Id<Trip> tripId,
-    required int offset,
     required String title,
-    required String notes,
   });
   Future<Either<Failure, DayNote?>> finalDayNote(Id<Trip> tripId);
 }

@@ -5,7 +5,6 @@ fragment RunNoteDetails on RunNoteType {
     stayId
     spanId
     title
-    notes
 }
 
 query RunNotes($tripId: UUID!) {
@@ -14,19 +13,17 @@ query RunNotes($tripId: UUID!) {
     }
 }
 
-mutation SetRunNote(
+mutation SetRunTitle(
     $tripId: UUID!
     $spanId: UUID!
     $stayId: UUID
     $title: String!
-    $notes: String!
 ) {
-    setRunNote(
+    setRunTitle(
         tripId: $tripId
         spanId: $spanId
         stayId: $stayId
         title: $title
-        notes: $notes
     ) {
         ...RunNoteDetails
     }

@@ -69,33 +69,26 @@ class WaypointRepositoryImpl extends WaypointRepository {
   );
 
   @override
-  Future<Either<Failure, DayNote?>> setDayNote({
+  Future<Either<Failure, DayNote?>> setDayTitle({
     required Id<Trip> tripId,
     required StayId stayId,
     required int offset,
     required String title,
-    required String notes,
   }) => guard(
-    () async => (await remote.setStayDayNote(
+    () async => (await remote.setStayDayTitle(
       tripId: tripId,
       stayId: stayId,
       offset: offset,
       title: title,
-      notes: notes,
     ))?.toDomain(),
   );
   @override
-  Future<Either<Failure, DayNote?>> setFinalDayNote({
+  Future<Either<Failure, DayNote?>> setFinalDayTitle({
     required Id<Trip> tripId,
-    required int offset,
     required String title,
-    required String notes,
   }) => guard(
-    () async => (await remote.setFinalDayNote(
-      tripId: tripId,
-      title: title,
-      notes: notes,
-    ))?.toDomain(),
+    () async =>
+        (await remote.setFinalDayTitle(tripId: tripId, title: title))?.toDomain(),
   );
   @override
   Future<Either<Failure, DayNote?>> finalDayNote(Id<Trip> tripId) => guard(

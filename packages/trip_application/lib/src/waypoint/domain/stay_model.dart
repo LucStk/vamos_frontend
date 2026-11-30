@@ -7,7 +7,10 @@ part 'stay_model.freezed.dart';
 typedef StayId = Id<StayInfo>;
 typedef DayNoteId = Id<DayNote>;
 
-/// Titre et notes d'une journée du calendrier.
+/// Une journée du calendrier : son titre, et l'identité de son contenu.
+///
+/// Son contenu — photos et notes mêlées — est demandé à part, par son
+/// contenant (voir `domain_features/content`).
 ///
 /// Identifiée par `(stayId, offset)`, comme côté serveur :
 /// - offset 0       : le jour d'étape qui arrive à la halte ;
@@ -23,11 +26,11 @@ abstract class DayNote with _$DayNote {
     StayId? stayId,
     required int offset,
     @Default('') String title,
-    @Default('') String notes,
   }) = _DayNote;
 
-  /// Une note sans titre ni texte n'existe pas côté serveur (elle est supprimée).
-  bool get isEmpty => title.trim().isEmpty && notes.trim().isEmpty;
+  /// Sans titre, la journée n'existe côté serveur que si elle porte du
+  /// contenu : c'est elle qui lui donne son identité.
+  bool get isEmpty => title.trim().isEmpty;
 }
 
 /// Halte de nuit portée par un waypoint : on y dort [nights] nuits.
@@ -49,8 +52,8 @@ abstract class StayInfo with _$StayInfo {
     return null;
   }
 
-  /// Change le nombre de nuits. Comme le serveur, supprime les notes des jours
-  /// qui disparaissent.
+  /// Change le nombre de nuits. Comme le serveur, oublie les journées qui
+  /// disparaissent.
   StayInfo withNights(int value) => copyWith(
     nights: value,
     dayNotes: [
@@ -59,7 +62,8 @@ abstract class StayInfo with _$StayInfo {
     ],
   );
 
-  /// Remplace (ou ajoute) la note de son offset. Une note vide est retirée.
+  /// Remplace (ou ajoute) la journée de son offset. Sans titre, elle est
+  /// retirée de la vue locale : il n'y a plus rien à en afficher.
   StayInfo withNote(DayNote note) {
     final others = [
       for (final n in dayNotes)

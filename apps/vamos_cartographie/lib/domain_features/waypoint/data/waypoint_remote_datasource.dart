@@ -69,40 +69,36 @@ class WaypointRemoteDatasource {
     return data.clearStay;
   }
 
-  /// Renvoie null si la note a été supprimée (titre et notes vides).
-  Future<GDayNoteDetails?> setStayDayNote({
+  /// Renvoie null si la journée a été oubliée : titre vide et aucun contenu.
+  Future<GDayNoteDetails?> setStayDayTitle({
     required Id<Trip> tripId,
     required StayId stayId,
     required int offset,
     required String title,
-    required String notes,
-  }) => _setDayNote(tripId, Value.present(stayId.value), offset, title, notes);
+  }) => _setDayTitle(tripId, Value.present(stayId.value), offset, title);
 
-  Future<GDayNoteDetails?> setFinalDayNote({
+  Future<GDayNoteDetails?> setFinalDayTitle({
     required Id<Trip> tripId,
     required String title,
-    required String notes,
-  }) => _setDayNote(tripId, Value.present(null), 0, title, notes);
+  }) => _setDayTitle(tripId, Value.present(null), 0, title);
 
-  Future<GDayNoteDetails?> _setDayNote(
+  Future<GDayNoteDetails?> _setDayTitle(
     Id<Trip> tripId,
     Value<String> stayId,
     int offset,
     String title,
-    String notes,
   ) async {
     final data = await ferryClient.execute(
-      GSetDayNoteReq(
-        vars: GSetDayNoteVars(
+      GSetDayTitleReq(
+        vars: GSetDayTitleVars(
           tripId: tripId.value,
           stayId: stayId,
           offset: offset,
           title: title,
-          notes: notes,
         ),
       ),
     );
-    return data.setDayNote;
+    return data.setDayTitle;
   }
 
   Future<GDayNoteDetails?> finalDayNote({required Id<Trip> tripId}) async {

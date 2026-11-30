@@ -5,7 +5,6 @@ fragment DayNoteDetails on DayNoteType {
     id
     offset
     title
-    notes
     stayId
 }
 

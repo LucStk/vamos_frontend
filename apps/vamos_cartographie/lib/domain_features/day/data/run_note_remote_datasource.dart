@@ -11,17 +11,16 @@ extension GRunNoteDetailsMapper on GRunNoteDetails {
     stayId: stayId == null ? null : StayId(stayId!),
     spanId: SpanId(spanId),
     title: title,
-    notes: notes,
   );
 }
 
-/// Notes des morceaux de journée, côté serveur.
+/// Les morceaux de journée, côté serveur : leur titre.
 class RunNoteRemoteDatasource {
   RunNoteRemoteDatasource(this.ferryClient);
 
   final Client ferryClient;
 
-  /// Les notes de tous les morceaux du trip.
+  /// Tous les morceaux du trip.
   Future<List<RunNote>> runNotes({required Id<Trip> tripId}) async {
     final data = await ferryClient.execute(
       GRunNotesReq(vars: GRunNotesVars(tripId: tripId.value)),
@@ -29,25 +28,23 @@ class RunNoteRemoteDatasource {
     return [for (final n in data.runNotes) n.toDomain()];
   }
 
-  /// Renvoie null si la note a été supprimée (titre et notes vides).
-  Future<RunNote?> setRunNote({
+  /// Renvoie null si le morceau a été oublié : titre vide et aucun contenu.
+  Future<RunNote?> setRunTitle({
     required Id<Trip> tripId,
     required StayId? stayId,
     required SpanId spanId,
     required String title,
-    required String notes,
   }) async {
     final data = await ferryClient.execute(
-      GSetRunNoteReq(
-        vars: GSetRunNoteVars(
+      GSetRunTitleReq(
+        vars: GSetRunTitleVars(
           tripId: tripId.value,
           spanId: spanId.value,
           stayId: Value.present(stayId?.value),
           title: title,
-          notes: notes,
         ),
       ),
     );
-    return data.setRunNote?.toDomain();
+    return data.setRunTitle?.toDomain();
   }
 }

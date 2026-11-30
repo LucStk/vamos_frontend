@@ -16,7 +16,7 @@ final runNoteRemoteDatasourceProvider = Provider<RunNoteRemoteDatasource>(
 );
 
 /// Haltes du trip, par leur waypoint. Change quand une halte apparaît ou
-/// disparaît : les notes de morceau se fusionnent alors côté serveur.
+/// disparaît : les morceaux se fusionnent alors côté serveur.
 final _stayWaypointIdsProvider = Provider.autoDispose
     .family<List<WaypointId>, TripId>((ref, tripId) {
       return [
@@ -68,12 +68,11 @@ final stayIdProvider = Provider.autoDispose
       );
     });
 
-/// Enregistre la note d'un morceau, puis recharge les notes du trip.
-Future<Either<Failure, void>> saveRunNote(
+/// Enregistre le titre d'un morceau, puis recharge ceux du trip.
+Future<Either<Failure, void>> saveRunTitle(
   WidgetRef ref,
   RunKey key, {
   required String title,
-  required String notes,
 }) async {
   final stayId = ref.read(stayIdProvider((key.tripId, key.endsAt)));
   if (key.endsAt != null && stayId == null) {
@@ -84,12 +83,11 @@ Future<Either<Failure, void>> saveRunNote(
   }
   final remote = ref.read(runNoteRemoteDatasourceProvider);
   final result = await guard(
-    () => remote.setRunNote(
+    () => remote.setRunTitle(
       tripId: key.tripId,
       stayId: stayId,
       spanId: key.spanId,
       title: title,
-      notes: notes,
     ),
   );
   if (result.isRight()) ref.invalidate(runNotesProvider(key.tripId));

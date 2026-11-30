@@ -102,23 +102,13 @@ class _DayInfoDialogState extends ConsumerState<DayInfoDialog> {
           ).select((w) => w.stay?.noteAt(0)),
         );
 
-  /// Enregistre le titre de la journée. Le corps, lui, est passé aux blocs de
-  /// contenu : on renvoie au serveur les notes actuelles pour ne rien effacer
-  /// (l'écriture prend les deux champs ensemble).
+  /// Enregistre le titre de la journée. Son corps est dans les blocs de
+  /// contenu, qui s'écrivent par leurs propres mutations.
   Future<Failure?> _saveDayTitle(String title) async {
-    final current = widget.endsAt == null
-        ? ref.read(waypointStoreProvider(_tripId)).finalDayNote
-        : ref.read(waypointProvider(_tripId, widget.endsAt!)).stay?.noteAt(0);
     final editor = ref.read(waypointStoreProvider(_tripId).notifier);
-    final notes = current?.notes ?? '';
     final result = widget.endsAt == null
-        ? await editor.setFinalDayNote(title: title, notes: notes)
-        : await editor.setStayDayNote(
-            widget.endsAt!,
-            0,
-            title: title,
-            notes: notes,
-          );
+        ? await editor.setFinalDayTitle(title: title)
+        : await editor.setStayDayTitle(widget.endsAt!, 0, title: title);
     return result.fold<Failure?>((failure) => failure, (_) => null);
   }
 
@@ -192,15 +182,9 @@ class _DayInfoDialogState extends ConsumerState<DayInfoDialog> {
     final title = note?.title.trim() ?? '';
     final theme = Theme.of(context);
 
-    // Comme pour la journée : seul le titre s'écrit ici, les notes actuelles
-    // repartent telles quelles.
+    // Comme pour la journée : seul le titre s'écrit ici.
     Future<Failure?> saveTitle(String newTitle) async {
-      final result = await saveRunNote(
-        ref,
-        key,
-        title: newTitle,
-        notes: note?.notes ?? '',
-      );
+      final result = await saveRunTitle(ref, key, title: newTitle);
       return result.fold<Failure?>((failure) => failure, (_) => null);
     }
 

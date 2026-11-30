@@ -138,23 +138,19 @@ mixin WaypointEditor on OptimisticRunner<WaypointStore> {
     );
   }
 
-  // --- Notes de journée -----------------------------------------------------
+  // --- Titres de journée ----------------------------------------------------
 
-  /// Titre et notes du jour `offset` d'une halte. Les deux vides : suppression.
+  /// Titre du jour `offset` d'une halte. Vide : la journée est oubliée, sauf
+  /// si elle porte du contenu (le serveur la rend alors sans titre).
   ///
   /// Même `entityKey` que la halte : si la halte vient d'être créée, cette
   /// opération attend sa réponse et lit alors l'id définitif de la halte.
-  Future<Either<Failure, DayNote?>> setStayDayNote(
+  Future<Either<Failure, DayNote?>> setStayDayTitle(
     WaypointId waypointId,
     int offset, {
     required String title,
-    required String notes,
   }) {
-    final draft = DayNote(
-      offset: offset,
-      title: title.trim(),
-      notes: notes.trim(),
-    );
+    final draft = DayNote(offset: offset, title: title.trim());
     return run<DayNote?, WaypointId>(
       entityKey: waypointId,
       onApply: (gs) => gs.patchWaypoint(
@@ -174,12 +170,11 @@ mixin WaypointEditor on OptimisticRunner<WaypointStore> {
             ),
           );
         }
-        return waypointRepo.setDayNote(
+        return waypointRepo.setDayTitle(
           tripId: tripId,
           stayId: stayId,
           offset: offset,
           title: draft.title,
-          notes: draft.notes,
         );
       },
       onSuccess: (gs, note) => gs.confirmStayNote(waypointId, offset, note),
@@ -187,12 +182,11 @@ mixin WaypointEditor on OptimisticRunner<WaypointStore> {
     );
   }
 
-  /// Titre et notes de la dernière journée (celle qui finit à l'arrivée).
-  Future<Either<Failure, DayNote?>> setFinalDayNote({
+  /// Titre de la dernière journée (celle qui finit à l'arrivée).
+  Future<Either<Failure, DayNote?>> setFinalDayTitle({
     required String title,
-    required String notes,
   }) {
-    final draft = DayNote(offset: 0, title: title.trim(), notes: notes.trim());
+    final draft = DayNote(offset: 0, title: title.trim());
     late final DayNote? previous;
     return run<DayNote?, String>(
       entityKey: 'final-day-note:${tripId.value}',
@@ -200,11 +194,9 @@ mixin WaypointEditor on OptimisticRunner<WaypointStore> {
         previous = gs.finalDayNote;
         return gs.withFinalDayNote(draft);
       },
-      remote: (_) => waypointRepo.setFinalDayNote(
+      remote: (_) => waypointRepo.setFinalDayTitle(
         tripId: tripId,
-        offset: 0,
         title: draft.title,
-        notes: draft.notes,
       ),
       onSuccess: (gs, note) => gs.withFinalDayNote(note),
       onError: (gs, _) => gs.withFinalDayNote(previous),

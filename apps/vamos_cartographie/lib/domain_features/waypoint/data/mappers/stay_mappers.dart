@@ -8,7 +8,6 @@ extension GDayNoteDetailsMapper on GDayNoteDetails {
     stayId: stayId == null ? null : StayId(stayId!),
     offset: offset,
     title: title,
-    notes: notes,
   );
 }
 
