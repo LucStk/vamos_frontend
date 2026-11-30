@@ -102,11 +102,10 @@ extension TripDiscoveryFiltersToGQL on TripDiscoveryFilters {
 }
 
 extension TripToGQLMapper on Trip {
+  /// La description n'y est plus : c'est la première note des blocs, et elle
+  /// s'écrit par ses mutations.
   GTripUpdateInput toGQLUpdateInput() => GTripUpdateInput(
     title: Value.present(title),
-    description: description.isEmpty
-        ? const Value.absent()
-        : Value.present(description),
     date: date == null
         ? const Value.absent()
         : Value.present(date!.toIso8601String().substring(0, 10)),

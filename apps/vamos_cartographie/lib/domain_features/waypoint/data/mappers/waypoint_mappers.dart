@@ -28,7 +28,6 @@ extension WaypointFieldsMappers on WaypointFields {
     required bool anchorEdited,
   }) => GWaypointUpdateInput(
     kind: Value.present(kind?.toGQL()),
-    description: Value.present(description),
     title: Value.present(title),
     location: moved
         ? Value.present(position.toGQLInput())
