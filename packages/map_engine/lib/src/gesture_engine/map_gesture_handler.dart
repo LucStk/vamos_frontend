@@ -28,6 +28,12 @@ class MapGestureHandler {
     );
   }
 
+  /// Au-delà de cette distance écran, l'appui devient un glissement et le
+  /// moteur abandonne l'appui long. Exposé ici pour que l'interface, qui ne
+  /// voit pas le résolveur, abandonne son repère d'appui au même moment.
+  static const double dragStartThreshold =
+      PointerGestureResolver.dragStartThreshold;
+
   /// Fournisseur et non valeur : le controller change selon le scope
   /// (éditeur ou viewer), donc il est relu à chaque événement.
   final MapGestureHost _host;

@@ -20,6 +20,11 @@ abstract class Mode {
     SecondaryTapGesture() => onSecondaryTap(gesture),
   };
 
+  /// Le mode fait quelque chose d'un appui long : l'interface peut alors
+  /// montrer, pendant qu'on appuie, que tenir est une commande. Faux par
+  /// défaut, comme [onLongPress] qui ne fait rien.
+  bool get actsOnLongPress => false;
+
   Transition onPointerDown(PressGesture g) => Transition.stay();
   Transition onDragStart(DragStartGesture g) => Transition.stay();
   Transition onDragging(DragUpdateGesture g) => Transition.stay();

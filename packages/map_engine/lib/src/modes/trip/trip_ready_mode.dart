@@ -164,6 +164,11 @@ final class TripReadyMode extends TripMode {
     return _select(null);
   }
 
+  /// Le propriétaire pose un curseur en tenant son appui : l'interface le
+  /// montre pendant qu'il appuie. Rien à montrer en lecture seule.
+  @override
+  bool get actsOnLongPress => !readOnly;
+
   /// Appui long ou clic droit (propriétaire) : le curseur se pose sous le
   /// doigt, accroché à la route quand c'est elle qu'on tient. Son panneau
   /// propose alors de créer une étape ici et, selon l'accroche, de tracer
