@@ -25,10 +25,19 @@ extension GTripFieldsMapper on GTripSummary {
     date: date == null ? null : DateTime.parse(date!),
     // bounds: bounds == null ? null : (bounds as List<dynamic>).toDomain(),
   );
-  TripSummary toTripSummary() => TripSummary(
-    trip: toDomain(),
-    storedFiles: files.map((m) => m.toDomain()).toList(),
-  );
+  /// La couverture vient des blocs de contenu ; les `files` hérités restent
+  /// en repli pour les voyages que l'éditeur n'a pas encore rouverts.
+  TripSummary toTripSummary() {
+    final cover = coverImage?.toDomain();
+    final legacy = files.map((m) => m.toDomain());
+    return TripSummary(
+      trip: toDomain(),
+      storedFiles: [
+        if (cover != null) cover,
+        ...legacy.where((f) => f.id != cover?.id),
+      ],
+    );
+  }
 }
 
 extension GTripWithRouteFieldsMapper on GTripFull {
