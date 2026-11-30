@@ -8,6 +8,7 @@ import 'package:vamos_cartographie/domain_features/waypoint/injection/waypoint_q
 import 'package:vamos_cartographie/map/entities/day/dialog/day_of_waypoint.dart';
 import 'package:vamos_cartographie/domain_features/day/providers/day_providers.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/route_store.dart';
+import 'package:vamos_cartographie/domain_features/route/injection/span_queries.dart';
 import 'package:vamos_cartographie/domain_features/trip/injection/trip_store.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/entities/day/dialog/day_info_dialog.dart';
@@ -190,6 +191,27 @@ class _TripReadyUiState extends ConsumerState<TripReadyUi> {
           spanId: spanId,
           onClose: hasDays && day != null ? goToDay(day) : toTrip,
           backLabel: hasDays && day != null ? 'Jour' : 'Voyage',
+          onPrevious: neighbour(i - 1),
+          onNext: neighbour(i + 1),
+          onSettle: _onSheetSettled,
+        );
+      // Sans jours, la route n'est découpée qu'en sections de mobilité : en
+      // toucher une ouvre la même fiche de morceau, celle du jour unique
+      // implicite (endsAt null). Les voisines sont les sections dans l'ordre
+      // de la route, et le retour remonte au voyage, faute de jour.
+      case MapMobilitySpan(:final id) when !hasDays:
+        final spans = ref.watch(mobilitySpansProvider(mode.tripId));
+        final i = spans.indexWhere((s) => s.id == id);
+        VoidCallback? neighbour(int at) => i < 0 || at < 0 || at >= spans.length
+            ? null
+            : select(MapMobilitySpan(tripId: mode.tripId, id: spans[at].id));
+        dialog = DayInfoDialog(
+          key: const ValueKey('day_dialog'),
+          mode: mode,
+          endsAt: null,
+          spanId: id,
+          onClose: toTrip,
+          backLabel: 'Voyage',
           onPrevious: neighbour(i - 1),
           onNext: neighbour(i + 1),
           onSettle: _onSheetSettled,
