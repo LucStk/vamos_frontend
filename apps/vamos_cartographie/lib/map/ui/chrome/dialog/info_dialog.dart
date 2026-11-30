@@ -19,31 +19,16 @@ const kInfoDialogMinimalHeight = 84.0;
 
 /// Clé commune des fiches de la lecture d'un voyage (voyage, jour, morceau,
 /// waypoint) : passer de l'une à l'autre garde le même [InfoDialog] (même
-/// cadre, même hauteur, pas de réapparition), seuls son contenu et ses
-/// onglets changent. Une seule de ces fiches existe à la fois.
+/// cadre, même hauteur, pas de réapparition), seul son contenu change. Une
+/// seule de ces fiches existe à la fois.
 final kSelectionDialogKey = GlobalKey(debugLabel: 'selection_dialog');
-
-/// Un onglet d'un [InfoDialog].
-class InfoDialogPage {
-  const InfoDialogPage({
-    required this.label,
-    required this.icon,
-    required this.child,
-    this.selectedIcon,
-  });
-
-  final String label;
-  final IconData icon;
-  final IconData? selectedIcon;
-  final Widget child;
-}
 
 /// Hauteurs où une fiche se pose.
 enum _Snap { minimal, open, full }
 
 /// Fiche en dialog, posée en bas de l'écran : un en-tête (barre de
-/// développement, nom de l'objet et ses boutons), des onglets, un contenu qui
-/// défile. Pas de croix.
+/// développement, nom de l'objet et ses boutons), puis ses [sections] à la
+/// suite dans un contenu qui défile. Pas de croix.
 ///
 /// - **L'en-tête** règle la taille : glissé vers le haut ou le bas, la fiche
 ///   passe de son seul en-tête (repliée au maximum) à son ouverture
@@ -63,12 +48,11 @@ enum _Snap { minimal, open, full }
 /// pas à toute la hauteur), elle le dit à [onSettle] : le parent y recadre la
 /// caméra.
 ///
-/// Glissée de côté, elle passe à sa voisine ([onPrevious], [onNext]) ; passé
-/// le seuil, elle y passe aussitôt, sans attendre le relâcher, et revient
-/// sous le doigt : le même geste, sans le lever, enchaîne les voisines dans
-/// les deux sens. Lâchée avant le seuil, elle revient à sa place — à moins
-/// d'un lancer franc, qui la fait sortir d'un côté, la voisine entrant de
-/// l'autre.
+/// Glissée de côté puis lâchée, elle passe à sa voisine ([onPrevious],
+/// [onNext]) : elle sort d'un côté, la voisine entre de l'autre. Il faut
+/// l'avoir tirée au-delà du seuil, ou lancée franchement ; lâchée en deçà,
+/// elle revient à sa place. Le doigt se lève entre deux fiches, un geste ne
+/// passe donc jamais plus d'un cran.
 ///
 /// Quel que soit le geste, elle s'écarte en découvrant derrière elle, du bord
 /// d'où elle vient, le nom de ce qu'il atteint : la voisine de côté
@@ -78,14 +62,13 @@ enum _Snap { minimal, open, full }
 /// Sous [kSelectionDialogKey], elle garde sa taille quand une autre fiche
 /// prend sa place (voisine, niveau du dessus ou du dessous).
 ///
-/// Sa taille ne dépend pas de l'onglet. Les boutons d'un champ multiligne en
-/// édition y sont épinglés sous le contenu (voir [PinnedActionsHost]), donc
-/// toujours visibles.
+/// Les boutons d'un champ multiligne en édition sont épinglés sous le contenu
+/// (voir [PinnedActionsHost]), donc toujours visibles.
 class InfoDialog extends StatefulWidget {
   const InfoDialog({
     super.key,
     required this.header,
-    required this.pages,
+    required this.sections,
     required this.onClose,
     this.actions = const [],
     this.heightFactor = kPartialDialogHeightFactor,
@@ -97,14 +80,14 @@ class InfoDialog extends StatefulWidget {
     this.onSettle,
     this.contentKey,
     this.footer,
-  }) : assert(pages.length > 0);
+  }) : assert(sections.length > 0);
 
   /// Le nom de l'objet, dans l'en-tête (typiquement un champ modifiable en
   /// place).
   final Widget header;
 
-  /// Un seul onglet : la barre d'onglets est alors masquée.
-  final List<InfoDialogPage> pages;
+  /// Le contenu de la fiche, empilé dans cet ordre et séparé par un blanc.
+  final List<Widget> sections;
 
   /// La fiche est tirée vers le bas : au parent de dire où l'on revient.
   final VoidCallback onClose;
@@ -165,15 +148,14 @@ class _InfoDialogState extends State<InfoDialog> with TickerProviderStateMixin {
   /// Au-delà (px/s), un glissement de côté passe à la voisine.
   static const _swipeVelocity = 300.0;
 
-  /// Distance (px) au-delà de laquelle le glissement de côté passe à la
-  /// voisine sans attendre le relâcher. De quoi laisser le temps de lire ce
-  /// qu'on découvre derrière la fiche ; sur une fiche étroite, elle reste
-  /// atteignable (jamais plus des trois cinquièmes de sa largeur).
+  /// Distance (px) à partir de laquelle lâcher le glissement de côté passe à
+  /// la voisine. De quoi laisser le temps de lire ce qu'on découvre derrière
+  /// la fiche ; sur une fiche étroite, elle reste atteignable (jamais plus
+  /// des trois cinquièmes de sa largeur).
   static const _swipeCommitDistance = 160.0;
 
   static const _settle = Duration(milliseconds: 220);
 
-  int _tab = 0;
   final _pinned = PinnedActionsHost();
 
   _Snap _snap = _Snap.open;
@@ -212,10 +194,6 @@ class _InfoDialogState extends State<InfoDialog> with TickerProviderStateMixin {
     vsync: this,
   );
 
-  /// Le glissement de côté en cours est déjà passé à une voisine : au
-  /// relâcher, la fiche se repose simplement, sans en enchaîner une autre.
-  bool _swiped = false;
-
   double get _minimalFactor => _available <= 0
       ? 0
       : math.min(_headerHeight / _available, widget.heightFactor);
@@ -249,8 +227,7 @@ class _InfoDialogState extends State<InfoDialog> with TickerProviderStateMixin {
     super.didUpdateWidget(old);
     if (old.contentKey != widget.contentKey) {
       // Une autre fiche reprend ce cadre (voisine, niveau du dessus ou du
-      // dessous) : elle garde sa taille, et revient au premier onglet.
-      _tab = 0;
+      // dessous) : elle garde sa taille.
       // Sortie par le bas : la nouvelle fiche remonte à sa place.
       if (_pull.value != 0) {
         _pull.animateTo(0, duration: _settle, curve: Curves.easeOutCubic);
@@ -419,43 +396,27 @@ class _InfoDialogState extends State<InfoDialog> with TickerProviderStateMixin {
 
   // ------------------------------------------------------------ De côté
 
-  void _onSwipeStart(DragStartDetails d) => _swiped = false;
-
   void _onSwipeUpdate(DragUpdateDetails d) {
     final dx = d.primaryDelta ?? 0;
     final x = _slide.value + dx;
     // Sans voisine de ce côté, la fiche résiste.
     final free = x > 0 ? widget.onPrevious != null : widget.onNext != null;
     _slide.value += free ? dx : dx * 0.3;
-    if (free) _commitSwipe();
   }
 
-  /// Le seuil franchi, on passe à la voisine sans attendre le relâcher. La
-  /// fiche revient aussitôt sous le doigt : le même geste, sans le lever,
-  /// repart alors d'un cran, dans un sens comme dans l'autre (jour 1 → 2 → 1).
-  void _commitSwipe() {
-    if (_width <= 0) return;
-    final x = _slide.value;
-    if (x.abs() < _swipeThreshold) return;
-    // Vers la gauche : la suivante ; vers la droite : la précédente.
-    final neighbour = x < 0 ? widget.onNext : widget.onPrevious;
-    if (neighbour == null) return;
-    _slide.value = 0;
-    _swiped = true;
-    HapticFeedback.selectionClick();
-    neighbour();
-  }
-
+  /// Au relâcher seulement : tirée au-delà du seuil, ou lancée franchement,
+  /// la fiche sort d'un côté et la voisine entre de l'autre. Le doigt se lève
+  /// donc entre deux fiches, et un geste ne passe jamais plus d'un cran.
   Future<void> _onSwipeEnd(DragEndDetails d) async {
+    final x = _slide.value;
     final v = d.primaryVelocity ?? 0;
-    // La distance est déjà traitée pendant le geste : au relâcher, seul un
-    // lancer franc passe encore à la voisine, et jamais deux fois d'un geste.
-    final flick = !_swiped && v.abs() > _swipeVelocity;
+    final flick = v.abs() > _swipeVelocity;
     // Vers la gauche : la suivante ; vers la droite : la précédente.
-    final toNext = v < 0;
+    final toNext = (flick ? v : x) < 0;
+    final go = flick || x.abs() > _swipeThreshold;
     final neighbour = toNext ? widget.onNext : widget.onPrevious;
 
-    if (!flick || neighbour == null || _width <= 0) {
+    if (!go || neighbour == null || _width <= 0) {
       await _slide.animateTo(0, duration: _settle, curve: Curves.easeOut);
       return;
     }
@@ -537,96 +498,86 @@ class _InfoDialogState extends State<InfoDialog> with TickerProviderStateMixin {
 
   /// Le contenu de la fiche, à sa hauteur d'ouverture au moins : repliée, la
   /// fiche le coupe et n'en montre que le haut (son en-tête).
-  Widget _content(BuildContext context, List<InfoDialogPage> pages, int tab) =>
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _header(context),
-          Divider(
-            height: 1,
-            thickness: 0.5,
-            color: Theme.of(context).colorScheme.outlineVariant,
-          ),
-          if (pages.length > 1)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-              child: SegmentedButton<int>(
-                showSelectedIcon: false,
-                segments: [
-                  for (final (i, page) in pages.indexed)
-                    ButtonSegment(
-                      value: i,
-                      icon: Icon(
-                        i == tab ? page.selectedIcon ?? page.icon : page.icon,
-                      ),
-                      label: Text(page.label),
-                    ),
-                ],
-                selected: {tab},
-                onSelectionChanged: (s) => setState(() => _tab = s.first),
-              ),
-            ),
-          // Le contenu défile ; la barre des boutons d'édition vient juste
-          // dessous (collée au texte s'il tient, au bas du dialog s'il défile).
-          // Sous un contenu court, la place vide tire la fiche elle aussi
-          // (là où il y a du contenu, son défilement garde la main).
-          Expanded(
-            child: _grab(
-              Align(
-                alignment: Alignment.topCenter,
-                child: PinnedActionsScope(
-                  host: _pinned,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Flexible(
-                        child: NotificationListener<ScrollNotification>(
-                          onNotification: _onContentScroll,
-                          child: SingleChildScrollView(
-                            // Même un contenu court se tire : il entraîne
-                            // alors la fiche. Sans rebond, pour que le
-                            // dépassement revienne à la fiche, sur tous les
-                            // systèmes.
-                            physics: const AlwaysScrollableScrollPhysics(
-                              parent: ClampingScrollPhysics(),
-                            ),
-                            padding: const EdgeInsets.all(16),
-                            child: AnimatedSwitcher(
-                              duration: const Duration(milliseconds: 200),
-                              layoutBuilder: (current, previous) => Stack(
-                                alignment: Alignment.topCenter,
-                                children: [...previous, ?current],
-                              ),
-                              child: KeyedSubtree(
-                                key: ValueKey((widget.contentKey, tab)),
-                                child: pages[tab].child,
-                              ),
+  Widget _content(BuildContext context, List<Widget> sections) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      _header(context),
+      Divider(
+        height: 1,
+        thickness: 0.5,
+        color: Theme.of(context).colorScheme.outlineVariant,
+      ),
+      // Le contenu défile ; la barre des boutons d'édition vient juste
+      // dessous (collée au texte s'il tient, au bas du dialog s'il défile).
+      // Sous un contenu court, la place vide tire la fiche elle aussi
+      // (là où il y a du contenu, son défilement garde la main).
+      Expanded(
+        child: _grab(
+          Align(
+            alignment: Alignment.topCenter,
+            child: PinnedActionsScope(
+              host: _pinned,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Flexible(
+                    child: NotificationListener<ScrollNotification>(
+                      onNotification: _onContentScroll,
+                      child: SingleChildScrollView(
+                        // Même un contenu court se tire : il entraîne
+                        // alors la fiche. Sans rebond, pour que le
+                        // dépassement revienne à la fiche, sur tous les
+                        // systèmes.
+                        physics: const AlwaysScrollableScrollPhysics(
+                          parent: ClampingScrollPhysics(),
+                        ),
+                        padding: const EdgeInsets.all(16),
+                        child: AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 200),
+                          layoutBuilder: (current, previous) => Stack(
+                            alignment: Alignment.topCenter,
+                            children: [...previous, ?current],
+                          ),
+                          child: KeyedSubtree(
+                            key: ValueKey(widget.contentKey),
+                            child: Column(
+                              crossAxisAlignment:
+                                  CrossAxisAlignment.stretch,
+                              children: [
+                                for (final (i, section)
+                                    in sections.indexed) ...[
+                                  if (i > 0) const SizedBox(height: 28),
+                                  section,
+                                ],
+                              ],
                             ),
                           ),
                         ),
                       ),
-                      PinnedActionsBar(host: _pinned),
-                    ],
+                    ),
                   ),
-                ),
+                  PinnedActionsBar(host: _pinned),
+                ],
               ),
             ),
           ),
-          if (widget.footer != null)
-            DecoratedBox(
-              decoration: BoxDecoration(
-                border: Border(
-                  top: BorderSide(color: Theme.of(context).dividerColor),
-                ),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: widget.footer,
-              ),
+        ),
+      ),
+      if (widget.footer != null)
+        DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border(
+              top: BorderSide(color: Theme.of(context).dividerColor),
             ),
-        ],
-      );
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: widget.footer,
+          ),
+        ),
+    ],
+  );
 
   /// Ce que le geste en cours atteint, et le bord d'où la fiche s'écarte pour
   /// le découvrir : une voisine sur les côtés, le niveau du dessus par le
@@ -720,7 +671,6 @@ class _InfoDialogState extends State<InfoDialog> with TickerProviderStateMixin {
                 ),
               ),
               child: GestureDetector(
-                onHorizontalDragStart: hasNeighbour ? _onSwipeStart : null,
                 onHorizontalDragUpdate: hasNeighbour ? _onSwipeUpdate : null,
                 onHorizontalDragEnd: hasNeighbour ? _onSwipeEnd : null,
                 child: Material(
@@ -745,8 +695,6 @@ class _InfoDialogState extends State<InfoDialog> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    final pages = widget.pages;
-    final tab = _tab.clamp(0, pages.length - 1);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _measureHeader();
     });
@@ -777,7 +725,7 @@ class _InfoDialogState extends State<InfoDialog> with TickerProviderStateMixin {
                     contentHeight: _available * math.max(factor, low),
                     content: content!,
                   ),
-                  child: _content(context, pages, tab),
+                  child: _content(context, widget.sections),
                 );
               },
             ),

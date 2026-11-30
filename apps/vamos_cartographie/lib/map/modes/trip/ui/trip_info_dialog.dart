@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:map_engine/map_engine.dart';
 import 'package:vamos_cartographie/domain_features/trip/injection/trip_store.dart';
-import 'package:vamos_cartographie/map/entities/trip/sheet_pages/trip_info_pages.dart';
+import 'package:vamos_cartographie/map/entities/trip/sheet_pages/trip_info_sections.dart';
 import 'package:vamos_cartographie/domain_features/trip/presentation/trip_header.dart';
 import 'package:vamos_cartographie/map/ui/chrome/dialog/info_dialog.dart';
 
@@ -51,7 +51,7 @@ class TripInfoDialog extends ConsumerWidget {
           return null;
         },
       ),
-      pages: tripInfoPages(trip, editable: !mode.readOnly),
+      sections: tripInfoSections(trip, editable: !mode.readOnly),
     );
   }
 }

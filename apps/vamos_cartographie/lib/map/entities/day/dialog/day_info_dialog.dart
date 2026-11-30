@@ -9,7 +9,6 @@ import 'package:vamos_cartographie/domain_features/trip/presentation/mobility_ty
 import 'package:vamos_cartographie/domain_features/waypoint/injection/waypoint_queries.dart';
 import 'package:vamos_cartographie/domain_features/waypoint/injection/waypoint_store.dart';
 import 'package:vamos_cartographie/map/entities/day/dialog/day_stats.dart';
-import 'package:vamos_cartographie/map/entities/day/sheet_pages/day_runs_list.dart';
 import 'package:vamos_cartographie/map/entities/day/sheet_pages/run_stats.dart';
 import 'package:vamos_cartographie/map/ui/chrome/dialog/info_dialog.dart';
 import 'package:vamos_cartographie/map/ui/chrome/dialog/info_dialog_header.dart';
@@ -128,9 +127,6 @@ class _DayInfoDialogState extends ConsumerState<DayInfoDialog> {
     final note = _watchNote();
     final title = note?.title.trim() ?? '';
     final notes = note?.notes.trim() ?? '';
-    final hasRuns =
-        ref.watch(dayRunsProvider(_tripId, widget.endsAt))?.runs.isNotEmpty ??
-        false;
     final theme = Theme.of(context);
 
     return InfoDialog(
@@ -143,11 +139,6 @@ class _DayInfoDialogState extends ConsumerState<DayInfoDialog> {
       backLabel: widget.backLabel,
       onSettle: widget.onSettle,
       contentKey: (widget.endsAt, null),
-      // Le parcours du jour (morceaux et waypoints), toujours sous les yeux ;
-      // il se consulte aussi en lecture seule.
-      footer: hasRuns
-          ? DayRunsList(tripId: _tripId, endsAt: widget.endsAt)
-          : null,
       header: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -167,32 +158,22 @@ class _DayInfoDialogState extends ConsumerState<DayInfoDialog> {
             ),
         ],
       ),
-      pages: [
-        InfoDialogPage(
-          label: 'Aperçu',
-          icon: Icons.event_note_outlined,
-          selectedIcon: Icons.event_note,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _SectionTitle('Notes'),
-              const SizedBox(height: 8),
-              _NotesField(
-                text: notes,
-                editable: _editable,
-                emptyHint: 'Aucune note',
-                placeholder: 'Ajoutez des notes sur cette journée…',
-                onSave: (value) => _saveDayNote(notes: value),
-              ),
-            ],
-          ),
+      sections: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _SectionTitle('Notes'),
+            const SizedBox(height: 8),
+            _NotesField(
+              text: notes,
+              editable: _editable,
+              emptyHint: 'Aucune note',
+              placeholder: 'Ajoutez des notes sur cette journée…',
+              onSave: (value) => _saveDayNote(notes: value),
+            ),
+          ],
         ),
-        InfoDialogPage(
-          label: 'Statistiques',
-          icon: Icons.bar_chart_outlined,
-          selectedIcon: Icons.bar_chart,
-          child: DayStatsView(tripId: _tripId, endsAt: widget.endsAt),
-        ),
+        DayStatsView(tripId: _tripId, endsAt: widget.endsAt),
       ],
     );
   }
@@ -258,31 +239,27 @@ class _DayInfoDialogState extends ConsumerState<DayInfoDialog> {
           ],
         ),
       ),
-      pages: [
-        InfoDialogPage(
-          label: 'Morceau',
-          icon: Icons.route_outlined,
-          selectedIcon: Icons.route,
-          child: stats == null
-              ? Text(
-                  'Ce morceau n’existe plus : la route a changé.',
-                  style: theme.textTheme.bodyMedium,
-                )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _SectionTitle('Notes'),
-                    const SizedBox(height: 8),
-                    _NotesField(
-                      text: notes,
-                      editable: _editable,
-                      emptyHint: 'Aucune note',
-                      placeholder: 'Ajoutez des notes sur ce morceau…',
-                      onSave: (value) => save(newNotes: value),
-                    ),
-                  ],
-                ),
-        ),
+      sections: [
+        if (stats == null)
+          Text(
+            'Ce morceau n’existe plus : la route a changé.',
+            style: theme.textTheme.bodyMedium,
+          )
+        else
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _SectionTitle('Notes'),
+              const SizedBox(height: 8),
+              _NotesField(
+                text: notes,
+                editable: _editable,
+                emptyHint: 'Aucune note',
+                placeholder: 'Ajoutez des notes sur ce morceau…',
+                onSave: (value) => save(newNotes: value),
+              ),
+            ],
+          ),
       ],
     );
   }

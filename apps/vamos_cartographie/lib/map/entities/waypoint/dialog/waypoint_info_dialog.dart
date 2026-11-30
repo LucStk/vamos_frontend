@@ -145,26 +145,16 @@ class WaypointInfoDialog extends ConsumerWidget {
           ],
         ),
       ),
-      pages: [
-        InfoDialogPage(
-          label: 'Aperçu',
-          icon: Icons.photo_library_outlined,
-          selectedIcon: Icons.photo_library,
-          child: WaypointOverviewViewer(
-            tripId: tripId,
-            waypoint: waypoint,
-            editable: editable,
-          ),
+      sections: [
+        WaypointOverviewViewer(
+          tripId: tripId,
+          waypoint: waypoint,
+          editable: editable,
         ),
-        InfoDialogPage(
-          label: 'Détails',
-          icon: Icons.info_outline,
-          selectedIcon: Icons.info,
-          child: StatsList(
-            stats: waypointStatsOf(
-              waypoint,
-              distanceFromStartM: distanceFromStart,
-            ),
+        StatsList(
+          stats: waypointStatsOf(
+            waypoint,
+            distanceFromStartM: distanceFromStart,
           ),
         ),
       ],
