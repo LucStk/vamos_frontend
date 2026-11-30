@@ -3,11 +3,14 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_vector_tiles/flutter_map_vector_tiles.dart' as vt;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:map_engine/map_engine.dart' show SketchToolMode;
 
 import 'package:vamos_cartographie/map/camera/flutter_map_camera.dart';
 import 'package:vamos_cartographie/map/camera/map_camera_provider.dart';
 import 'package:vamos_cartographie/map/engine/map_gesture_handler.dart';
+import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/layers/map_style_provider.dart';
+import 'package:vamos_cartographie/map/modes/trip_edit/sketch/providers/sketch_mobility_type_provider.dart';
 import 'package:vamos_cartographie/map/rendering/map_scene_paint.dart';
 
 class MapCanvas extends ConsumerStatefulWidget {
@@ -56,6 +59,12 @@ class _MapCanvasState extends ConsumerState<MapCanvas> {
     final camera = ref.watch(mapCameraProvider);
     final panAllowed = ref.watch(mapGestureHandlerProvider);
     final styleAsync = ref.watch(mapStyleProvider);
+    // Pendant le tracé, la carte met en avant le réseau de la mobilité
+    // choisie (`global-state` « mobility » du style). Hors tracé : rien.
+    final sketching = ref.watch(
+      mapModeProvider.select((m) => m is SketchToolMode),
+    );
+    final mobility = sketching ? ref.watch(sketchMobilityTypeProvider) : null;
 
     return Stack(
       children: [
@@ -66,7 +75,9 @@ class _MapCanvasState extends ConsumerState<MapCanvas> {
             if (styleAsync case AsyncData(:final value))
               vt.VectorTileLayer(
                 key: ValueKey(value),
-                theme: value.theme,
+                theme: value.theme.withGlobalState({
+                  'mobility': mobility?.name,
+                }),
                 tileProviders: value.providers,
                 rasterSources: value.rasterSources,
                 sprites: value.sprites,

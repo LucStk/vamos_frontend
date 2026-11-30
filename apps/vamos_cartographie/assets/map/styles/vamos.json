@@ -136,6 +136,130 @@
       }
     },
     {
+      "id": "walk-hiking-route",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "transportation_name",
+      "filter": [
+        "all",
+        ["==", ["global-state", "mobility"], "walk"],
+        [
+          "in",
+          ["get", "route_1_network"],
+          ["literal", ["iwn", "nwn", "rwn", "lwn"]]
+        ]
+      ],
+      "paint": {
+        "line-color": "#D9534F",
+        "line-opacity": 0.45,
+        "line-width": [
+          "interpolate",
+          ["linear"],
+          ["zoom"],
+          10, 2,
+          16, 7
+        ]
+      }
+    },
+    {
+      "id": "walk-trail",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "transportation",
+      "filter": [
+        "all",
+        ["==", ["global-state", "mobility"], "walk"],
+        ["match", ["get", "class"], ["path", "track"], true, false]
+      ],
+      "paint": {
+        "line-color": "#3A322C",
+        "line-dasharray": [2.5, 1.5],
+        "line-width": [
+          "interpolate",
+          ["linear"],
+          ["zoom"],
+          12, 0.8,
+          16, 2.2
+        ]
+      }
+    },
+    {
+      "id": "bike-way",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "transportation",
+      "filter": [
+        "all",
+        ["==", ["global-state", "mobility"], "bike"],
+        [
+          "any",
+          ["==", ["get", "subclass"], "cycleway"],
+          ["==", ["get", "bicycle"], "designated"]
+        ]
+      ],
+      "paint": {
+        "line-color": "#1E88E5",
+        "line-width": [
+          "interpolate",
+          ["linear"],
+          ["zoom"],
+          12, 1.2,
+          16, 4
+        ]
+      }
+    },
+    {
+      "id": "train-rail",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "transportation",
+      "filter": [
+        "all",
+        ["==", ["global-state", "mobility"], "train"],
+        ["match", ["get", "class"], ["rail", "transit"], true, false]
+      ],
+      "paint": {
+        "line-color": [
+          "match",
+          ["get", "class"],
+          "rail", "#2E2A27",
+          "#6B6560"
+        ],
+        "line-width": [
+          "interpolate",
+          ["linear"],
+          ["zoom"],
+          6, ["case", ["has", "service"], 0, 0.8],
+          12, ["case", ["has", "service"], 0.8, 2],
+          16, ["case", ["has", "service"], 1.5, 4]
+        ]
+      }
+    },
+    {
+      "id": "train-rail-hatch",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "transportation",
+      "minzoom": 11,
+      "filter": [
+        "all",
+        ["==", ["global-state", "mobility"], "train"],
+        ["==", ["get", "class"], "rail"],
+        ["!", ["has", "service"]]
+      ],
+      "paint": {
+        "line-color": "#FFFFFF",
+        "line-dasharray": [3, 3],
+        "line-width": [
+          "interpolate",
+          ["linear"],
+          ["zoom"],
+          11, 0.6,
+          16, 2
+        ]
+      }
+    },
+    {
       "id": "place-label",
       "type": "symbol",
       "source": "openmaptiles",
