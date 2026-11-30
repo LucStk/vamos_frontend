@@ -164,6 +164,24 @@ final class TripReadyMode extends TripMode {
     return _select(null);
   }
 
+  /// Appui long ou clic droit (propriétaire) : le curseur se pose sous le
+  /// doigt, accroché à la route quand c'est elle qu'on tient. Son panneau
+  /// propose alors de créer une étape ici et, selon l'accroche, de tracer
+  /// depuis ce point ou d'y mener la route.
+  @override
+  Transition onLongPress(LongPressGesture g) => _pressCursor(g);
+
+  @override
+  Transition onSecondaryTap(SecondaryTapGesture g) => _pressCursor(g);
+
+  Transition _pressCursor(PointGesture g) {
+    if (readOnly) return Transition.stay();
+    // Sur la route, le curseur s'y pose exactement (point projeté) et garde
+    // son accroche ; ailleurs, il se pose là où l'on a appuyé.
+    final onRoute = g.hit?.narrow<RouteElements>();
+    return _placeCursor(onRoute?.point ?? g.world, anchor: onRoute);
+  }
+
   /// Le curseur suit le doigt, et s'accroche à la route qu'il survole.
   @override
   Transition onDragging(DragUpdateGesture g) {
