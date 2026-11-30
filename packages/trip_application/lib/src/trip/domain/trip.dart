@@ -11,6 +11,10 @@ abstract class Trip with _$Trip implements HasId {
     required UserId ownerId,
     @Default('') String title,
     @Default('') String description,
+
+    /// Combien de photos le voyage contient. Un résumé ne porte que la
+    /// couverture : ce compte dit qu'il y en a d'autres sans les demander.
+    @Default(0) int imageCount,
     DateTime? date,
   }) = _Trip;
 }

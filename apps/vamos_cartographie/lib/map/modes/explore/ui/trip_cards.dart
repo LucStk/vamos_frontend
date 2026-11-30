@@ -522,7 +522,11 @@ class _TripCard extends ConsumerWidget {
               Expanded(
                 child: Row(
                   children: [
-                    _PhotoStack(tripId: trip.id, images: images),
+                    _PhotoStack(
+                      tripId: trip.id,
+                      images: images,
+                      count: summary?.imageCount ?? images.length,
+                    ),
                     const SizedBox(width: 12),
                     Expanded(child: _Numbers(trip: trip)),
                   ],
@@ -540,13 +544,21 @@ class _TripCard extends ConsumerWidget {
 /// dépassent derrière : l'appui ouvre sa story, photos et notes dans l'ordre
 /// de l'auteur.
 class _PhotoStack extends StatelessWidget {
-  const _PhotoStack({required this.tripId, required this.images});
+  const _PhotoStack({
+    required this.tripId,
+    required this.images,
+    required this.count,
+  });
 
   final TripId tripId;
 
   /// La couverture seule : un résumé de découverte ne porte pas le reste du
   /// contenu, que la story demande à l'ouverture.
   final List<StoredFileFields> images;
+
+  /// Toutes les photos du voyage, couverture comprise : c'est elle qu'on
+  /// montre, mais la pile et le compte parlent des autres.
+  final int count;
 
   /// Décalage d'une feuille à la suivante.
   static const _offset = 5.0;
@@ -576,7 +588,9 @@ class _PhotoStack extends StatelessWidget {
           );
         }
 
-        final behind = math.min(shown.length - 1, _maxBehind);
+        // Le compte vient du serveur, la vignette du store : un compte en
+        // retard ne doit pas donner une pile négative.
+        final behind = math.max(0, math.min(count - 1, _maxBehind));
         final photo = side - behind * _offset;
 
         return SizedBox(
@@ -596,7 +610,7 @@ class _PhotoStack extends StatelessWidget {
                     child: _Sheet(side: photo),
                   ),
                 ThumbnailView(fileId: shown.first, size: photo),
-                if (shown.length > 1)
+                if (count > 1)
                   Positioned(
                     left: 0,
                     top: 0,
@@ -604,7 +618,7 @@ class _PhotoStack extends StatelessWidget {
                     height: photo,
                     child: Align(
                       alignment: Alignment.bottomLeft,
-                      child: _PhotoCount(count: shown.length),
+                      child: _PhotoCount(count: count),
                     ),
                   ),
               ],

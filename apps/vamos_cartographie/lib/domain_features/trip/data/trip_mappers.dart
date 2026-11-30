@@ -22,6 +22,7 @@ extension GTripFieldsMapper on GTripSummary {
     ownerId: UserId(owner.id),
     title: title,
     description: description,
+    imageCount: imageCount,
     date: date == null ? null : DateTime.parse(date!),
     // bounds: bounds == null ? null : (bounds as List<dynamic>).toDomain(),
   );

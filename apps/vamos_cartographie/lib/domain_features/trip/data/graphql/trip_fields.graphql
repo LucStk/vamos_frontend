@@ -10,6 +10,7 @@ fragment TripSummary on TripType {
     coverImage {
         ...StoredFile
     }
+    imageCount
     owner {
         ...UserProfileDetails
     }
