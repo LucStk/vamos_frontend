@@ -27,6 +27,15 @@ extension ContentContainerKindMapper on ContentContainerKind {
   };
 }
 
+extension GContentBlockDetailsListMapper on Iterable<GContentBlockDetails> {
+  /// Les blocs lisibles, dans l'ordre reçu. Ceux que cette version ne sait pas
+  /// lire sont écartés plutôt que de faire échouer toute la liste.
+  List<ContentBlock> toDomain() => [
+    for (final block in this)
+      if (block.toDomain() case final b?) b,
+  ];
+}
+
 extension GContentBlockDetailsMapper on GContentBlockDetails {
   /// Le bloc, ou null si le serveur en décrit un que cette version ne sait pas
   /// lire : un `kind` inconnu vaut mieux ignoré qu'en exception.

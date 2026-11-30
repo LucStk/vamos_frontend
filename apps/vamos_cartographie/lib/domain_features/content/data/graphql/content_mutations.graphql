@@ -1,0 +1,40 @@
+# domain_features/content/data/graphql/content_mutations.graphql
+#
+# Toutes rendent le bloc (ou la liste) tel que le serveur le connaît après
+# coup : le store remplace alors son état optimiste par celui-là.
+
+mutation AddContentNote($input: AddContentNoteInput!) {
+    addContentNote(input: $input) {
+        ...ContentBlockDetails
+    }
+}
+
+mutation AddContentImage($input: AddContentImageInput!) {
+    addContentImage(input: $input) {
+        ...ContentBlockDetails
+    }
+}
+
+mutation SetContentNote($blockId: UUID!, $title: String!, $text: String!) {
+    setContentNote(blockId: $blockId, title: $title, text: $text) {
+        ...ContentBlockDetails
+    }
+}
+
+mutation SetContentCaption($blockId: UUID!, $caption: String!) {
+    setContentCaption(blockId: $blockId, caption: $caption) {
+        ...ContentBlockDetails
+    }
+}
+
+# L'ordre complet du contenant. Un bloc qui n'y figure pas garde son ordre
+# relatif, à la suite : une liste partielle ne perd rien.
+mutation ReorderContent($input: ReorderContentInput!) {
+    reorderContent(input: $input) {
+        ...ContentBlockDetails
+    }
+}
+
+mutation RemoveContentBlock($blockId: UUID!) {
+    removeContentBlock(blockId: $blockId)
+}

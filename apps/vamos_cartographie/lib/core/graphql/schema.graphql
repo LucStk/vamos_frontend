@@ -9,6 +9,18 @@ Indicates exactly one field must be supplied and this field must not be `null`.
 """
 directive @oneOf on INPUT_OBJECT
 
+input AddContentImageInput {
+  container: ContentContainerInput!
+  fileId: ID!
+  caption: String! = ""
+}
+
+input AddContentNoteInput {
+  container: ContentContainerInput!
+  title: String! = ""
+  text: String! = ""
+}
+
 input AttachFileInput {
   targetType: FileTargetTypeEnum!
   targetId: ID!
@@ -249,6 +261,12 @@ type Mutation {
   clearStay(waypointId: UUID!): WaypointType!
   setDayNote(tripId: UUID!, offset: Int!, title: String!, notes: String!, stayId: UUID = null): DayNoteType
   setRunNote(tripId: UUID!, spanId: UUID!, title: String!, notes: String!, stayId: UUID = null): RunNoteType
+  addContentNote(input: AddContentNoteInput!): ContentBlockType!
+  addContentImage(input: AddContentImageInput!): ContentBlockType!
+  setContentNote(blockId: UUID!, title: String!, text: String!): ContentBlockType!
+  setContentCaption(blockId: UUID!, caption: String!): ContentBlockType!
+  reorderContent(input: ReorderContentInput!): [ContentBlockType!]!
+  removeContentBlock(blockId: UUID!): Boolean!
 }
 
 type PlaceResult {
@@ -317,6 +335,11 @@ enum RefinementFailure {
   ROUTER_UNAVAILABLE
   NO_ROUTE_FOUND
   EMPTY_ROUTE
+}
+
+input ReorderContentInput {
+  container: ContentContainerInput!
+  blockIds: [ID!]!
 }
 
 input ReorderFilesInput {

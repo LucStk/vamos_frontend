@@ -1,4 +1,8 @@
+import 'package:dartz/dartz.dart';
+import 'package:domain_core/domain_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:stored_file_application/stored_file_application.dart';
+import 'package:vamos_cartographie/core/erreur_handler.dart';
 import 'package:vamos_cartographie/core/injection/client_provider.dart';
 import 'package:vamos_cartographie/domain_features/content/data/content_remote_datasource.dart';
 import 'package:vamos_cartographie/domain_features/content/domain/content_block.dart';
@@ -32,3 +36,93 @@ final contentDescriptionProvider = Provider.autoDispose
       final blocks = ref.watch(contentBlocksProvider(container)).value;
       return blocks == null ? null : descriptionOf(blocks);
     });
+
+// Écritures. Chacune recharge les blocs du contenant en cas de succès : le
+// serveur est seul à décider de l'ordre définitif.
+
+Future<Either<Failure, void>> addContentNote(
+  WidgetRef ref,
+  ContentContainer container, {
+  String title = '',
+  String text = '',
+}) => _write(
+  ref,
+  container,
+  () => ref
+      .read(contentRemoteDatasourceProvider)
+      .addNote(container, title: title, text: text),
+);
+
+Future<Either<Failure, void>> addContentImage(
+  WidgetRef ref,
+  ContentContainer container, {
+  required StoredFileId fileId,
+  String caption = '',
+}) => _write(
+  ref,
+  container,
+  () => ref
+      .read(contentRemoteDatasourceProvider)
+      .addImage(container, fileId: fileId, caption: caption),
+);
+
+Future<Either<Failure, void>> setContentNote(
+  WidgetRef ref,
+  ContentContainer container,
+  ContentBlockId blockId, {
+  required String title,
+  required String text,
+}) => _write(
+  ref,
+  container,
+  () => ref
+      .read(contentRemoteDatasourceProvider)
+      .setNote(blockId, title: title, text: text),
+);
+
+Future<Either<Failure, void>> setContentCaption(
+  WidgetRef ref,
+  ContentContainer container,
+  ContentBlockId blockId, {
+  required String caption,
+}) => _write(
+  ref,
+  container,
+  () => ref
+      .read(contentRemoteDatasourceProvider)
+      .setCaption(blockId, caption: caption),
+);
+
+/// L'ordre voulu, en entier : c'est lui qui désigne la couverture (première
+/// image) et la description (première note).
+Future<Either<Failure, void>> reorderContent(
+  WidgetRef ref,
+  ContentContainer container, {
+  required List<ContentBlockId> blockIds,
+}) => _write(
+  ref,
+  container,
+  () => ref
+      .read(contentRemoteDatasourceProvider)
+      .reorder(container, blockIds: blockIds),
+);
+
+Future<Either<Failure, void>> removeContentBlock(
+  WidgetRef ref,
+  ContentContainer container,
+  ContentBlockId blockId,
+) => _write(
+  ref,
+  container,
+  () => ref.read(contentRemoteDatasourceProvider).remove(blockId),
+);
+
+Future<Either<Failure, void>> _write(
+  WidgetRef ref,
+  ContentContainer container,
+  Future<Object?> Function() call,
+) async {
+  final result = await guard(call);
+  if (result.isRight()) ref.invalidate(contentBlocksProvider(container));
+  return result.map((_) {});
+}
