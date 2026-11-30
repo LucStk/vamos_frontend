@@ -35,11 +35,13 @@ Future<void> editContentBlock(
 }) async {
   final result = await showDialog<Object>(
     context: context,
+    // Les motifs lient la valeur narrowée plutôt que de compter sur la
+    // promotion : `block` traverse une closure.
     builder: (context) => switch (block) {
-      NoteBlock() => _NoteDialog(
-        initial: (title: block.title, text: block.text),
+      final NoteBlock note => _NoteDialog(
+        initial: (title: note.title, text: note.text),
       ),
-      ImageBlock() => _CaptionDialog(initial: block.caption),
+      final ImageBlock image => _CaptionDialog(initial: image.caption),
     },
   );
   if (result == null || !context.mounted) return;

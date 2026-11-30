@@ -167,10 +167,11 @@ class _ContentCarouselPickerState
       // porte ensuite, et son rang.
       final uploaded = await uploader.uploadUnattached(file);
       if (!mounted) return;
-      await uploaded.fold(
-        (_) async {},
-        (fileId) => addContentImage(ref, widget.container, fileId: fileId),
-      );
+      // Les deux branches rendent un Future<void> : fold exige un même type
+      // des deux côtés.
+      await uploaded.fold((_) async {}, (fileId) async {
+        await addContentImage(ref, widget.container, fileId: fileId);
+      });
       if (!mounted) return;
     }
     setState(() => _uploading = false);
@@ -225,6 +226,8 @@ class _Tile extends StatelessWidget {
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(8),
+              // Le motif lie la valeur narrowée : `block` est un champ public,
+              // que Dart ne promeut pas.
               child: switch (block) {
                 ImageBlock(:final url) => Image.network(
                   url,
@@ -232,7 +235,7 @@ class _Tile extends StatelessWidget {
                   errorBuilder: (context, _, _) =>
                       ColoredBox(color: scheme.surfaceContainerHighest),
                 ),
-                NoteBlock() => _NotePreview(note: block),
+                final NoteBlock note => _NotePreview(note: note),
               },
             ),
             // L'étoile dit laquelle des photos sert de couverture.
