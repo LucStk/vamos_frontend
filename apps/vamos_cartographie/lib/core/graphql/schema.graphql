@@ -23,6 +23,37 @@ type BoundsType {
   maxLat: Float!
 }
 
+enum ContentBlockKind {
+  IMAGE
+  NOTE
+}
+
+type ContentBlockType {
+  id: UUID!
+  order: Int!
+  kind: ContentBlockKind!
+  file: StoredFileType
+  caption: String!
+  title: String!
+  text: String!
+}
+
+input ContentContainerInput {
+  type: ContentContainerTypeEnum!
+  tripId: ID!
+  waypointId: ID = null
+  stayId: ID = null
+  dayOffset: Int! = 0
+  spanId: ID = null
+}
+
+enum ContentContainerTypeEnum {
+  TRIP
+  WAYPOINT
+  DAY
+  RUN
+}
+
 type CreateProfileError {
   code: CreateProfileErrorCode!
 }
@@ -272,6 +303,7 @@ type Query {
   routeInsights(tripId: UUID!): RouteInsightsType
   routeProposalElevation(tripId: UUID!, proposalId: UUID!): ElevationProfileType
   routeProposalWays(tripId: UUID!, proposalId: UUID!): ProposalWaysType
+  contentBlocks(container: ContentContainerInput!): [ContentBlockType!]!
 }
 
 input RangeMobilityInput {

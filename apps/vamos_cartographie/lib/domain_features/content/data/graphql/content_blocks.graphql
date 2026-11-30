@@ -1,0 +1,24 @@
+# domain_features/content/data/graphql/content_blocks.graphql
+
+fragment ContentBlockDetails on ContentBlockType {
+    id
+    order
+    kind
+    caption
+    title
+    text
+    file {
+        id
+        filename
+        url
+    }
+}
+
+# Le contenu d'un objet du voyage, dans l'ordre choisi par l'éditeur. Une
+# journée ou un morceau sur lequel rien n'a été écrit n'existe pas côté
+# serveur : la liste est alors vide.
+query ContentBlocks($container: ContentContainerInput!) {
+    contentBlocks(container: $container) {
+        ...ContentBlockDetails
+    }
+}
