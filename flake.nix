@@ -98,6 +98,8 @@
             melos
             tree
 
+            nodejs
+
             # Android development
             jdk17
             runPhone
