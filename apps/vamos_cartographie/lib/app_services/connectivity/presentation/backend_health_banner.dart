@@ -12,7 +12,7 @@ class BackendHealthBanner extends StatelessWidget {
   const BackendHealthBanner({
     super.key,
     required this.child,
-    this.alignment = Alignment.topCenter,
+    this.alignment = Alignment.bottomCenter,
     this.padding = const EdgeInsets.all(12),
     this.monitor,
   });

@@ -3,6 +3,7 @@ import 'package:riverpod/riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/span_queries.dart';
+import 'package:vamos_cartographie/domain_features/route/injection/span_ranges_provider.dart';
 import 'package:vamos_cartographie/map/objects/route/segment/appearance/mobility_appearance.dart';
 import 'package:vamos_cartographie/map/objects/route/segment/geometry/polyline_midpoint.dart';
 import 'package:vamos_cartographie/map/objects/route/segment/mobility_badge_item.dart';
@@ -30,14 +31,24 @@ MobilityBadgeItem? mobilityBadgeItem(
     mobilitySpanProvider(tripId, id).select((m) => m.mobilityType),
   );
 
+  final extent = ref.watch(
+    mobilitySpanExtentsProvider(tripId).select((m) => m[id]?.vertices),
+  );
+
   if (geometry == null) return null;
   final midPoint = polylineMidpoint(geometry);
   if (midPoint == null) return null;
+
+  // Position continue au milieu du span (même repère que startIndex).
+  final routePosition = extent != null
+      ? (extent.first + extent.last) / 2.0
+      : 0.0;
 
   return MobilityBadgeItem(
     glyph: MobilityAppearances.glyphOf(mobilityType),
     appearance: MobilityAppearances.of(mobilityType),
     worldPosition: midPoint.position,
+    routePosition: routePosition,
     object: MobilityBadge(sectionId: id, mobility: mobilityType),
   );
 }

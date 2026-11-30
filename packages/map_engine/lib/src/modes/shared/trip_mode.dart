@@ -6,6 +6,7 @@ import 'package:map_engine/src/modes/shared/commands/camera_command.dart';
 import 'package:map_engine/src/modes/shared/commands/trip_entry.dart';
 import 'package:map_engine/src/modes/shared/slots/search_result_marker_slot.dart';
 import 'package:map_engine/src/modes/shared/slots/selection_slot.dart';
+import 'package:map_engine/src/modes/trip/trip_loading_mode.dart';
 import 'package:map_engine/src/modes/trip/trip_ready_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/trip_edit_mode.dart';
 import 'package:trip_application/trip_application.dart';
@@ -48,14 +49,16 @@ abstract class TripMode extends AppMode {
     bool focus = false,
     bool showInfo = false,
   }) =>
-      Transition.run<TripEntry>(
+      Transition.to(TripLoadingMode(id)).running<TripEntry>(
         ResolveTripEntry(id),
         then: (_, entry) {
           final next = switch (entry) {
             TripReady(:final readOnly) => Transition.to(
               TripReadyMode(id, readOnly: readOnly),
             ),
-            TripUnavailable _ => throw Exception,
+            TripUnavailable _ => Transition.to(
+              TripLoadingMode(id, failed: true),
+            ),
           };
           // Aucune fiche d'ouverte en arrivant (ni jour, ni morceau, ni
           // étape), sauf celle du trip si on la demande : sa sélection

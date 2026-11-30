@@ -137,6 +137,16 @@ final class TripReadyMode extends TripMode {
       });
     }
 
+    // La pastille de mobilité agit comme sa section : un clic la sélectionne
+    // (ou la désélectionne), et un drag démarre la sélection de portion.
+    if (e is MobilityBadge) {
+      final span = MapMobilitySpan(id: e.sectionId, tripId: tripId);
+      return Transition.withState((st) {
+        final current = st.slots.get(selectionSlot);
+        return _select(current == span ? null : span);
+      });
+    }
+
     if (e is MapObject &&
         (e is MapWaypoint || e is MapMobilitySpan || e is MapDaySegment)) {
       return Transition.withState((st) {
@@ -185,6 +195,7 @@ final class TripReadyMode extends TripMode {
       HitObject(
         object:
             MapMobilitySpan() ||
+            MobilityBadge() ||
             MapDaySegment() ||
             MapTripStart() ||
             MapTripEnd(),

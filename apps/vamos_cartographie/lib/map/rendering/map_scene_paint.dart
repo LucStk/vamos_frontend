@@ -8,6 +8,9 @@ import 'package:vamos_cartographie/map/rendering/visual_transitions.dart';
 import 'package:vamos_cartographie/map/scene/map_scene.dart';
 import 'package:vamos_cartographie/map/ui/shared/camera/camera_transform_widget.dart';
 
+bool _isGenerating(Mode m) =>
+    m is SketchGenerating || (m is TripLoadingMode && !m.failed);
+
 class MapScenePaint extends ConsumerStatefulWidget {
   const MapScenePaint({super.key});
 
@@ -32,7 +35,7 @@ class _MapScenePaintState extends ConsumerState<MapScenePaint>
     _transitions = VisualTransitions(this)
       // Premier rendu : sans animation.
       ..setTargets(ref.read(mapSceneProvider).traits, animate: false);
-    _generating = ref.read(mapModeProvider) is SketchGenerating;
+    _generating = _isGenerating(ref.read(mapModeProvider));
     _sync();
   }
 
@@ -56,7 +59,7 @@ class _MapScenePaintState extends ConsumerState<MapScenePaint>
       mapSceneProvider.select((s) => s.traits),
       (_, next) => _transitions.setTargets(next),
     );
-    ref.listen(mapModeProvider.select((m) => m is SketchGenerating), (_, on) {
+    ref.listen(mapModeProvider.select(_isGenerating), (_, on) {
       _generating = on;
       _sync();
     });

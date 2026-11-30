@@ -42,15 +42,25 @@ void paintHatchedStroke(PaintPass p, DrawHatchedStroke c) {
 
   // Barres "/" : droites x + y = k * step + phase.
   // step = pas perpendiculaire (spacingPx) converti sur l'axe x + y (× √2).
-  final step = c.spacingPx / z * sqrt2;
-  // Modulo : la phase ne dérive pas, et reste dans [0, step[.
-  final phase = (c.hatchPhasePx / z * sqrt2) % step;
+  var step = c.spacingPx / z * sqrt2;
+
   // kMin - 1 : une barre de plus à gauche, sinon un vide apparaît au bord
   // à mesure que la phase avance.
-  final kMin = ((area.left + area.top) / step).floor() - 1;
-  final kMax = ((area.right + area.bottom) / step).ceil();
+  var kMin = ((area.left + area.top) / step).floor() - 1;
+  var kMax = ((area.right + area.bottom) / step).ceil();
 
-  if (kMax - kMin <= _maxHatchLines) {
+  // À faible zoom, le nombre de barres peut exploser. On élargit le pas
+  // pour garder au plus _maxHatchLines barres au lieu de tout abandonner.
+  if (kMax - kMin > _maxHatchLines) {
+    step = (area.right + area.bottom - area.left - area.top) / _maxHatchLines;
+    kMin = ((area.left + area.top) / step).floor() - 1;
+    kMax = ((area.right + area.bottom) / step).ceil();
+  }
+
+  // Modulo : la phase ne dérive pas, et reste dans [0, step[.
+  final phase = (c.hatchPhasePx / z * sqrt2) % step;
+
+  {
     final lines = Path();
     for (var k = kMin; k <= kMax; k++) {
       final s = k * step + phase;

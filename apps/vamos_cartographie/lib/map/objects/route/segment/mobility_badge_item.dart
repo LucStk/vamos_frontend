@@ -12,6 +12,7 @@ final class MobilityBadgeItem extends PointItem {
     required this.worldPosition,
     required this.appearance,
     required this.glyph,
+    required this.routePosition,
   });
   @override
   int zIndex = ZIndex.content + 2;
@@ -27,6 +28,15 @@ final class MobilityBadgeItem extends PointItem {
   final SegmentAppearance appearance;
 
   final IconGlyph glyph;
+
+  /// Position continue sur la route (même repère que `startIndex`).
+  final double routePosition;
+
+  @override
+  HitDetail? hitDetail(WorldOffset p) => RouteHitDetail(routePosition);
+
+  @override
+  DragDetail? dragDetail(WorldOffset p) => RouteDragDetail(routePosition);
 
   /// Rayon de la pastille au repos. Doit rester égal à
   /// `MobilityBadgeStyle._radius`.
