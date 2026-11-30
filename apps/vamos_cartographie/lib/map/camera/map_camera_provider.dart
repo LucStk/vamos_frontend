@@ -1,6 +1,5 @@
 import 'package:domain_core/domain_core.dart';
 import 'package:flutter_map/flutter_map.dart';
-import 'package:latlong2/latlong.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vamos_cartographie/map/camera/camera_vision.dart';
 import 'package:vamos_cartographie/map/camera/flutter_map_camera.dart';
@@ -9,8 +8,10 @@ part 'map_camera_provider.g.dart';
 /// France métropolitaine : du sud-ouest au nord-est.
 const _franceBounds = CameraVision(
   bounds: MapLatLngBounds(
-    southWest: LatLng(41.3, -5.2),
-    northEast: LatLng(51.1, 9.6),
+    south: 41.3,
+    west: -5.2,
+    north: 51.1,
+    east: 9.6,
   ),
 );
 
