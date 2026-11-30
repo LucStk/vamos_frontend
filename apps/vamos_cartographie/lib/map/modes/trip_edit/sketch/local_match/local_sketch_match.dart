@@ -61,17 +61,30 @@ final localSketchMatchProvider = FutureProvider.autoDispose
       final clock = Stopwatch()..start();
       final tiles = await ref.read(matchTileLoaderProvider).load(wanted);
       final loadMs = clock.elapsedMilliseconds;
-      if (cancelled) return null;
+      if (cancelled) {
+        debugPrint(
+          'Recalage local : abandonné (tracé modifié pendant le chargement '
+          'de ${tiles.length} tuiles, $loadMs ms)',
+        );
+        return null;
+      }
 
-      final result = await compute(
-        runMatchJob,
-        MatchJob(
-          sketch: sketch,
-          drawZoom: drawZoom,
-          mobility: mobility,
-          tiles: tiles,
-        ),
-      );
+      final MatchResult result;
+      try {
+        result = await compute(
+          runMatchJob,
+          MatchJob(
+            sketch: sketch,
+            drawZoom: drawZoom,
+            mobility: mobility,
+            tiles: tiles,
+          ),
+        );
+      } catch (e, stack) {
+        // Sans ce log, l'erreur resterait dans le provider, invisible.
+        debugPrint('Recalage local : échec ($e)\n$stack');
+        rethrow;
+      }
       debugPrint(
         'Recalage local : ${result.stats} ; tuiles chargées en $loadMs ms, '
         'total ${clock.elapsedMilliseconds} ms',
