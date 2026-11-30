@@ -17,6 +17,14 @@ final class MobilityBadgeItem extends PointItem {
   @override
   int zIndex = ZIndex.content + 2;
 
+  /// Transparent au hit-test : les taps et drags traversent la pastille
+  /// et atteignent le [SegmentItem] en dessous, qui porte déjà le
+  /// [MapMobilitySpan]. Sans cet override, [SceneItem.isHitTestable]
+  /// délègue à [object.isHitTestable] — ici un [MapMobilitySpan], donc
+  /// `true` — et la pastille capture les gestes à tort.
+  @override
+  bool get isHitTestable => false;
+
   @override
   final MapMobilitySpan object;
 
