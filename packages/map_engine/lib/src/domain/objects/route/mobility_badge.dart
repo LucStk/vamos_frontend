@@ -10,6 +10,12 @@ import 'package:trip_application/trip_application.dart';
 final class MobilityBadge extends MapObject {
   const MobilityBadge({required this.sectionId, required this.mobility});
 
+  @override
+  bool get isDraggable => true;
+
+  @override
+  bool get isMovedByDrag => false; // le badge ne suit pas le doigt
+
   /// La section dont ce badge porte la modalité. C'est lui qui permet au
   /// menu de savoir quoi modifier.
   final MobilitySpanId sectionId;
