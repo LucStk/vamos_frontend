@@ -1,5 +1,8 @@
 import 'package:domain_core/domain_core.dart';
 import 'package:gql_tristate_value/gql_tristate_value.dart';
+// Les entrées et les enums du schéma sont générés une fois pour tout le
+// projet ; seuls les types du document (le fragment) viennent de la feature.
+import 'package:vamos_cartographie/core/graphql/__generated__/schema.schema.gql.dart';
 import 'package:vamos_cartographie/domain_features/content/data/graphql/graphql.dart';
 import 'package:vamos_cartographie/domain_features/content/domain/content_block.dart';
 import 'package:vamos_cartographie/domain_features/content/domain/content_container.dart';
