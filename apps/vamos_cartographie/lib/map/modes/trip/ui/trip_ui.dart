@@ -139,9 +139,6 @@ class _TripReadyUiState extends ConsumerState<TripReadyUi> {
           backLabel: hasDays && day != null ? 'Jour' : 'Voyage',
           onPrevious: neighbour(i - 1),
           onNext: neighbour(i + 1),
-          onMove: mode.readOnly
-              ? null
-              : () => ref.applyTransition(mode.editWaypoint(id)),
           onSettle: _onSheetSettled,
         );
       // Un seul widget pour le jour et ses morceaux : passer de l'un à

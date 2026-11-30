@@ -6,6 +6,8 @@ import 'package:vamos_cartographie/map/modes/trip/trip_ready_points.dart';
 import 'package:vamos_cartographie/map/modes/trip/trip_route_items.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/waypoint/waypoint_scene.dart'
     show cursorCovers;
+import 'package:vamos_cartographie/map/modes/trip_edit/waypoint/waypoints_edit.dart'
+    show visibleWaypointAnchors;
 import 'package:vamos_cartographie/map/modes/trip/ui/trip_ui.dart';
 import 'package:vamos_cartographie/map/scene/scene_spec.dart';
 import 'package:vamos_cartographie/map/objects/annotations/providers/localization_item_provider.dart';
@@ -32,6 +34,9 @@ ModeView tripReadyView(TripReadyMode m) => ModeView(
       // Les étapes du jour ouvert (toutes, sans jours), et sous elles les
       // jonctions entre les jours.
       (ref, cam) => tripReadyWaypointItems(ref, m.tripId, cam),
+      // L'étape dont la fiche est ouverte montre son ancre et le lien qui l'y
+      // rattache : les deux se manipulent, sans bouton pour les activer.
+      (ref, cam) => visibleWaypointAnchors(ref, m.tripId, cam),
       (ref, cam) => dayJunctionItems(ref, m.tripId, cam),
       (ref, cam) => tripRouteItems(ref, m.tripId, cam),
     ],

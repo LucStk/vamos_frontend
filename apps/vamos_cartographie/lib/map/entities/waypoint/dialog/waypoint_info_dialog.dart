@@ -6,6 +6,7 @@ import 'package:vamos_cartographie/domain_features/route/injection/route_store.d
 import 'package:vamos_cartographie/domain_features/waypoint/injection/waypoint_queries.dart';
 import 'package:vamos_cartographie/domain_features/waypoint/injection/waypoint_store.dart';
 import 'package:vamos_cartographie/domain_features/waypoint/presentation/waypoint_kind_display.dart';
+import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/entities/common/stats/stats_list.dart';
 import 'package:vamos_cartographie/map/entities/day/sheet_pages/run_stats.dart'
     show lengthBetween;
@@ -22,9 +23,13 @@ import 'package:vamos_cartographie/ui_kit/theme/theme.dart';
 ///
 /// En-tête : sa catégorie (modifiable par le propriétaire) et son titre
 /// (modifiable en place). Onglets : aperçu (photos, description, fin d'étape)
-/// et détails. À droite du titre, le déplacement de l'étape. Glissée de
-/// côté, elle passe à l'étape précédente ou suivante (ordre des ancres) ;
-/// tirée tout en bas, elle se ferme ([onClose] : on remonte d'un niveau).
+/// et détails. À droite du titre, sa suppression. Glissée de côté, elle passe
+/// à l'étape précédente ou suivante (ordre des ancres) ; tirée tout en bas,
+/// elle se ferme ([onClose] : on remonte d'un niveau).
+///
+/// Ouverte, elle rend l'étape et son ancre manipulables sur la carte, sans
+/// bouton pour cela. Un déplacement ne part pas tout seul : son pied demande
+/// alors de le confirmer ou d'y renoncer.
 class WaypointInfoDialog extends ConsumerWidget {
   const WaypointInfoDialog({
     super.key,
@@ -34,7 +39,6 @@ class WaypointInfoDialog extends ConsumerWidget {
     required this.backLabel,
     this.onPrevious,
     this.onNext,
-    this.onMove,
     this.onSettle,
   });
 
@@ -48,9 +52,6 @@ class WaypointInfoDialog extends ConsumerWidget {
   /// L'étape précédente, suivante sur la route : null quand il n'y en a pas.
   final VoidCallback? onPrevious;
   final VoidCallback? onNext;
-
-  /// Déplacer l'étape (propriétaire) ; null : pas de bouton.
-  final VoidCallback? onMove;
 
   /// Voir [InfoDialog.onSettle].
   final ValueChanged<double>? onSettle;
@@ -74,19 +75,29 @@ class WaypointInfoDialog extends ConsumerWidget {
       if (waypoint.kind != null) waypoint.kind.display.label,
     ].join(' · ');
 
+    // Position posée du doigt et pas encore envoyée : le pied de la fiche
+    // demande confirmation. L'étape et son ancre se manipulent sans bouton,
+    // dès que la fiche est ouverte.
+    final pending = ref.watch(modeSlotProvider(pendingWaypointSlot)) == id;
+
     return InfoDialog(
       key: kSelectionDialogKey,
       onClose: onClose,
       actions: [
-        if (onMove != null)
+        if (editable)
           IconButton(
-            // Pas un crayon : le titre, juste à côté, a déjà le sien.
-            icon: const Icon(Icons.open_with),
-            tooltip: 'Déplacer l’étape',
+            icon: const Icon(Icons.delete_outline),
+            tooltip: 'Supprimer l’étape',
             visualDensity: VisualDensity.compact,
-            onPressed: onMove,
+            onPressed: () => ref.applyTransition(mode.removeWaypoint(id)),
           ),
       ],
+      footer: pending
+          ? _PendingPositionBar(
+              onCancel: () => ref.applyTransition(mode.cancelWaypoint(id)),
+              onConfirm: () => ref.applyTransition(mode.confirmWaypoint(id)),
+            )
+          : null,
       onPrevious: onPrevious,
       onNext: onNext,
       previousLabel: 'Étape précédente',
@@ -159,4 +170,32 @@ class WaypointInfoDialog extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// Le pied de la fiche quand la position de l'étape (ou celle de son ancre)
+/// a été posée du doigt : rien n'est parti au serveur tant que l'un des deux
+/// boutons n'a pas été touché.
+class _PendingPositionBar extends StatelessWidget {
+  const _PendingPositionBar({required this.onCancel, required this.onConfirm});
+
+  final VoidCallback onCancel;
+  final VoidCallback onConfirm;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 16),
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(
+            'Nouvelle position',
+            style: Theme.of(context).textTheme.labelLarge,
+          ),
+        ),
+        TextButton(onPressed: onCancel, child: const Text('Annuler')),
+        const SizedBox(width: 8),
+        FilledButton(onPressed: onConfirm, child: const Text('Confirmer')),
+      ],
+    ),
+  );
 }

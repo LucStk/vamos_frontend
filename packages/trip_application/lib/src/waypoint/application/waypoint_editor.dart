@@ -36,6 +36,13 @@ mixin WaypointEditor on OptimisticRunner<WaypointStore> {
     state = state.setWaypoint(patch);
   }
 
+  /// Abandonne les patches locaux de l'étape : elle retrouve ce que le serveur
+  /// connaît. C'est l'inverse de [commitWaypoint], pour renoncer à un
+  /// déplacement posé du doigt et non confirmé.
+  void rollbackWaypoint(WaypointId waypointId) {
+    state = state.rollbackWaypoint(waypointId);
+  }
+
   Future<Either<Failure, WaypointRemoteModel>> updateDescription(
     WaypointFields current,
     String description,

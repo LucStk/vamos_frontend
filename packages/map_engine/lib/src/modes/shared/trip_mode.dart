@@ -4,6 +4,7 @@ import 'package:map_engine/src/mode_engine/mode_engine.dart';
 import 'package:map_engine/src/modes/app_mode.dart';
 import 'package:map_engine/src/modes/shared/commands/camera_command.dart';
 import 'package:map_engine/src/modes/shared/commands/trip_entry.dart';
+import 'package:map_engine/src/modes/shared/slots/pending_waypoint_slot.dart';
 import 'package:map_engine/src/modes/shared/slots/search_result_marker_slot.dart';
 import 'package:map_engine/src/modes/shared/slots/selection_slot.dart';
 import 'package:map_engine/src/modes/trip/trip_loading_mode.dart';
@@ -15,7 +16,13 @@ abstract class TripMode extends AppMode {
   const TripMode(this.tripId);
   final TripId tripId;
   @override
-  Set<Slot> get retainedSlots => const {selectionSlot, searchResultMarkerSlot};
+  Set<Slot> get retainedSlots => const {
+    selectionSlot,
+    searchResultMarkerSlot,
+    // Un déplacement posé du doigt attend sa confirmation : il ne doit pas
+    // être perdu de vue en passant par un outil et en revenant.
+    pendingWaypointSlot,
+  };
 
   /// Retour à la lecture du trip (modifiable), sans outil ni panneau ouvert :
   /// sortie de l'édition ([TripEditMode]) ou d'une sélection de portion de

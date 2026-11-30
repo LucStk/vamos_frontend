@@ -5,11 +5,12 @@ import 'package:map_engine/src/mode_engine/mode_engine.dart';
 import 'package:map_engine/src/modes/explore/explore_mode.dart';
 import 'package:map_engine/src/modes/place_origin/place_origin_mode.dart';
 import 'package:map_engine/src/modes/shared/cursor_actions.dart';
+import 'package:map_engine/src/modes/shared/slots/pending_waypoint_slot.dart';
 import 'package:map_engine/src/modes/shared/slots/search_result_marker_slot.dart';
 import 'package:map_engine/src/modes/shared/slots/selection_slot.dart';
 import 'package:map_engine/src/modes/shared/trip_mode.dart';
 import 'package:map_engine/src/modes/trip/commands/edit_trip_command.dart';
-import 'package:map_engine/src/modes/trip/move_waypoint_mode.dart';
+import 'package:map_engine/src/modes/trip_edit/waypoint/commands/waypoint_command.dart';
 import 'package:map_engine/src/modes/trip_edit/route/select_route_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/sketch_edition_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/trip_edit_mode.dart';
@@ -43,9 +44,24 @@ final class TripReadyMode extends TripMode {
         HitObject(object: MapTripStart(tripId), point: origin),
       );
 
-  /// Déplacer l'étape [id] (réservé au propriétaire) : bascule vers
-  /// [MoveWaypointMode], l'étape et son ancre manipulables.
-  Transition editWaypoint(WaypointId id) => MoveWaypointMode.start(tripId, id);
+  /// Envoie au serveur la position posée du doigt, et ferme l'attente.
+  Transition confirmWaypoint(WaypointId id) =>
+      _clearPending.running(CommitWaypoint(tripId: tripId, waypointId: id));
+
+  /// Renonce au déplacement posé du doigt : l'étape revient où le serveur la
+  /// sait. De quoi défaire une fausse manipulation.
+  Transition cancelWaypoint(WaypointId id) =>
+      _clearPending.running(RollbackWaypoint(tripId: tripId, waypointId: id));
+
+  Transition get _clearPending =>
+      Transition.set<WaypointId>(pendingWaypointSlot, null);
+
+  /// Supprime l'étape, sa fiche se referme. Était atteignable par le panneau
+  /// du déplacement, qui n'existe plus : sa fiche la porte maintenant.
+  Transition removeWaypoint(WaypointId id) => Transition.run(
+    RemoveWaypoint(tripId: tripId, waypointId: id),
+    then: (_, _) => _clearPending.and<MapObject>(selectionSlot, null),
+  );
 
   /// Quitte le voyage pour l'explorateur, où il reste en avant : le panneau
   /// s'y ouvre sur sa carte.
@@ -92,6 +108,11 @@ final class TripReadyMode extends TripMode {
 
   /// Sélectionne [object] (ou désélectionne tout si null) ; le curseur, s'il y
   /// en avait un, s'efface.
+  ///
+  /// Un déplacement en attente de confirmation n'est pas abandonné en
+  /// quittant la fiche : [pendingWaypointSlot] est retenu par [TripMode], et
+  /// rouvrir l'étape ramène de quoi confirmer ou renoncer. Rien n'étant parti
+  /// au serveur, il n'y a rien à défaire entre-temps.
   Transition _select(MapObject? object) =>
       Transition.set<MapObject>(selectionSlot, object)
           .clearSlot(searchResultMarkerSlot);
@@ -188,14 +209,73 @@ final class TripReadyMode extends TripMode {
   }
 
   /// Le curseur suit le doigt, et s'accroche à la route qu'il survole.
+  ///
+  /// L'étape dont la fiche est ouverte se manipule aussi directement : on la
+  /// glisse (elle se pose où on la lâche, ou accrochée à l'objet survolé) ou
+  /// on glisse son ancre le long de la route. Rien ne part au serveur ici :
+  /// seul le local bouge, jusqu'à [confirmWaypoint].
   @override
   Transition onDragging(DragUpdateGesture g) {
-    if (g.source.object is! MapSearchResult) return Transition.stay();
-    final onRoute = g.target?.narrow<RouteElements>();
-    return CursorActions.place(
-      onRoute?.point ?? g.position.world,
-      anchor: onRoute,
-    );
+    if (g.source.object is MapSearchResult) {
+      final onRoute = g.target?.narrow<RouteElements>();
+      return CursorActions.place(
+        onRoute?.point ?? g.position.world,
+        anchor: onRoute,
+      );
+    }
+    if (readOnly) return Transition.stay();
+    return Transition.withState((st) {
+      final open = _openWaypoint(st.slots.get(selectionSlot));
+      if (open == null) return Transition.stay();
+      return switch ((g.source.object, g.detail)) {
+        (MapWaypoint(:final id), _) when id == open => Transition.run(
+          PatchWaypointPosition(
+            position: g.target?.point ?? g.position.world,
+            tripId: tripId,
+            waypointId: open,
+          ),
+        ),
+        (
+          MapWaypointAnchor(:final waypointId),
+          RouteDragDetail(:final position),
+        )
+            when waypointId == open =>
+          Transition.run(
+            PatchWaypointAnchorPosition(
+              tripId: tripId,
+              waypointId: open,
+              position: position,
+            ),
+          ),
+        _ => Transition.stay(),
+      };
+    });
+  }
+
+  /// L'étape dont la fiche est ouverte : la seule que l'on manipule. Null si
+  /// la sélection est autre chose, ou porte un autre voyage.
+  WaypointId? _openWaypoint(MapObject? selected) =>
+      selected is MapWaypoint && selected.tripId == tripId
+      ? selected.id
+      : null;
+
+  /// Lâcher l'étape ou son ancre n'enregistre pas : sa fiche demande d'abord
+  /// confirmation. Tout autre glissement garde le menu de fin de geste.
+  @override
+  Transition onDragEnd(DragEndGesture g) {
+    final dragged = switch (g.sourceObject) {
+      MapWaypoint(:final id) || MapWaypointAnchor(waypointId: final id) => id,
+      _ => null,
+    };
+    if (dragged == null || readOnly) return super.onDragEnd(g);
+    return Transition.withState((st) {
+      // Seule l'étape ouverte a pu bouger : pour une autre, rien n'a été
+      // posé, donc rien à confirmer.
+      if (_openWaypoint(st.slots.get(selectionSlot)) != dragged) {
+        return super.onDragEnd(g);
+      }
+      return Transition.set<WaypointId>(pendingWaypointSlot, dragged);
+    });
   }
 
   /// Glisser sur la route (propriétaire) : la sélection d'une portion commence

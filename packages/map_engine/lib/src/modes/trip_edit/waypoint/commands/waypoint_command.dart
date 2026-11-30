@@ -83,6 +83,19 @@ final class CommitWaypoint extends WaypointCommand<Done> {
   }
 }
 
+/// Renonce au déplacement posé du doigt : l'étape retrouve la position que le
+/// serveur connaît. Rien n'était parti, il n'y a donc rien à défaire côté
+/// serveur.
+final class RollbackWaypoint extends WaypointCommand {
+  const RollbackWaypoint({required this.tripId, required this.waypointId});
+  final TripId tripId;
+  final WaypointId waypointId;
+
+  @override
+  Future<void> handle(AppCommandScope h) async =>
+      h.forTrip(tripId).waypointEditor.rollbackWaypoint(waypointId);
+}
+
 final class RemoveWaypoint extends WaypointCommand<Done> {
   const RemoveWaypoint({required this.tripId, required this.waypointId});
   final WaypointId waypointId;
