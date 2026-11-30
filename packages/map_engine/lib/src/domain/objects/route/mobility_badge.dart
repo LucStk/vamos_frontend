@@ -9,6 +9,8 @@ import 'package:trip_application/trip_application.dart';
 /// de savoir si le tap visait la ligne ou la pastille.
 final class MobilityBadge extends MapObject {
   const MobilityBadge({required this.sectionId, required this.mobility});
+  @override
+  bool get isHitTestable => false;
 
   @override
   bool get isDraggable => true;

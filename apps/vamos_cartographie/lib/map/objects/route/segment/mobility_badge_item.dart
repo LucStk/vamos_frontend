@@ -18,7 +18,7 @@ final class MobilityBadgeItem extends PointItem {
   int zIndex = ZIndex.content + 2;
 
   @override
-  final MobilityBadge object;
+  final MapMobilitySpan object;
 
   @override
   final WorldOffset worldPosition;

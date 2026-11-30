@@ -76,7 +76,7 @@ final class MobilityBadgeItemProvider
   }
 }
 
-String _$mobilityBadgeItemHash() => r'68a2db3a6067d238271b6100323551e9f6ad511a';
+String _$mobilityBadgeItemHash() => r'1de74ff0ca473088ca6625ea8626ee6869045c60';
 
 /// Un item par section : ne se reconstruit que si SA plage ou la géométrie change.
 

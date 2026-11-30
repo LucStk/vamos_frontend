@@ -53,7 +53,7 @@ final class MapCameraProvider
   }
 }
 
-String _$mapCameraHash() => r'cad9e879cf81b08519f5dd33b0b2a107aaa442df';
+String _$mapCameraHash() => r'23e46be2a3bfe679212bbb74242e0a70ff17e2c4';
 
 /// La caméra une fois la carte montée, sinon `null`.
 /// Pont entre `camera.ready` (ValueNotifier) et Riverpod.

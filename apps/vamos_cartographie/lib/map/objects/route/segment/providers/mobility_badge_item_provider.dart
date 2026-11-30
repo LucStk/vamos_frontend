@@ -49,6 +49,6 @@ MobilityBadgeItem? mobilityBadgeItem(
     appearance: MobilityAppearances.of(mobilityType),
     worldPosition: midPoint.position,
     routePosition: routePosition,
-    object: MobilityBadge(sectionId: id, mobility: mobilityType),
+    object: MapMobilitySpan(tripId : tripId, id : id),
   );
 }
