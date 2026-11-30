@@ -25,30 +25,19 @@ extension GTripFieldsMapper on GTripSummary {
     date: date == null ? null : DateTime.parse(date!),
     // bounds: bounds == null ? null : (bounds as List<dynamic>).toDomain(),
   );
-  /// La couverture vient des blocs de contenu ; les `files` hérités restent
-  /// en repli pour les voyages que l'éditeur n'a pas encore rouverts.
+
+  /// La couverture vient des blocs de contenu, et c'est la seule image que
+  /// porte un résumé : le reste du contenu se demande par son contenant.
   TripSummary toTripSummary() {
     final cover = coverImage?.toDomain();
-    final legacy = files.map((m) => m.toDomain());
     return TripSummary(
       trip: toDomain(),
-      storedFiles: [
-        if (cover != null) cover,
-        ...legacy.where((f) => f.id != cover?.id),
-      ],
+      storedFiles: [if (cover != null) cover],
     );
   }
 }
 
 extension GTripWithRouteFieldsMapper on GTripFull {
-  Trip toTripDomain() => Trip(
-    id: Id<Trip>(id),
-    ownerId: UserId(owner.id),
-    title: title,
-    description: description,
-    date: date == null ? null : DateTime.parse(date!),
-    // bounds: bounds == null ? null : (bounds as List<dynamic>).toDomain(),
-  );
   RouteRemoteModel toRouteDomain() => RouteRemoteModel(
     id: Id<Trip>(id),
     geometry: route.map((m) => m.toLatLng()).toList(),
@@ -61,7 +50,7 @@ extension GTripWithRouteFieldsMapper on GTripFull {
     editSpans: editSpans.map((m) => m.toEditSpanDomain()),
   );
   Iterable<WaypointPayload> toWaypointsPayload() => waypoints.map(
-    (m) => WaypointPayload(images: m.toImages(), waypoint: m.toDomain()),
+    (m) => WaypointPayload(waypoint: m.toDomain()),
   );
 }
 

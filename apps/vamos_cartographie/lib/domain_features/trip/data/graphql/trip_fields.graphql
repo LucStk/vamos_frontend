@@ -10,9 +10,6 @@ fragment TripSummary on TripType {
     coverImage {
         ...StoredFile
     }
-    files {
-        ...FileAttachment
-    }
     owner {
         ...UserProfileDetails
     }

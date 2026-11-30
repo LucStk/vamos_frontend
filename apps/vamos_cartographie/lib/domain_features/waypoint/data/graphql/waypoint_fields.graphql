@@ -1,6 +1,5 @@
 # domain_features/waypoint/data/graphql/waypoint_fields.graphql
 #import "/core/graphql/geo_fields.graphql"
-#import "/domain_features/stored_file/data/graphql/file_storage_fields.graphql"
 
 fragment DayNoteDetails on DayNoteType {
     id
@@ -27,9 +26,6 @@ fragment WaypointDetails on WaypointType {
     description
     location {
         ...LatLng
-    }
-    files {
-        ...FileAttachment
     }
     stay {
         ...StayDetails

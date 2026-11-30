@@ -68,12 +68,7 @@ void ingestTrips(Ref ref, Iterable<TripBundle> bundles) {
   ref.read(profileStoreProvider.notifier).emit(state.profiles);
   ref
       .read(storedFileStoreProvider.notifier)
-      .emit(
-        ref
-            .read(storedFileStoreProvider)
-            .upsertRemoteFiles(state.files)
-            .upsertWaypointImages(state.waypoints),
-      );
+      .emit(ref.read(storedFileStoreProvider).upsertRemoteFiles(state.files));
 }
 
 @Riverpod(keepAlive: true)

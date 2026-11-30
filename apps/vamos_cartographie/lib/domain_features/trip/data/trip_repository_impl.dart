@@ -24,14 +24,12 @@ class TripRepositoryImpl extends TripRepository {
     return guard(() async {
       final response = await remote.getAllTrips();
       return response.trips.map((gqlTrip) {
-        final trip = gqlTrip.toTripDomain();
-        final images = gqlTrip.files.map((file) => file.toDomain()).toList();
         final userProfile = gqlTrip.owner.toUserProfileModel();
         final routePayload = gqlTrip.toRoutePayload();
         final waypoints = gqlTrip.toWaypointsPayload();
         return TripBundle(
           user: userProfile,
-          tripSummary: TripSummary(trip: trip, storedFiles: images),
+          tripSummary: gqlTrip.toTripSummary(),
           route: routePayload.route,
           editSpans: routePayload.editSpans,
           mobilitySpans: routePayload.mobilitySpans,
@@ -45,14 +43,12 @@ class TripRepositoryImpl extends TripRepository {
   Future<Either<Failure, TripBundle>> getTripBundle(TripId tripId) {
     return guard(() async {
       final data = (await remote.getTripBundle(tripId: tripId));
-      final trip = data.toTripDomain();
-      final images = data.files.map((file) => file.toDomain()).toList();
       final userProfile = data.owner.toUserProfileModel();
       final route = data.toRoutePayload();
       final waypoints = data.toWaypointsPayload();
       return TripBundle(
         user: userProfile,
-        tripSummary: TripSummary(trip: trip, storedFiles: images),
+        tripSummary: data.toTripSummary(),
         route: route.route,
         editSpans: route.editSpans,
         mobilitySpans: route.mobilitySpans,
@@ -81,11 +77,7 @@ class TripRepositoryImpl extends TripRepository {
   Future<Either<Failure, List<TripSummary>>> getMeTripsSummary() {
     return guard(() async {
       final response = await remote.getMeTrips();
-      return response.meTrips.map((gqlTrip) {
-        final trip = gqlTrip.toDomain();
-        final images = gqlTrip.files.map((file) => file.toDomain()).toList();
-        return TripSummary(trip: trip, storedFiles: images);
-      }).toList();
+      return response.meTrips.map((gqlTrip) => gqlTrip.toTripSummary()).toList();
     });
   }
 
@@ -93,11 +85,7 @@ class TripRepositoryImpl extends TripRepository {
   Future<Either<Failure, List<TripSummary>>> getUserTripsSummary(UserId id) {
     return guard(() async {
       final response = await remote.getUserTrips(id);
-      return response.map((gqlTrip) {
-        final trip = gqlTrip.toDomain();
-        final images = gqlTrip.files.map((file) => file.toDomain()).toList();
-        return TripSummary(trip: trip, storedFiles: images);
-      }).toList();
+      return response.map((gqlTrip) => gqlTrip.toTripSummary()).toList();
     });
   }
 

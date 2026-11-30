@@ -8,8 +8,9 @@ import 'package:riverpod_annotation/experimental/scope.dart';
 import 'package:stored_file_application/stored_file_application.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:user_profile_application/domain/domain.dart';
+import 'package:vamos_cartographie/domain_features/content/domain/content_container.dart';
+import 'package:vamos_cartographie/domain_features/content/presentation/content_story_view.dart';
 import 'package:vamos_cartographie/domain_features/stored_file/injection/injection.dart';
-import 'package:vamos_cartographie/domain_features/stored_file/presentation/image_gallery.dart';
 import 'package:vamos_cartographie/domain_features/stored_file/presentation/thumbnail_view.dart';
 import 'package:vamos_cartographie/domain_features/trip/injection/trip_discovery_provider.dart';
 import 'package:vamos_cartographie/domain_features/trip/injection/trip_store.dart';
@@ -521,7 +522,7 @@ class _TripCard extends ConsumerWidget {
               Expanded(
                 child: Row(
                   children: [
-                    _PhotoStack(images: images),
+                    _PhotoStack(tripId: trip.id, images: images),
                     const SizedBox(width: 12),
                     Expanded(child: _Numbers(trip: trip)),
                   ],
@@ -535,11 +536,16 @@ class _TripCard extends ConsumerWidget {
   }
 }
 
-/// Une seule photo présente le voyage, posée sur une pile dont les feuilles
-/// dépassent derrière : l'appui ouvre toutes les photos en grand.
+/// La couverture présente le voyage, posée sur une pile dont les feuilles
+/// dépassent derrière : l'appui ouvre sa story, photos et notes dans l'ordre
+/// de l'auteur.
 class _PhotoStack extends StatelessWidget {
-  const _PhotoStack({required this.images});
+  const _PhotoStack({required this.tripId, required this.images});
 
+  final TripId tripId;
+
+  /// La couverture seule : un résumé de découverte ne porte pas le reste du
+  /// contenu, que la story demande à l'ouverture.
   final List<StoredFileFields> images;
 
   /// Décalage d'une feuille à la suivante.
@@ -578,7 +584,7 @@ class _PhotoStack extends StatelessWidget {
           height: side,
           child: GestureDetector(
             onTap: () =>
-                showImageGallery(context, images: shown, initialIndex: 0),
+                showContentStory(context, container: tripContainer(tripId)),
             child: Stack(
               children: [
                 // Les feuilles du dessous, de la plus lointaine à la plus
