@@ -37,15 +37,22 @@ class _TripReadyUiState extends ConsumerState<TripReadyUi> {
   TripReadyMode get mode => widget.mode;
 
   /// Une fiche s'est posée (ouverte, repliée, ou montre un autre contenu) en
-  /// couvrant [covered] px du bas de l'écran : la caméra cadre ce qu'elle
+  /// couvrant [covered] px du bas de l'écran : la caméra amène ce qu'elle
   /// montre dans la carte qui reste visible. Rien quand elle prend toute la
   /// hauteur : elle ne s'annonce pas.
+  ///
+  /// Le zoom n'est choisi qu'au premier cadrage d'une sélection. Replier ou
+  /// déplier la fiche ensuite ne fait donc que du panoramique : l'utilisateur
+  /// a pu dézoomer exprès pour voir l'objet à sa façon, manipuler la fiche ne
+  /// doit pas le lui reprendre.
   void _onSheetSettled(double covered) {
+    final selected = ref.read(modeSelectionProvider);
     frameSelection(
       ref,
       mode.tripId,
-      ref.read(modeSelectionProvider),
+      selected,
       padding: selectionFramePadding(context, covered: covered),
+      keepZoom: zoomAlreadyChosenFor(ref, selected),
     );
   }
 
@@ -69,15 +76,17 @@ class _TripReadyUiState extends ConsumerState<TripReadyUi> {
       // morceau, étape) recadrent la caméra en se fermant. Un span de
       // mobilité ou un badge ne change pas la vue.
       if (previous is MapMobilitySpan) return;
+      final whole = MapTrip(mode.tripId);
       frameSelection(
         ref,
         mode.tripId,
-        MapTrip(mode.tripId),
+        whole,
         padding: selectionFramePadding(
           context,
           covered: MediaQuery.paddingOf(context).bottom +
               TripReadyDock.clearance,
         ),
+        keepZoom: zoomAlreadyChosenFor(ref, whole),
       );
     });
 

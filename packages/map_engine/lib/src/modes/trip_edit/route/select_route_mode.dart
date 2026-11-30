@@ -32,11 +32,16 @@ class SelectRouteMode extends RouteToolMode {
   }) : initialPosition = selection.a,
        restoredSelection = selection;
 
-  /// Ouvre la sélection au point [position] de la route, aucune fiche ouverte.
+  /// Ouvre la sélection au point [position] de la route.
+  ///
+  /// La sélection de la carte est laissée telle quelle : la scène de cet outil
+  /// remplace de toute façon celle de la lecture, la fiche n'a donc pas besoin
+  /// d'être fermée pour disparaître. La vider déclencherait un recadrage sur
+  /// tout le voyage — on y perdrait le zoom au moment précis où l'on vise une
+  /// portion — et la retenir permet de retrouver, en sortant, la fiche qu'on
+  /// avait ouverte.
   static Transition start(TripId tripId, double position) =>
-      Transition.to(
-        SelectRouteMode(tripId, initialPosition: position),
-      ).and<MapObject>(selectionSlot, null);
+      Transition.to(SelectRouteMode(tripId, initialPosition: position));
 
   final double initialPosition;
   final RouteSelection? restoredSelection;
@@ -86,9 +91,10 @@ class SelectRouteMode extends RouteToolMode {
         );
       });
 
-  /// Retour à la lecture, rien d'ouvert.
+  /// Retour à la lecture, sur la fiche qu'on avait en entrant : la sélection
+  /// de la carte n'a pas été touchée entre-temps, il suffit de la laisser.
   @override
-  Transition get closeTool => exit.and<MapObject>(selectionSlot, null);
+  Transition get closeTool => exit;
 
   @override
   Transition get back => closeTool;

@@ -14,8 +14,14 @@ import 'package:vamos_cartographie/map/camera/map_camera_provider.dart';
 import 'package:vamos_cartographie/map/modes/shared/helpers/section_slice.dart';
 import 'package:vamos_cartographie/map/ui/chrome/dialog/info_dialog.dart';
 
-/// Marge laissée autour de ce qu'on cadre, en pixels.
-const _margin = 24.0;
+/// Marge laissée autour de ce qu'on cadre, en pixels. Large : une route
+/// cadrée au ras du bord se lit mal, et son tracé passe souvent juste à côté
+/// de ce que les bornes mesurent.
+const _margin = 40.0;
+
+/// Marge latérale, un peu plus large encore : c'est là que les boutons de la
+/// carte et les bords arrondis des fiches mordent.
+const _sideMargin = 56.0;
 
 /// Étendue minimale d'un cadrage, en degrés (environ 400 m) : un jour presque
 /// droit ne zoome pas à l'infini.
@@ -36,38 +42,77 @@ MapEdgeInsets selectionFramePadding(BuildContext context, {double? covered}) {
       kInfoDialogMargin +
       available * kPartialDialogHeightFactor;
   return MapEdgeInsets.only(
-    left: 40,
-    right: 40,
+    left: _sideMargin,
+    right: _sideMargin,
     top: media.padding.top + _margin,
     bottom: min(covered + _margin, height * 0.7),
   );
 }
 
+/// La dernière sélection dont le cadrage a choisi le zoom.
+///
+/// Écrit à la main (pas de génération) : un simple porteur, que personne
+/// n'observe. Il survit aux changements de mode, là où l'état des widgets de
+/// l'interface est refait.
+class _ZoomedOn {
+  MapObject? value;
+}
+
+final _zoomedOnProvider = Provider<_ZoomedOn>((ref) => _ZoomedOn());
+
+/// Note [selected] comme cadrée, et dit si son zoom avait déjà été choisi.
+///
+/// Seul le premier cadrage d'une sélection choisit le zoom, celui qui suit le
+/// choix de l'utilisateur. Les suivants n'en font plus que du panoramique :
+/// redimensionner la fiche, ou passer par un outil et revenir, ne doit pas
+/// défaire le zoom que l'utilisateur a pu régler entre-temps.
+bool zoomAlreadyChosenFor(WidgetRef ref, MapObject? selected) {
+  final zoomed = ref.read(_zoomedOnProvider);
+  if (zoomed.value == selected) return true;
+  zoomed.value = selected;
+  return false;
+}
+
 /// Cadre la caméra sur [selected] : tout le voyage (sa fiche ouverte), la
 /// portion de route d'un jour ou d'un morceau ; pour un waypoint, elle le
-/// centre sans changer le zoom. Sans effet pour le reste.
+/// centre. Sans effet pour le reste.
+///
+/// Avec [keepZoom], le zoom n'est pas touché : la caméra ne fait que se
+/// déplacer pour amener ce qu'on cadre au milieu de la carte restée visible.
+/// C'est ce qu'il faut dès que le cadrage ne suit pas un choix de l'objet à
+/// voir — fiche redimensionnée, retour d'un outil — car le niveau de zoom est
+/// alors celui que l'utilisateur a réglé lui-même. Un waypoint ne change
+/// jamais le zoom, de toute façon.
 void frameSelection(
   WidgetRef ref,
   TripId tripId,
   MapObject? selected, {
   required MapEdgeInsets padding,
+  bool keepZoom = false,
 }) {
-  final target = switch (selected) {
-    MapTrip() => _fit(
-      ref.read(routeStoreProvider(tripId)).route?.current.bounds,
-      padding,
+  final bounds = switch (selected) {
+    MapTrip() => ref.read(routeStoreProvider(tripId)).route?.current.bounds,
+    MapDaySegment(:final endsAt) => _dayBounds(ref, tripId, endsAt),
+    MapDayRun(:final endsAt, :final spanId) => _runBounds(
+      ref,
+      tripId,
+      endsAt,
+      spanId,
     ),
-    MapDaySegment(:final endsAt) => _fit(
-      _dayBounds(ref, tripId, endsAt),
-      padding,
-    ),
-    MapDayRun(:final endsAt, :final spanId) => _fit(
-      _runBounds(ref, tripId, endsAt, spanId),
-      padding,
-    ),
-    MapWaypoint(:final id) => _center(ref, tripId, id, padding),
     _ => null,
   };
+
+  final CameraTarget? target;
+  if (selected is MapWaypoint) {
+    final position = ref.read(waypointProvider(tripId, selected.id)).position;
+    target = _panTo(ref, position, padding);
+  } else if (bounds == null) {
+    target = null;
+  } else {
+    target = keepZoom
+        ? _panTo(ref, bounds.center, padding)
+        : FitBounds(bounds, padding: padding);
+  }
   if (target == null) return;
 
   ref
@@ -76,25 +121,16 @@ void frameSelection(
       .submit(CameraRequest(target, priority: CameraPriority.explicit));
 }
 
-CameraTarget? _fit(MapLatLngBounds? bounds, MapEdgeInsets padding) =>
-    bounds == null ? null : FitBounds(bounds, padding: padding);
-
-/// Centre le waypoint au milieu de la partie de la carte que le dialog laisse
-/// libre (et non au milieu de l'écran, qu'il recouvre à moitié), sans toucher
-/// au zoom.
-CameraTarget _center(
-  WidgetRef ref,
-  TripId tripId,
-  WaypointId id,
-  MapEdgeInsets padding,
-) {
-  final position = ref.read(waypointProvider(tripId, id)).position;
+/// Amène [position] au milieu de la partie de la carte que la fiche laisse
+/// libre (et non au milieu de l'écran, qu'elle recouvre en partie), sans
+/// toucher au zoom.
+CameraTarget _panTo(WidgetRef ref, LatLng position, MapEdgeInsets padding) {
   final camera = ref.read(mapCameraProvider);
 
-  // Le waypoint doit finir à `dy` pixels au-dessus du centre de l'écran. Ce
+  // Le point doit finir à `dy` pixels au-dessus du centre de l'écran. Ce
   // décalage, vu depuis la carte (rotation comprise), est le vecteur monde
   // entre le centre de l'écran et le point `dy` plus bas ; on l'ajoute au
-  // waypoint pour obtenir le centre à viser.
+  // point pour obtenir le centre à viser.
   final dy = (padding.bottom - padding.top) / 2;
   final center = camera.screenCenter;
   final shift =
