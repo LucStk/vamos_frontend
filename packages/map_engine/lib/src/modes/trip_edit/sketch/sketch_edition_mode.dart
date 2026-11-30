@@ -29,6 +29,12 @@ class SketchEdition extends SketchToolMode {
   Transition clearTrace() =>
       _editingTrace(Transition.set(sketchTraceSlot, null));
 
+  /// Remplace le dessin par le tracé recalé [path] : « Ajouter » l'écrit tel
+  /// quel, « Calculer » le confie au routeur.
+  Transition snapTrace(List<WorldOffset> path) => _editingTrace(
+    Transition.update(sketchTraceSlot, (t) => t.snappedTo(path)),
+  );
+
   @override
   Set<Slot> get retainedSlots => {sketchTraceSlot, searchResultMarkerSlot};
 

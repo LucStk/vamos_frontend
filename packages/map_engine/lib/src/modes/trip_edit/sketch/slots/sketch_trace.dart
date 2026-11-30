@@ -75,4 +75,14 @@ abstract class SketchTrace with _$SketchTrace {
 
   /// Détache l'arrivée du tracé de la route.
   SketchTrace detached() => copyWith(endAnchor: null);
+
+  /// Remplace le dessin par [path] (le tracé recalé sur les voies), en
+  /// gardant les ancres et, s'il ouvre le tracé, le point de départ.
+  SketchTrace snappedTo(List<WorldOffset> path) => copyWith(
+    points: [
+      if (points.isNotEmpty && points.first.value == startAnchor.point.value)
+        startAnchor.point,
+      ...path,
+    ],
+  );
 }

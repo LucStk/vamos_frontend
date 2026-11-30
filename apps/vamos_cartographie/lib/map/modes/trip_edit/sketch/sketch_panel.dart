@@ -3,9 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:map_engine/map_engine.dart';
 
 import 'package:riverpod_annotation/experimental/scope.dart';
+import 'package:vamos_cartographie/map/camera/map_camera_provider.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/modes/shared/cursor_panel.dart';
 import 'package:vamos_cartographie/map/modes/shared/mobility_type_menu.dart';
+import 'package:vamos_cartographie/map/modes/trip_edit/sketch/local_match/local_sketch_match.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/sketch/providers/sketch_mobility_type_provider.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/sketch/sketch_elevation.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/sketch/sketch_ways.dart';
@@ -60,6 +62,12 @@ class _EditionPanel extends ConsumerWidget {
     // `validate` ignore un tracé sans segment : on désactive.
     final canValidate = sketch != null && sketch.hasSegment;
 
+    // Prototype : le recalage local du tracé, une fois calculé pour le tracé
+    // tel qu'il est (pas pendant un recalcul).
+    final camera = ref.watch(mapCameraProvider);
+    final localMatch = ref.watch(localSketchMatchProvider(camera));
+    final snap = localMatch.isLoading ? null : localMatch.value;
+
     return ToolPanel(
       error: mode.failure?.message,
       hint: sketch == null
@@ -73,6 +81,18 @@ class _EditionPanel extends ConsumerWidget {
         ),
       ],
       trailing: [
+        if (kLocalSketchMatchPreview)
+          ToolAction(
+            icon: Icons.auto_fix_high,
+            label: 'Recaler sur les voies',
+            onPressed: snap != null && snap.stats.matchedLength > 0
+                ? () => ref.applyTransition(
+                    mode.snapTrace([
+                      for (final p in snap.path) camera.latLngToWorldOffset(p),
+                    ]),
+                  )
+                : null,
+          ),
         ToolAction(
           icon: Icons.backspace_outlined,
           label: 'Effacer',
