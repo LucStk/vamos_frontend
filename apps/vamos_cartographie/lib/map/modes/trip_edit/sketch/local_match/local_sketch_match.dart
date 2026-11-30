@@ -17,17 +17,19 @@ const kLocalSketchMatchPreview = true;
 /// le calcul à chaque point pendant que le doigt bouge.
 const _debounce = Duration(milliseconds: 350);
 
-/// La mobilité du recalage ; null : pas de réseau routier à suivre (bateau,
-/// train).
-MatchMobility? matchMobilityOf(MobilityType type) => switch (type) {
+/// La mobilité du recalage : elle choisit le réseau suivi (routes, voies
+/// ferrées, lignes de ferry) et le zoom des tuiles.
+MatchMobility matchMobilityOf(MobilityType type) => switch (type) {
   MobilityType.walk => MatchMobility.foot,
   MobilityType.bike => MatchMobility.bike,
-  MobilityType.car || MobilityType.bus => MatchMobility.car,
-  MobilityType.boat || MobilityType.train => null,
+  MobilityType.car => MatchMobility.car,
+  MobilityType.bus => MatchMobility.bus,
+  MobilityType.train => MatchMobility.train,
+  MobilityType.boat => MatchMobility.boat,
 };
 
-/// Le tracé en cours, recalé localement sur les tuiles z14. Null : rien à
-/// recaler (pas de tracé, mobilité sans route, prototype coupé).
+/// Le tracé en cours, recalé localement sur les tuiles vectorielles. Null :
+/// rien à recaler (pas de tracé, prototype coupé).
 ///
 /// Le calcul tourne dans un isolate (`compute`) ; sur le web, `compute`
 /// s'exécute sur le fil principal, l'interface peut alors marquer un temps.
@@ -36,7 +38,7 @@ final localSketchMatchProvider = FutureProvider.autoDispose
       if (!kLocalSketchMatchPreview) return null;
       final trace = ref.watch(modeSlotProvider(sketchTraceSlot));
       final mobility = matchMobilityOf(ref.watch(sketchMobilityTypeProvider));
-      if (trace == null || mobility == null || !trace.hasSegment) return null;
+      if (trace == null || !trace.hasSegment) return null;
 
       // Un nouveau point avant la fin du délai : ce calcul est abandonné.
       var cancelled = false;
@@ -54,7 +56,7 @@ final localSketchMatchProvider = FutureProvider.autoDispose
       final clock = Stopwatch()..start();
       final tiles = await ref
           .read(matchTileLoaderProvider)
-          .load(tilesFor(sketch, drawZoom));
+          .load(tilesFor(sketch, drawZoom, mobility: mobility));
       final loadMs = clock.elapsedMilliseconds;
       if (cancelled) return null;
 

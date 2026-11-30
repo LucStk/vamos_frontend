@@ -13,7 +13,7 @@ import 'package:vamos_cartographie/map/modes/trip_edit/sketch/local_match/gunzip
 /// source `openmaptiles`). Son TileJSON donne l'adresse versionnée des tuiles.
 const kMatchTileJsonUrl = 'https://tiles.openfreemap.org/planet';
 
-/// Charge les tuiles z14 nécessaires au recalage local, et les garde en
+/// Charge les tuiles (z12 ou z14) nécessaires au recalage local, et les garde en
 /// mémoire (les plus récentes d'abord) : redessiner au même endroit ne
 /// retélécharge rien.
 class MatchTileLoader {

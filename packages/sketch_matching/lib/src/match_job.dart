@@ -19,7 +19,7 @@ class MatchJob {
     required this.drawZoom,
     required this.mobility,
     required this.tiles,
-    this.params = const MatchParams(),
+    this.params,
   });
 
   /// Le tracé dessiné.
@@ -30,12 +30,30 @@ class MatchJob {
 
   final MatchMobility mobility;
 
-  /// Les tuiles z14 de [tilesFor], décompressées. Une tuile absente (pas
-  /// encore chargée, hors ligne) laisse simplement un trou dans le réseau.
+  /// Les tuiles de [tilesFor], décompressées. Une tuile absente (pas encore
+  /// chargée, hors ligne) laisse simplement un trou dans le réseau.
   final Map<TileId, Uint8List> tiles;
 
-  final MatchParams params;
+  /// Null : les réglages de la mobilité ([MatchParams.forMobility]).
+  final MatchParams? params;
 }
+
+/// Le zoom des tuiles à décoder pour [mobility] et un tracé de [length]
+/// mètres.
+///
+/// z14 est le seul zoom complet (chemins, tram, métro, voies de service) ;
+/// les zooms plus bas sont simplifiés et n'ont que les grands axes. Pour un
+/// long trajet en train ou en bateau, ces grands axes suffisent, et une tuile
+/// z12 couvre 16 fois plus de terrain.
+int matchTileZoomFor(MatchMobility mobility, double length) =>
+    switch (mobility) {
+      // Grandes lignes (rail, voie étroite, tram-train) dès z12 ; tram, métro
+      // et voies de service seulement en z14 : pour un trajet urbain.
+      MatchMobility.train => length <= 20000 ? kMatchTileZoom : 12,
+      // Les lignes de ferry sont présentes, simplifiées, à tous les zooms.
+      MatchMobility.boat => 12,
+      _ => kMatchTileZoom,
+    };
 
 /// σ (m) pour un tracé dessiné au zoom [drawZoom].
 double sigmaForSketch(
@@ -46,23 +64,39 @@ double sigmaForSketch(
   metersPerPixel(drawZoom, sketch.isEmpty ? 0 : sketch.first.latitude),
 );
 
-/// Les tuiles z14 à charger pour recaler [sketch] : celles qui couvrent le
-/// tracé, élargi du rayon de recherche des candidats.
+/// Les tuiles à charger pour recaler [sketch] : celles qui couvrent le tracé,
+/// élargi du rayon de recherche des candidats, au zoom qui convient à la
+/// mobilité ([matchTileZoomFor]).
 Set<TileId> tilesFor(
   List<LatLng> sketch,
   double drawZoom, {
-  MatchParams params = const MatchParams(),
+  MatchMobility mobility = MatchMobility.foot,
+  MatchParams? params,
 }) {
   if (sketch.isEmpty) return {};
-  final sigma = sigmaForSketch(sketch, drawZoom, params: params);
-  return tilesCovering(sketch, params.radiusFor(sigma) + 50);
+  final p = params ?? MatchParams.forMobility(mobility);
+  final sigma = sigmaForSketch(sketch, drawZoom, params: p);
+  return tilesCovering(
+    sketch,
+    p.radiusFor(sigma) + 50,
+    z: matchTileZoomFor(mobility, _sketchLength(sketch)),
+  );
+}
+
+double _sketchLength(List<LatLng> sketch) {
+  const distance = Distance();
+  var total = 0.0;
+  for (var i = 1; i < sketch.length; i++) {
+    total += distance.as(LengthUnit.Meter, sketch[i - 1], sketch[i]);
+  }
+  return total;
 }
 
 /// Recale le tracé de [job]. Synchrone et sans état partagé : à lancer dans
 /// un isolate pour ne pas figer l'interface.
 MatchResult runMatchJob(MatchJob job) {
   final sketch = job.sketch;
-  final params = job.params;
+  final params = job.params ?? MatchParams.forMobility(job.mobility);
   final sigma = sigmaForSketch(sketch, job.drawZoom, params: params);
   if (sketch.length < 2) {
     return MatchResult(
