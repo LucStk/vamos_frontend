@@ -7,6 +7,132 @@ import 'package:gql_tristate_value/gql_tristate_value.dart';
 import 'package:vamos_cartographie/core/graphql/__generated__/schema.utils.gql.dart'
     as _gqlUtils;
 
+class GAddContentImageInput {
+  const GAddContentImageInput({
+    required this.container,
+    required this.fileId,
+    required this.caption,
+  });
+
+  factory GAddContentImageInput.fromJson(Map<String, dynamic> json) {
+    return GAddContentImageInput(
+      container: GContentContainerInput.fromJson(
+          (json['container'] as Map<String, dynamic>)),
+      fileId: (json['fileId'] as String),
+      caption: (json['caption'] as String),
+    );
+  }
+
+  final GContentContainerInput container;
+
+  final String fileId;
+
+  final String caption;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    final _$containerValue = this.container;
+    _$result['container'] = _$containerValue.toJson();
+    final _$fileIdValue = this.fileId;
+    _$result['fileId'] = _$fileIdValue;
+    final _$captionValue = this.caption;
+    _$result['caption'] = _$captionValue;
+    return _$result;
+  }
+
+  GAddContentImageInput copyWith({
+    GContentContainerInput? container,
+    String? fileId,
+    String? caption,
+  }) {
+    return GAddContentImageInput(
+      container: container ?? this.container,
+      fileId: fileId ?? this.fileId,
+      caption: caption ?? this.caption,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GAddContentImageInput &&
+            _gqlUtils.deepEquals(toJson(), other.toJson()));
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(runtimeType, _gqlUtils.deepHash(toJson()));
+  }
+
+  @override
+  String toString() {
+    return 'GAddContentImageInput(container: $container, fileId: $fileId, caption: $caption)';
+  }
+}
+
+class GAddContentNoteInput {
+  const GAddContentNoteInput({
+    required this.container,
+    required this.title,
+    required this.text,
+  });
+
+  factory GAddContentNoteInput.fromJson(Map<String, dynamic> json) {
+    return GAddContentNoteInput(
+      container: GContentContainerInput.fromJson(
+          (json['container'] as Map<String, dynamic>)),
+      title: (json['title'] as String),
+      text: (json['text'] as String),
+    );
+  }
+
+  final GContentContainerInput container;
+
+  final String title;
+
+  final String text;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    final _$containerValue = this.container;
+    _$result['container'] = _$containerValue.toJson();
+    final _$titleValue = this.title;
+    _$result['title'] = _$titleValue;
+    final _$textValue = this.text;
+    _$result['text'] = _$textValue;
+    return _$result;
+  }
+
+  GAddContentNoteInput copyWith({
+    GContentContainerInput? container,
+    String? title,
+    String? text,
+  }) {
+    return GAddContentNoteInput(
+      container: container ?? this.container,
+      title: title ?? this.title,
+      text: text ?? this.text,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GAddContentNoteInput &&
+            _gqlUtils.deepEquals(toJson(), other.toJson()));
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(runtimeType, _gqlUtils.deepHash(toJson()));
+  }
+
+  @override
+  String toString() {
+    return 'GAddContentNoteInput(container: $container, title: $title, text: $text)';
+  }
+}
+
 class GAttachFileInput {
   const GAttachFileInput({
     required this.targetType,
@@ -803,6 +929,63 @@ enum GRefinementFailure {
       case GRefinementFailure.gUnknownEnumValue:
         return r'gUnknownEnumValue';
     }
+  }
+}
+
+class GReorderContentInput {
+  const GReorderContentInput({
+    required this.container,
+    required this.blockIds,
+  });
+
+  factory GReorderContentInput.fromJson(Map<String, dynamic> json) {
+    return GReorderContentInput(
+      container: GContentContainerInput.fromJson(
+          (json['container'] as Map<String, dynamic>)),
+      blockIds: (json['blockIds'] as List<dynamic>)
+          .map((_$e) => (_$e as String))
+          .toList(),
+    );
+  }
+
+  final GContentContainerInput container;
+
+  final List<String> blockIds;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    final _$containerValue = this.container;
+    _$result['container'] = _$containerValue.toJson();
+    final _$blockIdsValue = this.blockIds;
+    _$result['blockIds'] = _$blockIdsValue.map((_$e) => _$e).toList();
+    return _$result;
+  }
+
+  GReorderContentInput copyWith({
+    GContentContainerInput? container,
+    List<String>? blockIds,
+  }) {
+    return GReorderContentInput(
+      container: container ?? this.container,
+      blockIds: blockIds ?? this.blockIds,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GReorderContentInput &&
+            _gqlUtils.deepEquals(toJson(), other.toJson()));
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(runtimeType, _gqlUtils.deepHash(toJson()));
+  }
+
+  @override
+  String toString() {
+    return 'GReorderContentInput(container: $container, blockIds: $blockIds)';
   }
 }
 

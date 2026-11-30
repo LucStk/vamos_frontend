@@ -1,3 +1,5 @@
+
+#import "/domain_features/content/data/graphql/content_blocks.graphql"
 # domain_features/content/data/graphql/content_mutations.graphql
 #
 # Toutes rendent le bloc (ou la liste) tel que le serveur le connaît après
