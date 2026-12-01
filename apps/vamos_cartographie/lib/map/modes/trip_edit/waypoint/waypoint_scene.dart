@@ -5,6 +5,7 @@ import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/waypoint/waypoints_edit.dart';
 import 'package:vamos_cartographie/map/objects/annotations/providers/localization_item_provider.dart';
 import 'package:vamos_cartographie/map/objects/annotations/providers/search_result_item_provider.dart';
+import 'package:vamos_cartographie/map/objects/pin/providers/pin_item_provider.dart';
 import 'package:vamos_cartographie/map/objects/route/route.dart';
 import 'package:vamos_cartographie/map/objects/waypoint/providers/waypoint_item_provider.dart';
 import 'package:vamos_cartographie/map/scene/scene_spec.dart';
@@ -32,6 +33,7 @@ SceneSpec tripEditScene(TripId tripId) => SceneSpec(
       if (!cursorCovers<MapTripStart>(ref))
         ?ref.watch(tripOriginItemProvider(tripId, cam)),
     ],
+    (ref, cam) => ref.watch(allPinItemProvider(tripId, cam)),
     (ref, cam) => ref.watch(allWaypointItemProvider(tripId, cam)),
     (ref, cam) => visibleWaypointAnchors(ref, tripId, cam),
     (ref, cam) => ref.watch(allSegmentItemProvider(tripId, cam)),

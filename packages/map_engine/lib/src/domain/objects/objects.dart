@@ -1,6 +1,7 @@
 export 'map_objects.dart';
 export 'sketch_objects.dart';
 export 'trip_object.dart';
+export 'pin_objects.dart';
 export 'waypoint_objects.dart';
 export 'route/mobility_badge.dart';
 export 'route/mobility_span.dart';

@@ -60,6 +60,11 @@ extension GTripWithRouteFieldsMapper on GTripFull {
   Iterable<WaypointPayload> toWaypointsPayload() => waypoints.map(
     (m) => WaypointPayload(waypoint: m.toDomain()),
   );
+
+  // TODO(codegen): décommenter après build_runner (pins ajoutés à TripFull).
+  // Iterable<PinRemoteModel> toPinsPayload() => pins.map(
+  //   (m) => m.toDomain(),
+  // );
 }
 
 extension GDiscoveryTileMapper on GDiscoverTripsData_discoverTrips {

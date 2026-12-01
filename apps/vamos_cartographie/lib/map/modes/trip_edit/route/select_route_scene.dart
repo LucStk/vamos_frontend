@@ -5,6 +5,7 @@ import 'package:vamos_cartographie/map/modes/trip_edit/route/providers/selection
 import 'package:vamos_cartographie/map/objects/route/day_segment/drag_proxy_item.dart';
 import 'package:vamos_cartographie/map/objects/route/route.dart';
 import 'package:vamos_cartographie/map/objects/sketch_trace/sketch_preview_item.dart';
+import 'package:vamos_cartographie/map/objects/pin/providers/pin_item_provider.dart';
 import 'package:vamos_cartographie/map/objects/waypoint/providers/waypoint_item_provider.dart';
 import 'package:vamos_cartographie/map/scene/scene_spec.dart';
 
@@ -12,6 +13,8 @@ SceneSpec selectRouteScene(TripId tripId) => SceneSpec(
   layers: [
     (ref, cam) => [?ref.watch(tripEndItemProvider(tripId, cam))],
     (ref, cam) => [?ref.watch(tripOriginItemProvider(tripId, cam))],
+    // Épingles flottantes.
+    (ref, cam) => ref.watch(allPinItemProvider(tripId, cam)),
     // Choisir une portion de route : les waypoints ne sont qu'un repère, au
     // second plan et presque transparents.
     (ref, cam) => backgroundWaypointItems(ref, tripId, cam),

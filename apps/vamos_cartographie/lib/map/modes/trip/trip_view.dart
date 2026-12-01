@@ -12,6 +12,7 @@ import 'package:vamos_cartographie/map/modes/trip/ui/trip_ui.dart';
 import 'package:vamos_cartographie/map/scene/scene_spec.dart';
 import 'package:vamos_cartographie/map/objects/annotations/providers/localization_item_provider.dart';
 import 'package:vamos_cartographie/map/objects/annotations/providers/search_result_item_provider.dart';
+import 'package:vamos_cartographie/map/objects/pin/providers/pin_item_provider.dart';
 import 'package:vamos_cartographie/map/objects/route/route.dart';
 
 ModeView tripReadyView(TripReadyMode m) => ModeView(
@@ -31,6 +32,8 @@ ModeView tripReadyView(TripReadyMode m) => ModeView(
           ?ref.watch(tripOriginItemProvider(m.tripId, cam)),
       ],
       (ref, cam) => ref.watch(allMobilityBadgeItemProvider(m.tripId, cam)),
+      // Épingles flottantes : toujours visibles, quel que soit le jour.
+      (ref, cam) => ref.watch(allPinItemProvider(m.tripId, cam)),
       // Les étapes du jour ouvert (toutes, sans jours), et sous elles les
       // jonctions entre les jours.
       (ref, cam) => tripReadyWaypointItems(ref, m.tripId, cam),

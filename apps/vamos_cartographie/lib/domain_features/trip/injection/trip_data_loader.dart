@@ -62,6 +62,10 @@ void ingestTrips(Ref ref, Iterable<TripBundle> bundles) {
         .emit(
           WaypointStore.fromRemote(bundle.waypoints.map((p) => p.waypoint)),
         );
+
+    ref
+        .read(pinStoreProvider(tripId).notifier)
+        .emit(PinStore.fromRemote(bundle.pins));
   }
 
   ref.read(tripStoreProvider.notifier).emit(state.trips);

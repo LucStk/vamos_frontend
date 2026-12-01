@@ -10,6 +10,7 @@ class TripBundle {
     required this.editSpans,
     required this.user,
     required this.waypoints,
+    this.pins = const [],
   });
 
   final UserProfile user;
@@ -18,6 +19,7 @@ class TripBundle {
   final Iterable<MobilitySpanRemoteModel> mobilitySpans;
   final Iterable<EditSpan> editSpans;
   final Iterable<WaypointPayload> waypoints;
+  final Iterable<PinRemoteModel> pins;
 }
 
 class TripSummary {
