@@ -5,7 +5,6 @@ import 'package:trip_application/trip_application.dart';
 import 'package:user_profile_application/user_profile_application.dart';
 import 'package:vamos_cartographie/core/erreur_handler.dart';
 import 'package:vamos_cartographie/domain_features/route/data/route_repository_impl.dart';
-import 'package:vamos_cartographie/domain_features/stored_file/data/mappers/stored_file_mappers.dart';
 import 'package:vamos_cartographie/domain_features/trip/data/trip_mappers.dart';
 import 'package:vamos_cartographie/domain_features/trip/data/trip_remote_datasource.dart';
 import 'package:vamos_cartographie/domain_features/user_profile/data/user_profile_mappers.dart';

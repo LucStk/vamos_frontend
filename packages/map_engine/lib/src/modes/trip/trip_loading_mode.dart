@@ -2,7 +2,6 @@ import 'package:map_engine/src/gesture_engine/map_gesture.dart';
 import 'package:map_engine/src/mode_engine/mode_engine.dart';
 import 'package:map_engine/src/modes/explore/explore_mode.dart';
 import 'package:map_engine/src/modes/shared/trip_mode.dart';
-import 'package:trip_application/trip_application.dart';
 
 /// Mode intermédiaire affiché pendant le chargement des données d'un voyage.
 ///

@@ -1,4 +1,3 @@
-import 'package:domain_core/domain_core.dart';
 import 'package:gql_tristate_value/gql_tristate_value.dart';
 // Les entrées et les enums du schéma sont générés une fois pour tout le
 // projet ; seuls les types du document (le fragment) viennent de la feature.
