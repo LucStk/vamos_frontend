@@ -21,6 +21,13 @@ input AddContentNoteInput {
   text: String! = ""
 }
 
+enum AnnotationType {
+  UNDOCUMENTED_PATH
+  IMPASSABLE
+  HAZARD
+  SCENIC
+}
+
 type BoundsType {
   minLng: Float!
   minLat: Float!
@@ -57,6 +64,14 @@ enum ContentContainerTypeEnum {
   WAYPOINT
   DAY
   RUN
+}
+
+input CreateMapAnnotationInput {
+  annotationType: AnnotationType!
+  description: String! = ""
+  point: LatLngInput = null
+  line: [LatLngInput!] = null
+  tripId: UUID = null
 }
 
 type CreateProfileError {
@@ -188,6 +203,18 @@ type LatLngType {
   lng: Float!
 }
 
+type MapAnnotationType {
+  id: UUID!
+  annotationType: AnnotationType!
+  description: String!
+  createdAt: DateTime!
+  creatorId: UUID!
+  tripId: UUID
+  geometryType: String!
+  point: LatLngType
+  line: [LatLngType!]
+}
+
 type MobilityInsightsType {
   mobilityType: MobilityType!
   ascentM: Float
@@ -264,6 +291,9 @@ type Mutation {
   setContentCaption(blockId: UUID!, caption: String!): ContentBlockType!
   reorderContent(input: ReorderContentInput!): [ContentBlockType!]!
   removeContentBlock(blockId: UUID!): Boolean!
+  createMapAnnotation(input: CreateMapAnnotationInput!): MapAnnotationType!
+  updateMapAnnotation(id: UUID!, annotationType: AnnotationType, description: String): MapAnnotationType!
+  deleteMapAnnotation(id: UUID!): Boolean!
 }
 
 type PinType {
@@ -326,6 +356,7 @@ type Query {
   routeProposalWays(tripId: UUID!, proposalId: UUID!): ProposalWaysType
   discoverTrips(tiles: [TileInput!]!, filters: TripDiscoveryFilters = null, perTile: Int! = 12): [DiscoveryTileType!]!
   contentBlocks(container: ContentContainerInput!): [ContentBlockType!]!
+  mapAnnotations(minLat: Float = null, minLng: Float = null, maxLat: Float = null, maxLng: Float = null, tripId: UUID = null, mine: Boolean! = false): [MapAnnotationType!]!
 }
 
 input RangeMobilityInput {

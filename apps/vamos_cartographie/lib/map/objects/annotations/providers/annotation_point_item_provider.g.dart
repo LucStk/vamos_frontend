@@ -8,9 +8,18 @@ part of 'annotation_point_item_provider.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// Le curseur d'annotation : une goutte posée là où l'utilisateur a tapé
+/// pour placer son annotation.
+///
+/// Réutilise [SearchResultItem] (même forme de goutte).
 
 @ProviderFor(annotationPointItem)
 final annotationPointItemProvider = AnnotationPointItemFamily._();
+
+/// Le curseur d'annotation : une goutte posée là où l'utilisateur a tapé
+/// pour placer son annotation.
+///
+/// Réutilise [SearchResultItem] (même forme de goutte).
 
 final class AnnotationPointItemProvider
     extends
@@ -20,6 +29,10 @@ final class AnnotationPointItemProvider
           SearchResultItem?
         >
     with $Provider<SearchResultItem?> {
+  /// Le curseur d'annotation : une goutte posée là où l'utilisateur a tapé
+  /// pour placer son annotation.
+  ///
+  /// Réutilise [SearchResultItem] (même forme de goutte).
   AnnotationPointItemProvider._({
     required AnnotationPointItemFamily super.from,
     required MapCameraReader super.argument,
@@ -72,7 +85,13 @@ final class AnnotationPointItemProvider
   }
 }
 
-String _$annotationPointItemHash() => r'a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0';
+String _$annotationPointItemHash() =>
+    r'd98158f4117ec1b1ec738bb8018167a157595908';
+
+/// Le curseur d'annotation : une goutte posée là où l'utilisateur a tapé
+/// pour placer son annotation.
+///
+/// Réutilise [SearchResultItem] (même forme de goutte).
 
 final class AnnotationPointItemFamily extends $Family
     with $FunctionalFamilyOverride<SearchResultItem?, MapCameraReader> {
@@ -84,6 +103,11 @@ final class AnnotationPointItemFamily extends $Family
         $allTransitiveDependencies: null,
         isAutoDispose: false,
       );
+
+  /// Le curseur d'annotation : une goutte posée là où l'utilisateur a tapé
+  /// pour placer son annotation.
+  ///
+  /// Réutilise [SearchResultItem] (même forme de goutte).
 
   AnnotationPointItemProvider call(MapCameraReader camera) =>
       AnnotationPointItemProvider._(argument: camera, from: this);

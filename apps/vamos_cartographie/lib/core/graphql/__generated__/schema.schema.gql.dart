@@ -133,6 +133,44 @@ class GAddContentNoteInput {
   }
 }
 
+enum GAnnotationType {
+  UNDOCUMENTED_PATH,
+  IMPASSABLE,
+  HAZARD,
+  SCENIC,
+  gUnknownEnumValue;
+
+  static GAnnotationType fromJson(String value) {
+    switch (value) {
+      case r'UNDOCUMENTED_PATH':
+        return GAnnotationType.UNDOCUMENTED_PATH;
+      case r'IMPASSABLE':
+        return GAnnotationType.IMPASSABLE;
+      case r'HAZARD':
+        return GAnnotationType.HAZARD;
+      case r'SCENIC':
+        return GAnnotationType.SCENIC;
+      default:
+        return GAnnotationType.gUnknownEnumValue;
+    }
+  }
+
+  String toJson() {
+    switch (this) {
+      case GAnnotationType.UNDOCUMENTED_PATH:
+        return r'UNDOCUMENTED_PATH';
+      case GAnnotationType.IMPASSABLE:
+        return r'IMPASSABLE';
+      case GAnnotationType.HAZARD:
+        return r'HAZARD';
+      case GAnnotationType.SCENIC:
+        return r'SCENIC';
+      case GAnnotationType.gUnknownEnumValue:
+        return r'gUnknownEnumValue';
+    }
+  }
+}
+
 enum GContentBlockKind {
   IMAGE,
   NOTE,
@@ -302,6 +340,111 @@ enum GContentContainerTypeEnum {
       case GContentContainerTypeEnum.gUnknownEnumValue:
         return r'gUnknownEnumValue';
     }
+  }
+}
+
+class GCreateMapAnnotationInput {
+  const GCreateMapAnnotationInput({
+    required this.annotationType,
+    required this.description,
+    this.point = const Value.absent(),
+    this.line = const Value.absent(),
+    this.tripId = const Value.absent(),
+  });
+
+  factory GCreateMapAnnotationInput.fromJson(Map<String, dynamic> json) {
+    return GCreateMapAnnotationInput(
+      annotationType:
+          GAnnotationType.fromJson((json['annotationType'] as String)),
+      description: (json['description'] as String),
+      point: json.containsKey('point')
+          ? Value.present(json['point'] == null
+              ? null
+              : GLatLngInput.fromJson((json['point'] as Map<String, dynamic>)))
+          : Value.absent(),
+      line: json.containsKey('line')
+          ? Value.present(json['line'] == null
+              ? null
+              : (json['line'] as List<dynamic>)
+                  .map((_$e) =>
+                      GLatLngInput.fromJson((_$e as Map<String, dynamic>)))
+                  .toList())
+          : Value.absent(),
+      tripId: json.containsKey('tripId')
+          ? Value.present(
+              json['tripId'] == null ? null : (json['tripId'] as String))
+          : Value.absent(),
+    );
+  }
+
+  final GAnnotationType annotationType;
+
+  final String description;
+
+  final Value<GLatLngInput> point;
+
+  final Value<List<GLatLngInput>> line;
+
+  final Value<String> tripId;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    final _$annotationTypeValue = this.annotationType;
+    _$result['annotationType'] = _$annotationTypeValue.toJson();
+    final _$descriptionValue = this.description;
+    _$result['description'] = _$descriptionValue;
+    final _$pointValue = this.point;
+    if (_$pointValue.isPresent) {
+      final _$pointRequired = _$pointValue.requireValue;
+      _$result['point'] =
+          _$pointRequired == null ? null : _$pointRequired.toJson();
+    }
+    final _$lineValue = this.line;
+    if (_$lineValue.isPresent) {
+      final _$lineRequired = _$lineValue.requireValue;
+      _$result['line'] = _$lineRequired == null
+          ? null
+          : _$lineRequired.map((_$e) => _$e.toJson()).toList();
+    }
+    final _$tripIdValue = this.tripId;
+    if (_$tripIdValue.isPresent) {
+      final _$tripIdRequired = _$tripIdValue.requireValue;
+      _$result['tripId'] = _$tripIdRequired == null ? null : _$tripIdRequired;
+    }
+    return _$result;
+  }
+
+  GCreateMapAnnotationInput copyWith({
+    GAnnotationType? annotationType,
+    String? description,
+    Value<GLatLngInput>? point,
+    Value<List<GLatLngInput>>? line,
+    Value<String>? tripId,
+  }) {
+    return GCreateMapAnnotationInput(
+      annotationType: annotationType ?? this.annotationType,
+      description: description ?? this.description,
+      point: point ?? this.point,
+      line: line ?? this.line,
+      tripId: tripId ?? this.tripId,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GCreateMapAnnotationInput &&
+            _gqlUtils.deepEquals(toJson(), other.toJson()));
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(runtimeType, _gqlUtils.deepHash(toJson()));
+  }
+
+  @override
+  String toString() {
+    return 'GCreateMapAnnotationInput(annotationType: $annotationType, description: $description, point: $point, line: $line, tripId: $tripId)';
   }
 }
 
