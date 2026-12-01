@@ -1,17 +1,17 @@
 #import "pin_fields.graphql"
 
-mutation CreatePin($tripId: UUID!, title: String!, $location: LatLngInput!) {
-    createPin(tripId: $tripId, title: $title, location: $location) {
+mutation CreatePin($tripId: UUID!, $latLng: LatLngInput!, $title: String! = "") {
+    createPin(tripId: $tripId, latLng: $latLng, title: $title) {
         ...PinDetails
     }
 }
 
-mutation UpdatePin($pinId: ID!, $title: String, $location: LatLngInput) {
-    updatePin(pinId: $pinId, title: $title, location: $location) {
+mutation UpdatePin($id: UUID!, $title: String, $location: LatLngInput) {
+    updatePin(id: $id, title: $title, location: $location) {
         ...PinDetails
     }
 }
 
-mutation DeletePin($pinId: ID!) {
-    deletePin(pinId: $pinId)
+mutation DeletePin($id: UUID!) {
+    deletePin(id: $id)
 }
