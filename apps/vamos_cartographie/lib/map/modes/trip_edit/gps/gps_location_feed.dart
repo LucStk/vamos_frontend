@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:map_engine/map_engine.dart';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:map_engine/src/modes/trip_edit/gps/gps_recording_mode.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -16,7 +18,7 @@ part 'gps_location_feed.g.dart';
 @riverpod
 void gpsLocationFeed(Ref ref) {
   // Démarre la localisation.
-  final locationNotifier = ref.read(userLocationNotifierProvider.notifier);
+  final locationNotifier = ref.read(userLocationProvider.notifier);
   locationNotifier.start();
 
   // Arrête la localisation quand le provider est détruit.
@@ -25,12 +27,12 @@ void gpsLocationFeed(Ref ref) {
   });
 
   // Écoute les changements de position.
-  ref.listen(userLocationNotifierProvider, (prev, next) {
+  ref.listen(userLocationProvider, (prev, next) {
     if (next is! UserPositionActive) return;
     // Évite les doublons : la même position exacte n'est pas ajoutée.
     if (prev is UserPositionActive && prev.position == next.position) return;
 
-    final machine = ref.read(modeMachineProvider.notifier);
+    final machine = ref.read(appModeMachineProvider.notifier);
     final mode = machine.state.mode;
     if (mode is GpsRecordingMode) {
       machine.applyTransition(mode.addPoint(next.position));

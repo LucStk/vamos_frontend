@@ -65,9 +65,9 @@ class GpsRecordingPanel extends ConsumerWidget {
           onPressed: () => ref.applyTransition(mode.discard()),
           confirmation: pointCount > 0
               ? const ToolConfirmation(
-                  title: 'Annuler l'enregistrement ?',
+                  title: "Annuler l'enregistrement ?",
                   message: 'La trace GPS sera perdue.',
-                  confirmLabel: 'Annuler l'enregistrement',
+                  confirmLabel: "Annuler l'enregistrement",
                 )
               : null,
         ),

@@ -30,7 +30,7 @@ class GpsRecordingMode extends TripMode {
       );
 
   /// Annule l'enregistrement : jette la trace, retour au mode lecture.
-  Transition discard() => Transition.to(TripMode.open(tripId))
+  Transition discard() => TripMode.open(tripId)
       .clearSlot(gpsTraceSlot);
 
   /// Valide la trace enregistrée : envoie au serveur avec
