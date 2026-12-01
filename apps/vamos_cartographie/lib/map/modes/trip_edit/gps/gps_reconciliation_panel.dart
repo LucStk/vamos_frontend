@@ -2,8 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:map_engine/map_engine.dart';
 
-import 'package:map_engine/src/modes/trip_edit/gps/gps_reconciliation_mode.dart';
-import 'package:map_engine/src/modes/trip_edit/gps/gps_trace_slot.dart';
 import 'package:riverpod_annotation/experimental/scope.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/ui/chrome/toolbox/tool_panel.dart';

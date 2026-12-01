@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:domain_core/domain_core.dart';
-import 'package:map_engine/src/domain/domain.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/editing/sketch_action.dart';
 
 /// Historique d'actions du tracé avec curseur undo/redo.

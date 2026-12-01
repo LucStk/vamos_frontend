@@ -12,7 +12,6 @@ import 'package:vamos_cartographie/map/modes/trip_edit/sketch/providers/sketch_m
 import 'package:vamos_cartographie/map/modes/trip_edit/sketch/sketch_elevation.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/sketch/sketch_ways.dart';
 import 'package:vamos_cartographie/map/ui/chrome/toolbox/tool_panel.dart';
-import 'package:map_engine/src/modes/trip_edit/sketch/editing/sketch_history_slot.dart';
 
 /// Panneau de l'outil « Tracer » ([SketchToolMode]) : le tracé
 /// ([SketchEdition]), le calcul de l'itinéraire ([SketchGenerating]) et sa

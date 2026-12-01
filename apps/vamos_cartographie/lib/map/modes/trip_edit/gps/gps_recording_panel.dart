@@ -3,10 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:map_engine/map_engine.dart';
 
-import 'package:map_engine/src/geometry/polyline_dist.dart';
-import 'package:map_engine/src/modes/trip_edit/gps/gps_reconciliation_mode.dart';
-import 'package:map_engine/src/modes/trip_edit/gps/gps_trace_slot.dart';
-import 'package:map_engine/src/modes/trip_edit/gps/gps_recording_mode.dart';
 import 'package:riverpod_annotation/experimental/scope.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/route_store.dart';
@@ -17,7 +13,7 @@ import 'package:vamos_cartographie/map/modes/shared/mobility_type_menu.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/gps/gps_location_feed.dart';
 import 'package:vamos_cartographie/map/ui/chrome/toolbox/tool_panel.dart';
 
-/// Panneau de l'enregistrement GPS.
+/// Panneau de l'enregistrement GPSt
 ///
 /// Affiche le nombre de points enregistrés, le sélecteur de mobilité, et les
 /// boutons Valider / Annuler.
@@ -78,7 +74,7 @@ class GpsRecordingPanel extends ConsumerWidget {
         onPressed: canCommit
             ? () {
                 if (hasRoute) {
-                  _enterReconciliation(ref, trace!, mobilityType, geometry!);
+                  _enterReconciliation(ref, trace, mobilityType, geometry);
                 } else {
                   ref.applyTransition(mode.commit(mobilityType));
                 }
