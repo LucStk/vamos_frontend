@@ -3,7 +3,7 @@ import 'package:trip_application/src/route/domain/spans/route_span.dart';
 
 part 'edit_span.freezed.dart';
 
-enum GeometrySource { computed, drawn }
+enum GeometrySource { computed, drawn, matched, gpsRecorded }
 
 /// Identifiant d'une édition (une action de l'utilisateur). Plusieurs spans
 /// peuvent le partager : un retracé au milieu d'une édition la coupe en deux.

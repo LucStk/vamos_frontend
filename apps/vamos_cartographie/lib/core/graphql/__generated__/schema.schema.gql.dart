@@ -465,6 +465,8 @@ class GEditRouteInput {
 enum GGeometrySource {
   COMPUTED,
   DRAWN,
+  MATCHED,
+  GPS_RECORDED,
   gUnknownEnumValue;
 
   static GGeometrySource fromJson(String value) {
@@ -473,6 +475,10 @@ enum GGeometrySource {
         return GGeometrySource.COMPUTED;
       case r'DRAWN':
         return GGeometrySource.DRAWN;
+      case r'MATCHED':
+        return GGeometrySource.MATCHED;
+      case r'GPS_RECORDED':
+        return GGeometrySource.GPS_RECORDED;
       default:
         return GGeometrySource.gUnknownEnumValue;
     }
@@ -484,6 +490,10 @@ enum GGeometrySource {
         return r'COMPUTED';
       case GGeometrySource.DRAWN:
         return r'DRAWN';
+      case GGeometrySource.MATCHED:
+        return r'MATCHED';
+      case GGeometrySource.GPS_RECORDED:
+        return r'GPS_RECORDED';
       case GGeometrySource.gUnknownEnumValue:
         return r'gUnknownEnumValue';
     }

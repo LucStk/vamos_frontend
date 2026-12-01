@@ -824,6 +824,14 @@ const GeometrySource = _i1.EnumTypeDefinitionNode(
       name: _i1.NameNode(value: 'DRAWN'),
       directives: [],
     ),
+    _i1.EnumValueDefinitionNode(
+      name: _i1.NameNode(value: 'MATCHED'),
+      directives: [],
+    ),
+    _i1.EnumValueDefinitionNode(
+      name: _i1.NameNode(value: 'GPS_RECORDED'),
+      directives: [],
+    ),
   ],
 );
 const GetMePayload = _i1.ObjectTypeDefinitionNode(

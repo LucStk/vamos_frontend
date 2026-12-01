@@ -7,6 +7,8 @@ extension GGeometrySourceMapper on GGeometrySource {
   GeometrySource toGeometrySourceDomain() => switch (this) {
     GGeometrySource.COMPUTED => GeometrySource.computed,
     GGeometrySource.DRAWN => GeometrySource.drawn,
+    GGeometrySource.MATCHED => GeometrySource.matched,
+    GGeometrySource.GPS_RECORDED => GeometrySource.gpsRecorded,
     GGeometrySource.gUnknownEnumValue => throw MappingFailure.unknownEnumValue(
       "GeometrySource",
     ),
