@@ -29,10 +29,15 @@ extension GTripFieldsMapper on GTripSummary {
     // bounds: bounds == null ? null : (bounds as List<dynamic>).toDomain(),
   );
 
-  /// La couverture vient des blocs de contenu, et c'est la seule image que
-  /// porte un résumé : le reste du contenu se demande par son contenant.
+  /// L'image qui présente le voyage, et elle seule : le reste du contenu se
+  /// demande par son contenant.
+  ///
+  /// C'est la couverture choisie par l'auteur (la première image de ses blocs)
+  /// et, à défaut, l'instantané fabriqué par le serveur. La règle est ici
+  /// plutôt que dans chaque carte : un résumé porte une image de
+  /// présentation, d'où qu'elle vienne.
   TripSummary toTripSummary() {
-    final cover = coverImage?.toDomain();
+    final cover = coverImage?.toDomain() ?? snapshot?.toDomain();
     return TripSummary(
       trip: toDomain(),
       storedFiles: [if (cover != null) cover],

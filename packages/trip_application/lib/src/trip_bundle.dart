@@ -23,5 +23,9 @@ class TripBundle {
 class TripSummary {
   TripSummary({required this.trip, required this.storedFiles});
   final Trip trip;
+
+  /// L'image qui présente le voyage, au plus une : la couverture choisie par
+  /// l'auteur, ou à défaut l'instantané fabriqué par le serveur. Le reste de
+  /// son contenu se demande par son contenant.
   final List<StoredFileFields> storedFiles;
 }
