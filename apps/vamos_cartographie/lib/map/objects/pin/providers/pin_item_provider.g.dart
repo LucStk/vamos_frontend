@@ -66,11 +66,10 @@ final class PinItemProvider
   }
 }
 
-String _$pinItemHash() => r'e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3';
+String _$pinItemHash() => r'bb55c7020005ceaa4a5059210e3ac4439bfe1fca';
 
 final class PinItemFamily extends $Family
-    with
-        $FunctionalFamilyOverride<PinItem, (TripId, PinId, MapCameraReader)> {
+    with $FunctionalFamilyOverride<PinItem, (TripId, PinId, MapCameraReader)> {
   PinItemFamily._()
     : super(
         retry: null,
@@ -80,11 +79,8 @@ final class PinItemFamily extends $Family
         isAutoDispose: false,
       );
 
-  PinItemProvider call(
-    TripId tripId,
-    PinId id,
-    MapCameraReader cameraReader,
-  ) => PinItemProvider._(argument: (tripId, id, cameraReader), from: this);
+  PinItemProvider call(TripId tripId, PinId id, MapCameraReader cameraReader) =>
+      PinItemProvider._(argument: (tripId, id, cameraReader), from: this);
 
   @override
   String toString() => r'pinItemProvider';
@@ -148,7 +144,7 @@ final class AllPinItemProvider
   }
 }
 
-String _$allPinItemHash() => r'f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4';
+String _$allPinItemHash() => r'883dab21c542c1fd651843124050063366672bad';
 
 final class AllPinItemFamily extends $Family
     with $FunctionalFamilyOverride<List<PointItem>, (TripId, MapCameraReader)> {

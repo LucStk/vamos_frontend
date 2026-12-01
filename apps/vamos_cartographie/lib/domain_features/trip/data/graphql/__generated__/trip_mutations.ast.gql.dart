@@ -6,6 +6,8 @@
 import 'package:gql/ast.dart' as _i1;
 import 'package:vamos_cartographie/core/graphql/__generated__/geo_fields.ast.gql.dart'
     as _i3;
+import 'package:vamos_cartographie/domain_features/pin/data/graphql/__generated__/pin_fields.ast.gql.dart'
+    as _i7;
 import 'package:vamos_cartographie/domain_features/route/data/graphql/__generated__/route_fields.ast.gql.dart'
     as _i2;
 import 'package:vamos_cartographie/domain_features/stored_file/data/graphql/__generated__/file_storage_fields.ast.gql.dart'
@@ -13,7 +15,7 @@ import 'package:vamos_cartographie/domain_features/stored_file/data/graphql/__ge
 import 'package:vamos_cartographie/domain_features/trip/data/graphql/__generated__/trip_fields.ast.gql.dart'
     as _i6;
 import 'package:vamos_cartographie/domain_features/user_profile/data/graphql/__generated__/user_profile_fields.ast.gql.dart'
-    as _i7;
+    as _i8;
 import 'package:vamos_cartographie/domain_features/waypoint/data/graphql/__generated__/waypoint_fields.ast.gql.dart'
     as _i4;
 
@@ -349,6 +351,7 @@ const document = _i1.DocumentNode(definitions: [
   _i5.UploadConfigFields,
   _i6.TripSummary,
   _i6.TripFull,
-  _i7.UserProfileDetails,
-  _i7.CreateProfileResult,
+  _i7.PinDetails,
+  _i8.UserProfileDetails,
+  _i8.CreateProfileResult,
 ]);

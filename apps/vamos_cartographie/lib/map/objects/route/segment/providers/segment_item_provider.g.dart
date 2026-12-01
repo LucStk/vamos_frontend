@@ -66,7 +66,7 @@ final class SegmentItemProvider
   }
 }
 
-String _$segmentItemHash() => r'374a103f75cf8b1d66e798ee2f6aabfafad1e33d';
+String _$segmentItemHash() => r'e0572b03c8fb8a8ce234821a8860a630e129b8f1';
 
 final class SegmentItemFamily extends $Family
     with

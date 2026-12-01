@@ -6,16 +6,18 @@
 import 'package:gql/ast.dart' as _i1;
 import 'package:vamos_cartographie/core/graphql/__generated__/geo_fields.ast.gql.dart'
     as _i2;
-import 'package:vamos_cartographie/domain_features/route/data/graphql/__generated__/route_fields.ast.gql.dart'
+import 'package:vamos_cartographie/domain_features/pin/data/graphql/__generated__/pin_fields.ast.gql.dart'
     as _i4;
+import 'package:vamos_cartographie/domain_features/route/data/graphql/__generated__/route_fields.ast.gql.dart'
+    as _i5;
 import 'package:vamos_cartographie/domain_features/stored_file/data/graphql/__generated__/file_storage_fields.ast.gql.dart'
-    as _i6;
+    as _i7;
 import 'package:vamos_cartographie/domain_features/trip/data/graphql/__generated__/trip_fields.ast.gql.dart'
     as _i3;
 import 'package:vamos_cartographie/domain_features/user_profile/data/graphql/__generated__/user_profile_fields.ast.gql.dart'
-    as _i7;
+    as _i8;
 import 'package:vamos_cartographie/domain_features/waypoint/data/graphql/__generated__/waypoint_fields.ast.gql.dart'
-    as _i5;
+    as _i6;
 
 const GetAllTripBundles = _i1.OperationDefinitionNode(
   type: _i1.OperationType.query,
@@ -504,19 +506,20 @@ const document = _i1.DocumentNode(definitions: [
   _i2.Bounds,
   _i3.TripSummary,
   _i3.TripFull,
-  _i4.MobilitySpan,
-  _i4.EditSpan,
-  _i4.PreviewMobilitySpan,
-  _i4.PreviewEditSpan,
-  _i4.TripRoute,
-  _i4.TripRouteEditing,
-  _i4.EditRouteResult,
-  _i4.RoutePreviewResult,
-  _i5.DayNoteDetails,
-  _i5.StayDetails,
-  _i5.WaypointDetails,
-  _i6.StoredFile,
-  _i6.UploadConfigFields,
-  _i7.UserProfileDetails,
-  _i7.CreateProfileResult,
+  _i4.PinDetails,
+  _i5.MobilitySpan,
+  _i5.EditSpan,
+  _i5.PreviewMobilitySpan,
+  _i5.PreviewEditSpan,
+  _i5.TripRoute,
+  _i5.TripRouteEditing,
+  _i5.EditRouteResult,
+  _i5.RoutePreviewResult,
+  _i6.DayNoteDetails,
+  _i6.StayDetails,
+  _i6.WaypointDetails,
+  _i7.StoredFile,
+  _i7.UploadConfigFields,
+  _i8.UserProfileDetails,
+  _i8.CreateProfileResult,
 ]);

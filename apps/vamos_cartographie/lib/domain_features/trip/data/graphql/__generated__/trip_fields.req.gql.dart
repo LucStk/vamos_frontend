@@ -9,8 +9,10 @@ import 'package:vamos_cartographie/core/graphql/__generated__/geo_fields.ast.gql
     as _i8;
 import 'package:vamos_cartographie/core/graphql/__generated__/schema.utils.gql.dart'
     as _gqlUtils;
-import 'package:vamos_cartographie/domain_features/route/data/graphql/__generated__/route_fields.ast.gql.dart'
+import 'package:vamos_cartographie/domain_features/pin/data/graphql/__generated__/pin_fields.ast.gql.dart'
     as _i7;
+import 'package:vamos_cartographie/domain_features/route/data/graphql/__generated__/route_fields.ast.gql.dart'
+    as _i9;
 import 'package:vamos_cartographie/domain_features/stored_file/data/graphql/__generated__/file_storage_fields.ast.gql.dart'
     as _i5;
 import 'package:vamos_cartographie/domain_features/trip/data/graphql/__generated__/trip_fields.ast.gql.dart'
@@ -20,7 +22,7 @@ import 'package:vamos_cartographie/domain_features/trip/data/graphql/__generated
 import 'package:vamos_cartographie/domain_features/user_profile/data/graphql/__generated__/user_profile_fields.ast.gql.dart'
     as _i6;
 import 'package:vamos_cartographie/domain_features/waypoint/data/graphql/__generated__/waypoint_fields.ast.gql.dart'
-    as _i9;
+    as _i10;
 
 class GTripSummaryReq
     implements _i1.FragmentRequest<_i2.GTripSummaryData, Null> {
@@ -106,15 +108,16 @@ class GTripFullReq implements _i1.FragmentRequest<_i2.GTripFullData, Null> {
   static const _i3.DocumentNode _document = _i3.DocumentNode(definitions: [
     _i4.TripSummary,
     _i4.TripFull,
-    _i7.MobilitySpan,
-    _i7.EditSpan,
-    _i7.TripRoute,
-    _i7.TripRouteEditing,
+    _i7.PinDetails,
     _i8.LatLng,
     _i8.Bounds,
-    _i9.DayNoteDetails,
-    _i9.StayDetails,
-    _i9.WaypointDetails,
+    _i9.MobilitySpan,
+    _i9.EditSpan,
+    _i9.TripRoute,
+    _i9.TripRouteEditing,
+    _i10.DayNoteDetails,
+    _i10.StayDetails,
+    _i10.WaypointDetails,
     _i5.StoredFile,
     _i6.UserProfileDetails,
   ]);

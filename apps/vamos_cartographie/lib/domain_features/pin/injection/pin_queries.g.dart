@@ -72,7 +72,7 @@ final class PinNodeProvider
   }
 }
 
-String _$pinNodeHash() => r'b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0';
+String _$pinNodeHash() => r'98bc11d2db76429f6ccf3773fc4d8a75dd18adf5';
 
 final class PinNodeFamily extends $Family
     with $FunctionalFamilyOverride<GraphNode<PinFields>, (TripId, PinId)> {
@@ -149,7 +149,7 @@ final class PinProvider
   }
 }
 
-String _$pinHash() => r'c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1';
+String _$pinHash() => r'f30cb5444b754a88464fc1eba26aab4bcf6daf0e';
 
 final class PinFamily extends $Family
     with $FunctionalFamilyOverride<PinFields, (TripId, PinId)> {
@@ -173,8 +173,7 @@ final class PinFamily extends $Family
 final allPinIdsProvider = AllPinIdsFamily._();
 
 final class AllPinIdsProvider
-    extends
-        $FunctionalProvider<List<PinId>, List<PinId>, List<PinId>>
+    extends $FunctionalProvider<List<PinId>, List<PinId>, List<PinId>>
     with $Provider<List<PinId>> {
   AllPinIdsProvider._({
     required AllPinIdsFamily super.from,
@@ -227,7 +226,7 @@ final class AllPinIdsProvider
   }
 }
 
-String _$allPinIdsHash() => r'd3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2';
+String _$allPinIdsHash() => r'de18b36b96dd801ffeea0fad5225528980a8366f';
 
 final class AllPinIdsFamily extends $Family
     with $FunctionalFamilyOverride<List<PinId>, TripId> {

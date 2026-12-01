@@ -9,6 +9,8 @@ import 'package:vamos_cartographie/core/graphql/__generated__/schema.schema.gql.
     as _i1;
 import 'package:vamos_cartographie/core/graphql/__generated__/schema.utils.gql.dart'
     as _gqlUtils;
+import 'package:vamos_cartographie/domain_features/pin/data/graphql/__generated__/pin_fields.data.gql.dart'
+    as _i7;
 import 'package:vamos_cartographie/domain_features/route/data/graphql/__generated__/route_fields.data.gql.dart'
     as _i5;
 import 'package:vamos_cartographie/domain_features/stored_file/data/graphql/__generated__/file_storage_fields.data.gql.dart'
@@ -187,6 +189,7 @@ abstract class GTripFull {
   List<_i5.GMobilitySpan> get mobilitySpans;
   List<_i5.GEditSpan> get editSpans;
   List<_i6.GWaypointDetails> get waypoints;
+  List<_i7.GPinDetails> get pins;
 }
 
 class GTripFullData
@@ -209,6 +212,7 @@ class GTripFullData
     required this.mobilitySpans,
     required this.editSpans,
     required this.waypoints,
+    required this.pins,
   });
 
   factory GTripFullData.fromJson(Map<String, dynamic> json) {
@@ -255,6 +259,10 @@ class GTripFullData
           .map((_$e) =>
               _i6.GWaypointDetailsData.fromJson((_$e as Map<String, dynamic>)))
           .toList(),
+      pins: (json['pins'] as List<dynamic>)
+          .map((_$e) =>
+              _i7.GPinDetailsData.fromJson((_$e as Map<String, dynamic>)))
+          .toList(),
     );
   }
 
@@ -292,6 +300,8 @@ class GTripFullData
 
   final List<_i6.GWaypointDetailsData> waypoints;
 
+  final List<_i7.GPinDetailsData> pins;
+
   Map<String, dynamic> toJson() {
     final _$result = <String, dynamic>{};
     _$result['id'] = this.id;
@@ -321,6 +331,7 @@ class GTripFullData
         this.mobilitySpans.map((_$e) => _$e.toJson()).toList();
     _$result['editSpans'] = this.editSpans.map((_$e) => _$e.toJson()).toList();
     _$result['waypoints'] = this.waypoints.map((_$e) => _$e.toJson()).toList();
+    _$result['pins'] = this.pins.map((_$e) => _$e.toJson()).toList();
     return _$result;
   }
 
@@ -348,6 +359,7 @@ class GTripFullData
     List<_i5.GMobilitySpanData>? mobilitySpans,
     List<_i5.GEditSpanData>? editSpans,
     List<_i6.GWaypointDetailsData>? waypoints,
+    List<_i7.GPinDetailsData>? pins,
   }) {
     return GTripFullData(
       id: id ?? this.id,
@@ -370,6 +382,7 @@ class GTripFullData
       mobilitySpans: mobilitySpans ?? this.mobilitySpans,
       editSpans: editSpans ?? this.editSpans,
       waypoints: waypoints ?? this.waypoints,
+      pins: pins ?? this.pins,
     );
   }
 
@@ -393,7 +406,8 @@ class GTripFullData
             _gqlUtils.listEquals(route, other.route) &&
             _gqlUtils.listEquals(mobilitySpans, other.mobilitySpans) &&
             _gqlUtils.listEquals(editSpans, other.editSpans) &&
-            _gqlUtils.listEquals(waypoints, other.waypoints));
+            _gqlUtils.listEquals(waypoints, other.waypoints) &&
+            _gqlUtils.listEquals(pins, other.pins));
   }
 
   @override
@@ -416,11 +430,12 @@ class GTripFullData
         _gqlUtils.listHash(route),
         _gqlUtils.listHash(mobilitySpans),
         _gqlUtils.listHash(editSpans),
-        _gqlUtils.listHash(waypoints));
+        _gqlUtils.listHash(waypoints),
+        _gqlUtils.listHash(pins));
   }
 
   @override
   String toString() {
-    return 'GTripFullData(id: $id, title: $title, date: $date, status: $status, description: $description, coverImage: $coverImage, snapshot: $snapshot, imageCount: $imageCount, owner: $owner, G__typename: $G__typename, routeUpdatedAt: $routeUpdatedAt, bounds: $bounds, startPoint: $startPoint, route: $route, mobilitySpans: $mobilitySpans, editSpans: $editSpans, waypoints: $waypoints)';
+    return 'GTripFullData(id: $id, title: $title, date: $date, status: $status, description: $description, coverImage: $coverImage, snapshot: $snapshot, imageCount: $imageCount, owner: $owner, G__typename: $G__typename, routeUpdatedAt: $routeUpdatedAt, bounds: $bounds, startPoint: $startPoint, route: $route, mobilitySpans: $mobilitySpans, editSpans: $editSpans, waypoints: $waypoints, pins: $pins)';
   }
 }

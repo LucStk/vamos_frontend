@@ -238,6 +238,9 @@ type Mutation {
   updateWaypoint(id: UUID!, input: WaypointUpdateInput!): WaypointType!
   createBlankWaypointFromPosition(tripId: UUID!, latLng: LatLngInput!): WaypointType!
   deleteWaypoint(id: UUID!): Boolean!
+  createPin(tripId: UUID!, latLng: LatLngInput!, title: String! = ""): PinType!
+  updatePin(id: UUID!, title: String, location: LatLngInput): PinType!
+  deletePin(id: UUID!): Boolean!
   previewRouteEdit(tripId: UUID!, input: EditRouteInput!): RoutePreviewPayload!
   commitRouteEdit(tripId: UUID!, proposalId: UUID!): EditRoutePayload!
   discardRouteProposal(tripId: UUID!): Boolean!
@@ -260,6 +263,13 @@ type Mutation {
   setContentCaption(blockId: UUID!, caption: String!): ContentBlockType!
   reorderContent(input: ReorderContentInput!): [ContentBlockType!]!
   removeContentBlock(blockId: UUID!): Boolean!
+}
+
+type PinType {
+  id: UUID!
+  title: String!
+  location: LatLngType!
+  description: String!
 }
 
 type PlaceResult {
@@ -471,6 +481,7 @@ type TripType {
   date: Date
   status: TripStatus
   waypoints: [WaypointType!]!
+  pins: [PinType!]!
   routeUpdatedAt: DateTime
   bounds: BoundsType
   startPoint: LatLngType!

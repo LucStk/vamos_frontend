@@ -58,8 +58,7 @@ final class PinStoreNotifierProvider
   }
 }
 
-String _$pinStoreNotifierHash() =>
-    r'a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0';
+String _$pinStoreNotifierHash() => r'8ac8ebee6fc50458ab91e7aa60dbea267a941687';
 
 final class PinStoreNotifierFamily extends $Family
     with

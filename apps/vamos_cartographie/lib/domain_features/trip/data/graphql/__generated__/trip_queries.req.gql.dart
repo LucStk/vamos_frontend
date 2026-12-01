@@ -10,10 +10,12 @@ import 'package:vamos_cartographie/core/graphql/__generated__/geo_fields.ast.gql
     as _i6;
 import 'package:vamos_cartographie/core/graphql/__generated__/schema.utils.gql.dart'
     as _gqlUtils;
-import 'package:vamos_cartographie/domain_features/route/data/graphql/__generated__/route_fields.ast.gql.dart'
+import 'package:vamos_cartographie/domain_features/pin/data/graphql/__generated__/pin_fields.ast.gql.dart'
     as _i8;
+import 'package:vamos_cartographie/domain_features/route/data/graphql/__generated__/route_fields.ast.gql.dart'
+    as _i9;
 import 'package:vamos_cartographie/domain_features/stored_file/data/graphql/__generated__/file_storage_fields.ast.gql.dart'
-    as _i10;
+    as _i11;
 import 'package:vamos_cartographie/domain_features/trip/data/graphql/__generated__/trip_fields.ast.gql.dart'
     as _i7;
 import 'package:vamos_cartographie/domain_features/trip/data/graphql/__generated__/trip_queries.ast.gql.dart'
@@ -21,11 +23,11 @@ import 'package:vamos_cartographie/domain_features/trip/data/graphql/__generated
 import 'package:vamos_cartographie/domain_features/trip/data/graphql/__generated__/trip_queries.data.gql.dart'
     as _i2;
 import 'package:vamos_cartographie/domain_features/trip/data/graphql/__generated__/trip_queries.var.gql.dart'
-    as _i12;
+    as _i13;
 import 'package:vamos_cartographie/domain_features/user_profile/data/graphql/__generated__/user_profile_fields.ast.gql.dart'
-    as _i11;
+    as _i12;
 import 'package:vamos_cartographie/domain_features/waypoint/data/graphql/__generated__/waypoint_fields.ast.gql.dart'
-    as _i9;
+    as _i10;
 
 class GGetAllTripBundlesReq
     implements _i1.OperationRequest<_i2.GGetAllTripBundlesData, Null> {
@@ -70,15 +72,16 @@ class GGetAllTripBundlesReq
     _i6.Bounds,
     _i7.TripSummary,
     _i7.TripFull,
-    _i8.MobilitySpan,
-    _i8.EditSpan,
-    _i8.TripRoute,
-    _i8.TripRouteEditing,
-    _i9.DayNoteDetails,
-    _i9.StayDetails,
-    _i9.WaypointDetails,
-    _i10.StoredFile,
-    _i11.UserProfileDetails,
+    _i8.PinDetails,
+    _i9.MobilitySpan,
+    _i9.EditSpan,
+    _i9.TripRoute,
+    _i9.TripRouteEditing,
+    _i10.DayNoteDetails,
+    _i10.StayDetails,
+    _i10.WaypointDetails,
+    _i11.StoredFile,
+    _i12.UserProfileDetails,
   ]);
 
   static const _i3.Operation _operation = _i3.Operation(
@@ -203,7 +206,7 @@ class GGetAllTripBundlesReq
 
 class GGetTripBundleReq
     implements
-        _i1.OperationRequest<_i2.GGetTripBundleData, _i12.GGetTripBundleVars> {
+        _i1.OperationRequest<_i2.GGetTripBundleData, _i13.GGetTripBundleVars> {
   GGetTripBundleReq({
     required this.vars,
     _i3.Operation? operation,
@@ -217,7 +220,7 @@ class GGetTripBundleReq
     this.context,
   }) : operation = operation ?? _operation;
 
-  final _i12.GGetTripBundleVars vars;
+  final _i13.GGetTripBundleVars vars;
 
   final _i3.Operation operation;
 
@@ -246,15 +249,16 @@ class GGetTripBundleReq
     _i6.Bounds,
     _i7.TripSummary,
     _i7.TripFull,
-    _i8.MobilitySpan,
-    _i8.EditSpan,
-    _i8.TripRoute,
-    _i8.TripRouteEditing,
-    _i9.DayNoteDetails,
-    _i9.StayDetails,
-    _i9.WaypointDetails,
-    _i10.StoredFile,
-    _i11.UserProfileDetails,
+    _i8.PinDetails,
+    _i9.MobilitySpan,
+    _i9.EditSpan,
+    _i9.TripRoute,
+    _i9.TripRouteEditing,
+    _i10.DayNoteDetails,
+    _i10.StayDetails,
+    _i10.WaypointDetails,
+    _i11.StoredFile,
+    _i12.UserProfileDetails,
   ]);
 
   static const _i3.Operation _operation = _i3.Operation(
@@ -275,7 +279,7 @@ class GGetTripBundleReq
 
   Map<String, dynamic> dataToJson(_i2.GGetTripBundleData data) => data.toJson();
 
-  _i1.OperationRequest<_i2.GGetTripBundleData, _i12.GGetTripBundleVars>
+  _i1.OperationRequest<_i2.GGetTripBundleData, _i13.GGetTripBundleVars>
       transformOperation(_i3.Operation Function(_i3.Operation) transform) {
     return GGetTripBundleReq(
       vars: vars,
@@ -292,7 +296,7 @@ class GGetTripBundleReq
   }
 
   GGetTripBundleReq copyWith({
-    _i12.GGetTripBundleVars? vars,
+    _i13.GGetTripBundleVars? vars,
     _i3.Operation? operation,
     String? requestId,
     bool requestIdIsSet = false,
@@ -382,7 +386,7 @@ class GGetTripBundleReq
 class GGetTripSummaryReq
     implements
         _i1
-        .OperationRequest<_i2.GGetTripSummaryData, _i12.GGetTripSummaryVars> {
+        .OperationRequest<_i2.GGetTripSummaryData, _i13.GGetTripSummaryVars> {
   GGetTripSummaryReq({
     required this.vars,
     _i3.Operation? operation,
@@ -396,7 +400,7 @@ class GGetTripSummaryReq
     this.context,
   }) : operation = operation ?? _operation;
 
-  final _i12.GGetTripSummaryVars vars;
+  final _i13.GGetTripSummaryVars vars;
 
   final _i3.Operation operation;
 
@@ -422,8 +426,8 @@ class GGetTripSummaryReq
   static const _i4.DocumentNode _document = _i4.DocumentNode(definitions: [
     _i5.GetTripSummary,
     _i7.TripSummary,
-    _i10.StoredFile,
-    _i11.UserProfileDetails,
+    _i11.StoredFile,
+    _i12.UserProfileDetails,
   ]);
 
   static const _i3.Operation _operation = _i3.Operation(
@@ -445,7 +449,7 @@ class GGetTripSummaryReq
   Map<String, dynamic> dataToJson(_i2.GGetTripSummaryData data) =>
       data.toJson();
 
-  _i1.OperationRequest<_i2.GGetTripSummaryData, _i12.GGetTripSummaryVars>
+  _i1.OperationRequest<_i2.GGetTripSummaryData, _i13.GGetTripSummaryVars>
       transformOperation(_i3.Operation Function(_i3.Operation) transform) {
     return GGetTripSummaryReq(
       vars: vars,
@@ -462,7 +466,7 @@ class GGetTripSummaryReq
   }
 
   GGetTripSummaryReq copyWith({
-    _i12.GGetTripSummaryVars? vars,
+    _i13.GGetTripSummaryVars? vars,
     _i3.Operation? operation,
     String? requestId,
     bool requestIdIsSet = false,
@@ -589,8 +593,8 @@ class GGetMeTripsSummaryReq
   static const _i4.DocumentNode _document = _i4.DocumentNode(definitions: [
     _i5.GetMeTripsSummary,
     _i7.TripSummary,
-    _i10.StoredFile,
-    _i11.UserProfileDetails,
+    _i11.StoredFile,
+    _i12.UserProfileDetails,
   ]);
 
   static const _i3.Operation _operation = _i3.Operation(
@@ -716,7 +720,7 @@ class GGetMeTripsSummaryReq
 class GGetUserTripsSummaryReq
     implements
         _i1.OperationRequest<_i2.GGetUserTripsSummaryData,
-            _i12.GGetUserTripsSummaryVars> {
+            _i13.GGetUserTripsSummaryVars> {
   GGetUserTripsSummaryReq({
     required this.vars,
     _i3.Operation? operation,
@@ -730,7 +734,7 @@ class GGetUserTripsSummaryReq
     this.context,
   }) : operation = operation ?? _operation;
 
-  final _i12.GGetUserTripsSummaryVars vars;
+  final _i13.GGetUserTripsSummaryVars vars;
 
   final _i3.Operation operation;
 
@@ -756,8 +760,8 @@ class GGetUserTripsSummaryReq
   static const _i4.DocumentNode _document = _i4.DocumentNode(definitions: [
     _i5.GetUserTripsSummary,
     _i7.TripSummary,
-    _i10.StoredFile,
-    _i11.UserProfileDetails,
+    _i11.StoredFile,
+    _i12.UserProfileDetails,
   ]);
 
   static const _i3.Operation _operation = _i3.Operation(
@@ -780,7 +784,7 @@ class GGetUserTripsSummaryReq
       data.toJson();
 
   _i1.OperationRequest<_i2.GGetUserTripsSummaryData,
-          _i12.GGetUserTripsSummaryVars>
+          _i13.GGetUserTripsSummaryVars>
       transformOperation(_i3.Operation Function(_i3.Operation) transform) {
     return GGetUserTripsSummaryReq(
       vars: vars,
@@ -797,7 +801,7 @@ class GGetUserTripsSummaryReq
   }
 
   GGetUserTripsSummaryReq copyWith({
-    _i12.GGetUserTripsSummaryVars? vars,
+    _i13.GGetUserTripsSummaryVars? vars,
     _i3.Operation? operation,
     String? requestId,
     bool requestIdIsSet = false,
@@ -924,8 +928,8 @@ class GGetMeSavedTripsReq
   static const _i4.DocumentNode _document = _i4.DocumentNode(definitions: [
     _i5.GetMeSavedTrips,
     _i7.TripSummary,
-    _i10.StoredFile,
-    _i11.UserProfileDetails,
+    _i11.StoredFile,
+    _i12.UserProfileDetails,
   ]);
 
   static const _i3.Operation _operation = _i3.Operation(
@@ -1051,7 +1055,7 @@ class GGetMeSavedTripsReq
 class GGetUserSavedTripsReq
     implements
         _i1.OperationRequest<_i2.GGetUserSavedTripsData,
-            _i12.GGetUserSavedTripsVars> {
+            _i13.GGetUserSavedTripsVars> {
   GGetUserSavedTripsReq({
     required this.vars,
     _i3.Operation? operation,
@@ -1065,7 +1069,7 @@ class GGetUserSavedTripsReq
     this.context,
   }) : operation = operation ?? _operation;
 
-  final _i12.GGetUserSavedTripsVars vars;
+  final _i13.GGetUserSavedTripsVars vars;
 
   final _i3.Operation operation;
 
@@ -1091,8 +1095,8 @@ class GGetUserSavedTripsReq
   static const _i4.DocumentNode _document = _i4.DocumentNode(definitions: [
     _i5.GetUserSavedTrips,
     _i7.TripSummary,
-    _i10.StoredFile,
-    _i11.UserProfileDetails,
+    _i11.StoredFile,
+    _i12.UserProfileDetails,
   ]);
 
   static const _i3.Operation _operation = _i3.Operation(
@@ -1114,7 +1118,7 @@ class GGetUserSavedTripsReq
   Map<String, dynamic> dataToJson(_i2.GGetUserSavedTripsData data) =>
       data.toJson();
 
-  _i1.OperationRequest<_i2.GGetUserSavedTripsData, _i12.GGetUserSavedTripsVars>
+  _i1.OperationRequest<_i2.GGetUserSavedTripsData, _i13.GGetUserSavedTripsVars>
       transformOperation(_i3.Operation Function(_i3.Operation) transform) {
     return GGetUserSavedTripsReq(
       vars: vars,
@@ -1131,7 +1135,7 @@ class GGetUserSavedTripsReq
   }
 
   GGetUserSavedTripsReq copyWith({
-    _i12.GGetUserSavedTripsVars? vars,
+    _i13.GGetUserSavedTripsVars? vars,
     _i3.Operation? operation,
     String? requestId,
     bool requestIdIsSet = false,
@@ -1220,7 +1224,7 @@ class GGetUserSavedTripsReq
 
 class GDiscoverTripsReq
     implements
-        _i1.OperationRequest<_i2.GDiscoverTripsData, _i12.GDiscoverTripsVars> {
+        _i1.OperationRequest<_i2.GDiscoverTripsData, _i13.GDiscoverTripsVars> {
   GDiscoverTripsReq({
     required this.vars,
     _i3.Operation? operation,
@@ -1234,7 +1238,7 @@ class GDiscoverTripsReq
     this.context,
   }) : operation = operation ?? _operation;
 
-  final _i12.GDiscoverTripsVars vars;
+  final _i13.GDiscoverTripsVars vars;
 
   final _i3.Operation operation;
 
@@ -1261,8 +1265,8 @@ class GDiscoverTripsReq
     _i5.DiscoverTrips,
     _i6.LatLng,
     _i7.TripSummary,
-    _i10.StoredFile,
-    _i11.UserProfileDetails,
+    _i11.StoredFile,
+    _i12.UserProfileDetails,
   ]);
 
   static const _i3.Operation _operation = _i3.Operation(
@@ -1283,7 +1287,7 @@ class GDiscoverTripsReq
 
   Map<String, dynamic> dataToJson(_i2.GDiscoverTripsData data) => data.toJson();
 
-  _i1.OperationRequest<_i2.GDiscoverTripsData, _i12.GDiscoverTripsVars>
+  _i1.OperationRequest<_i2.GDiscoverTripsData, _i13.GDiscoverTripsVars>
       transformOperation(_i3.Operation Function(_i3.Operation) transform) {
     return GDiscoverTripsReq(
       vars: vars,
@@ -1300,7 +1304,7 @@ class GDiscoverTripsReq
   }
 
   GDiscoverTripsReq copyWith({
-    _i12.GDiscoverTripsVars? vars,
+    _i13.GDiscoverTripsVars? vars,
     _i3.Operation? operation,
     String? requestId,
     bool requestIdIsSet = false,
