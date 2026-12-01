@@ -53,6 +53,27 @@ class SketchEdition extends SketchToolMode {
     );
   });
 
+  /// Efface les [count] derniers points du tracé.
+  Transition erase(int count) => Transition.withState((st) {
+    final trace = st.slots.get(sketchTraceSlot);
+    if (trace == null || trace.points.isEmpty) return null;
+
+    final history = st.slots.get(sketchHistorySlot) ?? SketchHistory.empty;
+    final updated = history.push(EraseAction(count));
+    final startPoint = trace.points.isNotEmpty &&
+            trace.points.first.value == trace.startAnchor.point.value
+        ? trace.startAnchor.point
+        : null;
+    final points = updated.resolve(startPoint: startPoint);
+
+    return _editingTrace(
+      Transition.set(sketchHistorySlot, updated).and(
+        sketchTraceSlot,
+        trace.copyWith(points: points),
+      ),
+    );
+  });
+
   /// Annule la dernière action du tracé.
   Transition undo() => Transition.withState((st) {
     final history = st.slots.get(sketchHistorySlot);

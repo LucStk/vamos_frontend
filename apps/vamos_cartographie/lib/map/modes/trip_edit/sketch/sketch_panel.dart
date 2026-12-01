@@ -12,6 +12,7 @@ import 'package:vamos_cartographie/map/modes/trip_edit/sketch/providers/sketch_m
 import 'package:vamos_cartographie/map/modes/trip_edit/sketch/sketch_elevation.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/sketch/sketch_ways.dart';
 import 'package:vamos_cartographie/map/ui/chrome/toolbox/tool_panel.dart';
+import 'package:map_engine/src/modes/trip_edit/sketch/editing/sketch_history_slot.dart';
 
 /// Panneau de l'outil « Tracer » ([SketchToolMode]) : le tracé
 /// ([SketchEdition]), le calcul de l'itinéraire ([SketchGenerating]) et sa
@@ -62,6 +63,8 @@ class _EditionPanel extends ConsumerWidget {
     // `validate` ignore un tracé sans segment : on désactive.
     final canValidate = sketch != null && sketch.hasSegment;
 
+    final history = ref.watch(modeSlotProvider(sketchHistorySlot));
+
     // Prototype : le recalage local du tracé, une fois calculé pour le tracé
     // tel qu'il est (pas pendant un recalcul).
     final camera = ref.watch(mapCameraProvider);
@@ -81,6 +84,20 @@ class _EditionPanel extends ConsumerWidget {
         ),
       ],
       trailing: [
+        ToolAction(
+          icon: Icons.undo,
+          label: 'Annuler',
+          onPressed: history != null && history.canUndo
+              ? () => ref.applyTransition(mode.undo())
+              : null,
+        ),
+        ToolAction(
+          icon: Icons.redo,
+          label: 'Rétablir',
+          onPressed: history != null && history.canRedo
+              ? () => ref.applyTransition(mode.redo())
+              : null,
+        ),
         if (kLocalSketchMatchPreview)
           ToolAction(
             icon: Icons.auto_fix_high,
