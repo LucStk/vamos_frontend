@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/domain_features/trip/injection/trip_store.dart';
+import 'package:vamos_cartographie/ui_kit/inputs/options_menu_button.dart';
 
 /// Où en est le voyage : prévu, en cours, terminé.
 ///
@@ -39,70 +40,85 @@ class TripStatusButton extends ConsumerWidget {
       return _Chip(icon: icon, label: label);
     }
 
-    return MenuAnchor(
-      menuChildren: [
+    // Même boîte que les autres menus d'options : arrondie, et ouverte par
+    // une animation.
+    return PopupMenuButton<void>(
+      tooltip: 'Changer le statut',
+      padding: EdgeInsets.zero,
+      offset: const Offset(0, 40),
+      clipBehavior: Clip.antiAlias,
+      shape: optionsMenuShape,
+      popUpAnimationStyle: optionsMenuAnimation,
+      itemBuilder: (_) => [
         for (final choice in TripStatus.values)
-          MenuItemButton(
-            leadingIcon: Icon(_face(choice).$1),
-            trailingIcon: choice == status ? const Icon(Icons.check) : null,
-            onPressed: () => _set(ref, choice),
-            child: Text(choice.label),
+          PopupMenuItem<void>(
+            onTap: () => _set(ref, choice),
+            child: ListTile(
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(_face(choice).$1),
+              title: Text(choice.label),
+              trailing: choice == status ? const Icon(Icons.check) : null,
+            ),
           ),
         // Revenir à « rien dit » : un voyage qu'on ne sait plus situer ne doit
         // pas rester coincé sur un état choisi par erreur.
         if (status != null)
-          MenuItemButton(
-            leadingIcon: const Icon(Icons.remove),
-            onPressed: () => _set(ref, null),
-            child: const Text('Aucun'),
+          PopupMenuItem<void>(
+            onTap: () => _set(ref, null),
+            child: const ListTile(
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(Icons.remove),
+              title: Text('Aucun'),
+            ),
           ),
       ],
-      builder: (context, controller, _) => _Chip(
-        icon: icon,
-        label: label,
-        onTap: controller.isOpen ? controller.close : controller.open,
-      ),
+      child: _Chip(icon: icon, label: label, showsArrow: true),
     );
   }
 }
 
 class _Chip extends StatelessWidget {
-  const _Chip({required this.icon, required this.label, this.onTap});
+  const _Chip({
+    required this.icon,
+    required this.label,
+    this.showsArrow = false,
+  });
 
   final IconData icon;
   final String label;
-  final VoidCallback? onTap;
+
+  /// La flèche ne s'affiche que si l'on peut changer le statut : sinon elle
+  /// promettrait un menu qui n'existe pas.
+  final bool showsArrow;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final onColor = theme.colorScheme.onSecondaryContainer;
-    const radius = BorderRadius.all(Radius.circular(16));
 
+    // Pas d'InkWell ici : quand la pastille ouvre un menu, c'est le bouton
+    // qui l'entoure qui prend l'appui, et deux surfaces tactiles empilées se
+    // disputeraient le geste.
     return Material(
       color: theme.colorScheme.secondaryContainer,
-      borderRadius: radius,
+      borderRadius: const BorderRadius.all(Radius.circular(16)),
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: radius,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(10, 6, onTap == null ? 12 : 6, 6),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 16, color: onColor),
-              const SizedBox(width: 6),
-              Text(
-                label,
-                style: theme.textTheme.labelLarge?.copyWith(color: onColor),
-              ),
-              // La flèche ne s'affiche que si l'on peut changer le statut :
-              // sinon elle promettrait un menu qui n'existe pas.
-              if (onTap != null)
-                Icon(Icons.arrow_drop_down, size: 18, color: onColor),
-            ],
-          ),
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(10, 6, showsArrow ? 6 : 12, 6),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 16, color: onColor),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: theme.textTheme.labelLarge?.copyWith(color: onColor),
+            ),
+            if (showsArrow)
+              Icon(Icons.arrow_drop_down, size: 18, color: onColor),
+          ],
         ),
       ),
     );

@@ -7,6 +7,7 @@ import 'package:vamos_cartographie/domain_features/user_profile/presentation/fol
 import 'package:vamos_cartographie/domain_features/user_profile/providers/profile_store.dart';
 import 'package:vamos_cartographie/map/ui/chrome/profile_capsule.dart';
 import 'package:vamos_cartographie/routing/routes/auth_routes.dart';
+import 'package:vamos_cartographie/ui_kit/inputs/options_menu_button.dart';
 
 /// Qui a créé le voyage qu'on regarde : sa capsule, en haut à droite. Elle
 /// s'ouvre sur son profil, et son menu propose de le suivre.
@@ -62,18 +63,18 @@ class _AuthorMenu extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (watchFollowing(ref, profile) == null) return const SizedBox.shrink();
+    final following = watchFollowing(ref, profile);
+    if (following == null) return const SizedBox.shrink();
 
-    return MenuAnchor(
-      alignmentOffset: const Offset(0, 4),
-      menuChildren: [FollowMenuItem(profile: profile)],
-      builder: (context, controller, _) => IconButton(
-        icon: const Icon(Icons.menu, size: 18),
+    return SizedBox(
+      width: 28,
+      child: OptionsMenuButton(
         tooltip: 'Actions sur ${profile.profileName}',
-        visualDensity: VisualDensity.compact,
-        padding: EdgeInsets.zero,
-        constraints: const BoxConstraints.tightFor(width: 28, height: 28),
-        onPressed: controller.isOpen ? controller.close : controller.open,
+        iconSize: 18,
+        iconColor: Theme.of(context).colorScheme.onPrimaryContainer,
+        itemBuilder: (_) => [
+          followMenuItem(context, ref, profile, following: following),
+        ],
       ),
     );
   }

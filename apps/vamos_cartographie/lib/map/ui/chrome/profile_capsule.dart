@@ -31,7 +31,7 @@ class ProfileCapsule extends StatelessWidget {
   }
 }
 
-/// État nominal : le nom, puis l'image, puis ce qu'on lui accroche.
+/// État nominal : l'image, puis le nom, puis ce qu'on lui accroche.
 class _CapsuleData extends StatelessWidget {
   const _CapsuleData({required this.profil, this.onTap, this.trailing});
 
@@ -50,6 +50,12 @@ class _CapsuleData extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
+          CircleAvatar(
+            radius: 18,
+            backgroundImage: imageUrl != null ? NetworkImage(imageUrl) : null,
+            child: imageUrl == null ? const Icon(Icons.person) : null,
+          ),
+          const SizedBox(width: 6),
           Flexible(
             child: Text(
               profil.profileName,
@@ -61,13 +67,11 @@ class _CapsuleData extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: 6),
-          CircleAvatar(
-            radius: 18,
-            backgroundImage: imageUrl != null ? NetworkImage(imageUrl) : null,
-            child: imageUrl == null ? const Icon(Icons.person) : null,
-          ),
-          ?trailing,
+          // Collé au nom, le menu se lirait comme un morceau du nom.
+          if (trailing case final menu?) ...[
+            const SizedBox(width: 2),
+            menu,
+          ],
         ],
       ),
     );
@@ -88,6 +92,8 @@ class _CapsuleLoading extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
+          CircleAvatar(radius: 18, backgroundColor: placeholder),
+          const SizedBox(width: 6),
           Container(
             width: 70,
             height: 10,
@@ -96,8 +102,6 @@ class _CapsuleLoading extends StatelessWidget {
               borderRadius: BorderRadius.circular(5),
             ),
           ),
-          const SizedBox(width: 6),
-          CircleAvatar(radius: 18, backgroundColor: placeholder),
         ],
       ),
     );
@@ -117,14 +121,6 @@ class _CapsuleError extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            'Profil indisponible',
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onErrorContainer,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(width: 6),
           CircleAvatar(
             radius: 18,
             backgroundColor: theme.colorScheme.error,
@@ -132,6 +128,14 @@ class _CapsuleError extends StatelessWidget {
               Icons.person_off_outlined,
               size: 18,
               color: theme.colorScheme.onError,
+            ),
+          ),
+          const SizedBox(width: 6),
+          Text(
+            'Profil indisponible',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onErrorContainer,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ],
