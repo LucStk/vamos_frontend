@@ -251,6 +251,7 @@ type Mutation {
   setSectionMobility(tripId: UUID!, sectionId: UUID!, mobilityType: MobilityType!, basedOn: DateTime = null): EditRoutePayload!
   trimRoute(tripId: UUID!, input: TrimRouteInput!): EditRoutePayload!
   deleteRoute(tripId: UUID!): EditRoutePayload!
+  recordGpsTrace(tripId: UUID!, points: [LatLngInput!]!, mobilityType: MobilityType!, start: RouteAnchorInput = null, end: RouteAnchorInput = null, basedOn: DateTime = null): EditRoutePayload!
   recomputeRouteInsights(tripId: UUID!): RouteInsightsType
   generateImageUploadUrl(input: ImageUploadRequest!): UploadConfigType!
   setStay(waypointId: UUID!, nights: Int! = 1): WaypointType!

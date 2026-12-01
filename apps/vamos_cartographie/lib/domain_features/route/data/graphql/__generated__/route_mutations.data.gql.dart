@@ -275,6 +275,60 @@ class GSetTripOriginData {
   }
 }
 
+class GRecordGpsTraceData {
+  const GRecordGpsTraceData({
+    required this.recordGpsTrace,
+    this.G__typename = 'Mutation',
+  });
+
+  factory GRecordGpsTraceData.fromJson(Map<String, dynamic> json) {
+    return GRecordGpsTraceData(
+      recordGpsTrace: _i1.GEditRouteResultData.fromJson(
+          (json['recordGpsTrace'] as Map<String, dynamic>)),
+      G__typename: (json['__typename'] as String),
+    );
+  }
+
+  final _i1.GEditRouteResultData recordGpsTrace;
+
+  final String G__typename;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    _$result['recordGpsTrace'] = this.recordGpsTrace.toJson();
+    _$result['__typename'] = this.G__typename;
+    return _$result;
+  }
+
+  GRecordGpsTraceData copyWith({
+    _i1.GEditRouteResultData? recordGpsTrace,
+    String? G__typename,
+  }) {
+    return GRecordGpsTraceData(
+      recordGpsTrace: recordGpsTrace ?? this.recordGpsTrace,
+      G__typename: G__typename ?? this.G__typename,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GRecordGpsTraceData &&
+            recordGpsTrace == other.recordGpsTrace &&
+            G__typename == other.G__typename);
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(runtimeType, recordGpsTrace, G__typename);
+  }
+
+  @override
+  String toString() {
+    return 'GRecordGpsTraceData(recordGpsTrace: $recordGpsTrace, G__typename: $G__typename)';
+  }
+}
+
 class GDeleteRouteData {
   const GDeleteRouteData({
     required this.deleteRoute,
