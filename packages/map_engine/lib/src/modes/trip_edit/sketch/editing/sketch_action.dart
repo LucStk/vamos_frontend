@@ -1,3 +1,4 @@
+import 'package:domain_core/domain_core.dart';
 import 'package:map_engine/src/domain/domain.dart';
 
 /// Action atomique sur le tracé, empilée dans [SketchHistory].

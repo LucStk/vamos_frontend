@@ -1,0 +1,188 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint
+
+// ignore_for_file: no_leading_underscores_for_library_prefixes
+
+import 'package:gql_tristate_value/gql_tristate_value.dart';
+import 'package:vamos_cartographie/core/graphql/__generated__/schema.schema.gql.dart'
+    as _i1;
+import 'package:vamos_cartographie/core/graphql/__generated__/schema.utils.gql.dart'
+    as _gqlUtils;
+
+class GCreatePinVars {
+  const GCreatePinVars({
+    required this.tripId,
+    required this.latLng,
+    required this.title,
+  });
+
+  factory GCreatePinVars.fromJson(Map<String, dynamic> json) {
+    return GCreatePinVars(
+      tripId: (json['tripId'] as String),
+      latLng:
+          _i1.GLatLngInput.fromJson((json['latLng'] as Map<String, dynamic>)),
+      title: (json['title'] as String),
+    );
+  }
+
+  final String tripId;
+
+  final _i1.GLatLngInput latLng;
+
+  final String title;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    final _$tripIdValue = this.tripId;
+    _$result['tripId'] = _$tripIdValue;
+    final _$latLngValue = this.latLng;
+    _$result['latLng'] = _$latLngValue.toJson();
+    final _$titleValue = this.title;
+    _$result['title'] = _$titleValue;
+    return _$result;
+  }
+
+  GCreatePinVars copyWith({
+    String? tripId,
+    _i1.GLatLngInput? latLng,
+    String? title,
+  }) {
+    return GCreatePinVars(
+      tripId: tripId ?? this.tripId,
+      latLng: latLng ?? this.latLng,
+      title: title ?? this.title,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GCreatePinVars &&
+            _gqlUtils.deepEquals(toJson(), other.toJson()));
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(runtimeType, _gqlUtils.deepHash(toJson()));
+  }
+
+  @override
+  String toString() {
+    return 'GCreatePinVars(tripId: $tripId, latLng: $latLng, title: $title)';
+  }
+}
+
+class GUpdatePinVars {
+  const GUpdatePinVars({
+    required this.id,
+    this.title = const Value.absent(),
+    this.location = const Value.absent(),
+  });
+
+  factory GUpdatePinVars.fromJson(Map<String, dynamic> json) {
+    return GUpdatePinVars(
+      id: (json['id'] as String),
+      title: json.containsKey('title')
+          ? Value.present(
+              json['title'] == null ? null : (json['title'] as String))
+          : Value.absent(),
+      location: json.containsKey('location')
+          ? Value.present(json['location'] == null
+              ? null
+              : _i1.GLatLngInput.fromJson(
+                  (json['location'] as Map<String, dynamic>)))
+          : Value.absent(),
+    );
+  }
+
+  final String id;
+
+  final Value<String> title;
+
+  final Value<_i1.GLatLngInput> location;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    final _$idValue = this.id;
+    _$result['id'] = _$idValue;
+    final _$titleValue = this.title;
+    if (_$titleValue.isPresent) {
+      final _$titleRequired = _$titleValue.requireValue;
+      _$result['title'] = _$titleRequired == null ? null : _$titleRequired;
+    }
+    final _$locationValue = this.location;
+    if (_$locationValue.isPresent) {
+      final _$locationRequired = _$locationValue.requireValue;
+      _$result['location'] =
+          _$locationRequired == null ? null : _$locationRequired.toJson();
+    }
+    return _$result;
+  }
+
+  GUpdatePinVars copyWith({
+    String? id,
+    Value<String>? title,
+    Value<_i1.GLatLngInput>? location,
+  }) {
+    return GUpdatePinVars(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      location: location ?? this.location,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GUpdatePinVars &&
+            _gqlUtils.deepEquals(toJson(), other.toJson()));
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(runtimeType, _gqlUtils.deepHash(toJson()));
+  }
+
+  @override
+  String toString() {
+    return 'GUpdatePinVars(id: $id, title: $title, location: $location)';
+  }
+}
+
+class GDeletePinVars {
+  const GDeletePinVars({required this.id});
+
+  factory GDeletePinVars.fromJson(Map<String, dynamic> json) {
+    return GDeletePinVars(id: (json['id'] as String));
+  }
+
+  final String id;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    final _$idValue = this.id;
+    _$result['id'] = _$idValue;
+    return _$result;
+  }
+
+  GDeletePinVars copyWith({String? id}) {
+    return GDeletePinVars(id: id ?? this.id);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GDeletePinVars &&
+            _gqlUtils.deepEquals(toJson(), other.toJson()));
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(runtimeType, _gqlUtils.deepHash(toJson()));
+  }
+
+  @override
+  String toString() {
+    return 'GDeletePinVars(id: $id)';
+  }
+}
