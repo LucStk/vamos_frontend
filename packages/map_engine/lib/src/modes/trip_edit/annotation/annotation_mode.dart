@@ -52,7 +52,7 @@ class AnnotationMode extends TripMode {
   /// Confirmer la création de l'annotation.
   Transition confirm() => Transition.withSlot<WorldOffset>(
     annotationPointSlot,
-    (point) => Transition.running(
+    (point) => Transition.run(
       CreateAnnotation(
         tripId: tripId,
         annotationType: selectedType,

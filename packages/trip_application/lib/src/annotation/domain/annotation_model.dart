@@ -1,5 +1,6 @@
 import 'package:domain_core/domain_core.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:trip_application/trip_application.dart';
 
 /// Type d'annotation de terrain.
 enum AnnotationType {
