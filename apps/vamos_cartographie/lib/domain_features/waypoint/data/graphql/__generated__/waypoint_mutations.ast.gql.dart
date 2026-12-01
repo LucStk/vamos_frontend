@@ -177,7 +177,6 @@ const document = _i1.DocumentNode(definitions: [
   CreateBlankWaypointFromPosition,
   DeleteWaypoint,
   _i2.StoredFile,
-  _i2.FileAttachment,
   _i2.UploadConfigFields,
   _i3.DayNoteDetails,
   _i3.StayDetails,

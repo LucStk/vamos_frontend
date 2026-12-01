@@ -114,43 +114,44 @@ class GClearStayData {
   }
 }
 
-class GSetDayNoteData {
-  const GSetDayNoteData({
-    this.setDayNote,
+class GSetDayTitleData {
+  const GSetDayTitleData({
+    this.setDayTitle,
     this.G__typename = 'Mutation',
   });
 
-  factory GSetDayNoteData.fromJson(Map<String, dynamic> json) {
-    return GSetDayNoteData(
-      setDayNote: json['setDayNote'] == null
+  factory GSetDayTitleData.fromJson(Map<String, dynamic> json) {
+    return GSetDayTitleData(
+      setDayTitle: json['setDayTitle'] == null
           ? null
           : _i1.GDayNoteDetailsData.fromJson(
-              (json['setDayNote'] as Map<String, dynamic>)),
+              (json['setDayTitle'] as Map<String, dynamic>)),
       G__typename: (json['__typename'] as String),
     );
   }
 
-  final _i1.GDayNoteDetailsData? setDayNote;
+  final _i1.GDayNoteDetailsData? setDayTitle;
 
   final String G__typename;
 
   Map<String, dynamic> toJson() {
     final _$result = <String, dynamic>{};
-    final _$setDayNoteValue = this.setDayNote;
-    _$result['setDayNote'] =
-        _$setDayNoteValue == null ? null : _$setDayNoteValue.toJson();
+    final _$setDayTitleValue = this.setDayTitle;
+    _$result['setDayTitle'] =
+        _$setDayTitleValue == null ? null : _$setDayTitleValue.toJson();
     _$result['__typename'] = this.G__typename;
     return _$result;
   }
 
-  GSetDayNoteData copyWith({
-    _i1.GDayNoteDetailsData? setDayNote,
-    bool setDayNoteIsSet = false,
+  GSetDayTitleData copyWith({
+    _i1.GDayNoteDetailsData? setDayTitle,
+    bool setDayTitleIsSet = false,
     String? G__typename,
   }) {
-    return GSetDayNoteData(
-      setDayNote:
-          setDayNote != null || setDayNoteIsSet ? setDayNote : this.setDayNote,
+    return GSetDayTitleData(
+      setDayTitle: setDayTitle != null || setDayTitleIsSet
+          ? setDayTitle
+          : this.setDayTitle,
       G__typename: G__typename ?? this.G__typename,
     );
   }
@@ -158,19 +159,19 @@ class GSetDayNoteData {
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
-        (other is GSetDayNoteData &&
-            setDayNote == other.setDayNote &&
+        (other is GSetDayTitleData &&
+            setDayTitle == other.setDayTitle &&
             G__typename == other.G__typename);
   }
 
   @override
   int get hashCode {
-    return Object.hash(runtimeType, setDayNote, G__typename);
+    return Object.hash(runtimeType, setDayTitle, G__typename);
   }
 
   @override
   String toString() {
-    return 'GSetDayNoteData(setDayNote: $setDayNote, G__typename: $G__typename)';
+    return 'GSetDayTitleData(setDayTitle: $setDayTitle, G__typename: $G__typename)';
   }
 }
 

@@ -22,6 +22,7 @@ abstract class GTripSummary {
   String? get date;
   String get description;
   _i1.GStoredFile? get coverImage;
+  int get imageCount;
   _i2.GUserProfileDetails get owner;
   String get G__typename;
 }
@@ -33,6 +34,7 @@ class GTripSummaryData implements GTripSummary {
     this.date,
     required this.description,
     this.coverImage,
+    required this.imageCount,
     required this.owner,
     this.G__typename = 'TripType',
   });
@@ -47,6 +49,7 @@ class GTripSummaryData implements GTripSummary {
           ? null
           : _i1.GStoredFileData.fromJson(
               (json['coverImage'] as Map<String, dynamic>)),
+      imageCount: (json['imageCount'] as int),
       owner: _i2.GUserProfileDetailsData.fromJson(
           (json['owner'] as Map<String, dynamic>)),
       G__typename: (json['__typename'] as String),
@@ -63,6 +66,8 @@ class GTripSummaryData implements GTripSummary {
 
   final _i1.GStoredFileData? coverImage;
 
+  final int imageCount;
+
   final _i2.GUserProfileDetailsData owner;
 
   final String G__typename;
@@ -77,6 +82,7 @@ class GTripSummaryData implements GTripSummary {
     final _$coverImageValue = this.coverImage;
     _$result['coverImage'] =
         _$coverImageValue == null ? null : _$coverImageValue.toJson();
+    _$result['imageCount'] = this.imageCount;
     _$result['owner'] = this.owner.toJson();
     _$result['__typename'] = this.G__typename;
     return _$result;
@@ -90,6 +96,7 @@ class GTripSummaryData implements GTripSummary {
     String? description,
     _i1.GStoredFileData? coverImage,
     bool coverImageIsSet = false,
+    int? imageCount,
     _i2.GUserProfileDetailsData? owner,
     String? G__typename,
   }) {
@@ -100,6 +107,7 @@ class GTripSummaryData implements GTripSummary {
       description: description ?? this.description,
       coverImage:
           coverImage != null || coverImageIsSet ? coverImage : this.coverImage,
+      imageCount: imageCount ?? this.imageCount,
       owner: owner ?? this.owner,
       G__typename: G__typename ?? this.G__typename,
     );
@@ -114,6 +122,7 @@ class GTripSummaryData implements GTripSummary {
             date == other.date &&
             description == other.description &&
             coverImage == other.coverImage &&
+            imageCount == other.imageCount &&
             owner == other.owner &&
             G__typename == other.G__typename);
   }
@@ -121,12 +130,12 @@ class GTripSummaryData implements GTripSummary {
   @override
   int get hashCode {
     return Object.hash(runtimeType, id, title, date, description, coverImage,
-        owner, G__typename);
+        imageCount, owner, G__typename);
   }
 
   @override
   String toString() {
-    return 'GTripSummaryData(id: $id, title: $title, date: $date, description: $description, coverImage: $coverImage, owner: $owner, G__typename: $G__typename)';
+    return 'GTripSummaryData(id: $id, title: $title, date: $date, description: $description, coverImage: $coverImage, imageCount: $imageCount, owner: $owner, G__typename: $G__typename)';
   }
 }
 
@@ -136,6 +145,7 @@ abstract class GTripFull {
   String? get date;
   String get description;
   _i1.GStoredFile? get coverImage;
+  int get imageCount;
   _i2.GUserProfileDetails get owner;
   String get G__typename;
   String? get routeUpdatedAt;
@@ -155,6 +165,7 @@ class GTripFullData
     this.date,
     required this.description,
     this.coverImage,
+    required this.imageCount,
     required this.owner,
     this.G__typename = 'TripType',
     this.routeUpdatedAt,
@@ -176,6 +187,7 @@ class GTripFullData
           ? null
           : _i1.GStoredFileData.fromJson(
               (json['coverImage'] as Map<String, dynamic>)),
+      imageCount: (json['imageCount'] as int),
       owner: _i2.GUserProfileDetailsData.fromJson(
           (json['owner'] as Map<String, dynamic>)),
       G__typename: (json['__typename'] as String),
@@ -215,6 +227,8 @@ class GTripFullData
 
   final _i1.GStoredFileData? coverImage;
 
+  final int imageCount;
+
   final _i2.GUserProfileDetailsData owner;
 
   final String G__typename;
@@ -243,6 +257,7 @@ class GTripFullData
     final _$coverImageValue = this.coverImage;
     _$result['coverImage'] =
         _$coverImageValue == null ? null : _$coverImageValue.toJson();
+    _$result['imageCount'] = this.imageCount;
     _$result['owner'] = this.owner.toJson();
     _$result['__typename'] = this.G__typename;
     final _$routeUpdatedAtValue = this.routeUpdatedAt;
@@ -267,6 +282,7 @@ class GTripFullData
     String? description,
     _i1.GStoredFileData? coverImage,
     bool coverImageIsSet = false,
+    int? imageCount,
     _i2.GUserProfileDetailsData? owner,
     String? G__typename,
     String? routeUpdatedAt,
@@ -286,6 +302,7 @@ class GTripFullData
       description: description ?? this.description,
       coverImage:
           coverImage != null || coverImageIsSet ? coverImage : this.coverImage,
+      imageCount: imageCount ?? this.imageCount,
       owner: owner ?? this.owner,
       G__typename: G__typename ?? this.G__typename,
       routeUpdatedAt: routeUpdatedAt != null || routeUpdatedAtIsSet
@@ -309,6 +326,7 @@ class GTripFullData
             date == other.date &&
             description == other.description &&
             coverImage == other.coverImage &&
+            imageCount == other.imageCount &&
             owner == other.owner &&
             G__typename == other.G__typename &&
             routeUpdatedAt == other.routeUpdatedAt &&
@@ -329,6 +347,7 @@ class GTripFullData
         date,
         description,
         coverImage,
+        imageCount,
         owner,
         G__typename,
         routeUpdatedAt,
@@ -342,6 +361,6 @@ class GTripFullData
 
   @override
   String toString() {
-    return 'GTripFullData(id: $id, title: $title, date: $date, description: $description, coverImage: $coverImage, owner: $owner, G__typename: $G__typename, routeUpdatedAt: $routeUpdatedAt, bounds: $bounds, startPoint: $startPoint, route: $route, mobilitySpans: $mobilitySpans, editSpans: $editSpans, waypoints: $waypoints)';
+    return 'GTripFullData(id: $id, title: $title, date: $date, description: $description, coverImage: $coverImage, imageCount: $imageCount, owner: $owner, G__typename: $G__typename, routeUpdatedAt: $routeUpdatedAt, bounds: $bounds, startPoint: $startPoint, route: $route, mobilitySpans: $mobilitySpans, editSpans: $editSpans, waypoints: $waypoints)';
   }
 }

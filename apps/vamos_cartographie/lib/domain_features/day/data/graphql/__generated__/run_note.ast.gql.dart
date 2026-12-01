@@ -43,13 +43,6 @@ const RunNoteDetails = _i1.FragmentDefinitionNode(
       selectionSet: null,
     ),
     _i1.FieldNode(
-      name: _i1.NameNode(value: 'notes'),
-      alias: null,
-      arguments: [],
-      directives: [],
-      selectionSet: null,
-    ),
-    _i1.FieldNode(
       name: _i1.NameNode(value: '__typename'),
       alias: null,
       arguments: [],
@@ -107,9 +100,9 @@ const RunNotes = _i1.OperationDefinitionNode(
     ),
   ]),
 );
-const SetRunNote = _i1.OperationDefinitionNode(
+const SetRunTitle = _i1.OperationDefinitionNode(
   type: _i1.OperationType.mutation,
-  name: _i1.NameNode(value: 'SetRunNote'),
+  name: _i1.NameNode(value: 'SetRunTitle'),
   variableDefinitions: [
     _i1.VariableDefinitionNode(
       variable: _i1.VariableNode(name: _i1.NameNode(value: 'tripId')),
@@ -147,20 +140,11 @@ const SetRunNote = _i1.OperationDefinitionNode(
       defaultValue: _i1.DefaultValueNode(value: null),
       directives: [],
     ),
-    _i1.VariableDefinitionNode(
-      variable: _i1.VariableNode(name: _i1.NameNode(value: 'notes')),
-      type: _i1.NamedTypeNode(
-        name: _i1.NameNode(value: 'String'),
-        isNonNull: true,
-      ),
-      defaultValue: _i1.DefaultValueNode(value: null),
-      directives: [],
-    ),
   ],
   directives: [],
   selectionSet: _i1.SelectionSetNode(selections: [
     _i1.FieldNode(
-      name: _i1.NameNode(value: 'setRunNote'),
+      name: _i1.NameNode(value: 'setRunTitle'),
       alias: null,
       arguments: [
         _i1.ArgumentNode(
@@ -178,10 +162,6 @@ const SetRunNote = _i1.OperationDefinitionNode(
         _i1.ArgumentNode(
           name: _i1.NameNode(value: 'title'),
           value: _i1.VariableNode(name: _i1.NameNode(value: 'title')),
-        ),
-        _i1.ArgumentNode(
-          name: _i1.NameNode(value: 'notes'),
-          value: _i1.VariableNode(name: _i1.NameNode(value: 'notes')),
         ),
       ],
       directives: [],
@@ -211,5 +191,5 @@ const SetRunNote = _i1.OperationDefinitionNode(
 const document = _i1.DocumentNode(definitions: [
   RunNoteDetails,
   RunNotes,
-  SetRunNote,
+  SetRunTitle,
 ]);

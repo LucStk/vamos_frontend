@@ -14,7 +14,6 @@ abstract class GDayNoteDetails {
   String get id;
   int get offset;
   String get title;
-  String get notes;
   String? get stayId;
   String get G__typename;
 }
@@ -24,7 +23,6 @@ class GDayNoteDetailsData implements GDayNoteDetails {
     required this.id,
     required this.offset,
     required this.title,
-    required this.notes,
     this.stayId,
     this.G__typename = 'DayNoteType',
   });
@@ -34,7 +32,6 @@ class GDayNoteDetailsData implements GDayNoteDetails {
       id: (json['id'] as String),
       offset: (json['offset'] as int),
       title: (json['title'] as String),
-      notes: (json['notes'] as String),
       stayId: json['stayId'] == null ? null : (json['stayId'] as String),
       G__typename: (json['__typename'] as String),
     );
@@ -46,8 +43,6 @@ class GDayNoteDetailsData implements GDayNoteDetails {
 
   final String title;
 
-  final String notes;
-
   final String? stayId;
 
   final String G__typename;
@@ -57,7 +52,6 @@ class GDayNoteDetailsData implements GDayNoteDetails {
     _$result['id'] = this.id;
     _$result['offset'] = this.offset;
     _$result['title'] = this.title;
-    _$result['notes'] = this.notes;
     final _$stayIdValue = this.stayId;
     _$result['stayId'] = _$stayIdValue == null ? null : _$stayIdValue;
     _$result['__typename'] = this.G__typename;
@@ -68,7 +62,6 @@ class GDayNoteDetailsData implements GDayNoteDetails {
     String? id,
     int? offset,
     String? title,
-    String? notes,
     String? stayId,
     bool stayIdIsSet = false,
     String? G__typename,
@@ -77,7 +70,6 @@ class GDayNoteDetailsData implements GDayNoteDetails {
       id: id ?? this.id,
       offset: offset ?? this.offset,
       title: title ?? this.title,
-      notes: notes ?? this.notes,
       stayId: stayId != null || stayIdIsSet ? stayId : this.stayId,
       G__typename: G__typename ?? this.G__typename,
     );
@@ -90,20 +82,18 @@ class GDayNoteDetailsData implements GDayNoteDetails {
             id == other.id &&
             offset == other.offset &&
             title == other.title &&
-            notes == other.notes &&
             stayId == other.stayId &&
             G__typename == other.G__typename);
   }
 
   @override
   int get hashCode {
-    return Object.hash(
-        runtimeType, id, offset, title, notes, stayId, G__typename);
+    return Object.hash(runtimeType, id, offset, title, stayId, G__typename);
   }
 
   @override
   String toString() {
-    return 'GDayNoteDetailsData(id: $id, offset: $offset, title: $title, notes: $notes, stayId: $stayId, G__typename: $G__typename)';
+    return 'GDayNoteDetailsData(id: $id, offset: $offset, title: $title, stayId: $stayId, G__typename: $G__typename)';
   }
 }
 

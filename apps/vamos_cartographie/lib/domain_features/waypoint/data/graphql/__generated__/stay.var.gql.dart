@@ -99,17 +99,16 @@ class GClearStayVars {
   }
 }
 
-class GSetDayNoteVars {
-  const GSetDayNoteVars({
+class GSetDayTitleVars {
+  const GSetDayTitleVars({
     required this.tripId,
     this.stayId = const Value.absent(),
     required this.offset,
     required this.title,
-    required this.notes,
   });
 
-  factory GSetDayNoteVars.fromJson(Map<String, dynamic> json) {
-    return GSetDayNoteVars(
+  factory GSetDayTitleVars.fromJson(Map<String, dynamic> json) {
+    return GSetDayTitleVars(
       tripId: (json['tripId'] as String),
       stayId: json.containsKey('stayId')
           ? Value.present(
@@ -117,7 +116,6 @@ class GSetDayNoteVars {
           : Value.absent(),
       offset: (json['offset'] as int),
       title: (json['title'] as String),
-      notes: (json['notes'] as String),
     );
   }
 
@@ -128,8 +126,6 @@ class GSetDayNoteVars {
   final int offset;
 
   final String title;
-
-  final String notes;
 
   Map<String, dynamic> toJson() {
     final _$result = <String, dynamic>{};
@@ -144,31 +140,27 @@ class GSetDayNoteVars {
     _$result['offset'] = _$offsetValue;
     final _$titleValue = this.title;
     _$result['title'] = _$titleValue;
-    final _$notesValue = this.notes;
-    _$result['notes'] = _$notesValue;
     return _$result;
   }
 
-  GSetDayNoteVars copyWith({
+  GSetDayTitleVars copyWith({
     String? tripId,
     Value<String>? stayId,
     int? offset,
     String? title,
-    String? notes,
   }) {
-    return GSetDayNoteVars(
+    return GSetDayTitleVars(
       tripId: tripId ?? this.tripId,
       stayId: stayId ?? this.stayId,
       offset: offset ?? this.offset,
       title: title ?? this.title,
-      notes: notes ?? this.notes,
     );
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
-        (other is GSetDayNoteVars &&
+        (other is GSetDayTitleVars &&
             _gqlUtils.deepEquals(toJson(), other.toJson()));
   }
 
@@ -179,7 +171,7 @@ class GSetDayNoteVars {
 
   @override
   String toString() {
-    return 'GSetDayNoteVars(tripId: $tripId, stayId: $stayId, offset: $offset, title: $title, notes: $notes)';
+    return 'GSetDayTitleVars(tripId: $tripId, stayId: $stayId, offset: $offset, title: $title)';
   }
 }
 

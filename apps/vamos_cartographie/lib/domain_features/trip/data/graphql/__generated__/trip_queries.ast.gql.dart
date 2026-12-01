@@ -516,7 +516,6 @@ const document = _i1.DocumentNode(definitions: [
   _i5.StayDetails,
   _i5.WaypointDetails,
   _i6.StoredFile,
-  _i6.FileAttachment,
   _i6.UploadConfigFields,
   _i7.UserProfileDetails,
   _i7.CreateProfileResult,

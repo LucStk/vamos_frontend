@@ -72,6 +72,13 @@ const TripSummary = _i1.FragmentDefinitionNode(
       ]),
     ),
     _i1.FieldNode(
+      name: _i1.NameNode(value: 'imageCount'),
+      alias: null,
+      arguments: [],
+      directives: [],
+      selectionSet: null,
+    ),
+    _i1.FieldNode(
       name: _i1.NameNode(value: 'owner'),
       alias: null,
       arguments: [],
@@ -161,7 +168,6 @@ const document = _i1.DocumentNode(definitions: [
   _i4.StayDetails,
   _i4.WaypointDetails,
   _i5.StoredFile,
-  _i5.FileAttachment,
   _i5.UploadConfigFields,
   _i6.UserProfileDetails,
   _i6.CreateProfileResult,

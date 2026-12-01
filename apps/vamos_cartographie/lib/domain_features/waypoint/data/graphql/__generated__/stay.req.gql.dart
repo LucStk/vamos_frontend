@@ -355,9 +355,10 @@ class GClearStayReq
   }
 }
 
-class GSetDayNoteReq
-    implements _i1.OperationRequest<_i2.GSetDayNoteData, _i3.GSetDayNoteVars> {
-  GSetDayNoteReq({
+class GSetDayTitleReq
+    implements
+        _i1.OperationRequest<_i2.GSetDayTitleData, _i3.GSetDayTitleVars> {
+  GSetDayTitleReq({
     required this.vars,
     _i4.Operation? operation,
     this.requestId,
@@ -370,18 +371,18 @@ class GSetDayNoteReq
     this.context,
   }) : operation = operation ?? _operation;
 
-  final _i3.GSetDayNoteVars vars;
+  final _i3.GSetDayTitleVars vars;
 
   final _i4.Operation operation;
 
   final String? requestId;
 
-  final _i2.GSetDayNoteData? Function(
-    _i2.GSetDayNoteData?,
-    _i2.GSetDayNoteData?,
+  final _i2.GSetDayTitleData? Function(
+    _i2.GSetDayTitleData?,
+    _i2.GSetDayTitleData?,
   )? updateResult;
 
-  final _i2.GSetDayNoteData? optimisticResponse;
+  final _i2.GSetDayTitleData? optimisticResponse;
 
   final String? updateCacheHandlerKey;
 
@@ -394,13 +395,13 @@ class GSetDayNoteReq
   final _i4.Context? context;
 
   static const _i5.DocumentNode _document = _i5.DocumentNode(definitions: [
-    _i6.SetDayNote,
+    _i6.SetDayTitle,
     _i7.DayNoteDetails,
   ]);
 
   static const _i4.Operation _operation = _i4.Operation(
     document: _document,
-    operationName: 'SetDayNote',
+    operationName: 'SetDayTitle',
   );
 
   _i4.Request get execRequest => _i4.Request(
@@ -409,16 +410,16 @@ class GSetDayNoteReq
         context: context ?? const _i4.Context(),
       );
 
-  _i2.GSetDayNoteData? parseData(Map<String, dynamic> json) =>
-      _i2.GSetDayNoteData.fromJson(json);
+  _i2.GSetDayTitleData? parseData(Map<String, dynamic> json) =>
+      _i2.GSetDayTitleData.fromJson(json);
 
   Map<String, dynamic> varsToJson() => vars.toJson();
 
-  Map<String, dynamic> dataToJson(_i2.GSetDayNoteData data) => data.toJson();
+  Map<String, dynamic> dataToJson(_i2.GSetDayTitleData data) => data.toJson();
 
-  _i1.OperationRequest<_i2.GSetDayNoteData, _i3.GSetDayNoteVars>
+  _i1.OperationRequest<_i2.GSetDayTitleData, _i3.GSetDayTitleVars>
       transformOperation(_i4.Operation Function(_i4.Operation) transform) {
-    return GSetDayNoteReq(
+    return GSetDayTitleReq(
       vars: vars,
       operation: transform(operation),
       requestId: requestId,
@@ -432,17 +433,17 @@ class GSetDayNoteReq
     );
   }
 
-  GSetDayNoteReq copyWith({
-    _i3.GSetDayNoteVars? vars,
+  GSetDayTitleReq copyWith({
+    _i3.GSetDayTitleVars? vars,
     _i4.Operation? operation,
     String? requestId,
     bool requestIdIsSet = false,
-    _i2.GSetDayNoteData? Function(
-      _i2.GSetDayNoteData?,
-      _i2.GSetDayNoteData?,
+    _i2.GSetDayTitleData? Function(
+      _i2.GSetDayTitleData?,
+      _i2.GSetDayTitleData?,
     )? updateResult,
     bool updateResultIsSet = false,
-    _i2.GSetDayNoteData? optimisticResponse,
+    _i2.GSetDayTitleData? optimisticResponse,
     bool optimisticResponseIsSet = false,
     String? updateCacheHandlerKey,
     bool updateCacheHandlerKeyIsSet = false,
@@ -454,7 +455,7 @@ class GSetDayNoteReq
     _i4.Context? context,
     bool contextIsSet = false,
   }) {
-    return GSetDayNoteReq(
+    return GSetDayTitleReq(
       vars: vars ?? this.vars,
       operation: operation ?? this.operation,
       requestId:
@@ -484,7 +485,7 @@ class GSetDayNoteReq
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
-        (other is GSetDayNoteReq &&
+        (other is GSetDayTitleReq &&
             _gqlUtils.deepEquals(varsToJson(), other.varsToJson()) &&
             operation == other.operation &&
             requestId == other.requestId &&
@@ -516,7 +517,7 @@ class GSetDayNoteReq
 
   @override
   String toString() {
-    return 'GSetDayNoteReq(vars: $vars, operation: $operation, requestId: $requestId, updateResult: $updateResult, optimisticResponse: $optimisticResponse, updateCacheHandlerKey: $updateCacheHandlerKey, updateCacheHandlerContext: $updateCacheHandlerContext, fetchPolicy: $fetchPolicy, executeOnListen: $executeOnListen, context: $context)';
+    return 'GSetDayTitleReq(vars: $vars, operation: $operation, requestId: $requestId, updateResult: $updateResult, optimisticResponse: $optimisticResponse, updateCacheHandlerKey: $updateCacheHandlerKey, updateCacheHandlerContext: $updateCacheHandlerContext, fetchPolicy: $fetchPolicy, executeOnListen: $executeOnListen, context: $context)';
   }
 }
 

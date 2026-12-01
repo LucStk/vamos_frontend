@@ -1,3 +1,4 @@
+import 'package:domain_core/domain_core.dart';
 import 'package:stored_file_application/application/stored_file_store.dart';
 import 'package:stored_file_application/domain/stored_file_model.dart';
 import 'package:trip_application/trip_application.dart';

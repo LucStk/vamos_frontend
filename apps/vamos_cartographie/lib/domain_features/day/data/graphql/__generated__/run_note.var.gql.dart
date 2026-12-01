@@ -45,17 +45,16 @@ class GRunNotesVars {
   }
 }
 
-class GSetRunNoteVars {
-  const GSetRunNoteVars({
+class GSetRunTitleVars {
+  const GSetRunTitleVars({
     required this.tripId,
     required this.spanId,
     this.stayId = const Value.absent(),
     required this.title,
-    required this.notes,
   });
 
-  factory GSetRunNoteVars.fromJson(Map<String, dynamic> json) {
-    return GSetRunNoteVars(
+  factory GSetRunTitleVars.fromJson(Map<String, dynamic> json) {
+    return GSetRunTitleVars(
       tripId: (json['tripId'] as String),
       spanId: (json['spanId'] as String),
       stayId: json.containsKey('stayId')
@@ -63,7 +62,6 @@ class GSetRunNoteVars {
               json['stayId'] == null ? null : (json['stayId'] as String))
           : Value.absent(),
       title: (json['title'] as String),
-      notes: (json['notes'] as String),
     );
   }
 
@@ -74,8 +72,6 @@ class GSetRunNoteVars {
   final Value<String> stayId;
 
   final String title;
-
-  final String notes;
 
   Map<String, dynamic> toJson() {
     final _$result = <String, dynamic>{};
@@ -90,31 +86,27 @@ class GSetRunNoteVars {
     }
     final _$titleValue = this.title;
     _$result['title'] = _$titleValue;
-    final _$notesValue = this.notes;
-    _$result['notes'] = _$notesValue;
     return _$result;
   }
 
-  GSetRunNoteVars copyWith({
+  GSetRunTitleVars copyWith({
     String? tripId,
     String? spanId,
     Value<String>? stayId,
     String? title,
-    String? notes,
   }) {
-    return GSetRunNoteVars(
+    return GSetRunTitleVars(
       tripId: tripId ?? this.tripId,
       spanId: spanId ?? this.spanId,
       stayId: stayId ?? this.stayId,
       title: title ?? this.title,
-      notes: notes ?? this.notes,
     );
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
-        (other is GSetRunNoteVars &&
+        (other is GSetRunTitleVars &&
             _gqlUtils.deepEquals(toJson(), other.toJson()));
   }
 
@@ -125,6 +117,6 @@ class GSetRunNoteVars {
 
   @override
   String toString() {
-    return 'GSetRunNoteVars(tripId: $tripId, spanId: $spanId, stayId: $stayId, title: $title, notes: $notes)';
+    return 'GSetRunTitleVars(tripId: $tripId, spanId: $spanId, stayId: $stayId, title: $title)';
   }
 }

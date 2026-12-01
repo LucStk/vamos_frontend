@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 mixin _$DayNote {
 
 /// Null tant que le serveur ne l'a pas créée (mise à jour optimiste).
- DayNoteId? get id; StayId? get stayId; int get offset; String get title; String get notes;
+ DayNoteId? get id; StayId? get stayId; int get offset; String get title;
 /// Create a copy of DayNote
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,20 +28,20 @@ $DayNoteCopyWith<DayNote> get copyWith => _$DayNoteCopyWithImpl<DayNote>(this as
 @override
 bool operator ==(Object other) {
   final _this = this as DayNote;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DayNote&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.stayId, _this.stayId) || other.stayId == _this.stayId)&&(identical(other.offset, _this.offset) || other.offset == _this.offset)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.notes, _this.notes) || other.notes == _this.notes));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DayNote&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.stayId, _this.stayId) || other.stayId == _this.stayId)&&(identical(other.offset, _this.offset) || other.offset == _this.offset)&&(identical(other.title, _this.title) || other.title == _this.title));
 }
 
 
 @override
 int get hashCode {
   final _this = this as DayNote;
-  return Object.hash(runtimeType,_this.id,_this.stayId,_this.offset,_this.title,_this.notes);
+  return Object.hash(runtimeType,_this.id,_this.stayId,_this.offset,_this.title);
 }
 
 @override
 String toString() {
   final _this = this as DayNote;
-  return 'DayNote(id: ${_this.id}, stayId: ${_this.stayId}, offset: ${_this.offset}, title: ${_this.title}, notes: ${_this.notes})';
+  return 'DayNote(id: ${_this.id}, stayId: ${_this.stayId}, offset: ${_this.offset}, title: ${_this.title})';
 }
 
 
@@ -52,7 +52,7 @@ abstract mixin class $DayNoteCopyWith<$Res>  {
   factory $DayNoteCopyWith(DayNote value, $Res Function(DayNote) _then) = _$DayNoteCopyWithImpl;
 @useResult
 $Res call({
- DayNoteId? id, StayId? stayId, int offset, String title, String notes
+ DayNoteId? id, StayId? stayId, int offset, String title
 });
 
 
@@ -69,13 +69,12 @@ class _$DayNoteCopyWithImpl<$Res>
 
 /// Create a copy of DayNote
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? stayId = freezed,Object? offset = null,Object? title = null,Object? notes = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? stayId = freezed,Object? offset = null,Object? title = null,}) {
   return _then(DayNote(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as DayNoteId?,stayId: freezed == stayId ? _self.stayId : stayId // ignore: cast_nullable_to_non_nullable
 as StayId?,offset: null == offset ? _self.offset : offset // ignore: cast_nullable_to_non_nullable
 as int,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
-as String,notes: null == notes ? _self.notes : notes // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }
@@ -161,10 +160,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DayNoteId? id,  StayId? stayId,  int offset,  String title,  String notes)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DayNoteId? id,  StayId? stayId,  int offset,  String title)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _DayNote() when $default != null:
-return $default(_that.id,_that.stayId,_that.offset,_that.title,_that.notes);case _:
+return $default(_that.id,_that.stayId,_that.offset,_that.title);case _:
   return orElse();
 
 }
@@ -182,10 +181,10 @@ return $default(_that.id,_that.stayId,_that.offset,_that.title,_that.notes);case
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DayNoteId? id,  StayId? stayId,  int offset,  String title,  String notes)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DayNoteId? id,  StayId? stayId,  int offset,  String title)  $default,) {final _that = this;
 switch (_that) {
 case _DayNote():
-return $default(_that.id,_that.stayId,_that.offset,_that.title,_that.notes);case _:
+return $default(_that.id,_that.stayId,_that.offset,_that.title);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -202,10 +201,10 @@ return $default(_that.id,_that.stayId,_that.offset,_that.title,_that.notes);case
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DayNoteId? id,  StayId? stayId,  int offset,  String title,  String notes)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DayNoteId? id,  StayId? stayId,  int offset,  String title)?  $default,) {final _that = this;
 switch (_that) {
 case _DayNote() when $default != null:
-return $default(_that.id,_that.stayId,_that.offset,_that.title,_that.notes);case _:
+return $default(_that.id,_that.stayId,_that.offset,_that.title);case _:
   return null;
 
 }
@@ -217,7 +216,7 @@ return $default(_that.id,_that.stayId,_that.offset,_that.title,_that.notes);case
 
 
 class _DayNote extends DayNote {
-  const _DayNote({this.id, this.stayId, required this.offset, this.title = '', this.notes = ''}): super._();
+  const _DayNote({this.id, this.stayId, required this.offset, this.title = ''}): super._();
   
 
 /// Null tant que le serveur ne l'a pas créée (mise à jour optimiste).
@@ -225,7 +224,6 @@ class _DayNote extends DayNote {
 @override final  StayId? stayId;
 @override final  int offset;
 @override@JsonKey() final  String title;
-@override@JsonKey() final  String notes;
 
 /// Create a copy of DayNote
 /// with the given fields replaced by the non-null parameter values.
@@ -237,18 +235,18 @@ _$DayNoteCopyWith<_DayNote> get copyWith => __$DayNoteCopyWithImpl<_DayNote>(thi
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DayNote&&(identical(other.id, id) || other.id == id)&&(identical(other.stayId, stayId) || other.stayId == stayId)&&(identical(other.offset, offset) || other.offset == offset)&&(identical(other.title, title) || other.title == title)&&(identical(other.notes, notes) || other.notes == notes));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DayNote&&(identical(other.id, id) || other.id == id)&&(identical(other.stayId, stayId) || other.stayId == stayId)&&(identical(other.offset, offset) || other.offset == offset)&&(identical(other.title, title) || other.title == title));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,stayId,offset,title,notes);
+    return Object.hash(runtimeType,id,stayId,offset,title);
 }
 
 @override
 String toString() {
-    return 'DayNote(id: $id, stayId: $stayId, offset: $offset, title: $title, notes: $notes)';
+    return 'DayNote(id: $id, stayId: $stayId, offset: $offset, title: $title)';
 }
 
 
@@ -259,7 +257,7 @@ abstract mixin class _$DayNoteCopyWith<$Res> implements $DayNoteCopyWith<$Res> {
   factory _$DayNoteCopyWith(_DayNote value, $Res Function(_DayNote) _then) = __$DayNoteCopyWithImpl;
 @override @useResult
 $Res call({
- DayNoteId? id, StayId? stayId, int offset, String title, String notes
+ DayNoteId? id, StayId? stayId, int offset, String title
 });
 
 
@@ -276,13 +274,12 @@ class __$DayNoteCopyWithImpl<$Res>
 
 /// Create a copy of DayNote
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = freezed,Object? stayId = freezed,Object? offset = null,Object? title = null,Object? notes = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = freezed,Object? stayId = freezed,Object? offset = null,Object? title = null,}) {
   return _then(_DayNote(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as DayNoteId?,stayId: freezed == stayId ? _self.stayId : stayId // ignore: cast_nullable_to_non_nullable
 as StayId?,offset: null == offset ? _self.offset : offset // ignore: cast_nullable_to_non_nullable
 as int,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
-as String,notes: null == notes ? _self.notes : notes // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }

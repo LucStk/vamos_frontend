@@ -21,13 +21,6 @@ input AddContentNoteInput {
   text: String! = ""
 }
 
-input AttachFileInput {
-  targetType: FileTargetTypeEnum!
-  targetId: ID!
-  fileId: ID!
-  caption: String! = ""
-}
-
 type BoundsType {
   minLng: Float!
   minLat: Float!
@@ -91,7 +84,6 @@ type DayNoteType {
   id: UUID!
   offset: Int!
   title: String!
-  notes: String!
   stayId: UUID
 }
 
@@ -166,18 +158,6 @@ type ElevationProfileType {
   maxElevationM: Float!
   lengthM: Float!
   points: [ElevationPointType!]!
-}
-
-type FileAttachmentType {
-  order: Int!
-  isCover: Boolean!
-  caption: String!
-  file: StoredFileType!
-}
-
-enum FileTargetTypeEnum {
-  TRIP
-  WAYPOINT
 }
 
 enum GeometrySource {
@@ -267,15 +247,11 @@ type Mutation {
   trimRoute(tripId: UUID!, input: TrimRouteInput!): EditRoutePayload!
   deleteRoute(tripId: UUID!): EditRoutePayload!
   recomputeRouteInsights(tripId: UUID!): RouteInsightsType
-  detachFile(id: UUID!): Boolean!
-  attachFile(input: AttachFileInput!): FileAttachmentType!
-  setFileCaption(fileId: UUID!, caption: String!): FileAttachmentType!
-  reorderFiles(input: ReorderFilesInput!): [FileAttachmentType!]!
   generateImageUploadUrl(input: ImageUploadRequest!): UploadConfigType!
   setStay(waypointId: UUID!, nights: Int! = 1): WaypointType!
   clearStay(waypointId: UUID!): WaypointType!
-  setDayNote(tripId: UUID!, offset: Int!, title: String!, notes: String!, stayId: UUID = null): DayNoteType
-  setRunNote(tripId: UUID!, spanId: UUID!, title: String!, notes: String!, stayId: UUID = null): RunNoteType
+  setDayTitle(tripId: UUID!, offset: Int!, title: String!, stayId: UUID = null): DayNoteType
+  setRunTitle(tripId: UUID!, spanId: UUID!, title: String!, stayId: UUID = null): RunNoteType
   addContentNote(input: AddContentNoteInput!): ContentBlockType!
   addContentImage(input: AddContentImageInput!): ContentBlockType!
   setContentNote(blockId: UUID!, title: String!, text: String!): ContentBlockType!
@@ -357,12 +333,6 @@ input ReorderContentInput {
   blockIds: [ID!]!
 }
 
-input ReorderFilesInput {
-  targetType: FileTargetTypeEnum!
-  targetId: ID!
-  fileIds: [ID!]!
-}
-
 enum ResultMode {
   PLACE
   CATEGORY
@@ -413,7 +383,6 @@ type RoutePreviewSuccess {
 type RunNoteType {
   id: UUID!
   title: String!
-  notes: String!
   stayId: UUID
   spanId: UUID!
 }
@@ -500,6 +469,7 @@ type TripType {
   owner: UserProfileType!
   description: String!
   coverImage: StoredFileType
+  imageCount: Int!
   route: [LatLngType!]!
   mobilitySpans: [MobilitySpanType!]!
   editSpans: [EditSpanType!]!

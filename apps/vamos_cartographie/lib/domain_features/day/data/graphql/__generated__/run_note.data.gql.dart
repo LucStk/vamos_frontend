@@ -11,7 +11,6 @@ abstract class GRunNoteDetails {
   String? get stayId;
   String get spanId;
   String get title;
-  String get notes;
   String get G__typename;
 }
 
@@ -21,7 +20,6 @@ class GRunNoteDetailsData implements GRunNoteDetails {
     this.stayId,
     required this.spanId,
     required this.title,
-    required this.notes,
     this.G__typename = 'RunNoteType',
   });
 
@@ -31,7 +29,6 @@ class GRunNoteDetailsData implements GRunNoteDetails {
       stayId: json['stayId'] == null ? null : (json['stayId'] as String),
       spanId: (json['spanId'] as String),
       title: (json['title'] as String),
-      notes: (json['notes'] as String),
       G__typename: (json['__typename'] as String),
     );
   }
@@ -44,8 +41,6 @@ class GRunNoteDetailsData implements GRunNoteDetails {
 
   final String title;
 
-  final String notes;
-
   final String G__typename;
 
   Map<String, dynamic> toJson() {
@@ -55,7 +50,6 @@ class GRunNoteDetailsData implements GRunNoteDetails {
     _$result['stayId'] = _$stayIdValue == null ? null : _$stayIdValue;
     _$result['spanId'] = this.spanId;
     _$result['title'] = this.title;
-    _$result['notes'] = this.notes;
     _$result['__typename'] = this.G__typename;
     return _$result;
   }
@@ -66,7 +60,6 @@ class GRunNoteDetailsData implements GRunNoteDetails {
     bool stayIdIsSet = false,
     String? spanId,
     String? title,
-    String? notes,
     String? G__typename,
   }) {
     return GRunNoteDetailsData(
@@ -74,7 +67,6 @@ class GRunNoteDetailsData implements GRunNoteDetails {
       stayId: stayId != null || stayIdIsSet ? stayId : this.stayId,
       spanId: spanId ?? this.spanId,
       title: title ?? this.title,
-      notes: notes ?? this.notes,
       G__typename: G__typename ?? this.G__typename,
     );
   }
@@ -87,19 +79,17 @@ class GRunNoteDetailsData implements GRunNoteDetails {
             stayId == other.stayId &&
             spanId == other.spanId &&
             title == other.title &&
-            notes == other.notes &&
             G__typename == other.G__typename);
   }
 
   @override
   int get hashCode {
-    return Object.hash(
-        runtimeType, id, stayId, spanId, title, notes, G__typename);
+    return Object.hash(runtimeType, id, stayId, spanId, title, G__typename);
   }
 
   @override
   String toString() {
-    return 'GRunNoteDetailsData(id: $id, stayId: $stayId, spanId: $spanId, title: $title, notes: $notes, G__typename: $G__typename)';
+    return 'GRunNoteDetailsData(id: $id, stayId: $stayId, spanId: $spanId, title: $title, G__typename: $G__typename)';
   }
 }
 
@@ -159,43 +149,44 @@ class GRunNotesData {
   }
 }
 
-class GSetRunNoteData {
-  const GSetRunNoteData({
-    this.setRunNote,
+class GSetRunTitleData {
+  const GSetRunTitleData({
+    this.setRunTitle,
     this.G__typename = 'Mutation',
   });
 
-  factory GSetRunNoteData.fromJson(Map<String, dynamic> json) {
-    return GSetRunNoteData(
-      setRunNote: json['setRunNote'] == null
+  factory GSetRunTitleData.fromJson(Map<String, dynamic> json) {
+    return GSetRunTitleData(
+      setRunTitle: json['setRunTitle'] == null
           ? null
           : GRunNoteDetailsData.fromJson(
-              (json['setRunNote'] as Map<String, dynamic>)),
+              (json['setRunTitle'] as Map<String, dynamic>)),
       G__typename: (json['__typename'] as String),
     );
   }
 
-  final GRunNoteDetailsData? setRunNote;
+  final GRunNoteDetailsData? setRunTitle;
 
   final String G__typename;
 
   Map<String, dynamic> toJson() {
     final _$result = <String, dynamic>{};
-    final _$setRunNoteValue = this.setRunNote;
-    _$result['setRunNote'] =
-        _$setRunNoteValue == null ? null : _$setRunNoteValue.toJson();
+    final _$setRunTitleValue = this.setRunTitle;
+    _$result['setRunTitle'] =
+        _$setRunTitleValue == null ? null : _$setRunTitleValue.toJson();
     _$result['__typename'] = this.G__typename;
     return _$result;
   }
 
-  GSetRunNoteData copyWith({
-    GRunNoteDetailsData? setRunNote,
-    bool setRunNoteIsSet = false,
+  GSetRunTitleData copyWith({
+    GRunNoteDetailsData? setRunTitle,
+    bool setRunTitleIsSet = false,
     String? G__typename,
   }) {
-    return GSetRunNoteData(
-      setRunNote:
-          setRunNote != null || setRunNoteIsSet ? setRunNote : this.setRunNote,
+    return GSetRunTitleData(
+      setRunTitle: setRunTitle != null || setRunTitleIsSet
+          ? setRunTitle
+          : this.setRunTitle,
       G__typename: G__typename ?? this.G__typename,
     );
   }
@@ -203,18 +194,18 @@ class GSetRunNoteData {
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
-        (other is GSetRunNoteData &&
-            setRunNote == other.setRunNote &&
+        (other is GSetRunTitleData &&
+            setRunTitle == other.setRunTitle &&
             G__typename == other.G__typename);
   }
 
   @override
   int get hashCode {
-    return Object.hash(runtimeType, setRunNote, G__typename);
+    return Object.hash(runtimeType, setRunTitle, G__typename);
   }
 
   @override
   String toString() {
-    return 'GSetRunNoteData(setRunNote: $setRunNote, G__typename: $G__typename)';
+    return 'GSetRunTitleData(setRunTitle: $setRunTitle, G__typename: $G__typename)';
   }
 }

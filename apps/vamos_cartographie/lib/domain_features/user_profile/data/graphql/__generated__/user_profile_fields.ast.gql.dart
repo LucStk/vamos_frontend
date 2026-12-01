@@ -147,6 +147,5 @@ const document = _i1.DocumentNode(definitions: [
   UserProfileDetails,
   CreateProfileResult,
   _i2.StoredFile,
-  _i2.FileAttachment,
   _i2.UploadConfigFields,
 ]);

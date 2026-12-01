@@ -180,9 +180,10 @@ class GRunNotesReq
   }
 }
 
-class GSetRunNoteReq
-    implements _i1.OperationRequest<_i2.GSetRunNoteData, _i3.GSetRunNoteVars> {
-  GSetRunNoteReq({
+class GSetRunTitleReq
+    implements
+        _i1.OperationRequest<_i2.GSetRunTitleData, _i3.GSetRunTitleVars> {
+  GSetRunTitleReq({
     required this.vars,
     _i4.Operation? operation,
     this.requestId,
@@ -195,18 +196,18 @@ class GSetRunNoteReq
     this.context,
   }) : operation = operation ?? _operation;
 
-  final _i3.GSetRunNoteVars vars;
+  final _i3.GSetRunTitleVars vars;
 
   final _i4.Operation operation;
 
   final String? requestId;
 
-  final _i2.GSetRunNoteData? Function(
-    _i2.GSetRunNoteData?,
-    _i2.GSetRunNoteData?,
+  final _i2.GSetRunTitleData? Function(
+    _i2.GSetRunTitleData?,
+    _i2.GSetRunTitleData?,
   )? updateResult;
 
-  final _i2.GSetRunNoteData? optimisticResponse;
+  final _i2.GSetRunTitleData? optimisticResponse;
 
   final String? updateCacheHandlerKey;
 
@@ -220,12 +221,12 @@ class GSetRunNoteReq
 
   static const _i5.DocumentNode _document = _i5.DocumentNode(definitions: [
     _i6.RunNoteDetails,
-    _i6.SetRunNote,
+    _i6.SetRunTitle,
   ]);
 
   static const _i4.Operation _operation = _i4.Operation(
     document: _document,
-    operationName: 'SetRunNote',
+    operationName: 'SetRunTitle',
   );
 
   _i4.Request get execRequest => _i4.Request(
@@ -234,16 +235,16 @@ class GSetRunNoteReq
         context: context ?? const _i4.Context(),
       );
 
-  _i2.GSetRunNoteData? parseData(Map<String, dynamic> json) =>
-      _i2.GSetRunNoteData.fromJson(json);
+  _i2.GSetRunTitleData? parseData(Map<String, dynamic> json) =>
+      _i2.GSetRunTitleData.fromJson(json);
 
   Map<String, dynamic> varsToJson() => vars.toJson();
 
-  Map<String, dynamic> dataToJson(_i2.GSetRunNoteData data) => data.toJson();
+  Map<String, dynamic> dataToJson(_i2.GSetRunTitleData data) => data.toJson();
 
-  _i1.OperationRequest<_i2.GSetRunNoteData, _i3.GSetRunNoteVars>
+  _i1.OperationRequest<_i2.GSetRunTitleData, _i3.GSetRunTitleVars>
       transformOperation(_i4.Operation Function(_i4.Operation) transform) {
-    return GSetRunNoteReq(
+    return GSetRunTitleReq(
       vars: vars,
       operation: transform(operation),
       requestId: requestId,
@@ -257,17 +258,17 @@ class GSetRunNoteReq
     );
   }
 
-  GSetRunNoteReq copyWith({
-    _i3.GSetRunNoteVars? vars,
+  GSetRunTitleReq copyWith({
+    _i3.GSetRunTitleVars? vars,
     _i4.Operation? operation,
     String? requestId,
     bool requestIdIsSet = false,
-    _i2.GSetRunNoteData? Function(
-      _i2.GSetRunNoteData?,
-      _i2.GSetRunNoteData?,
+    _i2.GSetRunTitleData? Function(
+      _i2.GSetRunTitleData?,
+      _i2.GSetRunTitleData?,
     )? updateResult,
     bool updateResultIsSet = false,
-    _i2.GSetRunNoteData? optimisticResponse,
+    _i2.GSetRunTitleData? optimisticResponse,
     bool optimisticResponseIsSet = false,
     String? updateCacheHandlerKey,
     bool updateCacheHandlerKeyIsSet = false,
@@ -279,7 +280,7 @@ class GSetRunNoteReq
     _i4.Context? context,
     bool contextIsSet = false,
   }) {
-    return GSetRunNoteReq(
+    return GSetRunTitleReq(
       vars: vars ?? this.vars,
       operation: operation ?? this.operation,
       requestId:
@@ -309,7 +310,7 @@ class GSetRunNoteReq
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
-        (other is GSetRunNoteReq &&
+        (other is GSetRunTitleReq &&
             _gqlUtils.deepEquals(varsToJson(), other.varsToJson()) &&
             operation == other.operation &&
             requestId == other.requestId &&
@@ -341,7 +342,7 @@ class GSetRunNoteReq
 
   @override
   String toString() {
-    return 'GSetRunNoteReq(vars: $vars, operation: $operation, requestId: $requestId, updateResult: $updateResult, optimisticResponse: $optimisticResponse, updateCacheHandlerKey: $updateCacheHandlerKey, updateCacheHandlerContext: $updateCacheHandlerContext, fetchPolicy: $fetchPolicy, executeOnListen: $executeOnListen, context: $context)';
+    return 'GSetRunTitleReq(vars: $vars, operation: $operation, requestId: $requestId, updateResult: $updateResult, optimisticResponse: $optimisticResponse, updateCacheHandlerKey: $updateCacheHandlerKey, updateCacheHandlerContext: $updateCacheHandlerContext, fetchPolicy: $fetchPolicy, executeOnListen: $executeOnListen, context: $context)';
   }
 }
 
