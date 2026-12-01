@@ -163,6 +163,8 @@ type ElevationProfileType {
 enum GeometrySource {
   COMPUTED
   DRAWN
+  MATCHED
+  GPS_RECORDED
 }
 
 type GetMePayload {
