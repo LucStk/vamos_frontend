@@ -6,6 +6,7 @@ fragment TripSummary on TripType {
     id
     title
     date
+    status
     description
     coverImage {
         ...StoredFile

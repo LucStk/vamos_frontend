@@ -4,9 +4,11 @@ import 'package:map_engine/map_engine.dart';
 import 'package:vamos_cartographie/domain_features/trip/injection/trip_store.dart';
 import 'package:vamos_cartographie/map/entities/trip/sheet_pages/trip_info_sections.dart';
 import 'package:vamos_cartographie/domain_features/trip/presentation/trip_header.dart';
+import 'package:vamos_cartographie/domain_features/trip/presentation/trip_menu.dart';
 import 'package:vamos_cartographie/map/ui/chrome/dialog/info_dialog.dart';
 
-/// La fiche du voyage, en dialog : son en-tête (son titre) règle sa taille,
+/// La fiche du voyage, en dialog : son en-tête (son titre, et le menu du
+/// voyage) règle sa taille,
 /// de lui seul à toute la hauteur ; tirée vers le bas, elle quitte le voyage
 /// pour l'exploration ([onClose]).
 ///
@@ -40,6 +42,9 @@ class TripInfoDialog extends ConsumerWidget {
       backLabel: 'Quitter le voyage',
       onSettle: onSettle,
       contentKey: mode.tripId,
+      // À droite du titre : ce qu'on peut faire du voyage de quelqu'un
+      // d'autre. Rien pour le sien, le menu s'effaçant alors.
+      actions: [TripMenu(tripId: mode.tripId)],
       // Le titre du voyage, modifiable par son propriétaire.
       header: TripHeader(
         title: trip.title,

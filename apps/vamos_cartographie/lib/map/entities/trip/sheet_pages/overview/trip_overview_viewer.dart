@@ -4,8 +4,10 @@ import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/domain_features/content/domain/content_container.dart';
 import 'package:vamos_cartographie/domain_features/content/presentation/content_blocks_view.dart';
 import 'package:vamos_cartographie/domain_features/content/presentation/content_carousel_picker.dart';
+import 'package:vamos_cartographie/domain_features/trip/presentation/trip_status_button.dart';
 
-/// Le contenu d'un voyage : ses blocs ordonnés, photos et notes mêlées.
+/// Le contenu d'un voyage : son statut, puis ses blocs ordonnés, photos et
+/// notes mêlées.
 ///
 /// L'ordre porte à lui seul ce qui était deux champs : la première photo est
 /// la couverture, la première note la description. Le propriétaire le compose
@@ -23,14 +25,33 @@ class TripOverviewViewer extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final container = tripContainer(trip.id);
-    return editable
-        ? ContentCarouselPicker(
+    // Un lecteur ne voit rien quand le statut n'a pas été dit : pas de
+    // pastille, et pas d'espace réservé pour elle.
+    final showsStatus = editable || trip.status != null;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (showsStatus) ...[
+          // Aligné à gauche, et de la largeur de son texte : une pastille qui
+          // tiendrait toute la ligne se lirait comme un bandeau.
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TripStatusButton(trip: trip, editable: editable),
+          ),
+          const SizedBox(height: 16),
+        ],
+        if (editable)
+          ContentCarouselPicker(
             key: const ValueKey('content_picker'),
             container: container,
           )
-        : ContentBlocksView(
+        else
+          ContentBlocksView(
             key: const ValueKey('content_blocks'),
             container: container,
-          );
+          ),
+      ],
+    );
   }
 }

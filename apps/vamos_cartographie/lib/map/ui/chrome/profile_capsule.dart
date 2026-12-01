@@ -3,12 +3,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:user_profile_application/domain/domain.dart';
 
 class ProfileCapsule extends StatelessWidget {
-  const ProfileCapsule({super.key, required this.profil, this.onTap});
+  const ProfileCapsule({
+    super.key,
+    required this.profil,
+    this.onTap,
+    this.trailing,
+  });
 
   /// loading → squelette, error / data null → capsule d'erreur,
   /// data → capsule normale.
   final AsyncValue<UserProfile?> profil;
   final VoidCallback? onTap;
+
+  /// Posé dans la capsule, après l'image : le menu de l'auteur. Seul l'état
+  /// nominal le porte — il n'y a rien à proposer sur un profil qu'on n'a pas.
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -17,17 +26,18 @@ class ProfileCapsule extends StatelessWidget {
       error: (_, _) => const _CapsuleError(),
       data: (p) => p == null
           ? const _CapsuleError()
-          : _CapsuleData(profil: p, onTap: onTap),
+          : _CapsuleData(profil: p, onTap: onTap, trailing: trailing),
     );
   }
 }
 
-/// État nominal (ton ancien build).
+/// État nominal : le nom, puis l'image, puis ce qu'on lui accroche.
 class _CapsuleData extends StatelessWidget {
-  const _CapsuleData({required this.profil, this.onTap});
+  const _CapsuleData({required this.profil, this.onTap, this.trailing});
 
   final UserProfile profil;
   final VoidCallback? onTap;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -40,12 +50,6 @@ class _CapsuleData extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          CircleAvatar(
-            radius: 18,
-            backgroundImage: imageUrl != null ? NetworkImage(imageUrl) : null,
-            child: imageUrl == null ? const Icon(Icons.person) : null,
-          ),
-          const SizedBox(width: 6),
           Flexible(
             child: Text(
               profil.profileName,
@@ -57,6 +61,13 @@ class _CapsuleData extends StatelessWidget {
               ),
             ),
           ),
+          const SizedBox(width: 6),
+          CircleAvatar(
+            radius: 18,
+            backgroundImage: imageUrl != null ? NetworkImage(imageUrl) : null,
+            child: imageUrl == null ? const Icon(Icons.person) : null,
+          ),
+          ?trailing,
         ],
       ),
     );
@@ -77,8 +88,6 @@ class _CapsuleLoading extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          CircleAvatar(radius: 18, backgroundColor: placeholder),
-          const SizedBox(width: 6),
           Container(
             width: 70,
             height: 10,
@@ -87,13 +96,13 @@ class _CapsuleLoading extends StatelessWidget {
               borderRadius: BorderRadius.circular(5),
             ),
           ),
+          const SizedBox(width: 6),
+          CircleAvatar(radius: 18, backgroundColor: placeholder),
         ],
       ),
     );
   }
 }
-
-// _CapsuleError et _CapsuleShell restent inchangés.
 
 /// Profil introuvable : même gabarit, couleurs d'erreur, non cliquable.
 class _CapsuleError extends StatelessWidget {
@@ -108,6 +117,14 @@ class _CapsuleError extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
+          Text(
+            'Profil indisponible',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onErrorContainer,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(width: 6),
           CircleAvatar(
             radius: 18,
             backgroundColor: theme.colorScheme.error,
@@ -115,14 +132,6 @@ class _CapsuleError extends StatelessWidget {
               Icons.person_off_outlined,
               size: 18,
               color: theme.colorScheme.onError,
-            ),
-          ),
-          const SizedBox(width: 6),
-          Text(
-            'Profil indisponible',
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onErrorContainer,
-              fontWeight: FontWeight.w700,
             ),
           ),
         ],

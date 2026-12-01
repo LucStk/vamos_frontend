@@ -10,6 +10,7 @@ import 'package:vamos_cartographie/domain_features/route/data/mappers/mobility_t
 import 'package:vamos_cartographie/domain_features/route/data/mappers/route_mappers.dart';
 import 'package:vamos_cartographie/domain_features/stored_file/data/mappers/stored_file_mappers.dart';
 import 'package:vamos_cartographie/domain_features/trip/data/graphql/graphql.dart';
+import 'package:vamos_cartographie/domain_features/trip/data/trip_status_mapper.dart';
 import 'package:vamos_cartographie/domain_features/user_profile/data/user_profile_mappers.dart';
 
 /// ---------------------------------------------------------------------------
@@ -23,6 +24,7 @@ extension GTripFieldsMapper on GTripSummary {
     title: title,
     description: description,
     imageCount: imageCount,
+    status: status?.toDomain(),
     date: date == null ? null : DateTime.parse(date!),
     // bounds: bounds == null ? null : (bounds as List<dynamic>).toDomain(),
   );
@@ -96,6 +98,8 @@ extension TripToGQLMapper on Trip {
   /// s'écrit par ses mutations.
   GTripUpdateInput toGQLUpdateInput() => GTripUpdateInput(
     title: Value.present(title),
+    // Présent même nul : c'est ainsi qu'on efface un statut.
+    status: Value.present(status?.toGQL()),
     date: date == null
         ? const Value.absent()
         : Value.present(date!.toIso8601String().substring(0, 10)),

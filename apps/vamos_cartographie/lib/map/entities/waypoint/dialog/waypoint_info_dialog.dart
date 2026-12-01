@@ -5,6 +5,7 @@ import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/route_store.dart';
 import 'package:vamos_cartographie/domain_features/waypoint/injection/waypoint_queries.dart';
 import 'package:vamos_cartographie/domain_features/waypoint/injection/waypoint_store.dart';
+import 'package:vamos_cartographie/domain_features/waypoint/presentation/set_waypoint_stay.dart';
 import 'package:vamos_cartographie/domain_features/waypoint/presentation/waypoint_kind_display.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/entities/common/stats/stats_list.dart';
@@ -21,9 +22,9 @@ import 'package:vamos_cartographie/ui_kit/theme/theme.dart';
 /// La fiche d'un waypoint, en dialog : même cadre que celles du voyage et du
 /// jour ([InfoDialog]), à hauteur partielle pour garder la carte visible.
 ///
-/// En-tête : sa catégorie (modifiable par le propriétaire) et son titre
-/// (modifiable en place). Onglets : aperçu (photos, description, fin d'étape)
-/// et détails. À droite du titre, sa suppression. Glissée de côté, elle passe
+/// En-tête : sa catégorie et sa fin d'étape (modifiables par le propriétaire,
+/// depuis le même bouton) et son titre (modifiable en place). À droite du
+/// titre, sa suppression. Glissée de côté, elle passe
 /// à l'étape précédente ou suivante (ordre des ancres) ; tirée tout en bas,
 /// elle se ferme ([onClose] : on remonte d'un niveau).
 ///
@@ -110,10 +111,18 @@ class WaypointInfoDialog extends ConsumerWidget {
         leading: editable
             ? WaypointKindMenu(
                 selected: waypoint.kind,
+                stay: waypoint.stay != null,
                 buttonSize: 32,
                 onChanged: (kind) => ref
                     .read(waypointStoreProvider(tripId).notifier)
                     .updateKind(waypoint, kind),
+                onStayChanged: (on) => setWaypointStay(
+                  context,
+                  ref,
+                  tripId: tripId,
+                  waypointId: waypoint.id,
+                  on: on,
+                ),
               )
             : CircleAvatar(
                 radius: 16,

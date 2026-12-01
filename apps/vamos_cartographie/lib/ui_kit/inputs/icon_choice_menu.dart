@@ -23,6 +23,9 @@ class IconChoiceMenu<T> extends StatelessWidget {
     required this.onChanged,
     this.columns = 3,
     this.buttonSize = 40,
+    this.face,
+    this.extraBuilder,
+    this.showsEditHint = false,
   }) : assert(options.length > 0);
 
   final List<IconChoiceOption<T>> options;
@@ -30,6 +33,19 @@ class IconChoiceMenu<T> extends StatelessWidget {
   final ValueChanged<T> onChanged;
   final int columns;
   final double buttonSize;
+
+  /// Ce que montre le bouton, quand ce n'est pas l'option choisie — par
+  /// exemple une halte, qui l'emporte sur la catégorie d'une étape.
+  final IconChoiceOption<T>? face;
+
+  /// Posé sous la grille, séparé d'elle : une commande qui n'est pas un des
+  /// choix. Son `context` est sous le `MenuAnchor`, donc
+  /// `MenuController.maybeOf(context)` y referme le menu.
+  final Widget Function(BuildContext context)? extraBuilder;
+
+  /// Un petit crayon sous l'icône : ce bouton se change. Les boutons de choix
+  /// ne se distinguent pas d'une simple pastille d'état sans ça.
+  final bool showsEditHint;
 
   static const _cell = 48.0;
   static const _gap = 4.0;
@@ -83,9 +99,14 @@ class IconChoiceMenu<T> extends StatelessWidget {
             ],
           ),
         ),
+        if (extraBuilder != null) ...[
+          const Divider(height: 9, indent: 4, endIndent: 4),
+          SizedBox(width: menuWidth, child: Builder(builder: extraBuilder!)),
+        ],
       ],
       builder: (context, controller, _) {
-        final color = current.color ?? theme.colorScheme.outline;
+        final shown = face ?? current;
+        final color = shown.color ?? theme.colorScheme.outline;
         return SizedBox(
           width: buttonSize,
           height: buttonSize,
@@ -97,8 +118,32 @@ class IconChoiceMenu<T> extends StatelessWidget {
                 border: Border.all(color: color),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Center(
-                child: Icon(current.icon, color: current.color, size: 20),
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Center(child: Icon(shown.icon, color: shown.color, size: 20)),
+                  if (showsEditHint)
+                    // Posé sur le bord du bas, sur un fond opaque : sans lui
+                    // le crayon se perdrait dans le trait de la bordure.
+                    Positioned(
+                      bottom: -5,
+                      left: 0,
+                      right: 0,
+                      child: Center(
+                        child: ColoredBox(
+                          color: theme.colorScheme.surface,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 1),
+                            child: Icon(
+                              Icons.edit,
+                              size: 10,
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ),
           ),

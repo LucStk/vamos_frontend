@@ -8,62 +8,73 @@ import 'package:vamos_cartographie/domain_features/user_profile/providers/follow
 import 'package:vamos_cartographie/domain_features/user_profile/providers/follow_state.dart';
 import 'package:vamos_cartographie/ui_kit/ui_kit.dart';
 
+/// Suit-on [profile], ou non ? Null quand la question ne se pose pas : un
+/// visiteur (suivre demande un compte), son propre profil, ou la liste des
+/// abonnements pas encore chargée — on ne saurait pas dans quel sens aller.
+///
+/// À interroger avant de montrer une commande : un menu dont la seule entrée
+/// se cache est un menu vide.
+bool? watchFollowing(WidgetRef ref, UserProfile profile) {
+  final me = ref.watch(currentUserIdProvider);
+  if (me == null || me == profile.id) return null;
+  return ref.watch(isFollowingProvider(profile.id)).value;
+}
+
+/// Suit ou arrête de suivre [profile], en demandant confirmation avant de ne
+/// plus suivre.
+///
+/// La liste des abonnements est mise à jour de façon optimiste : l'étiquette
+/// change donc tout de suite, et un échec se dit par une notification.
+Future<void> toggleFollow(
+  BuildContext context,
+  WidgetRef ref,
+  UserProfile profile, {
+  required bool following,
+}) async {
+  final me = ref.read(currentUserIdProvider);
+  if (me == null) return;
+
+  if (following) {
+    final confirmed = await AskConfirmDialog.show(
+      context,
+      'Ne plus suivre ${profile.profileName} ?',
+    );
+    // Page quittée pendant la question : ne touche plus à rien.
+    if (confirmed != true || !context.mounted) return;
+  }
+
+  final notifier = ref.read(userFollowingProvider(me).notifier);
+  // Lu avant l'appel réseau : le bouton peut avoir disparu après.
+  final notifications = ref.read(notificationQueueProvider.notifier);
+  try {
+    following
+        ? await notifier.unfollow(profile.id)
+        : await notifier.follow(profile);
+  } catch (_) {
+    notifications.show(
+      message: following
+          ? 'Impossible de ne plus suivre ${profile.profileName}.'
+          : 'Impossible de suivre ${profile.profileName}.',
+      type: NotificationType.error,
+    );
+  }
+}
+
 /// « Suivre » / « Suivi », avec confirmation avant de ne plus suivre.
 ///
-/// Absent pour un visiteur (suivre demande un compte) et sur son propre
-/// profil. L'affichage suit [isFollowingProvider] : la liste des abonnements
-/// est mise à jour de façon optimiste, l'étiquette change donc tout de suite.
+/// Absent quand [watchFollowing] ne sait pas quoi proposer.
 class FollowButton extends ConsumerWidget {
   const FollowButton({super.key, required this.profile});
 
   final UserProfile profile;
 
-  Future<void> _toggle(
-    BuildContext context,
-    WidgetRef ref,
-    bool following,
-  ) async {
-    final me = ref.read(currentUserIdProvider);
-    if (me == null) return;
-
-    if (following) {
-      final confirmed = await AskConfirmDialog.show(
-        context,
-        'Ne plus suivre ${profile.profileName} ?',
-      );
-      // Page quittée pendant la question : ne touche plus à rien.
-      if (confirmed != true || !context.mounted) return;
-    }
-
-    final notifier = ref.read(userFollowingProvider(me).notifier);
-    // Lu avant l'appel réseau : le bouton peut avoir disparu après.
-    final notifications = ref.read(notificationQueueProvider.notifier);
-    try {
-      following
-          ? await notifier.unfollow(profile.id)
-          : await notifier.follow(profile);
-    } catch (_) {
-      notifications.show(
-        message: following
-            ? 'Impossible de ne plus suivre ${profile.profileName}.'
-            : 'Impossible de suivre ${profile.profileName}.',
-        type: NotificationType.error,
-      );
-    }
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final me = ref.watch(currentUserIdProvider);
-    if (me == null || me == profile.id) return const SizedBox.shrink();
-
-    final state = ref.watch(isFollowingProvider(profile.id));
-    // Liste des abonnements pas encore chargée (ou en erreur) : rien à
-    // proposer, on ne sait pas dans quel sens irait le bouton.
-    final following = state.value;
+    final following = watchFollowing(ref, profile);
     if (following == null) return const SizedBox.shrink();
 
-    void onPressed() => _toggle(context, ref, following);
+    void onPressed() =>
+        toggleFollow(context, ref, profile, following: following);
 
     return following
         ? OutlinedButton.icon(
@@ -76,5 +87,28 @@ class FollowButton extends ConsumerWidget {
             icon: const Icon(Icons.person_add_alt, size: 18),
             label: const Text('Suivre'),
           );
+  }
+}
+
+/// La même chose dans un menu : l'entrée « Suivre » / « Ne plus suivre » de la
+/// capsule d'un auteur.
+class FollowMenuItem extends ConsumerWidget {
+  const FollowMenuItem({super.key, required this.profile});
+
+  final UserProfile profile;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final following = watchFollowing(ref, profile);
+    if (following == null) return const SizedBox.shrink();
+
+    return MenuItemButton(
+      leadingIcon: Icon(
+        following ? Icons.person_remove_outlined : Icons.person_add_alt,
+      ),
+      onPressed: () =>
+          toggleFollow(context, ref, profile, following: following),
+      child: Text(following ? 'Ne plus suivre' : 'Suivre'),
+    );
   }
 }

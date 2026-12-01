@@ -9,6 +9,36 @@ import 'package:vamos_cartographie/domain_features/trip/injection/favorite_state
 import 'package:vamos_cartographie/domain_features/trip/injection/trip_store.dart';
 import 'package:vamos_cartographie/domain_features/user_profile/providers/favorite_trips_providers.dart';
 
+/// Met le voyage en favori, ou l'en retire. La liste des favoris est mise à
+/// jour de façon optimiste : l'icône change tout de suite, et un échec se dit
+/// par une notification.
+///
+/// Partagé par le bouton et l'entrée de menu de la fiche ([TripMenu]).
+Future<void> toggleFavoriteTrip(
+  WidgetRef ref,
+  TripId tripId, {
+  required bool isFavorite,
+}) async {
+  final me = ref.read(currentUserIdProvider);
+  if (me == null) return;
+
+  final notifier = ref.read(favoriteTripsProvider(me).notifier);
+  // Lu avant l'appel réseau : le bouton peut avoir disparu après.
+  final notifications = ref.read(notificationQueueProvider.notifier);
+  try {
+    isFavorite
+        ? await notifier.remove(tripId)
+        : await notifier.add(ref.read(tripSummaryProvider(tripId)));
+  } catch (_) {
+    notifications.show(
+      message: isFavorite
+          ? 'Impossible de retirer ce voyage des favoris.'
+          : "Impossible d'ajouter ce voyage aux favoris.",
+      type: NotificationType.error,
+    );
+  }
+}
+
 /// Met le voyage en favori, ou l'en retire.
 ///
 /// Absent pour le propriétaire du voyage, qui le retrouve déjà dans ses
@@ -28,27 +58,6 @@ class TripFavoriteButton extends ConsumerWidget {
   /// se connecter. Le panneau des voyages s'en sert, là où un bouton absent
   /// passerait pour un oubli.
   final bool askVisitorToSignIn;
-
-  Future<void> _toggle(WidgetRef ref, bool isFavorite) async {
-    final me = ref.read(currentUserIdProvider);
-    if (me == null) return;
-
-    final notifier = ref.read(favoriteTripsProvider(me).notifier);
-    // Lu avant l'appel réseau : le bouton peut avoir disparu après.
-    final notifications = ref.read(notificationQueueProvider.notifier);
-    try {
-      isFavorite
-          ? await notifier.remove(tripId)
-          : await notifier.add(ref.read(tripSummaryProvider(tripId)));
-    } catch (_) {
-      notifications.show(
-        message: isFavorite
-            ? 'Impossible de retirer ce voyage des favoris.'
-            : "Impossible d'ajouter ce voyage aux favoris.",
-        type: NotificationType.error,
-      );
-    }
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -76,7 +85,7 @@ class TripFavoriteButton extends ConsumerWidget {
     return IconButton.filledTonal(
       tooltip: isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris',
       icon: Icon(isFavorite ? Icons.bookmark : Icons.bookmark_border),
-      onPressed: () => _toggle(ref, isFavorite),
+      onPressed: () => toggleFavoriteTrip(ref, tripId, isFavorite: isFavorite),
     );
   }
 }
