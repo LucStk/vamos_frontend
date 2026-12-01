@@ -5,6 +5,7 @@ import 'package:vamos_cartographie/map/modes/explore/explore_view.dart';
 import 'package:vamos_cartographie/map/modes/place_origin/place_origin_view.dart';
 import 'package:vamos_cartographie/map/modes/trip/trip_loading_view.dart';
 import 'package:vamos_cartographie/map/modes/trip/trip_view.dart';
+import 'package:vamos_cartographie/map/modes/trip_edit/annotation/annotation_scene.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/route/edit_span_scene.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/route/select_route_scene.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/sketch/sketch_scene.dart';
@@ -49,6 +50,8 @@ ModeView viewFor(AppMode mode) => switch (mode) {
   SelectRouteMode m => tripEditView(m, selectRouteScene(m.tripId)),
   PortionPreviewMode m => tripEditView(m, portionPreviewScene(m)),
   EditSpanMode m => tripEditView(m, editSpanScene(m)),
+  // Annotation de terrain.
+  AnnotationMode m => tripEditView(m, annotationScene(m.tripId)),
 
   _ => ModeView.empty,
 };

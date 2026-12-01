@@ -1,0 +1,16 @@
+#import "/core/graphql/geo_fields.graphql"
+
+fragment AnnotationDetails on MapAnnotationType {
+    id
+    annotationType
+    description
+    geometryType
+    tripId
+    creatorId
+    point {
+        ...LatLng
+    }
+    line {
+        ...LatLng
+    }
+}

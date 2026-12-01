@@ -16,4 +16,5 @@ export 'route/handle/selection_handle.dart';
 export 'route/handle/route_handle.dart';
 export 'route/handle/span_bound_handle.dart';
 export 'annotation/search_result.dart';
+export 'annotation/terrain_annotation_objects.dart';
 export 'annotation/user_location_objects.dart';

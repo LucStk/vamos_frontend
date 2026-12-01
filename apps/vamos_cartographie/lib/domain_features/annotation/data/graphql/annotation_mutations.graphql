@@ -1,0 +1,17 @@
+#import "annotation_fields.graphql"
+
+mutation CreateMapAnnotation($input: CreateMapAnnotationInput!) {
+    createMapAnnotation(input: $input) {
+        ...AnnotationDetails
+    }
+}
+
+mutation UpdateMapAnnotation($id: UUID!, $annotationType: AnnotationType, $description: String) {
+    updateMapAnnotation(id: $id, annotationType: $annotationType, description: $description) {
+        ...AnnotationDetails
+    }
+}
+
+mutation DeleteMapAnnotation($id: UUID!) {
+    deleteMapAnnotation(id: $id)
+}

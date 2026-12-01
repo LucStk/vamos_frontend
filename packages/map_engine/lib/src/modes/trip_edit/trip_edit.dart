@@ -1,3 +1,4 @@
+export 'annotation/annotation_mode.dart';
 export 'gps/gps_reconciliation_mode.dart';
 export 'gps/gps_recording_mode.dart';
 export 'gps/gps_trace_slot.dart';

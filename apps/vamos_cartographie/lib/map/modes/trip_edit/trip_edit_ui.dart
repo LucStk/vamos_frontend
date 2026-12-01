@@ -10,6 +10,7 @@ import 'package:vamos_cartographie/map/modes/trip/ui/trip_chrome_visibility.dart
 import 'package:vamos_cartographie/map/modes/trip_edit/route/edit_span_panel.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/route/portion_preview_panel.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/route/select_route_panel.dart';
+import 'package:vamos_cartographie/map/modes/trip_edit/annotation/annotation_panel.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/gps/gps_reconciliation_panel.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/gps/gps_recording_panel.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/sketch/sketch_panel.dart';
@@ -38,6 +39,9 @@ class TripEditUi extends ConsumerWidget {
     final tripId = mode.tripId;
     return switch (mode) {
       // Enregistrement GPS et réconciliation plan/réalité.
+      // Annotation de terrain.
+      final AnnotationMode m => (AnnotationPanel(m), 'annotation'),
+      // Enregistrement GPS.
       final GpsRecordingMode m => (GpsRecordingPanel(m), 'gps'),
       final GpsReconciliationMode m => (GpsReconciliationPanel(m), 'gps-reconcile'),
       GpsCommittingMode() => (const GpsCommittingPanel(), 'gps'),

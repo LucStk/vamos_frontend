@@ -1,0 +1,21 @@
+#import "annotation_fields.graphql"
+
+query MapAnnotations(
+    $minLat: Float,
+    $minLng: Float,
+    $maxLat: Float,
+    $maxLng: Float,
+    $tripId: UUID,
+    $mine: Boolean! = false,
+) {
+    mapAnnotations(
+        minLat: $minLat,
+        minLng: $minLng,
+        maxLat: $maxLat,
+        maxLng: $maxLng,
+        tripId: $tripId,
+        mine: $mine,
+    ) {
+        ...AnnotationDetails
+    }
+}
