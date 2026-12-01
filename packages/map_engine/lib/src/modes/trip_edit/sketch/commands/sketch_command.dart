@@ -1,5 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:domain_core/domain_core.dart';
+import 'package:latlong2/latlong.dart';
 
 import 'package:map_engine/src/domain/domain.dart';
 import 'package:map_engine/src/mode_engine/mode_engine.dart';
@@ -92,6 +93,32 @@ final class CommitSketchPreview
   @override
   Future<Either<Failure, EditRoutePayload>> handle(AppCommandScope h) async =>
       h.forTrip(tripId).routeEditor.commitRouteEdit(proposalId: proposalId);
+}
+
+/// Enregistre une trace GPS brute sur la route.
+final class RecordGpsTrace
+    extends SketchCommand<Either<Failure, EditRoutePayload>> {
+  const RecordGpsTrace({
+    required this.tripId,
+    required this.mobilityType,
+    required this.geometry,
+    this.startAnchor,
+    this.endAnchor,
+  });
+  final TripId tripId;
+  final MobilityType mobilityType;
+  final List<LatLng> geometry;
+  final RouteAnchor? startAnchor;
+  final RouteAnchor? endAnchor;
+
+  @override
+  Future<Either<Failure, EditRoutePayload>> handle(AppCommandScope h) async =>
+      h.forTrip(tripId).routeEditor.recordGpsTrace(
+            geometry: geometry,
+            mobilityType: mobilityType,
+            startAnchor: startAnchor,
+            endAnchor: endAnchor,
+          );
 }
 
 /// Abandonne la proposition affichée (retour au tracé).

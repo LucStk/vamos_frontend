@@ -1,3 +1,5 @@
+export 'gps/gps_recording_mode.dart';
+export 'gps/gps_trace_slot.dart';
 export "route/edit_span_mode.dart";
 export "route/portion_preview_mode.dart";
 export 'sketch/sketch_edition_mode.dart';

@@ -176,6 +176,33 @@ mixin RouteEditor on OptimisticRunner<RouteStore> {
     );
   }
 
+  /// Enregistre une trace GPS brute sur la route (source = GPS_RECORDED, pas
+  /// de routage).
+  Future<Either<Failure, EditRoutePayload>> recordGpsTrace({
+    required List<LatLng> geometry,
+    required MobilityType mobilityType,
+    RouteAnchor? startAnchor,
+    RouteAnchor? endAnchor,
+  }) {
+    return run<EditRoutePayload, TripId>(
+      entityKey: tripId,
+      onApply: (_) => null,
+      remote: (_) => routeRepo.recordGpsTrace(
+        tripId: tripId,
+        geometry: geometry,
+        mobilityType: mobilityType,
+        startAnchor: startAnchor,
+        endAnchor: endAnchor,
+      ),
+      onSuccess: (gs, payload) => RouteStore.fromRemote(
+        route: payload.route,
+        mobilitySpans: payload.mobilitySpans,
+        editSpans: payload.editSpans,
+      ),
+      onError: (_, failure) => null,
+    );
+  }
+
   Future<Either<Failure, EditRoutePayload>> deleteRoute({
     required TripId tripId,
   }) {

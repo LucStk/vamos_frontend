@@ -163,6 +163,27 @@ class RouteRemoteDatasource {
     return data.setRangeMobility;
   }
 
+  Future<GEditRouteResult> recordGpsTrace({
+    required Id<Trip> tripId,
+    required List<LatLng> geometry,
+    required MobilityType mobilityType,
+    RouteAnchor? startAnchor,
+    RouteAnchor? endAnchor,
+  }) async {
+    final data = await ferryClient.execute(
+      GRecordGpsTraceReq(
+        vars: GRecordGpsTraceVars(
+          tripId: tripId.value,
+          points: geometry.toGQLInput(),
+          mobilityType: mobilityType.toGQL(),
+          start: toFerryValue(startAnchor?.toGQL()),
+          end: toFerryValue(endAnchor?.toGQL()),
+        ),
+      ),
+    );
+    return data.recordGpsTrace;
+  }
+
   Future<GEditRouteResult> deleteRoute({required Id<Trip> tripId}) async {
     final data = await ferryClient.execute(
       GDeleteRouteReq(vars: GDeleteRouteVars(tripId: tripId.value)),

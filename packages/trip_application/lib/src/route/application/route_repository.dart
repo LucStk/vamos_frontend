@@ -85,4 +85,13 @@ abstract class RouteRepository {
   });
 
   Future<Failure?> discardRouteProposal({required Id<Trip> tripId});
+
+  /// Enregistre une trace GPS brute sur la route (source = GPS_RECORDED).
+  Future<Either<Failure, EditRoutePayload>> recordGpsTrace({
+    required Id<Trip> tripId,
+    required List<LatLng> geometry,
+    required MobilityType mobilityType,
+    RouteAnchor? startAnchor,
+    RouteAnchor? endAnchor,
+  });
 }

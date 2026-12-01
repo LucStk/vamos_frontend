@@ -32,6 +32,26 @@ mutation SetTripOrigin($tripId: UUID!, $origin: LatLngInput!) {
     }
 }
 
+mutation RecordGpsTrace(
+    $tripId: UUID!,
+    $points: [LatLngInput!]!,
+    $mobilityType: MobilityType!,
+    $start: RouteAnchorInput,
+    $end: RouteAnchorInput,
+    $basedOn: DateTime,
+) {
+    recordGpsTrace(
+        tripId: $tripId,
+        points: $points,
+        mobilityType: $mobilityType,
+        start: $start,
+        end: $end,
+        basedOn: $basedOn,
+    ) {
+        ...EditRouteResult
+    }
+}
+
 mutation DeleteRoute($tripId: UUID!) {
     deleteRoute(tripId: $tripId) {
         ...EditRouteResult
