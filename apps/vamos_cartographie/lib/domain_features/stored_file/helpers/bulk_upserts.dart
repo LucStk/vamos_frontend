@@ -1,23 +1,8 @@
-import 'package:domain_core/domain_core.dart';
 import 'package:stored_file_application/application/stored_file_store.dart';
 import 'package:stored_file_application/domain/stored_file_model.dart';
 import 'package:trip_application/trip_application.dart';
 
 extension StoredFileStoreBulk on StoredFileStore {
-  /// Insère plusieurs fichiers d'un même propriétaire en une seule passe
-  /// (une seule copie du store à la fin).
-  StoredFileStore insertStoredFiles(
-    Id ownerId,
-    Iterable<StoredFileFields> files,
-  ) {
-    var nodes = storedFileStore;
-    for (final file in files) {
-      ownerIndex.addRelationship(ownerId, file.id);
-      nodes = nodes.insertState(file);
-    }
-    return copyWith(storedFileStore: nodes);
-  }
-
   /// Fusionne l'état serveur de plusieurs propriétaires dans le store existant.
   /// Pour chaque propriétaire listé (même avec zéro fichier) :
   /// - les fichiers connus sont mis à jour, les nouveaux sont insérés ;

@@ -5,15 +5,6 @@ fragment StoredFile on StoredFileType {
     url
 }
 
-fragment FileAttachment on FileAttachmentType {
-    order
-    isCover
-    caption
-    file {
-        ...StoredFile
-    }
-}
-
 fragment UploadConfigFields on UploadConfigType {
     file {
         ...StoredFile
