@@ -1,10 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:map_engine/map_engine.dart';
 
+import 'package:map_engine/src/geometry/polyline_dist.dart';
+import 'package:map_engine/src/modes/trip_edit/gps/gps_reconciliation_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/gps/gps_trace_slot.dart';
 import 'package:map_engine/src/modes/trip_edit/gps/gps_recording_mode.dart';
 import 'package:riverpod_annotation/experimental/scope.dart';
+import 'package:trip_application/trip_application.dart';
+import 'package:vamos_cartographie/domain_features/route/injection/route_store.dart';
+import 'package:vamos_cartographie/domain_features/route/injection/span_queries.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/sketch/providers/sketch_mobility_type_provider.dart';
 import 'package:vamos_cartographie/map/modes/shared/mobility_type_menu.dart';
@@ -31,6 +37,13 @@ class GpsRecordingPanel extends ConsumerWidget {
 
     final pointCount = trace?.length ?? 0;
     final canCommit = trace != null && trace.hasSegment;
+
+    // Route existante : on proposera la réconciliation au lieu du commit direct.
+    final geometry = ref.watch(
+      routeStoreProvider(mode.tripId)
+          .select((s) => s.route?.current.geometry),
+    );
+    final hasRoute = geometry != null && geometry.length >= 2;
 
     return ToolPanel(
       error: mode.failure?.message,
@@ -63,11 +76,90 @@ class GpsRecordingPanel extends ConsumerWidget {
         icon: Icons.check,
         label: 'Enregistrer',
         onPressed: canCommit
-            ? () => ref.applyTransition(mode.commit(mobilityType))
+            ? () {
+                if (hasRoute) {
+                  _enterReconciliation(ref, trace!, mobilityType, geometry!);
+                } else {
+                  ref.applyTransition(mode.commit(mobilityType));
+                }
+              }
             : null,
       ),
     );
   }
+
+  /// Projette les extrémités de la trace GPS sur la route existante et entre
+  /// en mode réconciliation.
+  ///
+  /// Si la trace est trop loin de la route (> 500 m aux deux bouts), on
+  /// reste sur le commit direct (ajout à la fin).
+  void _enterReconciliation(
+    WidgetRef ref,
+    GpsTrace trace,
+    MobilityType mobilityType,
+    List<LatLng> geometry,
+  ) {
+    const maxSnapDistanceM = 500.0;
+
+    final startProj = closestPointOnPolyline(trace.points.first, geometry);
+    final endProj = closestPointOnPolyline(trace.points.last, geometry);
+
+    // Trop loin aux deux extrémités : commit direct.
+    if (startProj.distanceMeters > maxSnapDistanceM &&
+        endProj.distanceMeters > maxSnapDistanceM) {
+      ref.applyTransition(mode.commit(mobilityType));
+      return;
+    }
+
+    // Positions continues sur la polyline (même repère que RouteSelection).
+    final startPos = _continuousPosition(startProj, geometry);
+    final endPos = _continuousPosition(endProj, geometry);
+
+    // Résout les ancres dans les spans de mobilité.
+    final spans = ref.read(mobilitySpansProvider(mode.tripId));
+    final anchors = portionAnchors(
+      geometry: geometry,
+      mobilitySpans: spans,
+      from: startPos,
+      to: endPos,
+    );
+
+    if (anchors == null) {
+      // Pas de spans : commit direct.
+      ref.applyTransition(mode.commit(mobilityType));
+      return;
+    }
+
+    ref.applyTransition(
+      Transition.to(
+        GpsReconciliationMode(
+          mode.tripId,
+          mobilityType: mobilityType,
+          startAnchor: anchors.start,
+          endAnchor: anchors.end,
+        ),
+      ),
+    );
+  }
+}
+
+/// Position continue (même repère que [RouteSelection]) d'un point projeté
+/// sur la polyline de la route.
+double _continuousPosition(
+  ClosestPointResult proj,
+  List<LatLng> geometry,
+) {
+  final a = geometry[proj.segmentIndex];
+  final b = geometry[proj.segmentIndex + 1];
+  final t = projectScalarOnSegment(
+    px: proj.point.longitude,
+    py: proj.point.latitude,
+    ax: a.longitude,
+    ay: a.latitude,
+    bx: b.longitude,
+    by: b.latitude,
+  );
+  return proj.segmentIndex + t;
 }
 
 /// Panneau pendant l'envoi de la trace au serveur.

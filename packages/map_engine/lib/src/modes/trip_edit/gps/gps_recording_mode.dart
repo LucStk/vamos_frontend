@@ -74,10 +74,15 @@ class GpsRecordingMode extends TripMode {
 }
 
 /// Mode transient pendant l'envoi de la trace au serveur.
+///
+/// Utilisé à la fois par [GpsRecordingMode] (envoi direct) et par
+/// [GpsReconciliationMode] (remplacement d'une portion).
 final class GpsCommittingMode extends TripMode {
-  GpsCommittingMode(super.tripId, this.recording) : token = Object();
+  GpsCommittingMode(super.tripId, this.origin) : token = Object();
 
-  final GpsRecordingMode recording;
+  /// Le mode qui a lancé l'envoi : [GpsRecordingMode] ou
+  /// [GpsReconciliationMode].
+  final TripMode origin;
   final Object token;
 
   @override
