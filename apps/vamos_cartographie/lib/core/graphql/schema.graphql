@@ -476,6 +476,7 @@ type TripType {
   owner: UserProfileType!
   description: String!
   coverImage: StoredFileType
+  snapshot: StoredFileType
   imageCount: Int!
   route: [LatLngType!]!
   mobilitySpans: [MobilitySpanType!]!
