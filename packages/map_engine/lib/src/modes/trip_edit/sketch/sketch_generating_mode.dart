@@ -2,6 +2,7 @@ import 'package:map_engine/src/gesture_engine/map_gesture.dart';
 import 'package:map_engine/src/mode_engine/mode_engine.dart';
 import 'package:map_engine/src/modes/shared/slots/search_result_marker_slot.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/commands/sketch_command.dart';
+import 'package:map_engine/src/modes/trip_edit/sketch/editing/sketch_history_slot.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/sketch_edition_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/sketch_preview_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/sketch_tool_mode.dart';
@@ -15,7 +16,7 @@ final class SketchGenerating extends SketchToolMode {
   final Object token; // identifie la requête en cours
 
   @override
-  Set<Slot> get retainedSlots => {sketchTraceSlot, searchResultMarkerSlot}; // la trace reste affichée
+  Set<Slot> get retainedSlots => {sketchTraceSlot, sketchHistorySlot, searchResultMarkerSlot};
 
   /// Quitter pendant le calcul : sa réponse sera ignorée, la proposition qu'il
   /// crée est abandonnée (l'abandon passe après lui dans la file du trip).

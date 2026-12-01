@@ -5,6 +5,7 @@ import 'package:map_engine/src/modes/shared/cursor_actions.dart';
 import 'package:map_engine/src/modes/shared/slots/search_result_marker_slot.dart';
 import 'package:map_engine/src/modes/shared/trip_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/commands/sketch_command.dart';
+import 'package:map_engine/src/modes/trip_edit/sketch/editing/sketch_history_slot.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/sketch_edition_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/sketch_generating_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/sketch_tool_mode.dart';
@@ -41,7 +42,7 @@ final class SketchPreviewing extends SketchToolMode {
   Failure? get error => failure ?? preview.routingFailure;
 
   @override
-  Set<Slot> get retainedSlots => {sketchTraceSlot, searchResultMarkerSlot}; // pour y revenir
+  Set<Slot> get retainedSlots => {sketchTraceSlot, sketchHistorySlot, searchResultMarkerSlot};
 
   /// Retour, croix et retour système ferment l'outil (retour à l'édition) ;
   /// la proposition est abandonnée. Pour revenir au tracé : [backToSketch].

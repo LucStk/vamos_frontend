@@ -8,35 +8,99 @@ import 'package:map_engine/src/modes/shared/overlays/context_menu.dart';
 import 'package:map_engine/src/modes/shared/trip_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/commands/sketch_command.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/sketch_generating_mode.dart';
+import 'package:map_engine/src/modes/trip_edit/sketch/editing/sketch_action.dart';
+import 'package:map_engine/src/modes/trip_edit/sketch/editing/sketch_history.dart';
+import 'package:map_engine/src/modes/trip_edit/sketch/editing/sketch_history_slot.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/sketch_tool_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/slots/sketch_trace.dart';
 import 'package:map_engine/src/modes/trip_edit/trip_edit_mode.dart';
 import 'package:trip_application/trip_application.dart';
 
 class SketchEdition extends SketchToolMode {
-  const SketchEdition(super.tripId, {this.failure});
+  const SketchEdition(super.tripId, {this.failure, this.dragStartPointCount});
 
   /// Échec de la dernière demande (validation, prévisualisation), à afficher
   /// dans le panneau. Disparaît dès que le tracé est modifié (redessiné,
   /// effacé) ou qu'une nouvelle demande est lancée.
   final Failure? failure;
 
+  /// Nombre de points au début du drag en cours. Sert à calculer le delta
+  /// pour empiler un seul [AppendAction] au [onDragEnd].
+  final int? dragStartPointCount;
+
   /// Toute modification du tracé fait disparaître l'échec affiché.
   Transition _editingTrace(Transition t) =>
       failure == null ? t : t.switchingTo(SketchEdition(tripId));
 
-  /// Efface le tracé.
-  Transition clearTrace() =>
-      _editingTrace(Transition.set(sketchTraceSlot, null));
+  /// Efface le tracé et l'historique.
+  Transition clearTrace() => _editingTrace(
+    Transition.set(sketchTraceSlot, null)
+        .and(sketchHistorySlot, null),
+  );
 
   /// Remplace le dessin par le tracé recalé [path] : « Ajouter » l'écrit tel
   /// quel, « Calculer » le confie au routeur.
-  Transition snapTrace(List<WorldOffset> path) => _editingTrace(
-    Transition.update(sketchTraceSlot, (t) => t.snappedTo(path)),
-  );
+  Transition snapTrace(List<WorldOffset> path) => Transition.withState((st) {
+    final trace = st.slots.get(sketchTraceSlot);
+    if (trace == null) return null;
+    final history = st.slots.get(sketchHistorySlot) ?? SketchHistory.empty;
+
+    return _editingTrace(
+      Transition.set(sketchTraceSlot, trace.snappedTo(path)).and(
+        sketchHistorySlot,
+        history.push(SnapAction(path)),
+      ),
+    );
+  });
+
+  /// Annule la dernière action du tracé.
+  Transition undo() => Transition.withState((st) {
+    final history = st.slots.get(sketchHistorySlot);
+    final trace = st.slots.get(sketchTraceSlot);
+    if (history == null || !history.canUndo || trace == null) return null;
+
+    final undone = history.undo();
+    final startPoint = trace.points.isNotEmpty &&
+            trace.points.first.value == trace.startAnchor.point.value
+        ? trace.startAnchor.point
+        : null;
+    final points = undone.resolve(startPoint: startPoint);
+
+    return _editingTrace(
+      Transition.set(sketchHistorySlot, undone).and(
+        sketchTraceSlot,
+        trace.copyWith(points: points),
+      ),
+    );
+  });
+
+  /// Rétablit la dernière action annulée.
+  Transition redo() => Transition.withState((st) {
+    final history = st.slots.get(sketchHistorySlot);
+    final trace = st.slots.get(sketchTraceSlot);
+    if (history == null || !history.canRedo || trace == null) return null;
+
+    final redone = history.redo();
+    final startPoint = trace.points.isNotEmpty &&
+            trace.points.first.value == trace.startAnchor.point.value
+        ? trace.startAnchor.point
+        : null;
+    final points = redone.resolve(startPoint: startPoint);
+
+    return _editingTrace(
+      Transition.set(sketchHistorySlot, redone).and(
+        sketchTraceSlot,
+        trace.copyWith(points: points),
+      ),
+    );
+  });
 
   @override
-  Set<Slot> get retainedSlots => {sketchTraceSlot, searchResultMarkerSlot};
+  Set<Slot> get retainedSlots => {
+    sketchTraceSlot,
+    sketchHistorySlot,
+    searchResultMarkerSlot,
+  };
 
   /// On saisit le segment : le tracé démarre à ce point.
   /// On saisit le crayon : on retient où, par rapport à sa pointe.
@@ -62,14 +126,22 @@ class SketchEdition extends SketchToolMode {
 
   /// Drag depuis un élément de route : le tracé naît ici, au point saisi.
   /// Drag depuis le Pencil : le tracé existe déjà, on ne touche à rien.
+  /// Mémorise le nombre de points pour calculer le delta au [onDragEnd].
   @override
   Transition onDragStart(DragStartGesture g) {
     if (g.source.narrow<RouteElements>() case final hit?) {
       return _editingTrace(
-        Transition.set(sketchTraceSlot, SketchTrace(startAnchor: hit)),
-      );
+        Transition.set(sketchTraceSlot, SketchTrace(startAnchor: hit))
+            .and(sketchHistorySlot, SketchHistory.empty),
+      ).switchingTo(SketchEdition(tripId, dragStartPointCount: 0));
     }
-    return Transition.stay();
+    // Pencil : le tracé existe déjà, on retient le nombre de points actuel.
+    return Transition.withState((st) {
+      final count = st.slots.get(sketchTraceSlot)?.points.length ?? 0;
+      return Transition.stay().switchingTo(
+        SketchEdition(tripId, failure: failure, dragStartPointCount: count),
+      );
+    });
   }
 
   /// En dessous, le doigt est encore « sur » son point de départ :
@@ -93,9 +165,24 @@ class SketchEdition extends SketchToolMode {
   }
 
   @override
-  Transition onDragEnd(DragEndGesture g) => Transition.overlay(
-    TapMenu(HitObject(object: MapSketchPencil(), point: g.world)),
-  );
+  Transition onDragEnd(DragEndGesture g) => Transition.withState((st) {
+    final trace = st.slots.get(sketchTraceSlot);
+    final startCount = dragStartPointCount ?? 0;
+
+    // Points ajoutés pendant ce drag.
+    final newPoints = trace != null && trace.points.length > startCount
+        ? trace.points.sublist(startCount)
+        : <WorldOffset>[];
+
+    final base = Transition.overlay(
+      TapMenu(HitObject(object: MapSketchPencil(), point: g.world)),
+    );
+
+    if (newPoints.isEmpty) return base;
+
+    final history = st.slots.get(sketchHistorySlot) ?? SketchHistory.empty;
+    return base.and(sketchHistorySlot, history.push(AppendAction(newPoints)));
+  });
 
   /// Le système a repris le pointeur après le spawn : on retire le tracé
   /// orphelin. Si le drag partait du Pencil, le tracé existait avant, on le garde.
@@ -231,6 +318,7 @@ class SketchEdition extends SketchToolMode {
               : const [],
         ),
       )
+      .and(sketchHistorySlot, SketchHistory.empty)
       .clearSlot(searchResultMarkerSlot);
 
   /// Demande l'itinéraire du tracé, sans l'ajouter à la route.
@@ -243,10 +331,9 @@ class SketchEdition extends SketchToolMode {
   /// Depuis le menu ouvert sur l'origine de la route : passe en édition de
   /// tracé, ancré au départ de la route.
   static Transition startFromOrigin(HitObject<MapTripStart> hit) =>
-      Transition.to(SketchEdition(hit.object.tripId)).and(
-        sketchTraceSlot,
-        SketchTrace(startAnchor: hit, points: [hit.point]),
-      );
+      Transition.to(SketchEdition(hit.object.tripId))
+          .and(sketchTraceSlot, SketchTrace(startAnchor: hit, points: [hit.point]))
+          .and(sketchHistorySlot, SketchHistory.empty);
 
   /// Les deux seules origines qui pilotent le tracé.
   static bool _drivesTrace(MapObject o) =>
