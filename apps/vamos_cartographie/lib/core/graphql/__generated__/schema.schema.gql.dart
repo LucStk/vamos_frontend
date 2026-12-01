@@ -1451,9 +1451,43 @@ class GTripDiscoveryFilters {
   }
 }
 
+enum GTripStatus {
+  PLANNED,
+  ONGOING,
+  FINISHED,
+  gUnknownEnumValue;
+
+  static GTripStatus fromJson(String value) {
+    switch (value) {
+      case r'PLANNED':
+        return GTripStatus.PLANNED;
+      case r'ONGOING':
+        return GTripStatus.ONGOING;
+      case r'FINISHED':
+        return GTripStatus.FINISHED;
+      default:
+        return GTripStatus.gUnknownEnumValue;
+    }
+  }
+
+  String toJson() {
+    switch (this) {
+      case GTripStatus.PLANNED:
+        return r'PLANNED';
+      case GTripStatus.ONGOING:
+        return r'ONGOING';
+      case GTripStatus.FINISHED:
+        return r'FINISHED';
+      case GTripStatus.gUnknownEnumValue:
+        return r'gUnknownEnumValue';
+    }
+  }
+}
+
 class GTripUpdateInput {
   const GTripUpdateInput({
     this.title = const Value.absent(),
+    this.status = const Value.absent(),
     this.date = const Value.absent(),
     this.origin = const Value.absent(),
   });
@@ -1463,6 +1497,11 @@ class GTripUpdateInput {
       title: json.containsKey('title')
           ? Value.present(
               json['title'] == null ? null : (json['title'] as String))
+          : Value.absent(),
+      status: json.containsKey('status')
+          ? Value.present(json['status'] == null
+              ? null
+              : GTripStatus.fromJson((json['status'] as String)))
           : Value.absent(),
       date: json.containsKey('date')
           ? Value.present(
@@ -1478,6 +1517,8 @@ class GTripUpdateInput {
 
   final Value<String> title;
 
+  final Value<GTripStatus> status;
+
   final Value<String> date;
 
   final Value<GLatLngInput> origin;
@@ -1488,6 +1529,12 @@ class GTripUpdateInput {
     if (_$titleValue.isPresent) {
       final _$titleRequired = _$titleValue.requireValue;
       _$result['title'] = _$titleRequired == null ? null : _$titleRequired;
+    }
+    final _$statusValue = this.status;
+    if (_$statusValue.isPresent) {
+      final _$statusRequired = _$statusValue.requireValue;
+      _$result['status'] =
+          _$statusRequired == null ? null : _$statusRequired.toJson();
     }
     final _$dateValue = this.date;
     if (_$dateValue.isPresent) {
@@ -1505,11 +1552,13 @@ class GTripUpdateInput {
 
   GTripUpdateInput copyWith({
     Value<String>? title,
+    Value<GTripStatus>? status,
     Value<String>? date,
     Value<GLatLngInput>? origin,
   }) {
     return GTripUpdateInput(
       title: title ?? this.title,
+      status: status ?? this.status,
       date: date ?? this.date,
       origin: origin ?? this.origin,
     );
@@ -1529,7 +1578,7 @@ class GTripUpdateInput {
 
   @override
   String toString() {
-    return 'GTripUpdateInput(title: $title, date: $date, origin: $origin)';
+    return 'GTripUpdateInput(title: $title, status: $status, date: $date, origin: $origin)';
   }
 }
 

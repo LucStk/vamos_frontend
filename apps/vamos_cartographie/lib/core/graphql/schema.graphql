@@ -457,10 +457,17 @@ input TripDiscoveryFilters {
   maxLengthKm: Float = null
 }
 
+enum TripStatus {
+  PLANNED
+  ONGOING
+  FINISHED
+}
+
 type TripType {
   id: UUID!
   title: String!
   date: Date
+  status: TripStatus
   waypoints: [WaypointType!]!
   routeUpdatedAt: DateTime
   bounds: BoundsType
@@ -479,6 +486,7 @@ type TripType {
 
 input TripUpdateInput {
   title: String
+  status: TripStatus
   date: Date
   origin: LatLngInput = null
 }
