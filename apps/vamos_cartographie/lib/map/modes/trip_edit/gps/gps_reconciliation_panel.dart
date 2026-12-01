@@ -32,7 +32,7 @@ class GpsReconciliationPanel extends ConsumerWidget {
         ToolAction(
           icon: Icons.arrow_back,
           label: 'Retour',
-          onPressed: () => ref.applyTransition(mode.back()),
+          onPressed: () => ref.applyTransition(mode.back),
         ),
       ],
       secondary: ToolAction(

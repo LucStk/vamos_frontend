@@ -35,7 +35,7 @@ void gpsLocationFeed(Ref ref) {
     final machine = ref.read(appModeMachineProvider.notifier);
     final mode = machine.state.mode;
     if (mode is GpsRecordingMode) {
-      machine.applyTransition(mode.addPoint(next.position));
+      machine.apply(mode.addPoint(next.position));
     }
   });
 }

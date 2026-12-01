@@ -52,7 +52,7 @@ class GpsReconciliationMode extends TripMode {
 
   /// Retour à l'enregistrement (la trace est conservée dans le slot).
   @override
-  Transition back() => Transition.to(GpsRecordingMode(tripId));
+  Transition get back => Transition.to(GpsRecordingMode(tripId));
 
   Transition _send({RouteAnchor? startAnchor, RouteAnchor? endAnchor}) =>
       Transition.withSlot<GpsTrace>(gpsTraceSlot, (trace) {
