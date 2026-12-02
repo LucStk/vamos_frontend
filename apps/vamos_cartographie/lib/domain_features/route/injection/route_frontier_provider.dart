@@ -9,6 +9,9 @@ import 'package:vamos_cartographie/domain_features/route/injection/stored_sketch
 
 part 'route_frontier_provider.g.dart';
 
+/// L'arête de plan que la route prolonge.
+typedef FrontierEdge = ({Id<StoredSketch> planId, Id<StoredEdge> edgeId});
+
 /// La route et le tracé qui la prolonge, mis bout à bout.
 ///
 /// Une seule polyligne, donc une seule position pour dire jusqu'où la route
@@ -18,25 +21,27 @@ final class RouteFrontier {
   const RouteFrontier({
     required this.line,
     required this.routeEnd,
-    required this.planId,
-    required this.edgeId,
+    this.sketch,
   });
 
-  /// Route puis tracé, sans doubler le point qu'ils partagent.
+  /// Route puis tracé, sans doubler le point qu'ils partagent. Sans tracé,
+  /// c'est la route seule : la frontière ne peut alors que reculer.
   final RoutePolyline line;
 
   /// Position de l'arrivée actuelle sur [line].
   final double routeEnd;
 
-  final Id<StoredSketch> planId;
-  final Id<StoredEdge> edgeId;
-
+  /// L'arête que la route prolonge, s'il y en a une. Null : reculer en créera
+  /// une.
+  final FrontierEdge? sketch;
 }
 
-/// La frontière du voyage, si un tracé gardé part bien de l'arrivée.
+/// La frontière du voyage : jusqu'où la route va, et ce qui la prolonge.
 ///
-/// Null sinon : sans tracé à absorber, le marqueur d'arrivée reste ce qu'il
-/// était — la poignée d'une sélection de portion.
+/// Existe dès que la route a un segment, avec ou sans tracé — reculer en crée
+/// un, et c'est ainsi qu'on dé-légitime une portion d'un voyage qui n'a encore
+/// rien de prévu. Le marqueur d'arrivée est donc toujours une poignée de
+/// frontière, et la sélection de portion passe par la route elle-même.
 ///
 /// Une seule arête est candidate : la première ancrée à l'arrivée. Tant qu'une
 /// fourche n'est pas dessinable, il n'y en a jamais deux.
@@ -47,9 +52,13 @@ RouteFrontier? routeFrontier(Ref ref, TripId tripId, MapCameraReader camera) {
   );
   if (route == null || route.geometry.length < 2) return null;
 
-  // Pas encore lu, ou illisible : pas de frontière, la route seule.
-  final plans = ref.watch(storedSketchesProvider(tripId)).value;
-  if (plans == null) return null;
+  final asRoute = [
+    for (final p in route.geometry) camera.latLngToWorldOffset(p),
+  ];
+  final routeEnd = route.geometry.length - 1.0;
+
+  // Pas encore lu, ou illisible : la route seule, qui peut déjà reculer.
+  final plans = ref.watch(storedSketchesProvider(tripId)).value ?? const [];
 
   for (final plan in plans) {
     for (final edge in plan.edges) {
@@ -58,16 +67,15 @@ RouteFrontier? routeFrontier(Ref ref, TripId tripId, MapCameraReader camera) {
       if (sketch.length < 2) continue;
       return RouteFrontier(
         line: RoutePolyline([
-          for (final p in route.geometry) camera.latLngToWorldOffset(p),
+          ...asRoute,
           // Le premier point du tracé est l'arrivée de la route : la ligne
           // continue, elle ne le compte pas deux fois.
           for (final p in sketch.skip(1)) camera.latLngToWorldOffset(p),
         ]),
-        routeEnd: route.geometry.length - 1.0,
-        planId: plan.id,
-        edgeId: edge.id,
+        routeEnd: routeEnd,
+        sketch: (planId: plan.id, edgeId: edge.id),
       );
     }
   }
-  return null;
+  return RouteFrontier(line: RoutePolyline(asRoute), routeEnd: routeEnd);
 }

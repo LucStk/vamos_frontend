@@ -244,6 +244,115 @@ void main() {
       });
     });
 
+    group('la route rend ce qu\'elle abandonne', () {
+      /// Une portion de route rendue : trois sommets, donc deux segments, et
+      /// deux portions de modalité.
+      List<LatLng> returned() => [
+        for (var i = 0; i < 3; i++) LatLng(44.0, 2.0 + i / 1000),
+      ];
+
+      test('l\'arête s\'allonge par l\'avant, portions décalées', () {
+        final plan = _single();
+        final grown = plan.withPrefix(
+          plan.edges.single,
+          points: returned(),
+          sources: const [StoredSpan(0, GeometrySource.computed)],
+          mobilities: const [StoredSpan(0, MobilityType.walk)],
+        );
+        final edge = grown.edges.single;
+
+        // Cinq points plus les deux segments rendus.
+        expect(edge.pointCount, 7);
+        // La coupe est le nouveau départ, toujours ancré à l'arrivée.
+        expect(grown.node(edge.from).anchor, const EndRouteAnchor());
+        // L'ancienne arrivée de la route est devenue un point intérieur.
+        expect(edge.points.first, returned()[1]);
+        expect(
+          edge.mobilities,
+          equals(const [
+            StoredSpan(0, MobilityType.walk),
+            StoredSpan(2, MobilityType.bike),
+            StoredSpan(5, MobilityType.train),
+          ]),
+        );
+        expect(_throughDisk(grown).toJson(), equals(grown.toJson()));
+      });
+
+      test('une portion rendue de même modalité fusionne avec la suivante', () {
+        final plan = _single();
+        final grown = plan.withPrefix(
+          plan.edges.single,
+          points: returned(),
+          sources: const [StoredSpan(0, GeometrySource.drawn)],
+          // Même modalité que le début de l'arête : une seule portion.
+          mobilities: const [StoredSpan(0, MobilityType.bike)],
+        );
+        expect(
+          grown.edges.single.mobilities,
+          equals(const [
+            StoredSpan(0, MobilityType.bike),
+            StoredSpan(5, MobilityType.train),
+          ]),
+        );
+      });
+
+      test('une portion rendue fait un plan quand rien ne prolongeait', () {
+        final plan = StoredSketch.fromRoutePortion(
+          id: Id<StoredSketch>('01JF-rendu'),
+          points: returned(),
+          sources: const [StoredSpan(0, GeometrySource.computed)],
+          mobilities: const [
+            StoredSpan(0, MobilityType.bike),
+            StoredSpan(2, MobilityType.train),
+          ],
+          updatedAt: _updatedAt,
+        );
+        final edge = plan.edges.single;
+
+        expect(edge.pointCount, 3);
+        expect(plan.node(edge.from).anchor, const EndRouteAnchor());
+        // L'autre bout est libre : c'est là que la route s'arrêtait.
+        expect(plan.node(edge.to).point, returned().last);
+        expect(_throughDisk(plan).toJson(), equals(plan.toJson()));
+      });
+
+      test('refuse une portion rendue sans segment', () {
+        final plan = _single();
+        expect(
+          () => plan.withPrefix(
+            plan.edges.single,
+            points: [returned().first],
+            sources: const [StoredSpan(0, GeometrySource.drawn)],
+            mobilities: const [StoredSpan(0, MobilityType.walk)],
+          ),
+          _refused,
+        );
+        expect(
+          () => StoredSketch.fromRoutePortion(
+            id: Id<StoredSketch>('01JF-vide'),
+            points: [returned().first],
+            sources: const [StoredSpan(0, GeometrySource.drawn)],
+            mobilities: const [StoredSpan(0, MobilityType.walk)],
+            updatedAt: _updatedAt,
+          ),
+          _refused,
+        );
+      });
+
+      test('refuse d\'allonger une arête dans un plan qui en a plusieurs', () {
+        final plan = _diamond();
+        expect(
+          () => plan.withPrefix(
+            plan.edges.first,
+            points: returned(),
+            sources: const [StoredSpan(0, GeometrySource.drawn)],
+            mobilities: const [StoredSpan(0, MobilityType.walk)],
+          ),
+          _refused,
+        );
+      });
+    });
+
     group('refuse un enregistrement incohérent', () {
       test('une arête vers un nœud inconnu', () {
         expect(

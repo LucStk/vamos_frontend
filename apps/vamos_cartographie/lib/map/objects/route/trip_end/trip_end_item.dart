@@ -55,12 +55,12 @@ final class TripEndItem extends PointItem {
     final frontier = this.frontier;
     if (frontier != null) {
       return FrontierDragDetail(
-        // Vers l'avant seulement : ramener la frontière en arrière rendrait de
-        // la route au tracé, ce qui n'est pas encore écrit.
+        // Arrondi au sommet : la coupe tombera là, parce que les calques
+        // (provenance, mobilité) indexent par sommet, des deux côtés.
         //
-        // Arrondi au sommet : la coupe tombera là, parce que les calques du
-        // tracé (provenance, mobilité) indexent par sommet.
-        frontier.line.project(p, min: frontier.routeEnd).roundToDouble(),
+        // La route garde au moins son premier segment : la vider est l'affaire
+        // de la corbeille, pas de la frontière.
+        frontier.line.project(p, min: 1).roundToDouble(),
       );
     }
     final polyline = this.polyline;

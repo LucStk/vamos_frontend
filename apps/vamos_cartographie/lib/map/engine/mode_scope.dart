@@ -125,22 +125,27 @@ final class _TripScope implements TripScope {
       );
     }
 
-    // Combien de sommets du tracé passent à la route. Le geste est borné vers
-    // l'avant, donc on ne devrait jamais voir moins de 1.
-    final upTo = (to - frontier.routeEnd).round();
-    if (upTo < 1) {
-      return Left(UnexpectedFailure(message: 'La frontière n\'a pas avancé.'));
+    // De combien de sommets la frontière a bougé : en avant, la route absorbe
+    // le début du tracé ; en arrière, elle lui rend ce qu'elle abandonne.
+    final moved = (to - frontier.routeEnd).round();
+    if (moved > 0) return _absorb(frontier, route, moved);
+    if (moved < 0) {
+      return _giveBack(frontier, route, frontier.routeEnd.round() + moved);
     }
+    return Left(UnexpectedFailure(message: 'La frontière n\'a pas bougé.'));
+  }
 
-    final plans = await _ref.read(storedSketchesProvider(tripId).future);
-    final plan = plans.where((p) => p.id == frontier.planId).firstOrNull;
-    final edge = plan?.edges.where((e) => e.id == frontier.edgeId).firstOrNull;
+  /// La route avance de [upTo] sommets sur le tracé : ce qu'elle dépasse
+  /// devient de la route, et le plan ne garde que le reste.
+  Future<Either<Failure, EditRoutePayload>> _absorb(
+    RouteFrontier frontier,
+    RouteFields route,
+    int upTo,
+  ) async {
+    final (plan, edge) = await _planEdge(frontier.sketch);
     if (plan == null || edge == null) {
       return Left(
-        NotFoundFailure(
-          resourceType: 'arête de plan',
-          resourceId: frontier.edgeId.value,
-        ),
+        NotFoundFailure(resourceType: 'arête de plan', resourceId: tripId.value),
       );
     }
 
@@ -190,6 +195,96 @@ final class _TripScope implements TripScope {
     await _cutPlan(plan, edge, upTo);
     return result;
   }
+
+  /// La route recule jusqu'au sommet [cut] : ce qu'elle abandonne redevient du
+  /// tracé, ses portions avec lui.
+  ///
+  /// Reculer ne détruit donc rien — c'est ce qui distingue ce geste de la
+  /// suppression d'une portion.
+  Future<Either<Failure, EditRoutePayload>> _giveBack(
+    RouteFrontier frontier,
+    RouteFields route,
+    int cut,
+  ) async {
+    final geometry = route.geometry;
+    if (cut < 1 || cut >= geometry.length - 1) {
+      return Left(UnexpectedFailure(message: 'Coupe hors de la route.'));
+    }
+
+    // Lu avant de raccourcir : après, la route ne sait plus ce qu'elle avait.
+    // La coupe devient le sommet 0 de la portion rendue.
+    final returned = geometry.sublist(cut);
+    final mobilities = _atLeastOne(
+      spansAfterCut([
+        for (final s in _ref.read(mobilitySpansProvider(tripId)))
+          StoredSpan(s.startIndex, s.mobilityType),
+      ], cut),
+      MobilityType.walk,
+    );
+    final sources = _atLeastOne(
+      spansAfterCut([
+        for (final s in _ref.read(editSpansProvider(tripId)))
+          StoredSpan(s.startIndex, s.geometrySource),
+      ], cut),
+      GeometrySource.computed,
+    );
+
+    final result = await routeEditor.trimRoute(
+      end: const EndRouteAnchor(),
+      lengthM: lengthBetweenPositionsM(
+        geometry,
+        geometry.length - 1.0,
+        cut.toDouble(),
+      ),
+    );
+    if (result.isLeft()) return result;
+
+    final store = _ref.read(storedSketchesStoreProvider);
+    try {
+      final (plan, edge) = await _planEdge(frontier.sketch);
+      await store.save(
+        tripId,
+        plan == null || edge == null
+            // Rien ne prolongeait la route : la portion rendue fait le plan.
+            ? StoredSketch.fromRoutePortion(
+                id: _sketchId,
+                points: returned,
+                sources: sources,
+                mobilities: mobilities,
+                updatedAt: DateTime.now(),
+              )
+            : plan.withPrefix(
+                edge,
+                points: returned,
+                sources: sources,
+                mobilities: mobilities,
+              ),
+      );
+    } on Object catch (e, stack) {
+      // La route a bien reculé : échouer ici perd la portion rendue, alors
+      // qu'elle n'est plus de la route. C'est le seul endroit où la frontière
+      // peut faire disparaître quelque chose.
+      debugPrint('Portion rendue non gardée : $e\n$stack');
+    }
+    _ref.invalidate(storedSketchesProvider(tripId));
+    return result;
+  }
+
+  /// Le plan et l'arête que la frontière désigne, s'ils sont toujours là.
+  Future<(StoredSketch?, StoredEdge?)> _planEdge(FrontierEdge? at) async {
+    if (at == null) return (null, null);
+    final plans = await _ref.read(storedSketchesProvider(tripId).future);
+    final plan = plans.where((p) => p.id == at.planId).firstOrNull;
+    final edge = plan?.edges.where((e) => e.id == at.edgeId).firstOrNull;
+    return (plan, edge);
+  }
+
+  /// Un calque de route n'a pas toujours de portion (route lue, jamais
+  /// éditée) : une arête en veut au moins une, sinon elle est illisible.
+  List<StoredSpan<T>> _atLeastOne<T extends Object>(
+    List<StoredSpan<T>> spans,
+    T fallback,
+  ) => spans.isEmpty ? [StoredSpan(0, fallback)] : spans;
 
   /// Retire du plan ce que la route vient d'absorber. Le plan qui n'a plus
   /// rien à garder est oublié.
