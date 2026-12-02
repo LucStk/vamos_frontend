@@ -181,6 +181,59 @@ final class StoredSketch {
 
   final DateTime updatedAt;
 
+  /// Le plan d'un tracé à une seule arête : ce que produit l'outil tant que
+  /// l'utilisateur n'a pas créé de fourche.
+  ///
+  /// [points] et les portions suivent la convention du tampon d'édition : le
+  /// premier point est l'ancre de départ si [opensAtAnchor] (l'origine d'un
+  /// voyage sans route), sinon l'ancre est en dehors de la liste et la
+  /// polyligne de l'arête compte donc un point de plus. C'est ici, et nulle
+  /// part ailleurs, que ce décalage se fait.
+  factory StoredSketch.singleEdge({
+    required Id<StoredSketch> id,
+    required List<LatLng> points,
+    required List<StoredSpan<GeometrySource>> sources,
+    required List<StoredSpan<MobilityType>> mobilities,
+    required RouteAnchor start,
+    required LatLng startPoint,
+    required DateTime updatedAt,
+    bool opensAtAnchor = false,
+    RouteAnchor? end,
+    String? title,
+  }) {
+    final full = opensAtAnchor ? points : [startPoint, ...points];
+    if (full.length < 2) {
+      _refuse('un tracé sans segment ne fait pas un plan');
+    }
+
+    final from = StoredNode(id: Id<StoredNode>('${id.value}-from'), anchor: start);
+    final to = StoredNode(
+      id: Id<StoredNode>('${id.value}-to'),
+      anchor: end,
+      point: end == null ? full.last : null,
+    );
+
+    return _validated(
+      StoredSketch(
+        id: id,
+        title: title,
+        nodes: [from, to],
+        edges: [
+          StoredEdge(
+            id: Id<StoredEdge>('${id.value}-edge'),
+            from: from.id,
+            to: to.id,
+            // Les nœuds portent les deux bouts : l'arête garde l'intérieur.
+            points: full.sublist(1, full.length - 1),
+            sources: _shifted(sources, shift: !opensAtAnchor),
+            mobilities: _shifted(mobilities, shift: !opensAtAnchor),
+          ),
+        ],
+        updatedAt: updatedAt,
+      ),
+    );
+  }
+
   StoredNode node(Id<StoredNode> id) => nodes.firstWhere((n) => n.id == id);
 
   /// Les nœuds accrochés à la route : par là que le plan la rejoint.
@@ -334,6 +387,21 @@ void _refuseIslands(StoredSketch sketch, Set<Id<StoredNode>> nodeIds) {
   }
   if (seen.length != nodeIds.length) _refuse('un morceau du plan est détaché');
 }
+
+/// Reindexe les portions sur la polyligne de l'arête.
+///
+/// Sans [shift], les deux listes coïncident. Avec, l'ancre s'insère devant :
+/// chaque portion se décale d'un point, sauf la première, qui couvrait déjà le
+/// segment partant de l'ancre et doit rester à 0.
+List<StoredSpan<T>> _shifted<T extends Object>(
+  List<StoredSpan<T>> spans, {
+  required bool shift,
+}) => shift
+    ? [
+        for (final s in spans)
+          StoredSpan(s.startIndex == 0 ? 0 : s.startIndex + 1, s.value),
+      ]
+    : spans;
 
 List<StoredSpan<T>> _spansFromJson<T extends Enum>(
   Object? raw,

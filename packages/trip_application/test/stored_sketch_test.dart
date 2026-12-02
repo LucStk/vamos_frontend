@@ -321,5 +321,111 @@ void main() {
         );
       });
     });
+
+    group('singleEdge, le plan d\'un tracé sans fourche', () {
+      final drawn = [
+        const LatLng(43.31, 5.381),
+        const LatLng(43.31, 5.382),
+        const LatLng(43.31, 5.383),
+      ];
+      const anchorPoint = LatLng(43.30, 5.380);
+
+      StoredSketch build({
+        bool opensAtAnchor = false,
+        RouteAnchor? end,
+        List<StoredSpan<GeometrySource>>? sources,
+      }) => StoredSketch.singleEdge(
+        id: Id<StoredSketch>('plan'),
+        points: drawn,
+        sources: sources ?? const [StoredSpan(0, GeometrySource.drawn)],
+        mobilities: const [StoredSpan(0, MobilityType.bike)],
+        start: const EndRouteAnchor(),
+        startPoint: anchorPoint,
+        opensAtAnchor: opensAtAnchor,
+        end: end,
+        updatedAt: _updatedAt,
+      );
+
+      test('deux nœuds et une arête, le départ sur la route', () {
+        final plan = build();
+        expect(plan.nodes.length, 2);
+        expect(plan.edges.length, 1);
+        expect(plan.nodes.first.anchor, isA<EndRouteAnchor>());
+        // Le dernier point dessiné devient un nœud libre.
+        expect(plan.nodes.last.isOnRoute, isFalse);
+        expect(plan.nodes.last.point!.longitude, closeTo(5.383, 1e-9));
+      });
+
+      test("l'ancre hors liste ajoute un point à la polyligne", () {
+        final edge = build().edges.single;
+        // trois points dessinés + l'ancre devant
+        expect(edge.pointCount, 4);
+        // les nœuds portent les deux bouts
+        expect(edge.points.length, 2);
+      });
+
+      test("l'ancre dans la liste n'en ajoute pas", () {
+        final edge = build(opensAtAnchor: true).edges.single;
+        expect(edge.pointCount, 3);
+        expect(edge.points.length, 1);
+      });
+
+      test('les portions se décalent avec l\'ancre, la première reste à 0', () {
+        final shifted = build(
+          sources: const [
+            StoredSpan(0, GeometrySource.drawn),
+            StoredSpan(2, GeometrySource.matched),
+          ],
+        ).edges.single;
+        // La première couvrait déjà le segment partant de l'ancre.
+        expect(shifted.sources, const [
+          StoredSpan(0, GeometrySource.drawn),
+          StoredSpan(3, GeometrySource.matched),
+        ]);
+
+        // Sans décalage, les deux indexations coïncident.
+        final same = build(
+          opensAtAnchor: true,
+          sources: const [
+            StoredSpan(0, GeometrySource.drawn),
+            StoredSpan(2, GeometrySource.matched),
+          ],
+        ).edges.single;
+        expect(same.sources.last.startIndex, 2);
+      });
+
+      test('une arrivée sur la route devient un nœud ancré', () {
+        final plan = build(
+          end: SectionAnchor(
+            sectionId: SpanId('s9'),
+            position: const LatLng(43.32, 5.39),
+          ),
+        );
+        expect(plan.nodes.last.anchor, isA<SectionAnchor>());
+        expect(plan.nodes.last.point, isNull);
+        expect(plan.routeNodes.length, 2);
+      });
+
+      test('un tracé sans segment est refusé', () {
+        expect(
+          () => StoredSketch.singleEdge(
+            id: Id<StoredSketch>('vide'),
+            points: const [anchorPoint],
+            sources: const [StoredSpan(0, GeometrySource.drawn)],
+            mobilities: const [StoredSpan(0, MobilityType.bike)],
+            start: const EndRouteAnchor(),
+            startPoint: anchorPoint,
+            opensAtAnchor: true,
+            updatedAt: _updatedAt,
+          ),
+          _refused,
+        );
+      });
+
+      test('et il survit au disque', () {
+        final plan = build();
+        expect(_throughDisk(plan).toJson(), equals(plan.toJson()));
+      });
+    });
   });
 }

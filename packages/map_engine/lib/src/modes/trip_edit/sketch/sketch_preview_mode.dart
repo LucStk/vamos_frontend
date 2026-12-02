@@ -66,7 +66,11 @@ final class SketchPreviewing extends SketchToolMode {
   /// de dessiné. La proposition est abandonnée.
   Transition delete() => Transition.to(SketchEdition(tripId))
       .clearSlot(sketchDraftSlot)
-      .running(DiscardSketchPreview(tripId: tripId));
+      .running(
+        DiscardSketchPreview(tripId: tripId),
+        // Une transition ne porte qu'un effet : le second s'enchaîne.
+        then: (_, __) => Transition.run(DropSketch(tripId: tripId)),
+      );
 
   /// Autre prévisualisation du même tracé, par exemple avec une autre mobilité.
   Transition recalculate(MobilityType mobilityType) => SketchGenerating.preview(
@@ -86,7 +90,11 @@ final class SketchPreviewing extends SketchToolMode {
         (failure) => Transition.to(
           SketchPreviewing(tripId, preview: preview, failure: failure),
         ),
-        (_) => TripMode.open(tripId),
+        (_) => Transition.run(
+          // Le tracé est devenu de la route : plus rien à garder.
+          DropSketch(tripId: tripId),
+          then: (_, __) => TripMode.open(tripId),
+        ),
       );
     },
   );

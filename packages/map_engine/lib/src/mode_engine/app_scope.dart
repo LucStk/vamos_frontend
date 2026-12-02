@@ -24,5 +24,13 @@ abstract class TripScope {
   WaypointEditor get waypointEditor;
   RouteFields? get route;
   void patchRoute(RoutePatchModel value);
+
+  /// Garde le tracé en cours sur l'appareil, ou oublie celui qui y est.
+  ///
+  /// L'engine ne passe que le tracé : c'est l'application qui sait le traduire
+  /// en données durables — coordonnées géographiques, modalité choisie — et où
+  /// le ranger.
+  Future<void> saveSketch(SketchDraft draft);
+  Future<void> dropSketch();
   // RouteSpanFields? section(SpanId id);
 }

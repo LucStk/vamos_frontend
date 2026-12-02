@@ -25,23 +25,43 @@ class SketchEdition extends SketchToolMode {
   @override
   Set<Slot> get retainedSlots => {sketchDraftSlot, searchResultMarkerSlot};
 
-  /// Efface le tracé et son historique.
-  Transition clearTrace() => Transition.set(sketchDraftSlot, null);
+  /// Efface le tracé et son historique, et oublie ce qui était gardé.
+  Transition clearTrace() => Transition.set(
+    sketchDraftSlot,
+    null,
+  ).running(DropSketch(tripId: tripId));
 
   /// Remplace le dessin par le tracé recalé sur les voies : « Ajouter »
   /// l'écrit tel quel, « Calculer » le confie au routeur.
   Transition snap(List<SketchSection> sections) =>
-      Transition.update(sketchDraftSlot, (d) => d.snapped(sections));
+      _saving((d) => d.snapped(sections));
 
   /// Efface les [count] derniers points du tracé.
-  Transition erase(int count) =>
-      Transition.update(sketchDraftSlot, (d) => d.erase(count));
+  Transition erase(int count) => _saving((d) => d.erase(count));
 
   /// Annule la dernière action du tracé.
-  Transition undo() => Transition.update(sketchDraftSlot, (d) => d.undo());
+  Transition undo() => _saving((d) => d.undo());
 
   /// Rétablit la dernière action annulée.
-  Transition redo() => Transition.update(sketchDraftSlot, (d) => d.redo());
+  Transition redo() => _saving((d) => d.redo());
+
+  /// Applique [change] au tracé, puis garde le résultat sur l'appareil.
+  ///
+  /// Chaque geste achevé est donc écrit : quitter l'outil, fermer
+  /// l'application ou la perdre ne coûte plus le tracé. Un tracé sans segment
+  /// n'est pas un plan — il oublie ce qui était gardé. Rien n'est écrit si
+  /// l'action ne change rien (un undo sans rien à annuler).
+  Transition _saving(SketchDraft Function(SketchDraft draft) change) =>
+      Transition.withSlot<SketchDraft>(sketchDraftSlot, (draft) {
+        final next = change(draft);
+        if (next == draft) return Transition.stay();
+        return Transition.set(sketchDraftSlot, next).running(_keeping(next));
+      });
+
+  /// Ce qu'il faut écrire pour que le disque dise la même chose que [draft].
+  Command<Done> _keeping(SketchDraft draft) => draft.hasSegment
+      ? SaveSketch(tripId: tripId, draft: draft)
+      : DropSketch(tripId: tripId);
 
   /// On saisit le crayon : on retient où, par rapport à sa pointe.
   @override
@@ -102,7 +122,11 @@ class SketchEdition extends SketchToolMode {
       TapMenu(HitObject(object: MapSketchPencil(), point: g.world)),
     );
     final draft = st.slots.get(sketchDraftSlot);
-    return draft == null ? menu : menu.and(sketchDraftSlot, draft.endStroke());
+    if (draft == null) return menu;
+
+    final next = draft.endStroke();
+    if (next == draft) return menu;
+    return menu.and(sketchDraftSlot, next).running(_keeping(next));
   });
 
   /// Le système a repris le pointeur après le spawn : on retire le tracé
@@ -151,9 +175,10 @@ class SketchEdition extends SketchToolMode {
             SketchEdition(tripId),
           ).and(sketchDraftSlot, draft.failing(failure)),
           (_) {
-            final done = Transition.to(
-              SketchEdition(tripId),
-            ).clearSlot(sketchDraftSlot);
+            // Le tracé est devenu de la route : plus rien à garder.
+            final done = Transition.to(SketchEdition(tripId))
+                .clearSlot(sketchDraftSlot)
+                .running(DropSketch(tripId: tripId));
             return consumesCursor
                 ? done.clearSlot(searchResultMarkerSlot)
                 : done;

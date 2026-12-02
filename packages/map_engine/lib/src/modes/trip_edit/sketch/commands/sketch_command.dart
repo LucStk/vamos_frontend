@@ -121,6 +121,33 @@ final class RecordGpsTrace
           );
 }
 
+/// Garde le tracé en cours sur l'appareil : il n'est pas validé, mais il n'est
+/// pas perdu.
+final class SaveSketch extends SketchCommand<Done> {
+  const SaveSketch({required this.tripId, required this.draft});
+  final TripId tripId;
+  final SketchDraft draft;
+
+  @override
+  Future<Done?> handle(AppCommandScope h) async {
+    await h.forTrip(tripId).saveSketch(draft);
+    return const Done();
+  }
+}
+
+/// Oublie le tracé gardé : l'utilisateur l'a effacé, ou il est devenu de la
+/// route.
+final class DropSketch extends SketchCommand<Done> {
+  const DropSketch({required this.tripId});
+  final TripId tripId;
+
+  @override
+  Future<Done?> handle(AppCommandScope h) async {
+    await h.forTrip(tripId).dropSketch();
+    return const Done();
+  }
+}
+
 /// Abandonne la proposition affichée (retour au tracé).
 final class DiscardSketchPreview extends SketchCommand<Done> {
   const DiscardSketchPreview({required this.tripId});
