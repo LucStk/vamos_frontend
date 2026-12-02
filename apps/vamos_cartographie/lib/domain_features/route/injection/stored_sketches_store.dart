@@ -93,3 +93,12 @@ final class StoredSketchesStore {
 final storedSketchesStoreProvider = Provider<StoredSketchesStore>(
   (ref) => const StoredSketchesStore(),
 );
+
+/// Les tracés gardés pour ce voyage, relus depuis l'appareil.
+///
+/// Invalidé par les écritures du tracé (voir `_TripScope`), pour que la carte
+/// montre ce que le disque contient sans qu'on ait à le lui dire deux fois.
+final storedSketchesProvider =
+    FutureProvider.family<List<StoredSketch>, TripId>(
+      (ref, tripId) => ref.watch(storedSketchesStoreProvider).load(tripId),
+    );

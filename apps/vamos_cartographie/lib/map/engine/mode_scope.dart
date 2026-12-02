@@ -98,9 +98,12 @@ final class _TripScope implements TripScope {
       // l'édition. Sans ce log, l'erreur serait invisible.
       debugPrint('Tracé non gardé : $e\n$stack');
     }
+    _ref.invalidate(storedSketchesProvider(tripId));
   }
 
   @override
-  Future<void> dropSketch() =>
-      _ref.read(storedSketchesStoreProvider).remove(tripId, _sketchId);
+  Future<void> dropSketch() async {
+    await _ref.read(storedSketchesStoreProvider).remove(tripId, _sketchId);
+    _ref.invalidate(storedSketchesProvider(tripId));
+  }
 }

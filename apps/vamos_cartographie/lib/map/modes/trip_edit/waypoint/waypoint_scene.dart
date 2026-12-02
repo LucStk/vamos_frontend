@@ -6,6 +6,7 @@ import 'package:vamos_cartographie/map/modes/trip_edit/waypoint/waypoints_edit.d
 import 'package:vamos_cartographie/map/objects/annotations/providers/localization_item_provider.dart';
 import 'package:vamos_cartographie/map/objects/annotations/providers/search_result_item_provider.dart';
 import 'package:vamos_cartographie/map/objects/pin/providers/pin_item_provider.dart';
+import 'package:vamos_cartographie/map/objects/plan/stored_plan_items.dart';
 import 'package:vamos_cartographie/map/objects/route/route.dart';
 import 'package:vamos_cartographie/map/objects/waypoint/providers/waypoint_item_provider.dart';
 import 'package:vamos_cartographie/map/scene/scene_spec.dart';
@@ -36,6 +37,9 @@ SceneSpec tripEditScene(TripId tripId) => SceneSpec(
     (ref, cam) => ref.watch(allPinItemProvider(tripId, cam)),
     (ref, cam) => ref.watch(allWaypointItemProvider(tripId, cam)),
     (ref, cam) => visibleWaypointAnchors(ref, tripId, cam),
+    // Les plans non validés : on les voit sans être dans l'outil, donc on sait
+    // ce qui reste à décider.
+    (ref, cam) => storedPlanItems(ref, tripId, cam),
     (ref, cam) => ref.watch(allSegmentItemProvider(tripId, cam)),
   ],
 );

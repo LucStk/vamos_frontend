@@ -13,6 +13,8 @@ import 'package:vamos_cartographie/map/scene/scene_spec.dart';
 import 'package:vamos_cartographie/map/objects/annotations/providers/localization_item_provider.dart';
 import 'package:vamos_cartographie/map/objects/annotations/providers/search_result_item_provider.dart';
 import 'package:vamos_cartographie/map/objects/pin/providers/pin_item_provider.dart';
+import 'package:vamos_cartographie/map/objects/plan/stored_plan_items.dart';
+import 'package:vamos_cartographie/map/objects/sketch_trace/sketch_segment_item.dart';
 import 'package:vamos_cartographie/map/objects/route/route.dart';
 
 ModeView tripReadyView(TripReadyMode m) => ModeView(
@@ -41,6 +43,13 @@ ModeView tripReadyView(TripReadyMode m) => ModeView(
       // rattache : les deux se manipulent, sans bouton pour les activer.
       (ref, cam) => visibleWaypointAnchors(ref, m.tripId, cam),
       (ref, cam) => dayJunctionItems(ref, m.tripId, cam),
+      // Les plans non validés, au-dessus de la route comme le tracé en cours
+      // l'est dans l'outil. Seulement sur son propre voyage : on ne montre pas
+      // à un visiteur ce que l'auteur n'a pas encore décidé.
+      (ref, cam) =>
+          m.readOnly
+              ? const <SketchSegmentItem>[]
+              : storedPlanItems(ref, m.tripId, cam),
       (ref, cam) => tripRouteItems(ref, m.tripId, cam),
     ],
     // Un jour sélectionné : le reste de la route s'efface.

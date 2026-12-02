@@ -236,6 +236,28 @@ final class StoredSketch {
 
   StoredNode node(Id<StoredNode> id) => nodes.firstWhere((n) => n.id == id);
 
+  /// La polyligne complète d'une arête, nœuds compris : c'est elle que l'on
+  /// dessine, et c'est sur elle qu'indexent les portions.
+  ///
+  /// L'arête ne porte que ses points intérieurs. [onRoute] donne la position
+  /// d'un nœud ancré, qui n'en garde pas : le départ et l'arrivée de la route
+  /// sont là où la route est **maintenant**.
+  List<LatLng> lineOf(
+    StoredEdge edge, {
+    required LatLng Function(RouteAnchor anchor) onRoute,
+  }) => [
+    _nodePoint(node(edge.from), onRoute),
+    ...edge.points,
+    _nodePoint(node(edge.to), onRoute),
+  ];
+
+  // Un nœud est libre OU sur la route, jamais ni l'un ni l'autre : l'invariant
+  // est vérifié au chargement.
+  static LatLng _nodePoint(
+    StoredNode node,
+    LatLng Function(RouteAnchor) onRoute,
+  ) => node.point ?? onRoute(node.anchor!);
+
   /// Les nœuds accrochés à la route : par là que le plan la rejoint.
   Iterable<StoredNode> get routeNodes => nodes.where((n) => n.isOnRoute);
 

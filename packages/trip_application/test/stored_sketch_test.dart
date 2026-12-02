@@ -127,6 +127,17 @@ void main() {
       expect(back.routeNodes.map((n) => n.id), [_n('n0'), _n('n3')]);
     });
 
+    test('la polyligne de chaque arête a bien pointCount points', () {
+      final plan = _throughDisk(_diamond());
+      for (final edge in plan.edges) {
+        expect(
+          plan.lineOf(edge, onRoute: (_) => const LatLng(0, 0)).length,
+          edge.pointCount,
+          reason: 'arête ${edge.id}',
+        );
+      }
+    });
+
     test('les portions sont par arête, sur sa polyligne complète', () {
       final coast = _throughDisk(
         _diamond(),
@@ -420,6 +431,17 @@ void main() {
           ),
           _refused,
         );
+      });
+
+      test('sa polyligne compte les deux nœuds', () {
+        final plan = build();
+        final line = plan.lineOf(
+          plan.edges.single,
+          onRoute: (_) => anchorPoint,
+        );
+        expect(line.length, plan.edges.single.pointCount);
+        expect(line.first.longitude, closeTo(anchorPoint.longitude, 1e-9));
+        expect(line.last.longitude, closeTo(5.383, 1e-9));
       });
 
       test('et il survit au disque', () {
