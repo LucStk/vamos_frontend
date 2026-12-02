@@ -13,30 +13,14 @@ import 'package:vamos_cartographie/map/modes/trip_edit/sketch/sketch_elevation.d
 import 'package:vamos_cartographie/map/modes/trip_edit/sketch/sketch_ways.dart';
 import 'package:vamos_cartographie/map/ui/chrome/toolbox/tool_panel.dart';
 
-/// Panneau de l'outil « Tracer » ([SketchToolMode]) : le tracé
-/// ([SketchEdition]), le calcul de l'itinéraire ([SketchGenerating]) et sa
-/// prévisualisation ([SketchPreviewing]).
+/// Panneau de la saisie du tracé : dessiner, effacer, annuler, puis ajouter
+/// tel quel ou confier au routeur.
+///
+/// Les trois états de l'outil « Tracer » ont chacun leur panneau, tous sous la
+/// même clé de dock : on passe de l'un à l'autre sans fondu.
 @Dependencies([modeSelection, ModeMachine])
-class SketchPanel extends ConsumerWidget {
-  const SketchPanel(this.mode, {super.key});
-
-  final SketchToolMode mode;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) => switch (mode) {
-    final SketchEdition m => _EditionPanel(m),
-    final SketchPreviewing m => _PreviewPanel(m),
-    // Annuler : la réponse du calcul sera ignorée (le jeton ne correspondra
-    // plus), et SketchEdition retrouve le tracé (slot conservé).
-    _ => _GeneratingPanel(
-      onCancel: () =>
-          ref.applyTransition(Transition.to(SketchEdition(mode.tripId))),
-    ),
-  };
-}
-
-class _EditionPanel extends ConsumerWidget {
-  const _EditionPanel(this.mode);
+class SketchEditionPanel extends ConsumerWidget {
+  const SketchEditionPanel(this.mode, {super.key});
 
   final SketchEdition mode;
 
@@ -134,8 +118,9 @@ class _EditionPanel extends ConsumerWidget {
 
 /// Itinéraire prévisualisé : le valider, le supprimer, revenir au tracé, en
 /// demander un autre avec une autre mobilité, ou le prolonger jusqu'au curseur.
-class _PreviewPanel extends ConsumerWidget {
-  const _PreviewPanel(this.mode);
+@Dependencies([modeSelection, ModeMachine])
+class SketchPreviewPanel extends ConsumerWidget {
+  const SketchPreviewPanel(this.mode, {super.key});
 
   final SketchPreviewing mode;
 
@@ -210,13 +195,18 @@ class _PreviewPanel extends ConsumerWidget {
   }
 }
 
-class _GeneratingPanel extends StatelessWidget {
-  const _GeneratingPanel({required this.onCancel});
+/// Panneau du calcul en cours : rien à faire, sinon annuler.
+///
+/// Annuler : la réponse du calcul sera ignorée (le jeton ne correspondra
+/// plus), et [SketchEdition] retrouve le tracé (slot conservé).
+@Dependencies([modeSelection, ModeMachine])
+class SketchGeneratingPanel extends ConsumerWidget {
+  const SketchGeneratingPanel(this.mode, {super.key});
 
-  final VoidCallback onCancel;
+  final SketchGenerating mode;
 
   @override
-  Widget build(BuildContext context) => Row(
+  Widget build(BuildContext context, WidgetRef ref) => Row(
     children: [
       const SizedBox.square(
         dimension: 20,
@@ -229,7 +219,11 @@ class _GeneratingPanel extends StatelessWidget {
           style: Theme.of(context).textTheme.bodyMedium,
         ),
       ),
-      TextButton(onPressed: onCancel, child: const Text('Annuler')),
+      TextButton(
+        onPressed: () =>
+            ref.applyTransition(Transition.to(SketchEdition(mode.tripId))),
+        child: const Text('Annuler'),
+      ),
     ],
   );
 }

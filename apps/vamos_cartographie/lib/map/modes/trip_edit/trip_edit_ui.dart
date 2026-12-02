@@ -1,21 +1,28 @@
+import 'package:domain_core/domain_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:map_engine/map_engine.dart';
 
 import 'package:riverpod_annotation/experimental/scope.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
-import 'package:vamos_cartographie/map/modes/shared/cursor_panel.dart';
 import 'package:vamos_cartographie/map/modes/shared/search_top_sheet.dart';
 import 'package:vamos_cartographie/map/modes/trip/ui/trip_chrome_visibility.dart';
-import 'package:vamos_cartographie/map/modes/trip_edit/route/edit_span_panel.dart';
-import 'package:vamos_cartographie/map/modes/trip_edit/route/portion_preview_panel.dart';
-import 'package:vamos_cartographie/map/modes/trip_edit/route/select_route_panel.dart';
-import 'package:vamos_cartographie/map/modes/trip_edit/annotation/annotation_panel.dart';
-import 'package:vamos_cartographie/map/modes/trip_edit/gps/gps_reconciliation_panel.dart';
-import 'package:vamos_cartographie/map/modes/trip_edit/gps/gps_recording_panel.dart';
-import 'package:vamos_cartographie/map/modes/trip_edit/sketch/sketch_panel.dart';
-import 'package:vamos_cartographie/map/modes/trip_edit/waypoint/selected_waypoint_panel.dart';
 import 'package:vamos_cartographie/map/ui/chrome/dock/edit_dock.dart';
+
+/// Le panneau du dock et la clé qui l'identifie : changer la clé l'échange en
+/// fondu, la garder le met seulement à jour (voir [EditDock]).
+typedef DockPanel = ({Object key, Widget panel});
+
+/// Les slots dont le choix du panneau peut dépendre.
+///
+/// Sans outil actif, ce n'est pas le mode qui décide du panneau mais ce que
+/// l'utilisateur désigne : le curseur posé, ou l'étape sélectionnée.
+final class PanelSlots {
+  const PanelSlots({required this.cursor, required this.selection});
+
+  final SearchResultMarker? cursor;
+  final MapObject? selection;
+}
 
 /// UI de toute la famille « édition du trip ».
 ///
@@ -24,84 +31,46 @@ import 'package:vamos_cartographie/map/ui/chrome/dock/edit_dock.dart';
 /// flèche retour en bas à gauche, dont le panneau est tiré vers la droite
 /// (avec sa croix en haut) dès qu'un outil ou une action est ouvert.
 ///
-/// Ne lit que ce qui décide du panneau : chaque panneau lit ses propres
-/// données, pour que le dock ne se reconstruise pas à chaque changement de
-/// tracé.
+/// Ne décide de rien : `viewFor` lui donne le panneau à montrer et ce que fait
+/// le choix d'un résultat de recherche. Ne lit que ce qui décide du panneau ;
+/// chaque panneau lit ses propres données, pour que le dock ne se reconstruise
+/// pas à chaque changement de tracé.
 @Dependencies([modeSelection, ModeMachine])
 class TripEditUi extends ConsumerWidget {
-  const TripEditUi(this.mode, {super.key});
+  const TripEditUi(this.mode, {super.key, this.panel, this.onSearchPicked});
 
   final TripMode mode;
 
-  /// Le panneau du mode courant, avec une clé qui change quand il faut
-  /// l'échanger en fondu plutôt que le mettre à jour.
-  (Widget?, Object?) _panel(MapObject? selection, SearchResultMarker? cursor) {
-    final tripId = mode.tripId;
-    return switch (mode) {
-      // Enregistrement GPS et réconciliation plan/réalité.
-      // Annotation de terrain.
-      final AnnotationMode m => (AnnotationPanel(m), 'annotation'),
-      // Enregistrement GPS.
-      final GpsRecordingMode m => (GpsRecordingPanel(m), 'gps'),
-      final GpsReconciliationMode m => (GpsReconciliationPanel(m), 'gps-reconcile'),
-      GpsCommittingMode() => (const GpsCommittingPanel(), 'gps'),
-      // Outil de tracé : l'un des trois états partage un seul panneau.
-      final SketchToolMode m => (SketchPanel(m), 'sketch'),
-      final SelectRouteMode m => (SelectRoutePanel(m), 'select-route'),
-      final PortionPreviewMode m => (PortionPreviewPanel(m), 'portion'),
-      final EditSpanMode m => (EditSpanPanel(m), 'span'),
-      // Sans outil : le curseur, ou l'étape sélectionnée.
-      TripEditMode() when cursor != null => (
-        CursorPanel(
-          tripId: tripId,
-          cursor: cursor,
-          canTrace: true,
-          canCreateWaypoint: true,
-          sketchTrace: true,
-          showClear: false, // la croix du dock s'en charge
-        ),
-        // Libre ou accroché à la route : deux panneaux différents.
-        ('cursor', cursor.anchor == null ? 'free' : 'route'),
-      ),
-      final TripEditMode m when selection is MapWaypoint => (
-        SelectedWaypointPanel(remove: m.removeWaypoint(selection.id)),
-        ('waypoint', selection.id),
-      ),
-      _ => (null, null),
-    };
-  }
+  /// Le panneau de ce mode, ou null s'il n'en a pas.
+  final DockPanel? Function(PanelSlots slots)? panel;
+
+  /// Ce que fait le choix d'un résultat de recherche ; null : le comportement
+  /// par défaut de [SearchTopSheet] (poser le curseur).
+  final Transition Function(WorldOffset point)? onSearchPicked;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final cursor = ref.watch(modeSlotProvider(searchResultMarkerSlot));
-    final selection = ref.watch(modeSelectionProvider);
-    final (panel, panelKey) = _panel(selection, cursor);
+    final slots = PanelSlots(
+      cursor: ref.watch(modeSlotProvider(searchResultMarkerSlot)),
+      selection: ref.watch(modeSelectionProvider),
+    );
+    final dock = panel?.call(slots);
     final hideChrome = ref.watch(tripDialogHidesChromeProvider);
 
     return Stack(
       fit: StackFit.expand,
       children: [
-        // Un résultat de recherche pose le curseur et abandonne l'étape
-        // sélectionnée.
         // Choisir une portion de route : la carte reste dégagée.
         if (!hideChrome)
           KeyedSubtree(
             key: const ValueKey('search'),
-            child: SearchTopSheet(
-              onPicked: switch (mode) {
-                final TripEditMode m => m.placeCursorAt,
-                // Dans l'outil « Tracer » : le point cherché devient le curseur,
-                // d'où l'on génère une route.
-                SketchEdition() || SketchPreviewing() => CursorActions.place,
-                _ => null,
-              },
-            ),
+            child: SearchTopSheet(onPicked: onSearchPicked),
           ),
         KeyedSubtree(
           key: const ValueKey('dock'),
           child: EditDock(
-            panel: panel,
-            panelKey: panelKey,
+            panel: dock?.panel,
+            panelKey: dock?.key,
             // Comme le retour système : fermer le panneau d'abord, quitter
             // l'édition ensuite.
             onBack: () => ref.applyTransition(mode.back),

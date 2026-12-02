@@ -1,3 +1,4 @@
+import 'package:domain_core/domain_core.dart';
 import 'package:map_engine/map_engine.dart';
 import 'package:vamos_cartographie/map/modes/mode_view.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/trip_edit_ui.dart';
@@ -7,6 +8,15 @@ import 'package:vamos_cartographie/map/scene/scene_spec.dart';
 ///
 /// Tous les modes de la famille renvoient la MÊME UI ([TripEditUi]) : Flutter
 /// garde donc la boîte à outils d'un mode à l'autre (pas de recréation, les
-/// animations continuent). Seule la scène change, propre à chaque mode.
-ModeView tripEditView(TripMode mode, SceneSpec scene) =>
-    ModeView(scene: scene, ui: () => TripEditUi(mode));
+/// animations continuent). Ce qui change avec le mode : la scène, le panneau
+/// du dock, et ce que fait le choix d'un résultat de recherche.
+ModeView tripEditView(
+  TripMode mode,
+  SceneSpec scene, {
+  DockPanel? Function(PanelSlots slots)? panel,
+  Transition Function(WorldOffset point)? onSearchPicked,
+}) => ModeView(
+  scene: scene,
+  ui: () =>
+      TripEditUi(mode, panel: panel, onSearchPicked: onSearchPicked),
+);
