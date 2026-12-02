@@ -53,6 +53,14 @@ final class DayRunHitDetail extends HitDetail {
   final SpanId spanId;
 }
 
+/// Arrivée de la route quand un tracé non validé la prolonge : la position de
+/// l'arrivée sur la polyligne continue des deux. Sa présence dit que le
+/// marqueur est une poignée de frontière, et non de sélection de portion.
+final class FrontierHitDetail extends HitDetail {
+  const FrontierHitDetail(this.position);
+  final double position;
+}
+
 final class HitObject<T extends MapObject> extends MapHit {
   const HitObject({required this.object, required this.point, this.detail});
   final T object;

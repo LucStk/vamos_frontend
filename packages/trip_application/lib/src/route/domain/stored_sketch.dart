@@ -257,6 +257,51 @@ final class StoredSketch {
     );
   }
 
+  /// Le plan après que la route a absorbé le début de [edge], jusqu'au sommet
+  /// [upTo] de sa polyligne (repère de [lineOf] : 0 est le nœud de départ).
+  ///
+  /// Le nœud de départ ne bouge pas : il est ancré à l'arrivée de la route,
+  /// qui vient précisément d'avancer jusqu'à la coupe. L'arête ne garde que
+  /// ce qui est après, et ses portions se décalent d'autant ; celle qui
+  /// couvrait la coupe commence maintenant au premier point.
+  ///
+  /// `null` quand il ne reste rien : l'arête absorbée en entier était la
+  /// dernière du plan. L'appelant oublie alors l'enregistrement.
+  StoredSketch? withoutPrefix(StoredEdge edge, int upTo) {
+    if (edges.length > 1) {
+      _refuse('couper une arête dans un plan qui en a plusieurs');
+    }
+    if (upTo < 1) _refuse('une coupe doit laisser la route avancer');
+    if (upTo > edge.pointCount - 1) _refuse('coupe au-delà de l\'arête');
+
+    // Toute l'arête est passée à la route : il ne reste pas de segment, donc
+    // pas d'arête — et comme c'était la seule, pas de plan.
+    if (upTo == edge.pointCount - 1) return null;
+
+    return _validated(
+      StoredSketch(
+        id: id,
+        title: title,
+        nodes: nodes,
+        edges: [
+          StoredEdge(
+            id: edge.id,
+            title: edge.title,
+            from: edge.from,
+            to: edge.to,
+            points: edge.points.sublist(upTo),
+            sources: _rebased(edge.sources, upTo),
+            mobilities: _rebased(edge.mobilities, upTo),
+            // La route a maintenant des points : ce qui reste du tracé ne
+            // l'ouvre plus.
+            opensAtAnchor: false,
+          ),
+        ],
+        updatedAt: DateTime.now(),
+      ),
+    );
+  }
+
   StoredNode node(Id<StoredNode> id) => nodes.firstWhere((n) => n.id == id);
 
   /// La polyligne complète d'une arête, nœuds compris : c'est elle que l'on
@@ -457,6 +502,28 @@ List<StoredSpan<T>> _shifted<T extends Object>(
           StoredSpan(s.startIndex == 0 ? 0 : s.startIndex + 1, s.value),
       ]
     : spans;
+
+/// Les portions réindexées après une coupe au sommet [upTo] : ce qui est
+/// avant est passé à la route, ce qui est après recule d'autant.
+///
+/// La portion qui couvre la coupe survit, ramenée à 0 : sans elle le premier
+/// point du reste n'aurait pas de valeur.
+List<StoredSpan<T>> _rebased<T extends Object>(
+  List<StoredSpan<T>> spans,
+  int upTo,
+) {
+  final out = <StoredSpan<T>>[];
+  for (final s in spans) {
+    if (s.startIndex > upTo) {
+      out.add(StoredSpan(s.startIndex - upTo, s.value));
+    } else if (out.isEmpty) {
+      out.add(StoredSpan(0, s.value));
+    } else {
+      out[0] = StoredSpan(0, s.value);
+    }
+  }
+  return out;
+}
 
 /// Le décalage de [_shifted], à l'envers.
 ///

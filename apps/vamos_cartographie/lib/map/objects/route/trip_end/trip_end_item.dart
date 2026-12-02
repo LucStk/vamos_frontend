@@ -1,6 +1,7 @@
 import 'package:domain_core/domain_core.dart';
 import 'package:map_canvas/map_canvas.dart';
 import 'package:map_engine/map_engine.dart';
+import 'package:vamos_cartographie/domain_features/route/injection/route_frontier_provider.dart';
 import 'package:vamos_cartographie/map/objects/route/endpoint_style.dart';
 import 'package:vamos_cartographie/map/objects/route/segment/appearance/mobility_appearance.dart';
 import 'package:vamos_cartographie/map/objects/shared/badge/badge_style.dart';
@@ -11,6 +12,7 @@ final class TripEndItem extends PointItem {
     required this.worldPosition,
     required this.polyline,
     required this.ongoingMobility,
+    required this.frontier,
   });
   @override
   final MapTripEnd object;
@@ -27,20 +29,40 @@ final class TripEndItem extends PointItem {
   /// alors le drapeau d'arrivée.
   final MobilityType? ongoingMobility;
 
+  /// Frontière avec le tracé non validé, quand il prolonge l'arrivée : le
+  /// marqueur devient alors la poignée qui décide jusqu'où la route va, au
+  /// lieu d'ouvrir une sélection de portion.
+  final RouteFrontier? frontier;
+
   @override
   ScreenLength get visualRadius => 12.px;
   @override
   ScreenLength get hitRadius => 16.px;
 
-  /// L'arrivée est la dernière position de la route.
+  /// L'arrivée est la dernière position de la route — ou, si un tracé la
+  /// prolonge, la frontière entre les deux : le mode distingue les deux gestes
+  /// au type du détail.
   @override
   HitDetail? hitDetail(WorldOffset p) {
+    final frontier = this.frontier;
+    if (frontier != null) return FrontierHitDetail(frontier.routeEnd);
     final polyline = this.polyline;
     return polyline == null ? null : RouteHitDetail(polyline.maxPosition);
   }
 
   @override
   DragDetail? dragDetail(WorldOffset p) {
+    final frontier = this.frontier;
+    if (frontier != null) {
+      return FrontierDragDetail(
+        // Vers l'avant seulement : ramener la frontière en arrière rendrait de
+        // la route au tracé, ce qui n'est pas encore écrit.
+        //
+        // Arrondi au sommet : la coupe tombera là, parce que les calques du
+        // tracé (provenance, mobilité) indexent par sommet.
+        frontier.line.project(p, min: frontier.routeEnd).roundToDouble(),
+      );
+    }
     final polyline = this.polyline;
     return polyline == null ? null : RouteDragDetail(polyline.project(p));
   }

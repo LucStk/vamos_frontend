@@ -16,6 +16,28 @@ StoredSketch _throughDisk(StoredSketch sketch) => StoredSketch.fromJson(
 
 final _updatedAt = DateTime.utc(2026, 12, 2, 19, 10, 0);
 
+/// Un tracé d'un seul tenant, ancré à l'arrivée de la route : cinq points
+/// (deux nœuds, trois intérieurs) et deux portions de mobilité.
+StoredSketch _single() => StoredSketch(
+  id: Id<StoredSketch>('01JF-un'),
+  nodes: [
+    const StoredNode(id: Id<StoredNode>('a'), anchor: EndRouteAnchor()),
+    StoredNode(id: _n('b'), point: const LatLng(45.1, 1.1)),
+  ],
+  edges: [
+    _edge(
+      'only',
+      'a',
+      'b',
+      mobilities: const [
+        StoredSpan(0, MobilityType.bike),
+        StoredSpan(3, MobilityType.train),
+      ],
+    ),
+  ],
+  updatedAt: _updatedAt,
+);
+
 Id<StoredNode> _n(String id) => Id<StoredNode>(id);
 Id<StoredEdge> _e(String id) => Id<StoredEdge>(id);
 
@@ -161,6 +183,65 @@ void main() {
       );
       expect(_throughDisk(sketch).toJson(), equals(sketch.toJson()));
       expect(_throughDisk(sketch).title, isNull);
+    });
+
+    group('la route absorbe le début d\'une arête', () {
+      StoredEdge only(StoredSketch plan) => plan.edges.single;
+
+      test('ce qui reste commence à la coupe, portions décalées', () {
+        final plan = _single();
+        final rest = plan.withoutPrefix(only(plan), 2)!;
+
+        // Cinq points moins les deux premiers : la coupe devient le nouveau
+        // nœud de départ, qui reste ancré à l'arrivée de la route.
+        expect(only(rest).pointCount, 3);
+        expect(rest.node(only(rest).from).anchor, const EndRouteAnchor());
+        expect(
+          only(rest).mobilities,
+          equals(const [
+            StoredSpan(0, MobilityType.bike),
+            StoredSpan(1, MobilityType.train),
+          ]),
+        );
+        // Et il repasse par le disque comme n'importe quel plan.
+        expect(_throughDisk(rest).toJson(), equals(rest.toJson()));
+      });
+
+      test('une portion entièrement absorbée disparaît', () {
+        final plan = _single();
+        final rest = plan.withoutPrefix(only(plan), 3)!;
+
+        expect(only(rest).pointCount, 2);
+        expect(
+          only(rest).mobilities,
+          equals(const [StoredSpan(0, MobilityType.train)]),
+        );
+      });
+
+      test('le tracé absorbé en entier ne laisse pas de plan', () {
+        final plan = _single();
+        expect(plan.withoutPrefix(only(plan), 4), isNull);
+      });
+
+      test('ce qui reste n\'ouvre plus la route', () {
+        final plan = _single();
+        expect(only(plan.withoutPrefix(only(plan), 1)!).opensAtAnchor, isFalse);
+      });
+
+      test('refuse une coupe qui ne fait pas avancer la route', () {
+        final plan = _single();
+        expect(() => plan.withoutPrefix(only(plan), 0), _refused);
+      });
+
+      test('refuse une coupe au-delà de l\'arête', () {
+        final plan = _single();
+        expect(() => plan.withoutPrefix(only(plan), 5), _refused);
+      });
+
+      test('refuse de couper dans un plan à plusieurs arêtes', () {
+        final plan = _diamond();
+        expect(() => plan.withoutPrefix(plan.edges.first, 1), _refused);
+      });
     });
 
     group('refuse un enregistrement incohérent', () {

@@ -11,6 +11,8 @@ import 'package:map_engine/src/modes/shared/slots/selection_slot.dart';
 import 'package:map_engine/src/modes/shared/trip_mode.dart';
 import 'package:map_engine/src/modes/trip/commands/edit_trip_command.dart';
 import 'package:map_engine/src/modes/trip_edit/waypoint/commands/waypoint_command.dart';
+import 'package:map_engine/src/modes/trip/slots/route_frontier_slot.dart';
+import 'package:map_engine/src/modes/trip_edit/route/commands/route_command.dart';
 import 'package:map_engine/src/modes/trip_edit/route/select_route_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/sketch_edition_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/trip_edit_mode.dart';
@@ -232,6 +234,12 @@ final class TripReadyMode extends TripMode {
       );
     }
     if (readOnly) return Transition.stay();
+    // La poignée de frontière, elle, ne touche à rien : elle suit le doigt, et
+    // c'est au lâcher que la route s'allonge. Seule l'arrivée prolongée par un
+    // tracé donne ce détail.
+    if (g.detail case FrontierDragDetail(:final position)) {
+      return Transition.update(routeFrontierSlot, (d) => d.movedTo(position));
+    }
     return Transition.withState((st) {
       final open = _openWaypoint(st.slots.get(selectionSlot));
       if (open == null) return Transition.stay();
@@ -271,6 +279,19 @@ final class TripReadyMode extends TripMode {
   /// confirmation. Tout autre glissement garde le menu de fin de geste.
   @override
   Transition onDragEnd(DragEndGesture g) {
+    // Frontière lâchée : la route s'allonge pour de bon, sans aperçu — le
+    // geste lui-même a servi de visée. Le slot vide (glissement ordinaire de
+    // l'arrivée, sans tracé) annule l'action.
+    if (g.sourceObject is MapTripEnd) {
+      return Transition.withSlot<RouteFrontierDrag>(routeFrontierSlot, (drag) {
+        final cleared = Transition.set(routeFrontierSlot, null);
+        // Un échec ne se voit pas : la lecture du voyage n'a pas de panneau
+        // pour le dire, et rien n'a bougé entre-temps — la carte reste juste.
+        return drag.moved
+            ? cleared.running(MoveRouteFrontier(tripId: tripId, to: drag.at))
+            : cleared;
+      });
+    }
     final dragged = switch (g.sourceObject) {
       MapWaypoint(:final id) || MapWaypointAnchor(waypointId: final id) => id,
       _ => null,
@@ -293,6 +314,17 @@ final class TripReadyMode extends TripMode {
   Transition onDragStart(DragStartGesture g) {
     if (readOnly) return Transition.stay();
     return switch (g.source) {
+      // L'arrivée prolongée par un tracé non validé est une poignée de
+      // frontière : le détail de frontière ne vient que dans ce cas, et c'est
+      // lui qui distingue ce geste de la sélection de portion ci-dessous.
+      HitObject(
+        object: MapTripEnd(),
+        detail: FrontierHitDetail(:final position),
+      ) =>
+        Transition.set(
+          routeFrontierSlot,
+          RouteFrontierDrag(from: position, at: position),
+        ),
       HitObject(
         object:
             MapMobilitySpan() ||

@@ -43,6 +43,23 @@ final class TrimRoute
   }
 }
 
+/// Avance la frontière entre la route et le tracé non validé jusqu'à [to]
+/// (repère de [FrontierDragDetail.position]) : la route absorbe le début du
+/// tracé, qui ne garde que le reste.
+///
+/// L'application fait le travail : c'est elle qui tient le tracé gardé, et la
+/// caméra qui traduit ses points en coordonnées.
+final class MoveRouteFrontier
+    extends RouteCommand<Either<Failure, EditRoutePayload>> {
+  const MoveRouteFrontier({required this.tripId, required this.to});
+  final TripId tripId;
+  final double to;
+
+  @override
+  Future<Either<Failure, EditRoutePayload>> handle(AppCommandScope h) =>
+      h.forTrip(tripId).moveRouteFrontier(to);
+}
+
 /// Re-route la portion entre les positions [from] et [to] de la sélection
 /// avec [mobilityType], sans toucher à la route.
 final class PreviewPortion

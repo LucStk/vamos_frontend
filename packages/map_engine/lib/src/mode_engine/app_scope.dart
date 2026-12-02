@@ -1,4 +1,5 @@
 // command/scopes.dart
+import 'package:dartz/dartz.dart';
 import 'package:domain_core/domain_core.dart';
 import 'package:map_engine/map_engine.dart';
 import 'package:trip_application/trip_application.dart';
@@ -40,6 +41,15 @@ abstract class TripScope {
   /// le ranger.
   Future<void> saveSketch(SketchDraft draft);
   Future<void> dropSketch();
+
+  /// Avance la frontière route / tracé jusqu'à [to], position sur la
+  /// polyligne continue des deux (voir `FrontierDragDetail`) : la route
+  /// absorbe le début du tracé gardé, qui ne garde que le reste.
+  ///
+  /// Le point exact est arrondi au sommet le plus proche du tracé : ses
+  /// calques (provenance, mobilité) sont indexés par sommet, et couper entre
+  /// deux obligerait à les ré-interpoler.
+  Future<Either<Failure, EditRoutePayload>> moveRouteFrontier(double to);
 
   /// Rend le tracé d'une arête gardée, prêt pour le slot.
   ///
