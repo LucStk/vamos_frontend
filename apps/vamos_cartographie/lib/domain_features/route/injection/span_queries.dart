@@ -45,6 +45,15 @@ List<MobilitySpanFields> mobilitySpans(Ref ref, TripId tripId) {
     ..sort((a, b) => a.startIndex.compareTo(b.startIndex));
 }
 
+/// Modalité du dernier tracé de la route, `null` tant qu'elle n'a pas de span.
+///
+/// Deux usages la partagent, et c'est voulu : l'arrivée d'un voyage en cours
+/// la montre, et un nouveau tracé en part (`sketchMobilitySlot`, semé à
+/// l'ouverture du voyage).
+@Riverpod(keepAlive: true)
+MobilityType? lastRouteMobility(Ref ref, TripId tripId) =>
+    ref.watch(mobilitySpansProvider(tripId)).lastOrNull?.mobilityType;
+
 // --- Calque d'édition ----------------------------------------------------------
 
 /// Spans d'édition, déjà triés par `RouteStore`. Mode édition seulement.

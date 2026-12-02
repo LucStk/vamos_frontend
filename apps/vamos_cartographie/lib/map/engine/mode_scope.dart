@@ -9,6 +9,7 @@ import 'package:user_profile_application/domain/user_profile_model.dart';
 import 'package:vamos_cartographie/domain_features/domain_features.dart';
 import 'package:vamos_cartographie/domain_features/route/data/mappers/stored_sketch_mapper.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/route_store.dart';
+import 'package:vamos_cartographie/domain_features/route/injection/span_queries.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/stored_sketches_store.dart';
 import 'package:vamos_cartographie/domain_features/trip/injection/trip_data_loader.dart';
 import 'package:vamos_cartographie/domain_features/trip/injection/trip_store.dart';
@@ -64,6 +65,10 @@ final class _TripScope implements TripScope {
   @override
   void patchRoute(RoutePatchModel value) =>
       _ref.read(routeStoreProvider(tripId).notifier).patchRoute(value);
+
+  @override
+  MobilityType? get lastMobility =>
+      _ref.read(lastRouteMobilityProvider(tripId));
 
   /// Un tracé par voyage pour l'instant : son id en découle. Le store en garde
   /// déjà plusieurs, ce sera à l'interface de les nommer et de les choisir.

@@ -2,12 +2,15 @@ import 'package:domain_core/domain_core.dart';
 import 'package:map_canvas/map_canvas.dart';
 import 'package:map_engine/map_engine.dart';
 import 'package:vamos_cartographie/map/objects/route/endpoint_style.dart';
+import 'package:vamos_cartographie/map/objects/route/segment/appearance/mobility_appearance.dart';
+import 'package:vamos_cartographie/map/objects/shared/badge/badge_style.dart';
 
 final class TripEndItem extends PointItem {
   TripEndItem({
     required this.object,
     required this.worldPosition,
     required this.polyline,
+    required this.ongoingMobility,
   });
   @override
   final MapTripEnd object;
@@ -16,6 +19,13 @@ final class TripEndItem extends PointItem {
   final RoutePolyline? polyline;
   @override
   final WorldOffset worldPosition;
+
+  /// Modalité du dernier tracé, tant que le voyage n'est pas terminé : le bout
+  /// de la route dit alors par quoi on continue, et non qu'on est arrivé.
+  ///
+  /// Null pour un voyage terminé (ou dont la route n'a pas de span) : c'est
+  /// alors le drapeau d'arrivée.
+  final MobilityType? ongoingMobility;
 
   @override
   ScreenLength get visualRadius => 12.px;
@@ -35,8 +45,22 @@ final class TripEndItem extends PointItem {
     return polyline == null ? null : RouteDragDetail(polyline.project(p));
   }
 
+  /// Rayon de la pastille de modalité. Égal à [visualRadius], comme
+  /// [BadgeStyle.build] le demande.
+  static const _badgeRadius = 12.0;
+
   @override
   DrawCommand toDrawCommand({
     MapPaintContext context = const MapPaintContext(),
-  }) => EndpointStyle.end(worldPosition);
+  }) {
+    final mobility = ongoingMobility;
+    if (mobility == null) return EndpointStyle.end(worldPosition);
+    return BadgeStyle.build(
+      anchor: worldPosition,
+      color: MobilityAppearances.of(mobility).color,
+      glyph: MobilityAppearances.glyphOf(mobility),
+      look: BadgeStyle.resolver.resolve(context),
+      radius: _badgeRadius,
+    );
+  }
 }

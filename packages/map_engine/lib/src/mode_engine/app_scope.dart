@@ -25,6 +25,14 @@ abstract class TripScope {
   RouteFields? get route;
   void patchRoute(RoutePatchModel value);
 
+  /// Modalité du dernier tracé de la route, `null` si elle n'a pas encore de
+  /// span de modalité.
+  ///
+  /// L'engine la lit à l'ouverture du voyage ([ResolveTripEntry]) : c'est la
+  /// modalité dont part un nouveau tracé, et celle que montre l'arrivée d'un
+  /// voyage en cours. Les spans eux-mêmes restent hors de sa vue.
+  MobilityType? get lastMobility;
+
   /// Garde le tracé en cours sur l'appareil, ou oublie celui qui y est.
   ///
   /// L'engine ne passe que le tracé : c'est l'application qui sait le traduire

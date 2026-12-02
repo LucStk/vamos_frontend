@@ -62,7 +62,7 @@ abstract class TripMode extends AppMode {
   }) =>
       Transition.to(TripLoadingMode(id)).running<TripEntry>(
         ResolveTripEntry(id),
-        then: (_, entry) {
+        then: (current, entry) {
           final next = switch (entry) {
             TripReady(:final readOnly) => Transition.to(
               TripReadyMode(id, readOnly: readOnly),
@@ -74,10 +74,17 @@ abstract class TripMode extends AppMode {
           // Aucune fiche d'ouverte en arrivant (ni jour, ni morceau, ni
           // étape), sauf celle du trip si on la demande : sa sélection
           // l'ouvre.
-          final opened = next.and<MapObject>(
-            selectionSlot,
-            showInfo ? MapTrip(id) : null,
-          );
+          final opened = next
+              .and<MapObject>(selectionSlot, showInfo ? MapTrip(id) : null)
+              // Le crayon part dans la modalité du dernier tracé de la route,
+              // celle que montre son arrivée — mais seulement à défaut : cette
+              // branche repasse à chaque retour à la lecture (sortie d'outil
+              // comprise) et ne doit pas effacer un choix fait entre-temps.
+              .and(
+                sketchMobilitySlot,
+                current.slots.get(sketchMobilitySlot) ??
+                    (entry is TripReady ? entry.lastMobility : null),
+              );
           return focus ? opened.running(FocusTrip(id)) : opened;
         },
       );

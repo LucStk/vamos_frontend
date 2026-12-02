@@ -283,7 +283,11 @@ class SketchEdition extends SketchToolMode {
     ResumeSketch(tripId: edge.tripId, planId: edge.planId, edgeId: edge.edgeId),
     then: (_, draft) => Transition.to(SketchEdition(edge.tripId))
         .and(sketchDraftSlot, draft)
-        .and<MapObject>(selectionSlot, null),
+        .and<MapObject>(selectionSlot, null)
+        // Le crayon reprend la modalité où le tracé s'est arrêté : sans ça, on
+        // le prolongerait dans celle du dernier tracé de la route, semée à
+        // l'ouverture du voyage.
+        .and(sketchMobilitySlot, draft.mobilities.lastOrNull?.value),
   );
 
   /// Demande l'itinéraire du tracé, sans l'ajouter à la route.

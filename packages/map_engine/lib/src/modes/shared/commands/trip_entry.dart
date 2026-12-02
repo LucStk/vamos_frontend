@@ -12,8 +12,12 @@ final class TripUnavailable extends TripEntry {
 }
 
 final class TripReady extends TripEntry {
-  const TripReady({this.readOnly = true});
+  const TripReady({this.readOnly = true, this.lastMobility});
   final bool readOnly;
+
+  /// Modalité du dernier tracé de la route, quand elle en a un : le voyage
+  /// l'ouvre comme modalité du crayon, tant que rien n'a été choisi.
+  final MobilityType? lastMobility;
 }
 
 final class ResolveTripEntry extends Command<TripEntry> {
@@ -28,9 +32,11 @@ final class ResolveTripEntry extends Command<TripEntry> {
     final trip = n.forTrip(tripId).trip;
     final userId = n.currentUserId;
 
+    final lastMobility = n.forTrip(tripId).lastMobility;
+
     // Pas connecté ou pas propriétaire : lecture seule.
     if (userId == null || trip.ownerId != userId) {
-      return const TripReady(readOnly: true);
+      return TripReady(readOnly: true, lastMobility: lastMobility);
     }
 
     // Un voyage qui n'a encore que son départ s'ouvre comme les autres : on y
@@ -42,6 +48,6 @@ final class ResolveTripEntry extends Command<TripEntry> {
       );
     }
 
-    return const TripReady(readOnly: false);
+    return TripReady(readOnly: false, lastMobility: lastMobility);
   }
 }
