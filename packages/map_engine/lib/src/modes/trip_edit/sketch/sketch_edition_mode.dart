@@ -2,6 +2,7 @@ import 'package:domain_core/domain_core.dart';
 import 'package:map_engine/src/domain/domain.dart';
 import 'package:map_engine/src/gesture_engine/map_gesture.dart';
 import 'package:map_engine/src/mode_engine/mode_engine.dart';
+import 'package:map_engine/src/mode_engine/mode_state.dart';
 import 'package:map_engine/src/modes/shared/slots/search_result_marker_slot.dart';
 import 'package:map_engine/src/modes/shared/slots/selection_slot.dart';
 import 'package:map_engine/src/modes/shared/cursor_actions.dart';
@@ -11,6 +12,7 @@ import 'package:map_engine/src/modes/trip_edit/sketch/commands/sketch_command.da
 import 'package:map_engine/src/modes/trip_edit/sketch/sketch_generating_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/editing/sketch_action.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/editing/sketch_draft.dart';
+import 'package:map_engine/src/modes/trip_edit/sketch/editing/sketch_mobility_slot.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/sketch_tool_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/trip_edit_mode.dart';
 import 'package:trip_application/trip_application.dart';
@@ -34,8 +36,18 @@ class SketchEdition extends SketchToolMode {
 
   /// Remplace le dessin par le tracé recalé sur les voies : « Ajouter »
   /// l'écrit tel quel, « Calculer » le confie au routeur.
-  Transition snap(List<SketchSection> sections) =>
-      _saving((d) => d.snapped(sections));
+  Transition snap(List<SketchSection> sections) => Transition.withState(
+    (st) => _saving((d) => d.snapped(sections, _mobilityOf(st))),
+  );
+
+  /// Choisit la mobilité des gestes à venir. Ce qui est déjà tracé garde la
+  /// sienne : changer de mobilité ouvre une portion, elle ne repeint pas le
+  /// tracé.
+  Transition setMobility(MobilityType type) => chooseMobility(type);
+
+  /// La mobilité en vigueur, ou la marche à défaut de choix.
+  static MobilityType _mobilityOf(ModeState st) =>
+      st.slots.get(sketchMobilitySlot) ?? kDefaultMobility;
 
   /// Efface les [count] derniers points du tracé.
   Transition erase(int count) => _saving((d) => d.erase(count));
@@ -109,9 +121,12 @@ class SketchEdition extends SketchToolMode {
         ? null
         : g.target?.narrow<RouteElements>();
 
-    return Transition.update(
-      sketchDraftSlot,
-      (d) => d.extendStroke(g.position.world).endingAt(end),
+    return Transition.withState(
+      (st) => Transition.update(
+        sketchDraftSlot,
+        (d) =>
+            d.extendStroke(g.position.world, _mobilityOf(st)).endingAt(end),
+      ),
     );
   }
 
@@ -194,10 +209,11 @@ class SketchEdition extends SketchToolMode {
   static SketchDraft _draftToCursor(
     HitObject<RouteElements> from,
     WorldOffset cursor,
+    MobilityType mobility,
   ) => SketchDraft(
     startAnchor: from,
     opensAtAnchor: from.object is MapTripStart,
-  ).appending([cursor]);
+  ).appending([cursor], mobility);
 
   /// Itinéraire calculé de [from] jusqu'au curseur, en aperçu à valider. C'est
   /// un vrai calcul d'itinéraire, pas un tracé collé au réseau.
@@ -208,7 +224,7 @@ class SketchEdition extends SketchToolMode {
     MobilityType mobilityType,
   ) => SketchGenerating.previewTrace(
     tripId,
-    _draftToCursor(from, cursor),
+    _draftToCursor(from, cursor, mobilityType),
     mobilityType,
     directRoute: true,
   ).clearSlot(searchResultMarkerSlot);
@@ -223,7 +239,7 @@ class SketchEdition extends SketchToolMode {
     MobilityType mobilityType,
   ) => SketchGenerating.previewTrace(
     tripId,
-    draft.detached().appending([cursor]),
+    draft.detached().appending([cursor], mobilityType),
     mobilityType,
     directRoute: true,
   ).clearSlot(searchResultMarkerSlot);
@@ -236,7 +252,7 @@ class SketchEdition extends SketchToolMode {
     MobilityType mobilityType,
   ) => _freehand(
     tripId,
-    _draftToCursor(from, cursor),
+    _draftToCursor(from, cursor, mobilityType),
     mobilityType,
     consumesCursor: true,
   );

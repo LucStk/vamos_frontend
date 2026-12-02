@@ -5,59 +5,76 @@ import 'package:domain_core/domain_core.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/editing/sketch_action.dart';
 import 'package:trip_application/trip_application.dart';
 
-/// Début d'une portion de géométrie homogène dans une liste de points.
+/// Début d'une portion homogène dans une liste de points.
 ///
-/// Même convention que le calque d'édition côté serveur : la portion court de
-/// [startIndex] au début de la suivante, et la première commence à 0.
-final class SourceSpan {
-  const SourceSpan(this.startIndex, this.source);
+/// Même convention que les calques de la route côté serveur : la portion court
+/// de [startIndex] au début de la suivante, et la première commence à 0.
+final class SketchSpan<T extends Object> {
+  const SketchSpan(this.startIndex, this.value);
 
   final int startIndex;
-  final GeometrySource source;
+  final T value;
 
   @override
   bool operator ==(Object other) =>
-      other is SourceSpan &&
+      other is SketchSpan<T> &&
       other.startIndex == startIndex &&
-      other.source == source;
+      other.value == value;
 
   @override
-  int get hashCode => Object.hash(startIndex, source);
+  int get hashCode => Object.hash(startIndex, value);
 
   @override
-  String toString() => 'SourceSpan($startIndex, ${source.name})';
+  String toString() => 'SketchSpan($startIndex, $value)';
 }
 
-/// Tracé rejoué : ses points, et la provenance de chaque portion.
+/// Tracé rejoué : ses points, la provenance et la mobilité de chaque portion.
+///
+/// Deux calques sur la même liste de points, comme la route côté serveur.
 final class ResolvedSketch {
-  const ResolvedSketch({required this.points, required this.sources});
+  const ResolvedSketch({
+    required this.points,
+    required this.sources,
+    required this.mobilities,
+  });
 
-  static const empty = ResolvedSketch(points: [], sources: []);
+  static const empty = ResolvedSketch(
+    points: [],
+    sources: [],
+    mobilities: [],
+  );
 
   final List<WorldOffset> points;
 
-  /// Ordonnées par [SourceSpan.startIndex], la première à 0. Vide si et
-  /// seulement si [points] est vide.
-  final List<SourceSpan> sources;
+  /// D'où vient la géométrie de chaque portion. Ordonnées, la première à 0 ;
+  /// vides si et seulement si [points] est vide.
+  final List<SketchSpan<GeometrySource>> sources;
 
-  /// [sources] avec une portion de [source] ouverte au bout des points : ce
-  /// que deviendrait la provenance si l'on prolongeait le tracé.
-  List<SourceSpan> opening(GeometrySource source) =>
-      _opened(sources, points.length, source);
+  /// Dans quelle mobilité chaque portion a été dessinée. Mêmes règles.
+  final List<SketchSpan<MobilityType>> mobilities;
+
+  /// Les deux calques tels qu'ils seraient si l'on prolongeait le tracé dans
+  /// [source] et [mobility] : une portion ouverte au bout des points.
+  ResolvedSketch opening(GeometrySource source, MobilityType mobility) =>
+      ResolvedSketch(
+        points: points,
+        sources: _opened(sources, points.length, source),
+        mobilities: _opened(mobilities, points.length, mobility),
+      );
 }
 
-/// [sources] avec une portion de [source] ouverte à [at].
+/// [spans] avec une portion de [value] ouverte à [at].
 ///
-/// Deux portions voisines de même provenance n'en font qu'une, comme le
-/// `merges` du calque d'édition côté serveur.
-List<SourceSpan> _opened(
-  List<SourceSpan> sources,
+/// Deux portions voisines de même valeur n'en font qu'une, comme le `merges`
+/// des calques côté serveur.
+List<SketchSpan<T>> _opened<T extends Object>(
+  List<SketchSpan<T>> spans,
   int at,
-  GeometrySource source,
+  T value,
 ) {
-  if (sources.isEmpty) return [SourceSpan(0, source)];
-  if (sources.last.source == source) return sources;
-  return [...sources, SourceSpan(at, source)];
+  if (spans.isEmpty) return [SketchSpan(0, value)];
+  if (spans.last.value == value) return spans;
+  return [...spans, SketchSpan(at, value)];
 }
 
 /// Historique d'actions du tracé avec curseur undo/redo.
@@ -107,14 +124,19 @@ final class SketchHistory {
   /// le tracé doit continuer de partir exactement de l'origine.
   ResolvedSketch resolve({WorldOffset? startPoint}) {
     var points = <WorldOffset>[?startPoint];
-    var sources = <SourceSpan>[
-      if (startPoint != null) const SourceSpan(0, GeometrySource.drawn),
+    var sources = <SketchSpan<GeometrySource>>[
+      if (startPoint != null) const SketchSpan(0, GeometrySource.drawn),
     ];
+    // Pas de mobilité amorcée : le point d'ouverture appartient au premier
+    // geste, c'est donc la mobilité de ce geste qui couvre l'indice 0. En
+    // amorcer une ici créerait une portion fantôme d'un seul segment.
+    var mobilities = <SketchSpan<MobilityType>>[];
 
     for (var i = 0; i < cursor; i++) {
       switch (actions[i]) {
-        case AppendAction(points: final added):
+        case AppendAction(points: final added, mobility: final mobility):
           sources = _opened(sources, points.length, GeometrySource.drawn);
+          mobilities = _opened(mobilities, points.length, mobility);
           points = [...points, ...added];
         case EraseAction(count: final count):
           final keep = math.max(0, points.length - count);
@@ -123,26 +145,40 @@ final class SketchHistory {
             for (final span in sources)
               if (span.startIndex < keep) span,
           ];
-        case SnapAction(sections: final sections):
+          mobilities = [
+            for (final span in mobilities)
+              if (span.startIndex < keep) span,
+          ];
+        case SnapAction(sections: final sections, mobility: final mobility):
           points = <WorldOffset>[?startPoint];
-          sources = <SourceSpan>[];
+          sources = <SketchSpan<GeometrySource>>[];
+          mobilities = <SketchSpan<MobilityType>>[];
           for (final section in sections) {
             if (section.points.isEmpty) continue;
             // Le point d'ouverture rejoint la première portion : la provenance
             // d'une portion vaut pour les segments qu'elle couvre, et le
             // premier part du point d'ouverture.
             sources = _opened(sources, points.length, section.source);
+            // Un recalage suit un seul réseau : une seule mobilité.
+            mobilities = _opened(mobilities, points.length, mobility);
             points = [...points, ...section.points];
           }
       }
     }
 
-    // Invariant : des points sans provenance n'existent pas (un recalage sans
-    // aucune portion utilisable laisse le seul point d'ouverture).
+    // Invariant : des points sans portion n'existent pas (un recalage sans
+    // aucune section utilisable laisse le seul point d'ouverture).
     if (points.isNotEmpty && sources.isEmpty) {
-      sources = [const SourceSpan(0, GeometrySource.drawn)];
+      sources = [const SketchSpan(0, GeometrySource.drawn)];
     }
-    return ResolvedSketch(points: points, sources: sources);
+    if (points.isNotEmpty && mobilities.isEmpty) {
+      mobilities = [const SketchSpan(0, kDefaultMobility)];
+    }
+    return ResolvedSketch(
+      points: points,
+      sources: sources,
+      mobilities: mobilities,
+    );
   }
 
   @override

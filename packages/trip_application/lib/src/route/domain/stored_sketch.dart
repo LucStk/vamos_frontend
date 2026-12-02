@@ -130,6 +130,10 @@ final class StoredEdge {
   List<StoredSpan<GeometrySource>> get draftSources =>
       _unshifted(sources, shift: !opensAtAnchor);
 
+  /// [mobilities] telles que le tampon d'édition les indexe.
+  List<StoredSpan<MobilityType>> get draftMobilities =>
+      _unshifted(mobilities, shift: !opensAtAnchor);
+
   Map<String, Object?> toJson() => {
     'id': id.value,
     if (title != null) 'title': title,

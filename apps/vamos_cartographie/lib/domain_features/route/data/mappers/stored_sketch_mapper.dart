@@ -50,7 +50,10 @@ extension StoredSketchRestore on StoredSketch {
           camera.latLngToWorldOffset(p),
       ],
       sources: [
-        for (final s in edge.draftSources) SourceSpan(s.startIndex, s.value),
+        for (final s in edge.draftSources) SketchSpan(s.startIndex, s.value),
+      ],
+      mobilities: [
+        for (final s in edge.draftMobilities) SketchSpan(s.startIndex, s.value),
       ],
     );
   }

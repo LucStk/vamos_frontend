@@ -60,8 +60,7 @@ class SketchEditionPanel extends ConsumerWidget {
       settings: [
         MobilityTypeMenu(
           selected: mobilityType,
-          onChanged: (type) =>
-              ref.read(sketchMobilityTypeProvider.notifier).select(type),
+          onChanged: (type) => ref.applyTransition(chooseMobility(type)),
         ),
       ],
       trailing: [
@@ -83,7 +82,12 @@ class SketchEditionPanel extends ConsumerWidget {
           ToolAction(
             icon: Icons.auto_fix_high,
             label: 'Recaler sur les voies',
-            onPressed: snap != null && snap.stats.matchedLength > 0
+            // Le recalage suit un seul réseau : sans objet sur un tracé
+            // qui mêle plusieurs mobilités.
+            onPressed:
+                snap != null &&
+                    snap.stats.matchedLength > 0 &&
+                    (draft?.hasUniformMobility ?? false)
                 ? () => ref.applyTransition(
                     mode.snap(sketchSectionsOf(snap, camera)),
                   )
@@ -145,8 +149,7 @@ class SketchPreviewPanel extends ConsumerWidget {
       settings: [
         MobilityTypeMenu(
           selected: mobilityType,
-          onChanged: (type) =>
-              ref.read(sketchMobilityTypeProvider.notifier).select(type),
+          onChanged: (type) => ref.applyTransition(chooseMobility(type)),
         ),
       ],
       trailing: [

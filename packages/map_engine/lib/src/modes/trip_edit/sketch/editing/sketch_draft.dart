@@ -32,6 +32,7 @@ final class SketchDraft {
     required this.history,
     required ResolvedSketch resolved,
     required this.stroke,
+    required this.strokeMobility,
     required this.grabOffset,
     required this.lastFailure,
   }) : _resolved = resolved;
@@ -53,11 +54,12 @@ final class SketchDraft {
       startPoint: opensAtAnchor ? startAnchor.point : null,
     ),
     stroke: const [],
+    strokeMobility: null,
     grabOffset: Offset.zero,
     lastFailure: null,
   );
 
-  /// Tracé rechargé depuis le disque : ses points et leur provenance sont
+  /// Tracé rechargé depuis le disque : ses points et ses deux calques sont
   /// donnés, pas rejoués.
   ///
   /// L'historique repart vide, donc on n'annule pas au-delà d'un rechargement.
@@ -67,7 +69,8 @@ final class SketchDraft {
   factory SketchDraft.restored({
     required SketchAnchor startAnchor,
     required List<WorldOffset> points,
-    required List<SourceSpan> sources,
+    required List<SketchSpan<GeometrySource>> sources,
+    required List<SketchSpan<MobilityType>> mobilities,
     SketchAnchor? endAnchor,
     bool opensAtAnchor = false,
   }) => SketchDraft._(
@@ -75,8 +78,13 @@ final class SketchDraft {
     endAnchor: endAnchor,
     opensAtAnchor: opensAtAnchor,
     history: SketchHistory.empty,
-    resolved: ResolvedSketch(points: points, sources: sources),
+    resolved: ResolvedSketch(
+      points: points,
+      sources: sources,
+      mobilities: mobilities,
+    ),
     stroke: const [],
+    strokeMobility: null,
     grabOffset: Offset.zero,
     lastFailure: null,
   );
@@ -96,6 +104,11 @@ final class SketchDraft {
   /// forme une seule action, clôturée par [endStroke].
   final List<WorldOffset> stroke;
 
+  /// La mobilité du geste en cours. Lue au premier point et gardée jusqu'au
+  /// bout : changer de mobilité au milieu d'un trait ne coupe pas le trait.
+  /// Sans objet quand [stroke] est vide.
+  final MobilityType? strokeMobility;
+
   /// Position du pointeur relativement à la pointe du crayon, au moment de la
   /// saisie.
   final Offset grabOffset;
@@ -114,11 +127,24 @@ final class SketchDraft {
       ? _resolved.points
       : [..._resolved.points, ...stroke];
 
-  /// Provenance de chaque portion de [points]. Le geste en cours est dessiné
-  /// à main levée.
-  late final List<SourceSpan> sources = stroke.isEmpty
-      ? _resolved.sources
-      : _resolved.opening(GeometrySource.drawn);
+  /// Les deux calques, geste en cours compris : il est dessiné à main levée,
+  /// dans [strokeMobility].
+  late final ResolvedSketch _live = stroke.isEmpty
+      ? _resolved
+      : _resolved.opening(
+          GeometrySource.drawn,
+          strokeMobility ?? kDefaultMobility,
+        );
+
+  /// D'où vient la géométrie de chaque portion de [points].
+  List<SketchSpan<GeometrySource>> get sources => _live.sources;
+
+  /// Dans quelle mobilité chaque portion de [points] a été dessinée.
+  List<SketchSpan<MobilityType>> get mobilities => _live.mobilities;
+
+  /// Tout le tracé dans la même mobilité : un recalage suit un seul réseau, il
+  /// n'a donc de sens que là.
+  bool get hasUniformMobility => mobilities.length <= 1;
 
   /// Le point qui ouvre le tracé, s'il y en a un.
   WorldOffset? get _startPoint => opensAtAnchor ? startAnchor.point : null;
@@ -148,18 +174,30 @@ final class SketchDraft {
       _copy(grabOffset: pointer.value - tip.value);
 
   /// Ajoute un point au geste en cours, en tenant compte du décalage de saisie.
-  SketchDraft extendStroke(WorldOffset pointer) =>
-      _copy(stroke: [...stroke, WorldOffset(pointer.value - grabOffset)]);
+  ///
+  /// [mobility] n'est retenue qu'au premier point : le trait entier appartient
+  /// à la mobilité dans laquelle il a commencé.
+  SketchDraft extendStroke(WorldOffset pointer, MobilityType mobility) => _copy(
+    stroke: [...stroke, WorldOffset(pointer.value - grabOffset)],
+    strokeMobility: stroke.isEmpty ? mobility : strokeMobility,
+  );
 
   /// Clôt le geste en cours : il devient une action de l'historique, donc
   /// annulable d'un seul undo.
   SketchDraft endStroke() => stroke.isEmpty
       ? this
-      : _replaying(history.push(AppendAction(stroke)), stroke: const []);
+      : _replaying(
+          history.push(
+            AppendAction(stroke, strokeMobility ?? kDefaultMobility),
+          ),
+          stroke: const [],
+        );
 
   /// Ajoute des points, comme un geste déjà achevé (un point posé, le curseur).
-  SketchDraft appending(List<WorldOffset> added) =>
-      added.isEmpty ? this : _replaying(history.push(AppendAction(added)));
+  SketchDraft appending(List<WorldOffset> added, MobilityType mobility) =>
+      added.isEmpty
+      ? this
+      : _replaying(history.push(AppendAction(added, mobility)));
 
   /// Efface les [count] derniers points.
   SketchDraft erase(int count) => count <= 0 || points.isEmpty
@@ -168,8 +206,13 @@ final class SketchDraft {
 
   /// Remplace le dessin par le tracé recalé sur les voies, portion par
   /// portion. Le point d'ouverture est conservé.
-  SketchDraft snapped(List<SketchSection> sections) =>
-      _replaying(history.push(SnapAction(sections)));
+  ///
+  /// Sans effet sur un tracé à plusieurs mobilités : le recalage suit un seul
+  /// réseau, et aplatirait les portions sans le dire.
+  SketchDraft snapped(List<SketchSection> sections, MobilityType mobility) =>
+      hasUniformMobility
+      ? _replaying(history.push(SnapAction(sections, mobility)))
+      : this;
 
   /// Annule la dernière action.
   SketchDraft undo() => canUndo ? _replaying(history.undo()) : this;
@@ -203,6 +246,7 @@ final class SketchDraft {
     SketchHistory? history,
     ResolvedSketch? resolved,
     List<WorldOffset>? stroke,
+    MobilityType? strokeMobility,
     Offset? grabOffset,
     SketchAnchor? endAnchor,
     bool detach = false,
@@ -214,6 +258,9 @@ final class SketchDraft {
     history: history ?? this.history,
     resolved: resolved ?? _resolved,
     stroke: stroke ?? this.stroke,
+    // Sans objet une fois le geste clos : inutile de la remettre à null,
+    // personne ne la lit alors.
+    strokeMobility: strokeMobility ?? this.strokeMobility,
     grabOffset: grabOffset ?? this.grabOffset,
     lastFailure: failure,
   );

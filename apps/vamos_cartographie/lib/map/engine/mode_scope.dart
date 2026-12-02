@@ -14,7 +14,6 @@ import 'package:vamos_cartographie/domain_features/trip/injection/trip_data_load
 import 'package:vamos_cartographie/domain_features/trip/injection/trip_store.dart';
 import 'package:vamos_cartographie/map/camera/camera_director_provider.dart';
 import 'package:vamos_cartographie/map/camera/map_camera_provider.dart';
-import 'package:vamos_cartographie/map/modes/trip_edit/sketch/providers/sketch_mobility_type_provider.dart';
 
 part "mode_scope.g.dart";
 
@@ -80,12 +79,12 @@ final class _TripScope implements TripScope {
           id: _sketchId,
           points: [for (final p in draft.points) camera.worldOffsetToLatLng(p)],
           sources: [
-            for (final s in draft.sources) StoredSpan(s.startIndex, s.source),
+            for (final s in draft.sources) StoredSpan(s.startIndex, s.value),
           ],
-          // Une seule modalité pour tout le tracé : l'outil n'en propose
-          // qu'une à la fois. Le modèle sait en porter plusieurs.
+          // Les vraies portions du tracé : chacune garde la mobilité dans
+          // laquelle elle a été dessinée.
           mobilities: [
-            StoredSpan(0, _ref.read(sketchMobilityTypeProvider)),
+            for (final s in draft.mobilities) StoredSpan(s.startIndex, s.value),
           ],
           start: draft.startAnchor.toRouteAnchor(camera),
           startPoint: camera.worldOffsetToLatLng(draft.startAnchor.point),

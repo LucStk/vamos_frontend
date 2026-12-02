@@ -17,6 +17,9 @@ final class SketchSection {
   final GeometrySource source;
 }
 
+/// À défaut de choix de l'utilisateur, la marche.
+const kDefaultMobility = MobilityType.walk;
+
 /// Action atomique sur le tracé, empilée dans [SketchHistory].
 ///
 /// Chaque action est immutable et décrit un geste de l'utilisateur.
@@ -27,10 +30,15 @@ sealed class SketchAction {
 /// Ajoute des points au bout du tracé (un drag continu, ou un point posé).
 /// Ce qui est dessiné à main levée est [GeometrySource.drawn].
 final class AppendAction extends SketchAction {
-  const AppendAction(this.points);
+  const AppendAction(this.points, this.mobility);
 
   /// Points ajoutés par ce geste, dans l'ordre.
   final List<WorldOffset> points;
+
+  /// La mobilité dans laquelle ce geste a été dessiné. Portée par l'action et
+  /// non lue au moment du rejeu : annuler puis rétablir doit redonner la même
+  /// portion, même si l'utilisateur a changé de mobilité entre-temps.
+  final MobilityType mobility;
 }
 
 /// Efface les `count` derniers points du tracé résolu.
@@ -42,8 +50,12 @@ final class EraseAction extends SketchAction {
 /// Remplace tout le tracé par un chemin recalé (`sketch_matching`), découpé
 /// selon ce que le recalage a trouvé.
 final class SnapAction extends SketchAction {
-  const SnapAction(this.sections);
+  const SnapAction(this.sections, this.mobility);
 
   /// Les portions du chemin recalé, dans l'ordre.
   final List<SketchSection> sections;
+
+  /// Le recalage suit un seul réseau : il ne s'applique qu'à un tracé de
+  /// mobilité uniforme, et c'est celle-là.
+  final MobilityType mobility;
 }
