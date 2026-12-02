@@ -72,7 +72,7 @@ final class SketchTraceItemProvider
   }
 }
 
-String _$sketchTraceItemHash() => r'abd217e03f77b91b28702ebe0fd96f890a307c4e';
+String _$sketchTraceItemHash() => r'14d90b974a2c9f53b8280ae935231c3eacf160b4';
 
 final class SketchTraceItemFamily extends $Family
     with
