@@ -292,6 +292,112 @@ final class MobilitySpansFamily extends $Family
   String toString() => r'mobilitySpansProvider';
 }
 
+/// Modalité du dernier tracé de la route, `null` tant qu'elle n'a pas de span.
+///
+/// Deux usages la partagent, et c'est voulu : l'arrivée d'un voyage en cours
+/// la montre, et un nouveau tracé en part (`sketchMobilitySlot`, semé à
+/// l'ouverture du voyage).
+
+@ProviderFor(lastRouteMobility)
+final lastRouteMobilityProvider = LastRouteMobilityFamily._();
+
+/// Modalité du dernier tracé de la route, `null` tant qu'elle n'a pas de span.
+///
+/// Deux usages la partagent, et c'est voulu : l'arrivée d'un voyage en cours
+/// la montre, et un nouveau tracé en part (`sketchMobilitySlot`, semé à
+/// l'ouverture du voyage).
+
+final class LastRouteMobilityProvider
+    extends $FunctionalProvider<MobilityType?, MobilityType?, MobilityType?>
+    with $Provider<MobilityType?> {
+  /// Modalité du dernier tracé de la route, `null` tant qu'elle n'a pas de span.
+  ///
+  /// Deux usages la partagent, et c'est voulu : l'arrivée d'un voyage en cours
+  /// la montre, et un nouveau tracé en part (`sketchMobilitySlot`, semé à
+  /// l'ouverture du voyage).
+  LastRouteMobilityProvider._({
+    required LastRouteMobilityFamily super.from,
+    required TripId super.argument,
+  }) : super(
+         retry: null,
+         name: r'lastRouteMobilityProvider',
+         isAutoDispose: false,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$lastRouteMobilityHash();
+
+  @override
+  String toString() {
+    return r'lastRouteMobilityProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<MobilityType?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  MobilityType? create(Ref ref) {
+    final argument = this.argument as TripId;
+    return lastRouteMobility(ref, argument);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(MobilityType? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<MobilityType?>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is LastRouteMobilityProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$lastRouteMobilityHash() => r'39280a463e00d4449f02e899fbcb8ef898f57747';
+
+/// Modalité du dernier tracé de la route, `null` tant qu'elle n'a pas de span.
+///
+/// Deux usages la partagent, et c'est voulu : l'arrivée d'un voyage en cours
+/// la montre, et un nouveau tracé en part (`sketchMobilitySlot`, semé à
+/// l'ouverture du voyage).
+
+final class LastRouteMobilityFamily extends $Family
+    with $FunctionalFamilyOverride<MobilityType?, TripId> {
+  LastRouteMobilityFamily._()
+    : super(
+        retry: null,
+        name: r'lastRouteMobilityProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: false,
+      );
+
+  /// Modalité du dernier tracé de la route, `null` tant qu'elle n'a pas de span.
+  ///
+  /// Deux usages la partagent, et c'est voulu : l'arrivée d'un voyage en cours
+  /// la montre, et un nouveau tracé en part (`sketchMobilitySlot`, semé à
+  /// l'ouverture du voyage).
+
+  LastRouteMobilityProvider call(TripId tripId) =>
+      LastRouteMobilityProvider._(argument: tripId, from: this);
+
+  @override
+  String toString() => r'lastRouteMobilityProvider';
+}
+
 /// Spans d'édition, déjà triés par `RouteStore`. Mode édition seulement.
 
 @ProviderFor(editSpans)

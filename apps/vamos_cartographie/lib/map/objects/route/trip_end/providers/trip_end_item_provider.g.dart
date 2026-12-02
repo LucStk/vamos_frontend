@@ -66,7 +66,7 @@ final class TripEndItemProvider
   }
 }
 
-String _$tripEndItemHash() => r'8ca5bca7f7dde1dd1191add46b090bd96ace23a3';
+String _$tripEndItemHash() => r'83f5cadffb47a26ba4b58b1da7806480d1098b6c';
 
 final class TripEndItemFamily extends $Family
     with $FunctionalFamilyOverride<TripEndItem?, (TripId, MapCameraReader)> {
