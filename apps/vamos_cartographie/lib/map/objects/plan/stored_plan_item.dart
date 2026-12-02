@@ -1,6 +1,8 @@
 import 'package:domain_core/domain_core.dart';
 import 'package:map_canvas/map_canvas.dart';
 import 'package:map_engine/map_engine.dart';
+import 'package:trip_application/trip_application.dart';
+import 'package:vamos_cartographie/map/objects/route/segment/appearance/mobility_appearance.dart';
 import 'package:vamos_cartographie/map/objects/sketch_trace/sketch_segment_item.dart';
 
 /// Une arête d'un plan gardé, dessinée en croquis : le style hachuré dit que
@@ -9,13 +11,20 @@ import 'package:vamos_cartographie/map/objects/sketch_trace/sketch_segment_item.
 /// Un peu plus fine que le tracé en cours, qui est la version vivante de la
 /// même chose. Désignée, elle s'épaissit.
 final class StoredPlanItem extends LineItem {
-  StoredPlanItem({required this.object, required this.worldSegments});
+  StoredPlanItem({
+    required this.object,
+    required this.worldSegments,
+    required this.mobility,
+  });
 
   @override
   final MapPlanEdge object;
 
   @override
   final List<WorldSegment> worldSegments;
+
+  /// La mobilité de cette portion : une arête peut en changer en route.
+  final MobilityType mobility;
 
   @override
   ScreenLength get visualRadius => 4.px;
@@ -32,5 +41,6 @@ final class StoredPlanItem extends LineItem {
     // Le moteur a déjà lissé le poids : il n'y a qu'à composer.
     radius: (4 + 2 * context.weights[VisualTrait.selected]).px,
     time: context.time,
+    tint: MobilityAppearances.of(mobility).color,
   );
 }

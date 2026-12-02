@@ -3,6 +3,8 @@ import 'dart:ui';
 import 'package:domain_core/domain_core.dart';
 import 'package:map_canvas/map_canvas.dart';
 import 'package:map_engine/map_engine.dart';
+import 'package:trip_application/trip_application.dart';
+import 'package:vamos_cartographie/map/objects/route/segment/appearance/mobility_appearance.dart';
 
 import 'dart:math' as math;
 
@@ -19,11 +21,14 @@ abstract final class SketchSegmentStyle {
   ///
   /// [time] : horloge continue (0 = arrêtée). Si [pending] et que l'horloge
   /// est arrêtée (animations réduites), le fond « occupé » reste fixe.
+  /// [tint] : la couleur de la mobilité de la portion, mêlée au papier. Sans
+  /// elle, l'allure ne change pas — c'est celle du tracé en cours.
   static DrawCommand build(
     Path path, {
     required ScreenLength radius,
     bool pending = false,
     double time = 0,
+    Color? tint,
   }) {
     final pulse = !pending
         ? 0.0
@@ -31,10 +36,14 @@ abstract final class SketchSegmentStyle {
         ? 1.0
         : 0.5 - 0.5 * math.cos(2 * math.pi * time / _pulsePeriod);
 
+    // Assez pour reconnaître la mobilité, pas assez pour que le papier cesse
+    // de dire « ce n'est pas encore de la route ».
+    final paper = tint == null ? _fill : Color.lerp(_fill, tint, 0.3)!;
+
     return DrawHatchedStroke(
       path: path,
       widthPx: radius.value,
-      fillColor: Color.lerp(_fill, _fillBusy, pulse)!,
+      fillColor: Color.lerp(paper, _fillBusy, pulse)!,
       edgeColor: _edge,
       hatchColor: _hatch,
       hatchPhasePx: pending ? time * _hatchSpeed : 0,
@@ -47,6 +56,7 @@ final class SketchSegmentItem extends LineItem {
     required this.object,
     required this.worldSegments,
     this.pending = false,
+    this.mobility,
   });
 
   @override
@@ -57,6 +67,10 @@ final class SketchSegmentItem extends LineItem {
 
   /// `true` pendant la génération de la route par le serveur.
   final bool pending;
+
+  /// La mobilité en cours de dessin : le tracé en prend la couleur, comme les
+  /// plans gardés. Null : le papier nu.
+  final MobilityType? mobility;
 
   /// Demi-largeur du trait (10 px au total) : il faut un peu de place
   /// pour que les hachures se lisent.
@@ -74,5 +88,6 @@ final class SketchSegmentItem extends LineItem {
     radius: visualRadius,
     pending: pending,
     time: context.time,
+    tint: mobility == null ? null : MobilityAppearances.of(mobility).color,
   );
 }

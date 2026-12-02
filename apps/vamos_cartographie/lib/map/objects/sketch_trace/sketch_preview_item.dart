@@ -40,7 +40,13 @@ final class SketchPreviewItem extends LineItem {
   DrawCommand toDrawCommand({
     MapPaintContext context = const MapPaintContext(),
   }) => sketchStyle
-      ? SketchSegmentStyle.build(path, radius: visualRadius)
+      ? SketchSegmentStyle.build(
+          path,
+          radius: visualRadius,
+          // Même teinte que le tracé et que les plans gardés : les trois sont
+          // le même genre d'objet, pas encore de la route.
+          tint: MobilityAppearances.of(mobilityType).color,
+        )
       : SegmentStyle.build(
           path,
           MobilityAppearances.of(mobilityType),
