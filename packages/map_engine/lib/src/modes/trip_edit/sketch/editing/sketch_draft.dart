@@ -57,6 +57,30 @@ final class SketchDraft {
     lastFailure: null,
   );
 
+  /// Tracé rechargé depuis le disque : ses points et leur provenance sont
+  /// donnés, pas rejoués.
+  ///
+  /// L'historique repart vide, donc on n'annule pas au-delà d'un rechargement.
+  /// C'est voulu : personne n'attend que son undo survive à une fermeture de
+  /// l'application, et le journal d'actions n'a pas à être versionné pour
+  /// toujours. Seul l'état résolu est durable.
+  factory SketchDraft.restored({
+    required SketchAnchor startAnchor,
+    required List<WorldOffset> points,
+    required List<SourceSpan> sources,
+    SketchAnchor? endAnchor,
+    bool opensAtAnchor = false,
+  }) => SketchDraft._(
+    startAnchor: startAnchor,
+    endAnchor: endAnchor,
+    opensAtAnchor: opensAtAnchor,
+    history: SketchHistory.empty,
+    resolved: ResolvedSketch(points: points, sources: sources),
+    stroke: const [],
+    grabOffset: Offset.zero,
+    lastFailure: null,
+  );
+
   /// Ancre de départ : d'où le tracé part sur la route existante.
   final SketchAnchor startAnchor;
 
