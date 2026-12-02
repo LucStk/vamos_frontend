@@ -26,7 +26,10 @@ melos:
     analyze:
       run: melos exec -- dart analyze .
     test:
-      run: melos exec --dir-exists=test -- dart test
+      # `flutter test` et non `dart test` : la racine est un pub workspace qui
+      # inclut l'app Flutter, donc la résolution est partagée et `dart test`
+      # ne peut pas lancer les tests d'un membre, même d'un paquet en Dart pur.
+      run: melos exec --dir-exists=test -- flutter test
 
     # Génère pour TOUS les packages éligibles d'un coup
     generate:all:
