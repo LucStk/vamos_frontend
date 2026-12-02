@@ -129,6 +129,14 @@ final class TripReadyMode extends TripMode {
         return _placeCursor(position);
       }
       if (e is MapSearchResult) return Transition.stay();
+      // Un tracé non validé ne se manipule qu'en édition : le toucher y
+      // emmène, avec lui désigné. Le dock y propose de le reprendre ou de
+      // l'écarter.
+      if (e case final MapPlanEdge edge) {
+        return Transition.to(
+          TripEditMode(tripId),
+        ).and<MapObject>(selectionSlot, edge);
+      }
       final end = g.hit?.narrow<RouteElements>();
       if (end != null && (e is MapTripStart || e is MapTripEnd)) {
         return _placeCursor(end.point, anchor: end);
