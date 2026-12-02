@@ -2,21 +2,19 @@ import 'package:map_engine/src/gesture_engine/map_gesture.dart';
 import 'package:map_engine/src/mode_engine/mode_engine.dart';
 import 'package:map_engine/src/modes/shared/slots/search_result_marker_slot.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/commands/sketch_command.dart';
-import 'package:map_engine/src/modes/trip_edit/sketch/editing/sketch_history_slot.dart';
+import 'package:map_engine/src/modes/trip_edit/sketch/editing/sketch_draft.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/sketch_edition_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/sketch_preview_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/sketch_tool_mode.dart';
-import 'package:map_engine/src/modes/trip_edit/sketch/slots/sketch_trace.dart';
 import 'package:trip_application/trip_application.dart';
 
 final class SketchGenerating extends SketchToolMode {
-  SketchGenerating(super.tripId, this.editing) : token = Object();
+  SketchGenerating(super.tripId) : token = Object();
 
-  final SketchEdition editing; // le mode d'où l'on vient
   final Object token; // identifie la requête en cours
 
   @override
-  Set<Slot> get retainedSlots => {sketchTraceSlot, sketchHistorySlot, searchResultMarkerSlot};
+  Set<Slot> get retainedSlots => {sketchDraftSlot, searchResultMarkerSlot};
 
   /// Quitter pendant le calcul : sa réponse sera ignorée, la proposition qu'il
   /// crée est abandonnée (l'abandon passe après lui dans la file du trip).
@@ -29,7 +27,7 @@ final class SketchGenerating extends SketchToolMode {
   @override
   Transition onTap(TapGesture g) => Transition.stay();
 
-  /// Calcule l'itinéraire du tracé retenu dans [sketchTraceSlot], sans toucher
+  /// Calcule l'itinéraire du tracé retenu dans [sketchDraftSlot], sans toucher
   /// à la route, puis ouvre [SketchPreviewing]. En cas d'échec, retour au
   /// tracé. Depuis [SketchEdition] comme depuis [SketchPreviewing] (autre
   /// prévisualisation, avec d'autres options).
@@ -39,9 +37,9 @@ final class SketchGenerating extends SketchToolMode {
     TripId tripId,
     MobilityType mobilityType, {
     bool directRoute = false,
-  }) => Transition.withSlot<SketchTrace>(sketchTraceSlot, (trace) {
-    if (!trace.hasSegment) return Transition.stay();
-    return previewTrace(tripId, trace, mobilityType, directRoute: directRoute);
+  }) => Transition.withSlot<SketchDraft>(sketchDraftSlot, (draft) {
+    if (!draft.hasSegment) return Transition.stay();
+    return previewTrace(tripId, draft, mobilityType, directRoute: directRoute);
   });
 
   /// Idem pour un tracé donné, qui devient celui du slot : on y revient si
@@ -52,19 +50,19 @@ final class SketchGenerating extends SketchToolMode {
   /// coller au réseau. [SketchPreviewing] s'en souvient pour recalculer.
   static Transition previewTrace(
     TripId tripId,
-    SketchTrace trace,
+    SketchDraft draft,
     MobilityType mobilityType, {
     bool directRoute = false,
   }) {
-    final generating = SketchGenerating(tripId, SketchEdition(tripId));
+    final generating = SketchGenerating(tripId);
 
     return Transition.to(generating)
-        .and(sketchTraceSlot, trace)
+        .and(sketchDraftSlot, draft)
         .running(
           PreviewSketch(
             tripId: tripId,
             mobilityType: mobilityType,
-            sketch: trace,
+            sketch: draft,
             directRoute: directRoute,
           ),
           then: (current, result) {
@@ -74,9 +72,10 @@ final class SketchGenerating extends SketchToolMode {
               return null;
             }
             return result.fold(
+              // Retour au tracé, avec la raison de l'échec.
               (failure) => Transition.to(
-                SketchEdition(tripId, failure: failure),
-              ), // retour au tracé
+                SketchEdition(tripId),
+              ).and(sketchDraftSlot, draft.failing(failure)),
               (preview) => Transition.to(
                 SketchPreviewing(
                   tripId,

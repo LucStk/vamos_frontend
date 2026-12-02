@@ -44,7 +44,7 @@ class CursorPanel extends ConsumerWidget {
   final bool canTrace;
   final bool canCreateWaypoint;
   final bool sketchTrace;
-  final SketchTrace? pencil;
+  final SketchDraft? pencil;
   final bool showClear;
   final String? error;
 

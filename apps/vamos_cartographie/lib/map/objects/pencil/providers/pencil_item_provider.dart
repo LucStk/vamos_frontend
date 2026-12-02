@@ -9,10 +9,10 @@ part 'pencil_item_provider.g.dart';
 
 @Riverpod(keepAlive: true)
 SceneItem? pencilItem(Ref ref, MapCameraReader camera) {
-  final sketchTrace = ref.watch(modeSlotProvider(sketchTraceSlot));
-  final pencilPosition = sketchTrace?.tip;
+  final draft = ref.watch(modeSlotProvider(sketchDraftSlot));
+  final pencilPosition = draft?.tip;
   if (pencilPosition == null) return null;
-  if (sketchTrace?.endAnchor != null) {
+  if (draft?.endAnchor != null) {
     return PencilAnchoreItem(worldPosition: pencilPosition);
   }
   return PencilItem(worldPosition: pencilPosition);

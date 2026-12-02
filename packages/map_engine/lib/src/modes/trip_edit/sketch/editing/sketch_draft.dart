@@ -1,0 +1,219 @@
+import 'dart:ui';
+
+import 'package:collection/collection.dart';
+import 'package:domain_core/domain_core.dart';
+import 'package:map_engine/src/domain/domain.dart';
+import 'package:map_engine/src/mode_engine/slots.dart';
+import 'package:map_engine/src/modes/trip_edit/sketch/editing/sketch_action.dart';
+import 'package:map_engine/src/modes/trip_edit/sketch/editing/sketch_history.dart';
+import 'package:trip_application/trip_application.dart';
+
+const sketchDraftSlot = Slot<SketchDraft>('sketchDraft');
+
+/// Ancre d'un tracé : un endroit de la route existante.
+typedef SketchAnchor = HitObject<RouteElements>;
+
+/// Tracé en cours de saisie, destiné à `editRoute`.
+///
+/// Seul détenteur de l'état d'édition : les actions de l'utilisateur
+/// ([history]), le geste en cours ([stroke]), les points qui en résultent
+/// ([points]) et la provenance de chaque portion ([sources]).
+///
+/// [points] n'est jamais posé de l'extérieur : il est rejoué depuis
+/// [history] à chaque mutation, donc il ne peut pas raconter autre chose que
+/// l'historique. C'est la raison pour laquelle cette classe est écrite à la
+/// main plutôt qu'avec `freezed` : un `copyWith` généré rouvrirait la porte à
+/// un appelant qui pose les points lui-même.
+final class SketchDraft {
+  SketchDraft._({
+    required this.startAnchor,
+    required this.endAnchor,
+    required this.opensAtAnchor,
+    required this.history,
+    required ResolvedSketch resolved,
+    required this.stroke,
+    required this.grabOffset,
+    required this.lastFailure,
+  }) : _resolved = resolved;
+
+  /// Nouveau tracé ancré à [startAnchor], rien de dessiné.
+  ///
+  /// [opensAtAnchor] : l'ancre ouvre le tracé et compte parmi ses points.
+  /// C'est le cas de l'origine d'un voyage sans route ; elle seule ne fait pas
+  /// un segment (voir [hasSegment]).
+  factory SketchDraft({
+    required SketchAnchor startAnchor,
+    bool opensAtAnchor = false,
+  }) => SketchDraft._(
+    startAnchor: startAnchor,
+    endAnchor: null,
+    opensAtAnchor: opensAtAnchor,
+    history: SketchHistory.empty,
+    resolved: SketchHistory.empty.resolve(
+      startPoint: opensAtAnchor ? startAnchor.point : null,
+    ),
+    stroke: const [],
+    grabOffset: Offset.zero,
+    lastFailure: null,
+  );
+
+  /// Ancre de départ : d'où le tracé part sur la route existante.
+  final SketchAnchor startAnchor;
+
+  /// Ancre d'arrivée, si le tracé est venu se raccrocher à la route.
+  final SketchAnchor? endAnchor;
+
+  /// [startAnchor] fait partie des points du tracé.
+  final bool opensAtAnchor;
+
+  final SketchHistory history;
+
+  /// Points du geste en cours, pas encore empilés dans [history] : un drag
+  /// forme une seule action, clôturée par [endStroke].
+  final List<WorldOffset> stroke;
+
+  /// Position du pointeur relativement à la pointe du crayon, au moment de la
+  /// saisie.
+  final Offset grabOffset;
+
+  /// Échec de la dernière demande portant sur ce tracé (validation,
+  /// prévisualisation), à afficher dans le panneau. Toute modification du
+  /// tracé l'efface : l'échec parlait du tracé tel qu'il était.
+  final Failure? lastFailure;
+
+  /// L'historique rejoué. Le geste en cours n'y est pas.
+  final ResolvedSketch _resolved;
+
+  /// Points du tracé, dans l'ordre : l'historique rejoué, puis le geste en
+  /// cours s'il y en a un.
+  late final List<WorldOffset> points = stroke.isEmpty
+      ? _resolved.points
+      : [..._resolved.points, ...stroke];
+
+  /// Provenance de chaque portion de [points]. Le geste en cours est dessiné
+  /// à main levée.
+  late final List<SourceSpan> sources = stroke.isEmpty
+      ? _resolved.sources
+      : _resolved.opening(GeometrySource.drawn);
+
+  /// Le point qui ouvre le tracé, s'il y en a un.
+  WorldOffset? get _startPoint => opensAtAnchor ? startAnchor.point : null;
+
+  /// Dernier point effectivement dessiné.
+  WorldOffset? get last => points.isEmpty ? null : points.last;
+
+  /// Pointe du crayon : dernier point dessiné, ou l'ancre de départ.
+  WorldOffset get tip => last ?? startAnchor.point;
+
+  /// Le tracé contient au moins un segment à envoyer. Partir de l'origine
+  /// d'un voyage sans route met l'origine elle-même dans [points] : seule,
+  /// elle ne fait pas un segment.
+  bool get hasSegment => switch (points.length) {
+    0 => false,
+    1 => !opensAtAnchor,
+    _ => true,
+  };
+
+  bool get canUndo => history.canUndo;
+  bool get canRedo => history.canRedo;
+
+  // --- Mutations -----------------------------------------------------------
+
+  /// Mémorise la position du pointeur relativement à la pointe du crayon.
+  SketchDraft grabbedAt(WorldOffset pointer) =>
+      _copy(grabOffset: pointer.value - tip.value);
+
+  /// Ajoute un point au geste en cours, en tenant compte du décalage de saisie.
+  SketchDraft extendStroke(WorldOffset pointer) =>
+      _copy(stroke: [...stroke, WorldOffset(pointer.value - grabOffset)]);
+
+  /// Clôt le geste en cours : il devient une action de l'historique, donc
+  /// annulable d'un seul undo.
+  SketchDraft endStroke() => stroke.isEmpty
+      ? this
+      : _replaying(history.push(AppendAction(stroke)), stroke: const []);
+
+  /// Ajoute des points, comme un geste déjà achevé (un point posé, le curseur).
+  SketchDraft appending(List<WorldOffset> added) =>
+      added.isEmpty ? this : _replaying(history.push(AppendAction(added)));
+
+  /// Efface les [count] derniers points.
+  SketchDraft erase(int count) => count <= 0 || points.isEmpty
+      ? this
+      : _replaying(history.push(EraseAction(count)));
+
+  /// Remplace le dessin par le tracé recalé sur les voies, portion par
+  /// portion. Le point d'ouverture est conservé.
+  SketchDraft snapped(List<SketchSection> sections) =>
+      _replaying(history.push(SnapAction(sections)));
+
+  /// Annule la dernière action.
+  SketchDraft undo() => canUndo ? _replaying(history.undo()) : this;
+
+  /// Rétablit la dernière action annulée.
+  SketchDraft redo() => canRedo ? _replaying(history.redo()) : this;
+
+  /// Rattache l'arrivée du tracé à une ancre, ou la détache si [hit] est nul.
+  SketchDraft endingAt(SketchAnchor? hit) =>
+      hit == null ? _copy(detach: true) : _copy(endAnchor: hit);
+
+  /// Détache l'arrivée du tracé de la route.
+  SketchDraft detached() => endingAt(null);
+
+  /// Retient l'échec d'une demande sur ce tracé, pour le panneau.
+  SketchDraft failing(Failure failure) => _copy(failure: failure);
+
+  // --- Copies --------------------------------------------------------------
+
+  /// Copie avec un historique changé : les points et leur provenance sont
+  /// rejoués ici, et nulle part ailleurs.
+  SketchDraft _replaying(SketchHistory next, {List<WorldOffset>? stroke}) =>
+      _copy(
+        history: next,
+        resolved: next.resolve(startPoint: _startPoint),
+        stroke: stroke,
+      );
+
+  /// Toute copie efface [lastFailure] : seul [failing] le pose.
+  SketchDraft _copy({
+    SketchHistory? history,
+    ResolvedSketch? resolved,
+    List<WorldOffset>? stroke,
+    Offset? grabOffset,
+    SketchAnchor? endAnchor,
+    bool detach = false,
+    Failure? failure,
+  }) => SketchDraft._(
+    startAnchor: startAnchor,
+    endAnchor: detach ? null : (endAnchor ?? this.endAnchor),
+    opensAtAnchor: opensAtAnchor,
+    history: history ?? this.history,
+    resolved: resolved ?? _resolved,
+    stroke: stroke ?? this.stroke,
+    grabOffset: grabOffset ?? this.grabOffset,
+    lastFailure: failure,
+  );
+
+  // Comparé sur ce qui est stocké : [points] et [sources] en découlent.
+  @override
+  bool operator ==(Object other) =>
+      other is SketchDraft &&
+      other.startAnchor == startAnchor &&
+      other.endAnchor == endAnchor &&
+      other.opensAtAnchor == opensAtAnchor &&
+      other.grabOffset == grabOffset &&
+      other.lastFailure == lastFailure &&
+      other.history == history &&
+      const ListEquality<WorldOffset>().equals(other.stroke, stroke);
+
+  @override
+  int get hashCode => Object.hash(
+    startAnchor,
+    endAnchor,
+    opensAtAnchor,
+    grabOffset,
+    lastFailure,
+    history,
+    Object.hashAll(stroke),
+  );
+}

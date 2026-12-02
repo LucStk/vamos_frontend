@@ -5,7 +5,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:map_engine/src/domain/domain.dart';
 import 'package:map_engine/src/mode_engine/mode_engine.dart';
 import 'package:map_engine/src/modes/trip_edit/route/commands/route_command.dart';
-import 'package:map_engine/src/modes/trip_edit/sketch/slots/sketch_trace.dart';
+import 'package:map_engine/src/modes/trip_edit/sketch/editing/sketch_draft.dart';
 import 'package:trip_application/trip_application.dart';
 
 sealed class SketchCommand<R extends Object> extends Command<R> {
@@ -21,7 +21,11 @@ final class EditRoute extends SketchCommand<Either<Failure, EditRoutePayload>> {
   });
   final TripId tripId;
   final MobilityType mobilityType;
-  final SketchTrace sketch;
+  /// Le tracé à écrire. Sa provenance par portion ([SketchDraft.sources])
+  /// n'est pas envoyée : `EditRouteInput` n'a pas de champ pour elle, donc le
+  /// serveur attribue DRAWN à tout le tracé et le recalage local reste
+  /// indicatif.
+  final SketchDraft sketch;
 
   /// `false` : le tracé à main levée est gardé tel quel, sans routeur.
   final bool autoRoute;
@@ -50,7 +54,7 @@ final class PreviewSketch
   });
   final TripId tripId;
   final MobilityType mobilityType;
-  final SketchTrace sketch;
+  final SketchDraft sketch;
 
   /// `true` : les points du tracé sont des passages d'un vrai calcul
   /// d'itinéraire (route générée vers un point) ; `false` : un tracé dessiné,
@@ -60,11 +64,7 @@ final class PreviewSketch
   /// Le tracé d'une route sans point commence par l'origine du voyage, que le
   /// serveur ajoute lui-même : en calcul direct on ne la double pas (deux
   /// passages confondus).
-  List<WorldOffset> get _points =>
-      directRoute &&
-          sketch.startAnchor.object is MapTripStart &&
-          sketch.points.isNotEmpty &&
-          sketch.points.first.value == sketch.startAnchor.point.value
+  List<WorldOffset> get _points => directRoute && sketch.opensAtAnchor
       ? sketch.points.sublist(1)
       : sketch.points;
 

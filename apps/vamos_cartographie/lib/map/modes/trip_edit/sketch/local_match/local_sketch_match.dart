@@ -1,3 +1,4 @@
+import 'package:domain_core/domain_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
@@ -36,9 +37,9 @@ MatchMobility matchMobilityOf(MobilityType type) => switch (type) {
 final localSketchMatchProvider = FutureProvider.autoDispose
     .family<MatchResult?, MapCameraReader>((ref, camera) async {
       if (!kLocalSketchMatchPreview) return null;
-      final trace = ref.watch(modeSlotProvider(sketchTraceSlot));
+      final draft = ref.watch(modeSlotProvider(sketchDraftSlot));
       final mobility = matchMobilityOf(ref.watch(sketchMobilityTypeProvider));
-      if (trace == null || !trace.hasSegment) return null;
+      if (draft == null || !draft.hasSegment) return null;
 
       // Un nouveau point avant la fin du délai : ce calcul est abandonné.
       var cancelled = false;
@@ -47,8 +48,11 @@ final localSketchMatchProvider = FutureProvider.autoDispose
       if (cancelled) return null;
 
       final sketch = <LatLng>[
-        camera.worldOffsetToLatLng(trace.startAnchor.point),
-        for (final p in trace.points) camera.worldOffsetToLatLng(p),
+        // Un tracé ouvert par son ancre la porte déjà dans ses points : la
+        // mettre deux fois donnerait un point en double au matcher.
+        if (!draft.opensAtAnchor)
+          camera.worldOffsetToLatLng(draft.startAnchor.point),
+        for (final p in draft.points) camera.worldOffsetToLatLng(p),
       ];
       // Le zoom du moment : celui auquel on dessine.
       final drawZoom = camera.pose.zoom;
@@ -91,3 +95,37 @@ final localSketchMatchProvider = FutureProvider.autoDispose
       );
       return cancelled ? null : result;
     });
+
+/// Les portions du recalage, en coordonnées monde, prêtes pour [SnapAction].
+///
+/// Deux portions voisines partagent leur point de jonction : il n'est gardé
+/// qu'une fois, comme le fait [MatchResult.path].
+List<SketchSection> sketchSectionsOf(
+  MatchResult result,
+  MapCameraReader camera,
+) {
+  final out = <SketchSection>[];
+  LatLng? previous;
+  for (final section in result.sections) {
+    final points = <WorldOffset>[];
+    for (final p in section.points) {
+      if (previous != null &&
+          previous.latitude == p.latitude &&
+          previous.longitude == p.longitude) {
+        continue;
+      }
+      points.add(camera.latLngToWorldOffset(p));
+      previous = p;
+    }
+    if (points.isEmpty) continue;
+    out.add(
+      SketchSection(
+        points: points,
+        source: section.matched
+            ? GeometrySource.matched
+            : GeometrySource.drawn,
+      ),
+    );
+  }
+  return out;
+}

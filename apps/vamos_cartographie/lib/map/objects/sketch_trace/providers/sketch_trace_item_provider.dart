@@ -13,11 +13,11 @@ SketchSegmentItem? sketchTraceItem(
   bool pending,
   MapCameraReader camera,
 ) {
-  final sketchTrace = ref.watch(modeSlotProvider(sketchTraceSlot));
-  if (sketchTrace == null) return null;
+  final draft = ref.watch(modeSlotProvider(sketchDraftSlot));
+  if (draft == null) return null;
   return SketchSegmentItem(
     object: MapSketchSegment(),
-    worldSegments: projectLine<WorldOffset>(sketchTrace.points, (w) => w),
+    worldSegments: projectLine<WorldOffset>(draft.points, (w) => w),
     pending: pending,
   );
 }

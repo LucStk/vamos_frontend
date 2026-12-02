@@ -42,7 +42,7 @@ class _EditionPanel extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final sketch = ref.watch(modeSlotProvider(sketchTraceSlot));
+    final draft = ref.watch(modeSlotProvider(sketchDraftSlot));
     final mobilityType = ref.watch(sketchMobilityTypeProvider);
     final cursor = ref.watch(modeSlotProvider(searchResultMarkerSlot));
 
@@ -54,15 +54,13 @@ class _EditionPanel extends ConsumerWidget {
         cursor: cursor,
         canTrace: true,
         canCreateWaypoint: true,
-        pencil: sketch,
-        error: mode.failure?.message,
+        pencil: draft,
+        error: draft?.lastFailure?.message,
       );
     }
 
     // `validate` ignore un tracé sans segment : on désactive.
-    final canValidate = sketch != null && sketch.hasSegment;
-
-    final history = ref.watch(modeSlotProvider(sketchHistorySlot));
+    final canValidate = draft != null && draft.hasSegment;
 
     // Prototype : le recalage local du tracé, une fois calculé pour le tracé
     // tel qu'il est (pas pendant un recalcul).
@@ -71,8 +69,8 @@ class _EditionPanel extends ConsumerWidget {
     final snap = localMatch.isLoading ? null : localMatch.value;
 
     return ToolPanel(
-      error: mode.failure?.message,
-      hint: sketch == null
+      error: draft?.lastFailure?.message,
+      hint: draft == null
           ? 'Faites glisser depuis la route pour tracer la suite.'
           : null,
       settings: [
@@ -86,14 +84,14 @@ class _EditionPanel extends ConsumerWidget {
         ToolAction(
           icon: Icons.undo,
           label: 'Annuler',
-          onPressed: history != null && history.canUndo
+          onPressed: draft != null && draft.canUndo
               ? () => ref.applyTransition(mode.undo())
               : null,
         ),
         ToolAction(
           icon: Icons.redo,
           label: 'Rétablir',
-          onPressed: history != null && history.canRedo
+          onPressed: draft != null && draft.canRedo
               ? () => ref.applyTransition(mode.redo())
               : null,
         ),
@@ -103,9 +101,7 @@ class _EditionPanel extends ConsumerWidget {
             label: 'Recaler sur les voies',
             onPressed: snap != null && snap.stats.matchedLength > 0
                 ? () => ref.applyTransition(
-                    mode.snapTrace([
-                      for (final p in snap.path) camera.latLngToWorldOffset(p),
-                    ]),
+                    mode.snap(sketchSectionsOf(snap, camera)),
                   )
                 : null,
           ),
@@ -113,7 +109,7 @@ class _EditionPanel extends ConsumerWidget {
           icon: Icons.backspace_outlined,
           label: 'Effacer',
           destructive: true,
-          onPressed: sketch == null
+          onPressed: draft == null
               ? null
               : () => ref.applyTransition(mode.clearTrace()),
         ),
@@ -154,7 +150,7 @@ class _PreviewPanel extends ConsumerWidget {
         tripId: mode.tripId,
         cursor: cursor,
         canTrace: true,
-        pencil: ref.watch(modeSlotProvider(sketchTraceSlot)),
+        pencil: ref.watch(modeSlotProvider(sketchDraftSlot)),
         error: mode.error?.message,
       );
     }

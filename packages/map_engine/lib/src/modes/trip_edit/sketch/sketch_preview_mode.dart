@@ -5,11 +5,10 @@ import 'package:map_engine/src/modes/shared/cursor_actions.dart';
 import 'package:map_engine/src/modes/shared/slots/search_result_marker_slot.dart';
 import 'package:map_engine/src/modes/shared/trip_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/commands/sketch_command.dart';
-import 'package:map_engine/src/modes/trip_edit/sketch/editing/sketch_history_slot.dart';
+import 'package:map_engine/src/modes/trip_edit/sketch/editing/sketch_draft.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/sketch_edition_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/sketch_generating_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/sketch_tool_mode.dart';
-import 'package:map_engine/src/modes/trip_edit/sketch/slots/sketch_trace.dart';
 import 'package:trip_application/trip_application.dart';
 
 /// Itinéraire calculé pour le tracé, affiché sans avoir été ajouté à la route.
@@ -42,7 +41,7 @@ final class SketchPreviewing extends SketchToolMode {
   Failure? get error => failure ?? preview.routingFailure;
 
   @override
-  Set<Slot> get retainedSlots => {sketchTraceSlot, sketchHistorySlot, searchResultMarkerSlot};
+  Set<Slot> get retainedSlots => {sketchDraftSlot, searchResultMarkerSlot};
 
   /// Retour, croix et retour système ferment l'outil (retour à l'édition) ;
   /// la proposition est abandonnée. Pour revenir au tracé : [backToSketch].
@@ -66,7 +65,7 @@ final class SketchPreviewing extends SketchToolMode {
   /// Supprime l'itinéraire calculé et le tracé : on retrouve l'outil sans rien
   /// de dessiné. La proposition est abandonnée.
   Transition delete() => Transition.to(SketchEdition(tripId))
-      .clearSlot(sketchTraceSlot)
+      .clearSlot(sketchDraftSlot)
       .running(DiscardSketchPreview(tripId: tripId));
 
   /// Autre prévisualisation du même tracé, par exemple avec une autre mobilité.

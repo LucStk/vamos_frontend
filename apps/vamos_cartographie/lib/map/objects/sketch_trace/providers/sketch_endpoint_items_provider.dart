@@ -17,13 +17,13 @@ part 'sketch_endpoint_items_provider.g.dart';
 /// `every` s'arrête au premier point hors rayon ; sans point, c'est vrai :
 /// l'icône est cachée dès la saisie, le crayon prend sa place.
 bool _pencilStillOn<T extends RouteElements>(
-  SketchTrace? trace,
+  SketchDraft? draft,
   SceneItem item,
   double zoomScale,
 ) =>
-    trace != null &&
-    trace.startAnchor.object is T &&
-    trace.points.every((p) => item.isHitAt(p, zoomScale));
+    draft != null &&
+    draft.startAnchor.object is T &&
+    draft.points.every((p) => item.isHitAt(p, zoomScale));
 
 /// Icône de départ de la route, absente tant que le crayon parti d'elle ne
 /// l'a pas quittée.
@@ -41,7 +41,7 @@ TripStartItem? sketchOriginItem(
   // pas à chaque point dessiné.
   final hidden = ref.watch(
     modeSlotProvider(
-      sketchTraceSlot,
+      sketchDraftSlot,
     ).select((m) => _pencilStillOn<MapTripStart>(m, item, zoom)),
   );
   return hidden ? null : item;
@@ -56,7 +56,7 @@ TripEndItem? sketchEndItem(Ref ref, TripId tripId, MapCameraReader camera) {
   final zoom = camera.zoomScale;
   final hidden = ref.watch(
     modeSlotProvider(
-      sketchTraceSlot,
+      sketchDraftSlot,
     ).select((m) => _pencilStillOn<MapTripEnd>(m, item, zoom)),
   );
   return hidden ? null : item;
