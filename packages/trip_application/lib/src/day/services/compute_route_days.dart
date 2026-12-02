@@ -1,7 +1,5 @@
 import 'dart:math';
 
-import 'package:flutter/foundation.dart'
-    show listEquals; // ou package:collection
 import 'package:trip_application/src/day/domain/route_day.dart';
 import 'package:trip_application/src/route/domain/spans/route_span.dart';
 import 'package:trip_application/src/route/domain/spans/span_extent.dart';
@@ -43,6 +41,20 @@ typedef RouteRange = ({double from, double to});
 /// Morceau d'un jour qui a une seule modalité (donc une seule couleur).
 typedef MobilityRun = ({SpanId mobilityId, RouteRange range});
 
+/// Comme le `listEquals` de Flutter, sans en dépendre.
+///
+/// Ce paquet est du Dart pur et ne déclare pas `flutter` : cet unique import,
+/// pour une comparaison de liste, rendait tout le barrel incompilable sous
+/// `dart test`, donc tous les tests du paquet rouges.
+bool _sameRuns(List<MobilityRun> a, List<MobilityRun> b) {
+  if (identical(a, b)) return true;
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
+}
+
 /// Les tronçons d'un jour, avec égalité par valeur (une `List` brute serait
 /// toujours « différente » pour `.select`).
 final class DayRuns {
@@ -51,7 +63,7 @@ final class DayRuns {
 
   @override
   bool operator ==(Object other) =>
-      other is DayRuns && listEquals(other.runs, runs);
+      other is DayRuns && _sameRuns(other.runs, runs);
 
   @override
   int get hashCode => Object.hashAll(runs);
