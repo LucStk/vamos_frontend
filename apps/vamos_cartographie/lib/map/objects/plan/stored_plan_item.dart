@@ -1,0 +1,36 @@
+import 'package:domain_core/domain_core.dart';
+import 'package:map_canvas/map_canvas.dart';
+import 'package:map_engine/map_engine.dart';
+import 'package:vamos_cartographie/map/objects/sketch_trace/sketch_segment_item.dart';
+
+/// Une arête d'un plan gardé, dessinée en croquis : le style hachuré dit que
+/// ce n'est pas encore de la route.
+///
+/// Un peu plus fine que le tracé en cours, qui est la version vivante de la
+/// même chose. Désignée, elle s'épaissit.
+final class StoredPlanItem extends LineItem {
+  StoredPlanItem({required this.object, required this.worldSegments});
+
+  @override
+  final MapPlanEdge object;
+
+  @override
+  final List<WorldSegment> worldSegments;
+
+  @override
+  ScreenLength get visualRadius => 4.px;
+
+  /// Large : on la désigne au doigt, et elle est fine.
+  @override
+  ScreenLength get hitRadius => 16.px;
+
+  @override
+  DrawCommand toDrawCommand({
+    MapPaintContext context = const MapPaintContext(),
+  }) => SketchSegmentStyle.build(
+    path,
+    // Le moteur a déjà lissé le poids : il n'y a qu'à composer.
+    radius: (4 + 2 * context.weights[VisualTrait.selected]).px,
+    time: context.time,
+  );
+}

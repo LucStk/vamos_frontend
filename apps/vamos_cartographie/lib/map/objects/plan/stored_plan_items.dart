@@ -4,7 +4,7 @@ import 'package:riverpod/riverpod.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/route_store.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/stored_sketches_store.dart';
-import 'package:vamos_cartographie/map/objects/sketch_trace/sketch_segment_item.dart';
+import 'package:vamos_cartographie/map/objects/plan/stored_plan_item.dart';
 
 /// Les plans gardés du voyage, dessinés en croquis : ce n'est pas encore de la
 /// route, et c'est ce que le style hachuré dit.
@@ -13,9 +13,9 @@ import 'package:vamos_cartographie/map/objects/sketch_trace/sketch_segment_item.
 /// voyage et en édition sans outil. Dans l'outil « Tracer », c'est le tracé du
 /// slot qui est dessiné : la version vivante, pas celle du disque.
 ///
-/// Rien à toucher dessus pour l'instant : les rendre manipulables demandera de
-/// décider ce que valent les gestes dessus.
-List<SketchSegmentItem> storedPlanItems(
+/// Chaque arête se désigne d'un toucher : `TripEditMode` la sélectionne, et le
+/// dock propose d'en faire quelque chose.
+List<StoredPlanItem> storedPlanItems(
   Ref ref,
   TripId tripId,
   MapCameraReader camera,
@@ -30,8 +30,12 @@ List<SketchSegmentItem> storedPlanItems(
   return [
     for (final plan in plans)
       for (final edge in plan.edges)
-        SketchSegmentItem(
-          object: const MapSketchSegment(),
+        StoredPlanItem(
+          object: MapPlanEdge(
+            tripId: tripId,
+            planId: plan.id,
+            edgeId: edge.id,
+          ),
           worldSegments: projectLine(
             plan.lineOf(edge, onRoute: (a) => _routePoint(a, route)),
             camera.latLngToWorldOffset,

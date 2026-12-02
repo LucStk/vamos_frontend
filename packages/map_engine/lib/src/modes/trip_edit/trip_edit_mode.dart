@@ -11,6 +11,7 @@ import 'package:map_engine/src/modes/shared/slots/selection_slot.dart';
 import 'package:map_engine/src/modes/shared/trip_mode.dart';
 import 'package:map_engine/src/modes/trip/commands/edit_trip_command.dart';
 import 'package:map_engine/src/modes/trip/trip_ready_mode.dart';
+import 'package:map_engine/src/modes/trip_edit/sketch/commands/sketch_command.dart';
 import 'package:map_engine/src/modes/trip_edit/waypoint/commands/waypoint_command.dart';
 import 'package:trip_application/trip_application.dart';
 
@@ -47,10 +48,11 @@ final class TripEditMode extends TripMode {
     ),
   );
 
-  /// Sélectionne une étape ; le curseur, s'il y en avait un, s'efface.
-  Transition _select(MapWaypoint waypoint) => Transition.set<MapObject>(
+  /// Sélectionne un objet de la carte ; le curseur, s'il y en avait un,
+  /// s'efface.
+  Transition _select(MapObject object) => Transition.set<MapObject>(
     selectionSlot,
-    waypoint,
+    object,
   ).clearSlot(searchResultMarkerSlot);
 
   /// Pose le curseur en [point] et abandonne la sélection (sauf celle du trip
@@ -97,6 +99,16 @@ final class TripEditMode extends TripMode {
     then: (_, _) => Transition.set<MapObject>(selectionSlot, null),
   );
 
+  /// Oublie le plan gardé du voyage.
+  ///
+  /// Sans argument parce qu'il n'y en a qu'un pour l'instant. Le jour où
+  /// l'utilisateur en gardera plusieurs, c'est l'arête désignée qui dira
+  /// lequel.
+  Transition removePlan() => Transition.set<MapObject>(
+    selectionSlot,
+    null,
+  ).running(DropSketch(tripId: tripId));
+
   /// Toucher autre chose qu'une étape (ou son ancre) l'abandonne : on
   /// désélectionne dès le contact, avant même de savoir si c'est un tap, un
   /// glissé de carte ou un début de tracé.
@@ -123,6 +135,9 @@ final class TripEditMode extends TripMode {
 
     return switch (g.element) {
       final MapWaypoint waypoint => _select(waypoint),
+      // Un plan non validé : le toucher le désigne, le panneau propose d'en
+      // faire quelque chose.
+      final MapPlanEdge edge => _select(edge),
       // L'ancre d'une étape et le curseur se manipulent en les glissant.
       MapWaypointAnchor() || MapSearchResult() => Transition.stay(),
       _ => _placeCursor(g.hit?.point ?? g.world),

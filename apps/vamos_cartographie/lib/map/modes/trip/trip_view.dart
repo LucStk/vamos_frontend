@@ -14,7 +14,7 @@ import 'package:vamos_cartographie/map/objects/annotations/providers/localizatio
 import 'package:vamos_cartographie/map/objects/annotations/providers/search_result_item_provider.dart';
 import 'package:vamos_cartographie/map/objects/pin/providers/pin_item_provider.dart';
 import 'package:vamos_cartographie/map/objects/plan/stored_plan_items.dart';
-import 'package:vamos_cartographie/map/objects/sketch_trace/sketch_segment_item.dart';
+import 'package:vamos_cartographie/map/objects/plan/stored_plan_item.dart';
 import 'package:vamos_cartographie/map/objects/route/route.dart';
 
 ModeView tripReadyView(TripReadyMode m) => ModeView(
@@ -48,7 +48,7 @@ ModeView tripReadyView(TripReadyMode m) => ModeView(
       // à un visiteur ce que l'auteur n'a pas encore décidé.
       (ref, cam) =>
           m.readOnly
-              ? const <SketchSegmentItem>[]
+              ? const <StoredPlanItem>[]
               : storedPlanItems(ref, m.tripId, cam),
       (ref, cam) => tripRouteItems(ref, m.tripId, cam),
     ],

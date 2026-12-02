@@ -1,4 +1,6 @@
+import 'package:domain_core/domain_core.dart';
 import 'package:map_engine/src/domain/objects/map_objects.dart';
+import 'package:trip_application/trip_application.dart';
 
 final class MapSketchSegment extends MapObject {
   const MapSketchSegment();
@@ -26,4 +28,35 @@ final class MapSketchPencil extends MapObject {
   bool operator ==(Object other) => other is MapSketchPencil;
   @override
   int get hashCode => (MapSketchPencil).hashCode;
+}
+
+/// Une arête d'un plan gardé, telle qu'on la touche sur la carte.
+///
+/// Désigne le plan ET l'arête : un plan peut en avoir plusieurs, et c'est une
+/// arête que l'on reprend ou que l'on écarte, pas le plan entier.
+final class MapPlanEdge extends MapObject {
+  const MapPlanEdge({
+    required this.tripId,
+    required this.planId,
+    required this.edgeId,
+  });
+
+  final TripId tripId;
+  final Id<StoredSketch> planId;
+  final Id<StoredEdge> edgeId;
+
+  /// On la désigne d'un toucher. La glisser ne veut encore rien dire : ce
+  /// geste est pris par le tracé, dans l'outil.
+  @override
+  bool get isDraggable => false;
+
+  @override
+  bool get isDropTarget => false;
+
+  @override
+  bool operator ==(Object other) =>
+      other is MapPlanEdge && other.edgeId == edgeId && other.tripId == tripId;
+
+  @override
+  int get hashCode => Object.hash(tripId, edgeId, MapPlanEdge);
 }
