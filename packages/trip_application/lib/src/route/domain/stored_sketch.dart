@@ -88,6 +88,7 @@ final class StoredEdge {
     required this.points,
     required this.sources,
     required this.mobilities,
+    this.opensAtAnchor = false,
     this.title,
   });
 
@@ -111,14 +112,30 @@ final class StoredEdge {
   /// train.
   final List<StoredSpan<MobilityType>> mobilities;
 
+  /// Le nœud de départ compte parmi les points envoyés au serveur : c'est le
+  /// cas de l'origine d'un voyage sans route, que le serveur n'ajoute pas
+  /// lui-même.
+  ///
+  /// Dit aussi comment le tampon d'édition indexe ses portions : s'il met
+  /// l'ancre dans ses points, les deux indexations coïncident ; sinon la
+  /// polyligne de l'arête en compte une de plus (voir
+  /// [StoredSketch.singleEdge]).
+  final bool opensAtAnchor;
+
   /// Points de la polyligne complète, nœuds compris.
   int get pointCount => points.length + 2;
+
+  /// [sources] telles que le tampon d'édition les indexe : le décalage de la
+  /// construction, à l'envers.
+  List<StoredSpan<GeometrySource>> get draftSources =>
+      _unshifted(sources, shift: !opensAtAnchor);
 
   Map<String, Object?> toJson() => {
     'id': id.value,
     if (title != null) 'title': title,
     'from': from.value,
     'to': to.value,
+    'opensAtAnchor': opensAtAnchor,
     'points': [
       for (final p in points) {'lat': p.latitude, 'lng': p.longitude},
     ],
@@ -135,6 +152,7 @@ final class StoredEdge {
     title: json['title'] as String?,
     from: Id<StoredNode>(json['from']! as String),
     to: Id<StoredNode>(json['to']! as String),
+    opensAtAnchor: json['opensAtAnchor'] as bool? ?? false,
     points: [
       for (final p in (json['points']! as List).cast<Map<String, Object?>>())
         LatLng((p['lat']! as num).toDouble(), (p['lng']! as num).toDouble()),
@@ -225,6 +243,7 @@ final class StoredSketch {
             to: to.id,
             // Les nœuds portent les deux bouts : l'arête garde l'intérieur.
             points: full.sublist(1, full.length - 1),
+            opensAtAnchor: opensAtAnchor,
             sources: _shifted(sources, shift: !opensAtAnchor),
             mobilities: _shifted(mobilities, shift: !opensAtAnchor),
           ),
@@ -250,6 +269,16 @@ final class StoredSketch {
     ...edge.points,
     _nodePoint(node(edge.to), onRoute),
   ];
+
+  /// Les points de [edge] tels que le tampon d'édition les attend : sans
+  /// l'ancre de départ, sauf si elle ouvre le tracé.
+  List<LatLng> draftPointsOf(
+    StoredEdge edge, {
+    required LatLng Function(RouteAnchor anchor) onRoute,
+  }) {
+    final line = lineOf(edge, onRoute: onRoute);
+    return edge.opensAtAnchor ? line : line.sublist(1);
+  }
 
   // Un nœud est libre OU sur la route, jamais ni l'un ni l'autre : l'invariant
   // est vérifié au chargement.
@@ -424,6 +453,28 @@ List<StoredSpan<T>> _shifted<T extends Object>(
           StoredSpan(s.startIndex == 0 ? 0 : s.startIndex + 1, s.value),
       ]
     : spans;
+
+/// Le décalage de [_shifted], à l'envers.
+///
+/// Refuse si deux portions retombent au même indice : un enregistrement écrit
+/// par [StoredSketch.singleEdge] ne produit jamais d'indice 1, mais rien
+/// n'empêche un fichier d'en contenir un.
+List<StoredSpan<T>> _unshifted<T extends Object>(
+  List<StoredSpan<T>> spans, {
+  required bool shift,
+}) {
+  if (!shift) return spans;
+  final out = [
+    for (final s in spans)
+      StoredSpan(s.startIndex == 0 ? 0 : s.startIndex - 1, s.value),
+  ];
+  for (var i = 1; i < out.length; i++) {
+    if (out[i].startIndex <= out[i - 1].startIndex) {
+      _refuse('deux portions au même indice après décalage');
+    }
+  }
+  return out;
+}
 
 List<StoredSpan<T>> _spansFromJson<T extends Enum>(
   Object? raw,

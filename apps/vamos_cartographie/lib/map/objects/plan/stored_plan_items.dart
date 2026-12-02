@@ -1,7 +1,7 @@
-import 'package:latlong2/latlong.dart';
 import 'package:map_engine/map_engine.dart';
 import 'package:riverpod/riverpod.dart';
 import 'package:trip_application/trip_application.dart';
+import 'package:vamos_cartographie/domain_features/route/data/mappers/stored_sketch_mapper.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/route_store.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/stored_sketches_store.dart';
 import 'package:vamos_cartographie/map/objects/plan/stored_plan_item.dart';
@@ -37,18 +37,9 @@ List<StoredPlanItem> storedPlanItems(
             edgeId: edge.id,
           ),
           worldSegments: projectLine(
-            plan.lineOf(edge, onRoute: (a) => _routePoint(a, route)),
+            plan.lineOf(edge, onRoute: (a) => routePointOf(a, route)),
             camera.latLngToWorldOffset,
           ),
         ),
   ];
 }
-
-/// Où se trouve un nœud ancré à la route, maintenant.
-LatLng _routePoint(RouteAnchor anchor, RouteFields route) => switch (anchor) {
-  StartRouteAnchor() => route.startPoint,
-  // Une route sans point : son arrivée est son origine.
-  EndRouteAnchor() =>
-    route.geometry.isEmpty ? route.startPoint : route.geometry.last,
-  SectionAnchor(:final position) => position,
-};

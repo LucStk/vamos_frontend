@@ -34,7 +34,10 @@ DockPanel? tripEditPanel(TripEditMode mode, PanelSlots slots) {
   if (slots.selection case final MapPlanEdge edge) {
     return (
       key: ('plan', edge.edgeId),
-      panel: SelectedPlanEdgePanel(remove: mode.removePlan()),
+      panel: SelectedPlanEdgePanel(
+        resume: SketchEdition.resume(edge),
+        remove: mode.removePlan(),
+      ),
     );
   }
   return null;

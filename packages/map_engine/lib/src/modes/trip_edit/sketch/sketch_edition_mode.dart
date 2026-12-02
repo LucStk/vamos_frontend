@@ -3,6 +3,7 @@ import 'package:map_engine/src/domain/domain.dart';
 import 'package:map_engine/src/gesture_engine/map_gesture.dart';
 import 'package:map_engine/src/mode_engine/mode_engine.dart';
 import 'package:map_engine/src/modes/shared/slots/search_result_marker_slot.dart';
+import 'package:map_engine/src/modes/shared/slots/selection_slot.dart';
 import 'package:map_engine/src/modes/shared/cursor_actions.dart';
 import 'package:map_engine/src/modes/shared/overlays/context_menu.dart';
 import 'package:map_engine/src/modes/shared/trip_mode.dart';
@@ -256,6 +257,18 @@ class SketchEdition extends SketchToolMode {
         ),
       )
       .clearSlot(searchResultMarkerSlot);
+
+  /// Reprend un tracé gardé : il revient dans l'outil, tel qu'il a été
+  /// dessiné, et cesse d'être désigné sur la carte.
+  ///
+  /// Son historique repart vide — on n'annule pas au-delà d'un rechargement
+  /// (voir [SketchDraft.restored]).
+  static Transition resume(MapPlanEdge edge) => Transition.run(
+    ResumeSketch(tripId: edge.tripId, planId: edge.planId, edgeId: edge.edgeId),
+    then: (_, draft) => Transition.to(SketchEdition(edge.tripId))
+        .and(sketchDraftSlot, draft)
+        .and<MapObject>(selectionSlot, null),
+  );
 
   /// Demande l'itinéraire du tracé, sans l'ajouter à la route.
   Transition preview(MobilityType mobilityType) =>

@@ -32,5 +32,15 @@ abstract class TripScope {
   /// le ranger.
   Future<void> saveSketch(SketchDraft draft);
   Future<void> dropSketch();
+
+  /// Rend le tracé d'une arête gardée, prêt pour le slot.
+  ///
+  /// Null si cette arête ne peut pas être éditée telle quelle : c'est le cas
+  /// d'une arête qui part d'une fourche, tant que l'ancre d'un tracé doit être
+  /// un élément de la route.
+  Future<SketchDraft?> loadSketch(
+    Id<StoredSketch> planId,
+    Id<StoredEdge> edgeId,
+  );
   // RouteSpanFields? section(SpanId id);
 }

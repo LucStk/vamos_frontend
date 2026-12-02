@@ -444,6 +444,42 @@ void main() {
         expect(line.last.longitude, closeTo(5.383, 1e-9));
       });
 
+      test('le chemin retour rend ce que le tampon avait donné', () {
+        const given = [
+          StoredSpan(0, GeometrySource.drawn),
+          StoredSpan(2, GeometrySource.matched),
+        ];
+
+        // Ancre hors liste : décalée à l'aller, remise à l'envers au retour.
+        final shifted = build(sources: given);
+        expect(shifted.edges.single.opensAtAnchor, isFalse);
+        expect(shifted.edges.single.draftSources, equals(given));
+        expect(
+          shifted.draftPointsOf(
+            shifted.edges.single,
+            onRoute: (_) => anchorPoint,
+          ).length,
+          drawn.length,
+        );
+
+        // Ancre dans la liste : rien ne bouge, dans les deux sens.
+        final same = build(opensAtAnchor: true, sources: given);
+        expect(same.edges.single.opensAtAnchor, isTrue);
+        expect(same.edges.single.draftSources, equals(given));
+        expect(
+          same.draftPointsOf(
+            same.edges.single,
+            onRoute: (_) => anchorPoint,
+          ).length,
+          drawn.length,
+        );
+      });
+
+      test('le drapeau survit au disque', () {
+        expect(_throughDisk(build(opensAtAnchor: true)).edges.single.opensAtAnchor, isTrue);
+        expect(_throughDisk(build()).edges.single.opensAtAnchor, isFalse);
+      });
+
       test('et il survit au disque', () {
         final plan = build();
         expect(_throughDisk(plan).toJson(), equals(plan.toJson()));

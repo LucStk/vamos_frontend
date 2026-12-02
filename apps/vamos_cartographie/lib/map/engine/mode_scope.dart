@@ -7,6 +7,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:user_profile_application/domain/user_profile_model.dart';
 import 'package:vamos_cartographie/domain_features/domain_features.dart';
+import 'package:vamos_cartographie/domain_features/route/data/mappers/stored_sketch_mapper.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/route_store.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/stored_sketches_store.dart';
 import 'package:vamos_cartographie/domain_features/trip/injection/trip_data_loader.dart';
@@ -99,6 +100,30 @@ final class _TripScope implements TripScope {
       debugPrint('Tracé non gardé : $e\n$stack');
     }
     _ref.invalidate(storedSketchesProvider(tripId));
+  }
+
+  @override
+  Future<SketchDraft?> loadSketch(
+    Id<StoredSketch> planId,
+    Id<StoredEdge> edgeId,
+  ) async {
+    final route = _ref.read(routeStoreProvider(tripId)).route?.current;
+    if (route == null) return null;
+
+    final plans = await _ref.read(storedSketchesProvider(tripId).future);
+    for (final plan in plans) {
+      if (plan.id != planId) continue;
+      for (final edge in plan.edges) {
+        if (edge.id != edgeId) continue;
+        return plan.draftOf(
+          edge,
+          tripId: tripId,
+          camera: _ref.read(mapCameraProvider),
+          route: route,
+        );
+      }
+    }
+    return null;
   }
 
   @override

@@ -135,6 +135,25 @@ final class SaveSketch extends SketchCommand<Done> {
   }
 }
 
+/// Rend le tracé d'une arête gardée, pour le reprendre dans l'outil.
+///
+/// Un résultat nul n'enchaîne rien : l'arête n'était pas éditable telle
+/// quelle, et l'utilisateur reste où il est.
+final class ResumeSketch extends SketchCommand<SketchDraft> {
+  const ResumeSketch({
+    required this.tripId,
+    required this.planId,
+    required this.edgeId,
+  });
+  final TripId tripId;
+  final Id<StoredSketch> planId;
+  final Id<StoredEdge> edgeId;
+
+  @override
+  Future<SketchDraft?> handle(AppCommandScope h) =>
+      h.forTrip(tripId).loadSketch(planId, edgeId);
+}
+
 /// Oublie le tracé gardé : l'utilisateur l'a effacé, ou il est devenu de la
 /// route.
 final class DropSketch extends SketchCommand<Done> {
