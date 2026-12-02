@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:domain_core/domain_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod/riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
