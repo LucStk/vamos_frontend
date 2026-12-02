@@ -146,24 +146,47 @@ final class _TripScope implements TripScope {
 
     final line = plan.lineOf(edge, onRoute: (a) => routePointOf(a, route));
 
+    // La route ne s'ancre au bout du tracé que si la coupe l'atteint. Refermée
+    // sur une de ses sections, elle a pu raccourcir : les positions des points
+    // envoyés ne sont alors plus prévisibles, donc les portions suivantes ne
+    // sont pas reposables.
+    final endAnchor = upTo == edge.pointCount - 1
+        ? plan.node(edge.to).anchor
+        : null;
+
     final result = await routeEditor.editRoute(
       // L'ancre de départ ne compte pas parmi les points : le serveur sait
       // déjà où la route s'arrête.
       geometry: line.sublist(1, upTo + 1),
-      // Une seule mobilité pour toute la portion absorbée : `EditRouteInput`
-      // n'en prend qu'une. Un tracé qui change de mobilité avant la coupe perd
-      // ce changement — à reprendre avec `setPortionMobility`, une fois la
-      // route écrite.
+      // `EditRouteInput` ne prend qu'une modalité : celle de la première
+      // portion. Les suivantes sont reposées après, une par une.
       mobilityType: edge.mobilities.first.value,
       startAnchor: const EndRouteAnchor(),
-      // La route ne s'ancre au bout du tracé que si la coupe l'atteint.
-      endAnchor: upTo == edge.pointCount - 1 ? plan.node(edge.to).anchor : null,
+      endAnchor: endAnchor,
       // Comme la validation depuis l'outil : le tracé est gardé tel quel, donc
       // la route gagne exactement les points envoyés.
       autoRoute: false,
     );
 
     if (result.isLeft()) return result;
+
+    // La géométrie est écrite dans une seule modalité : les portions suivantes
+    // se reposent une par une. La route a gagné exactement les points envoyés,
+    // donc le sommet i du tracé est à la position `routeEnd + i`.
+    if (endAnchor == null) {
+      final failure = await applyExtraMobilities(
+        routeEditor,
+        runs: [for (final s in edge.mobilities) (s.startIndex, s.value)],
+        written: edge.mobilities.first.value,
+        lastIndex: upTo,
+        positionOf: (i) => frontier.routeEnd + i,
+      );
+      if (failure != null) {
+        // La route a bien avancé : seules ses couleurs sont incomplètes.
+        debugPrint('Modalités de la portion absorbée : $failure');
+      }
+    }
+
     await _cutPlan(plan, edge, upTo);
     return result;
   }
