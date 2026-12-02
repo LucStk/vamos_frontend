@@ -5,7 +5,7 @@ import 'package:trip_application/src/route/domain/route_anchor.dart';
 import 'package:trip_application/src/route/domain/spans/edit_span.dart';
 import 'package:trip_application/src/route/domain/spans/route_span.dart';
 
-/// Début d'une portion homogène dans la liste de points d'un tracé.
+/// Début d'une portion homogène dans la polyligne d'une arête.
 ///
 /// Même convention que les calques de la route côté serveur : la portion court
 /// de [startIndex] au début de la suivante, et la première commence à 0. Deux
@@ -29,46 +29,78 @@ final class StoredSpan<T extends Object> {
   String toString() => 'StoredSpan($startIndex, $value)';
 }
 
-/// Un tracé non validé, tel qu'il est gardé sur l'appareil.
+/// Un point remarquable d'un plan : là où des arêtes partent, se rejoignent, ou
+/// s'arrêtent.
 ///
-/// C'est une route en attente : les mêmes coordonnées et les mêmes calques de
-/// spans que la route du serveur ([mobilities] comme son calque de modalité,
-/// [sources] comme son calque d'édition), plus ce qu'il faut pour le retrouver
-/// et le raccrocher.
+/// Le nœud porte sa position, et les arêtes qui le touchent ne la répètent pas.
+/// La fourche est une chose que l'utilisateur peut déplacer : elle a donc un
+/// seul domicile, et jamais deux vérités à garder d'accord.
 ///
-/// Invariant du modèle : un tracé ne contient que du **non validé**. La route
-/// porte ce qui est validé, le tracé ce qui reste à l'être, et jamais la même
-/// portion deux fois. La fin de la route tient donc lieu de marqueur
-/// d'avancement : il n'y en a pas à stocker.
+/// Exactement l'un des deux : [anchor] si le nœud est sur la route existante,
+/// [point] s'il est un point libre du plan.
+final class StoredNode {
+  const StoredNode({required this.id, this.anchor, this.point});
+
+  final Id<StoredNode> id;
+
+  /// Le nœud est sur la route. Une ancre d'extrémité ne porte pas de position :
+  /// le départ et l'arrivée sont là où la route est au moment du chargement.
+  final RouteAnchor? anchor;
+
+  /// Le nœud est un point libre, qui n'appartient pas à la route.
+  final LatLng? point;
+
+  bool get isOnRoute => anchor != null;
+
+  Map<String, Object?> toJson() => {
+    'id': id.value,
+    if (anchor != null) 'anchor': _anchorToJson(anchor!),
+    if (point != null)
+      'point': {'lat': point!.latitude, 'lng': point!.longitude},
+  };
+
+  static StoredNode fromJson(Map<String, Object?> json) => StoredNode(
+    id: Id<StoredNode>(json['id']! as String),
+    anchor: switch (json['anchor']) {
+      final Map<String, Object?> a => _anchorFromJson(a),
+      _ => null,
+    },
+    point: switch (json['point']) {
+      final Map<String, Object?> p => LatLng(
+        (p['lat']! as num).toDouble(),
+        (p['lng']! as num).toDouble(),
+      ),
+      _ => null,
+    },
+  );
+}
+
+/// Une branche du plan : la géométrie entre deux nœuds.
 ///
-/// Plusieurs tracés peuvent coexister pour un même voyage : des variantes que
-/// l'on garde pour les comparer. Le serveur n'en porte qu'une (`RouteProposal`
-/// est unique par voyage), d'où le stockage local.
-///
-/// En [LatLng] et non en coordonnées monde : celles-ci dépendent d'une
-/// constante de projection de l'application (`referenceZoom`) et de la
-/// convention d'une bibliothèque tierce, qu'il n'est pas question de graver
-/// dans les données de l'utilisateur.
-final class StoredSketch {
-  const StoredSketch({
+/// [points] sont les points **intérieurs**, sans les deux nœuds. La polyligne
+/// complète de l'arête vaut donc `[from, ...points, to]` et compte
+/// [pointCount] points — c'est sur elle qu'indexent [sources] et [mobilities].
+final class StoredEdge {
+  const StoredEdge({
     required this.id,
+    required this.from,
+    required this.to,
     required this.points,
     required this.sources,
     required this.mobilities,
-    required this.start,
-    required this.updatedAt,
-    this.end,
-    this.opensAtAnchor = false,
     this.title,
   });
 
-  final Id<StoredSketch> id;
+  final Id<StoredEdge> id;
 
-  /// Nommé par l'utilisateur ; null tant qu'il ne l'a pas fait.
+  /// Nommée par l'utilisateur quand elle est une option parmi d'autres
+  /// (« par la côte », « contournement »).
   final String? title;
 
-  /// Dans l'ordre du tracé, ancres comprises si elles en font partie
-  /// ([opensAtAnchor]).
+  final Id<StoredNode> from;
+  final Id<StoredNode> to;
+
+  /// Points intérieurs, dans l'ordre de parcours de [from] vers [to].
   final List<LatLng> points;
 
   /// D'où vient la géométrie de chaque portion : dessinée, recalée sur les
@@ -79,23 +111,14 @@ final class StoredSketch {
   /// train.
   final List<StoredSpan<MobilityType>> mobilities;
 
-  /// Où le tracé part de la route existante.
-  final RouteAnchor start;
-
-  /// Où il la rejoint, s'il la rejoint.
-  final RouteAnchor? end;
-
-  /// [start] fait partie de [points] : c'est le cas de l'origine d'un voyage
-  /// sans route, qui ouvre le tracé.
-  final bool opensAtAnchor;
-
-  final DateTime updatedAt;
-
-  // --- JSON ----------------------------------------------------------------
+  /// Points de la polyligne complète, nœuds compris.
+  int get pointCount => points.length + 2;
 
   Map<String, Object?> toJson() => {
     'id': id.value,
     if (title != null) 'title': title,
+    'from': from.value,
+    'to': to.value,
     'points': [
       for (final p in points) {'lat': p.latitude, 'lng': p.longitude},
     ],
@@ -105,119 +128,251 @@ final class StoredSketch {
     'mobilities': [
       for (final s in mobilities) {'at': s.startIndex, 'value': s.value.name},
     ],
-    'start': _anchorToJson(start),
-    if (end != null) 'end': _anchorToJson(end!),
-    'opensAtAnchor': opensAtAnchor,
+  };
+
+  static StoredEdge fromJson(Map<String, Object?> json) => StoredEdge(
+    id: Id<StoredEdge>(json['id']! as String),
+    title: json['title'] as String?,
+    from: Id<StoredNode>(json['from']! as String),
+    to: Id<StoredNode>(json['to']! as String),
+    points: [
+      for (final p in (json['points']! as List).cast<Map<String, Object?>>())
+        LatLng((p['lat']! as num).toDouble(), (p['lng']! as num).toDouble()),
+    ],
+    sources: _spansFromJson(json['sources'], GeometrySource.values),
+    mobilities: _spansFromJson(json['mobilities'], MobilityType.values),
+  );
+}
+
+/// Un plan non validé, tel qu'il est gardé sur l'appareil.
+///
+/// Un graphe, et non une polyligne : depuis un point, l'utilisateur peut
+/// dessiner deux suites possibles, et elles peuvent se rejoindre plus loin pour
+/// que la suite du plan soit partagée au lieu d'être dessinée deux fois.
+///
+/// Invariant du modèle : un plan ne contient que du **non validé**. La route
+/// porte le validé, le plan ce qui reste à l'être, et jamais la même portion
+/// deux fois — la fin de la route tient donc lieu de marqueur d'avancement, il
+/// n'y en a pas à stocker.
+///
+/// Ce qui part au serveur reste toujours **un chemin** du graphe, donc une
+/// polyligne : le modèle de route unique du serveur n'a pas à changer.
+///
+/// En [LatLng] et non en coordonnées monde : celles-ci dépendent de
+/// `referenceZoom`, une constante de l'application, et de la convention de
+/// projection d'une bibliothèque tierce, qu'il n'est pas question de graver
+/// dans les données de l'utilisateur.
+final class StoredSketch {
+  const StoredSketch({
+    required this.id,
+    required this.nodes,
+    required this.edges,
+    required this.updatedAt,
+    this.title,
+  });
+
+  final Id<StoredSketch> id;
+
+  /// Nommé par l'utilisateur ; null tant qu'il ne l'a pas fait.
+  final String? title;
+
+  final List<StoredNode> nodes;
+  final List<StoredEdge> edges;
+
+  final DateTime updatedAt;
+
+  StoredNode node(Id<StoredNode> id) => nodes.firstWhere((n) => n.id == id);
+
+  /// Les nœuds accrochés à la route : par là que le plan la rejoint.
+  Iterable<StoredNode> get routeNodes => nodes.where((n) => n.isOnRoute);
+
+  // --- JSON ----------------------------------------------------------------
+
+  Map<String, Object?> toJson() => {
+    'id': id.value,
+    if (title != null) 'title': title,
+    'nodes': [for (final n in nodes) n.toJson()],
+    'edges': [for (final e in edges) e.toJson()],
     'updatedAt': updatedAt.toIso8601String(),
   };
 
   /// Lève [FormatException] sur un enregistrement illisible : l'appelant le
-  /// jette plutôt que de ressusciter un tracé faux.
+  /// jette plutôt que de ressusciter un plan faux.
   static StoredSketch fromJson(Map<String, Object?> json) {
     try {
-      final points = [
-        for (final p in (json['points']! as List).cast<Map<String, Object?>>())
-          LatLng((p['lat']! as num).toDouble(), (p['lng']! as num).toDouble()),
-      ];
-      return StoredSketch(
-        id: Id<StoredSketch>(json['id']! as String),
-        title: json['title'] as String?,
-        points: points,
-        sources: _validSpans(
-          'provenance',
-          _spansFromJson(json['sources'], GeometrySource.values),
-          points.length,
+      return _validated(
+        StoredSketch(
+          id: Id<StoredSketch>(json['id']! as String),
+          title: json['title'] as String?,
+          nodes: [
+            for (final n in (json['nodes']! as List)
+                .cast<Map<String, Object?>>())
+              StoredNode.fromJson(n),
+          ],
+          edges: [
+            for (final e in (json['edges']! as List)
+                .cast<Map<String, Object?>>())
+              StoredEdge.fromJson(e),
+          ],
+          updatedAt: DateTime.parse(json['updatedAt']! as String),
         ),
-        mobilities: _validSpans(
-          'modalité',
-          _spansFromJson(json['mobilities'], MobilityType.values),
-          points.length,
-        ),
-        start: _anchorFromJson(json['start']! as Map<String, Object?>),
-        end: switch (json['end']) {
-          final Map<String, Object?> e => _anchorFromJson(e),
-          _ => null,
-        },
-        opensAtAnchor: json['opensAtAnchor'] as bool? ?? false,
-        updatedAt: DateTime.parse(json['updatedAt']! as String),
       );
     } on FormatException {
       rethrow;
     } on Object catch (e) {
-      throw FormatException('tracé illisible : $e');
+      throw FormatException('plan illisible : $e');
     }
   }
+}
 
-  /// Vérifie ce sur quoi tout le modèle repose : une portion par changement de
-  /// valeur, la première à 0, aucune au-delà des points. Un enregistrement qui
-  /// ne le respecte pas est illisible, pas rattrapable.
-  static List<StoredSpan<T>> _validSpans<T extends Object>(
-    String layer,
-    List<StoredSpan<T>> spans,
-    int pointCount,
-  ) {
-    void refuse(String why) =>
-        throw FormatException('portions de $layer : $why');
+Never _refuse(String why) => throw FormatException('plan illisible : $why');
 
-    if (spans.isEmpty != (pointCount == 0)) {
-      refuse('des points sans portion, ou le contraire');
+/// Vérifie ce sur quoi tout le modèle repose. Un enregistrement qui ne le
+/// respecte pas est illisible, pas rattrapable : un plan faux placerait
+/// l'utilisateur devant un chemin qu'il n'a pas dessiné.
+StoredSketch _validated(StoredSketch sketch) {
+  if (sketch.nodes.isEmpty || sketch.edges.isEmpty) {
+    _refuse('un plan a au moins un nœud et une arête');
+  }
+
+  final nodeIds = {for (final n in sketch.nodes) n.id};
+  if (nodeIds.length != sketch.nodes.length) _refuse('nœuds en double');
+  if ({for (final e in sketch.edges) e.id}.length != sketch.edges.length) {
+    _refuse('arêtes en double');
+  }
+
+  for (final n in sketch.nodes) {
+    if ((n.anchor == null) == (n.point == null)) {
+      _refuse('un nœud est sur la route OU libre, jamais les deux ni aucun');
     }
-    if (spans.isEmpty) return spans;
-    if (spans.first.startIndex != 0) refuse('la première ne commence pas à 0');
-    for (var i = 0; i < spans.length; i++) {
-      if (spans[i].startIndex >= pointCount) refuse('au-delà des points');
-      if (i > 0) {
-        if (spans[i].startIndex <= spans[i - 1].startIndex) {
-          refuse('indices non croissants');
-        }
-        if (spans[i].value == spans[i - 1].value) {
-          refuse('deux portions voisines de même valeur');
-        }
+  }
+  if (sketch.routeNodes.isEmpty) {
+    _refuse('aucun nœud sur la route : le plan ne s\'y raccroche pas');
+  }
+
+  for (final e in sketch.edges) {
+    if (!nodeIds.contains(e.from) || !nodeIds.contains(e.to)) {
+      _refuse('arête ${e.id} vers un nœud inconnu');
+    }
+    if (e.from == e.to) _refuse('arête ${e.id} bouclée sur son nœud');
+    _validSpans('provenance', e.sources, e.pointCount, e.id);
+    _validSpans('modalité', e.mobilities, e.pointCount, e.id);
+  }
+
+  _refuseCycles(sketch);
+  _refuseIslands(sketch, nodeIds);
+  return sketch;
+}
+
+void _validSpans<T extends Object>(
+  String layer,
+  List<StoredSpan<T>> spans,
+  int pointCount,
+  Id<StoredEdge> edge,
+) {
+  void refuse(String why) => _refuse('portions de $layer, arête $edge : $why');
+
+  // Une arête a toujours au moins ses deux nœuds, donc au moins une portion.
+  if (spans.isEmpty) refuse('aucune portion');
+  if (spans.first.startIndex != 0) refuse('la première ne commence pas à 0');
+  for (var i = 0; i < spans.length; i++) {
+    if (spans[i].startIndex >= pointCount) refuse('au-delà des points');
+    if (i > 0) {
+      if (spans[i].startIndex <= spans[i - 1].startIndex) {
+        refuse('indices non croissants');
+      }
+      if (spans[i].value == spans[i - 1].value) {
+        refuse('deux portions voisines de même valeur');
       }
     }
-    return spans;
+  }
+}
+
+/// Les arêtes se parcourent de [from] vers [to] : un cycle rendrait le plan
+/// impossible à suivre. Une fourche qui se rejoint plus loin n'est pas un
+/// cycle — c'est le cas que le graphe sert à représenter.
+void _refuseCycles(StoredSketch sketch) {
+  final next = <Id<StoredNode>, List<Id<StoredNode>>>{};
+  for (final e in sketch.edges) {
+    (next[e.from] ??= []).add(e.to);
   }
 
-  static List<StoredSpan<T>> _spansFromJson<T extends Enum>(
-    Object? raw,
-    List<T> values,
-  ) => [
-    for (final s in (raw! as List).cast<Map<String, Object?>>())
-      StoredSpan<T>(
-        s['at']! as int,
-        values.firstWhere(
-          (v) => v.name == s['value'],
-          orElse: () => throw FormatException('valeur inconnue : ${s['value']}'),
-        ),
-      ),
-  ];
+  final done = <Id<StoredNode>>{};
+  final onPath = <Id<StoredNode>>{};
 
-  static Map<String, Object?> _anchorToJson(RouteAnchor anchor) =>
-      switch (anchor) {
-        StartRouteAnchor() => {'kind': 'start'},
-        EndRouteAnchor() => {'kind': 'end'},
-        SectionAnchor(:final sectionId, :final position) => {
-          'kind': 'section',
-          'sectionId': sectionId.value,
-          'lat': position.latitude,
-          'lng': position.longitude,
-        },
-      };
+  void walk(Id<StoredNode> node) {
+    if (done.contains(node)) return;
+    if (!onPath.add(node)) _refuse('le plan tourne en rond');
+    for (final child in next[node] ?? const <Id<StoredNode>>[]) {
+      walk(child);
+    }
+    onPath.remove(node);
+    done.add(node);
+  }
 
-  /// Une ancre de section garde son `sectionId` **et** sa position : si la
-  /// route a changé et que la section n'existe plus, la position reste juste
-  /// et le tracé reste lisible.
-  static RouteAnchor _anchorFromJson(Map<String, Object?> json) =>
-      switch (json['kind']) {
-        'start' => const StartRouteAnchor(),
-        'end' => const EndRouteAnchor(),
-        'section' => SectionAnchor(
-          sectionId: SpanId(json['sectionId']! as String),
-          position: LatLng(
-            (json['lat']! as num).toDouble(),
-            (json['lng']! as num).toDouble(),
-          ),
-        ),
-        final other => throw FormatException('ancre inconnue : $other'),
-      };
+  for (final n in sketch.nodes) {
+    walk(n.id);
+  }
 }
+
+/// Tout le plan se tient : un nœud qu'aucune arête ne relie au reste serait
+/// invisible et inatteignable.
+void _refuseIslands(StoredSketch sketch, Set<Id<StoredNode>> nodeIds) {
+  final neighbours = <Id<StoredNode>, List<Id<StoredNode>>>{};
+  for (final e in sketch.edges) {
+    (neighbours[e.from] ??= []).add(e.to);
+    (neighbours[e.to] ??= []).add(e.from);
+  }
+
+  final seen = <Id<StoredNode>>{sketch.nodes.first.id};
+  final queue = <Id<StoredNode>>[sketch.nodes.first.id];
+  while (queue.isNotEmpty) {
+    for (final n in neighbours[queue.removeLast()] ??
+        const <Id<StoredNode>>[]) {
+      if (seen.add(n)) queue.add(n);
+    }
+  }
+  if (seen.length != nodeIds.length) _refuse('un morceau du plan est détaché');
+}
+
+List<StoredSpan<T>> _spansFromJson<T extends Enum>(
+  Object? raw,
+  List<T> values,
+) => [
+  for (final s in (raw! as List).cast<Map<String, Object?>>())
+    StoredSpan<T>(
+      s['at']! as int,
+      values.firstWhere(
+        (v) => v.name == s['value'],
+        orElse: () => throw FormatException('valeur inconnue : ${s['value']}'),
+      ),
+    ),
+];
+
+Map<String, Object?> _anchorToJson(RouteAnchor anchor) => switch (anchor) {
+  StartRouteAnchor() => {'kind': 'start'},
+  EndRouteAnchor() => {'kind': 'end'},
+  SectionAnchor(:final sectionId, :final position) => {
+    'kind': 'section',
+    'sectionId': sectionId.value,
+    'lat': position.latitude,
+    'lng': position.longitude,
+  },
+};
+
+/// Une ancre de section garde son `sectionId` **et** sa position : si la route
+/// a changé et que la section n'existe plus, la position reste juste et le plan
+/// reste lisible. C'est le serveur qui refusera la section disparue à la
+/// validation (`INVALID_ANCHOR`).
+RouteAnchor _anchorFromJson(Map<String, Object?> json) => switch (json['kind']) {
+  'start' => const StartRouteAnchor(),
+  'end' => const EndRouteAnchor(),
+  'section' => SectionAnchor(
+    sectionId: SpanId(json['sectionId']! as String),
+    position: LatLng(
+      (json['lat']! as num).toDouble(),
+      (json['lng']! as num).toDouble(),
+    ),
+  ),
+  final other => throw FormatException('ancre inconnue : $other'),
+};

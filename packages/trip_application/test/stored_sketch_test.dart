@@ -5,7 +5,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:test/test.dart';
 import 'package:trip_application/trip_application.dart';
 
-/// Un tracé passé par le disque : encodé en texte, relu, réencodé.
+/// Un plan passé par le disque : encodé en texte, relu, réencodé.
 ///
 /// C'est le vrai aller-retour. Encoder en `Map` ne prouve rien si la Map
 /// contient encore des `Id`, des `enum` ou des `DateTime` que `jsonEncode`
@@ -14,142 +14,312 @@ StoredSketch _throughDisk(StoredSketch sketch) => StoredSketch.fromJson(
   jsonDecode(jsonEncode(sketch.toJson())) as Map<String, Object?>,
 );
 
-final _updatedAt = DateTime.utc(2026, 12, 2, 17, 45, 12);
+final _updatedAt = DateTime.utc(2026, 12, 2, 19, 10, 0);
 
-StoredSketch _full() => StoredSketch(
-  id: Id<StoredSketch>('01JF-sketch'),
-  title: 'Variante par la côte',
-  points: const [
-    LatLng(43.2951, 5.3758),
-    LatLng(43.3012, 5.3801),
-    LatLng(43.3100, 5.3900),
-    LatLng(43.3201, 5.4012),
+Id<StoredNode> _n(String id) => Id<StoredNode>(id);
+Id<StoredEdge> _e(String id) => Id<StoredEdge>(id);
+
+/// Trois points intérieurs : la géométrie n'est pas le sujet ici.
+List<LatLng> _interior() => [
+  for (var i = 0; i < 3; i++) LatLng(43.31, 5.381 + i / 1000),
+];
+
+StoredEdge _edge(
+  String id,
+  String from,
+  String to, {
+  String? title,
+  List<StoredSpan<GeometrySource>>? sources,
+  List<StoredSpan<MobilityType>>? mobilities,
+}) => StoredEdge(
+  id: _e(id),
+  title: title,
+  from: _n(from),
+  to: _n(to),
+  points: _interior(),
+  sources: sources ?? const [StoredSpan(0, GeometrySource.drawn)],
+  mobilities: mobilities ?? const [StoredSpan(0, MobilityType.bike)],
+);
+
+/// Le cas que le graphe sert à représenter : une fourche au pied de la côte,
+/// deux façons d'atteindre le même point, et une suite commune.
+///
+///        e2 « par la côte »
+///   n0 --e1--> n1          n2 --e4--> n3
+///                 e3 « contournement »
+StoredSketch _diamond() => StoredSketch(
+  id: Id<StoredSketch>('01JF-plan'),
+  title: 'Jour 3',
+  nodes: [
+    const StoredNode(id: Id<StoredNode>('n0'), anchor: EndRouteAnchor()),
+    StoredNode(id: _n('n1'), point: const LatLng(43.31, 5.39)),
+    StoredNode(id: _n('n2'), point: const LatLng(43.33, 5.41)),
+    StoredNode(
+      id: _n('n3'),
+      anchor: SectionAnchor(
+        sectionId: SpanId('section-7'),
+        position: const LatLng(43.35, 5.43),
+      ),
+    ),
   ],
-  sources: const [
-    StoredSpan(0, GeometrySource.matched),
-    StoredSpan(2, GeometrySource.drawn),
+  edges: [
+    _edge('e1', 'n0', 'n1'),
+    _edge(
+      'e2',
+      'n1',
+      'n2',
+      title: 'par la côte',
+      sources: const [
+        StoredSpan(0, GeometrySource.matched),
+        StoredSpan(2, GeometrySource.drawn),
+      ],
+      mobilities: const [
+        StoredSpan(0, MobilityType.bike),
+        StoredSpan(3, MobilityType.train),
+      ],
+    ),
+    _edge('e3', 'n1', 'n2', title: 'contournement'),
+    _edge('e4', 'n2', 'n3'),
   ],
-  mobilities: const [
-    StoredSpan(0, MobilityType.bike),
-    StoredSpan(3, MobilityType.train),
-  ],
-  start: SectionAnchor(
-    sectionId: SpanId('section-7'),
-    position: const LatLng(43.2951, 5.3758),
-  ),
-  end: const EndRouteAnchor(),
   updatedAt: _updatedAt,
 );
+
+/// Le plan du diamant, en JSON, avec ses nœuds ou ses arêtes remplacés.
+Map<String, Object?> _hacked({List<Object?>? nodes, List<Object?>? edges}) => {
+  ..._diamond().toJson(),
+  if (nodes != null) 'nodes': nodes,
+  if (edges != null) 'edges': edges,
+};
+
+Matcher get _refused => throwsA(isA<FormatException>());
 
 void main() {
   group('StoredSketch', () {
     test('survit à un aller-retour par le disque', () {
-      final sketch = _full();
+      final sketch = _diamond();
       expect(_throughDisk(sketch).toJson(), equals(sketch.toJson()));
     });
 
-    test('garde les portions de provenance et de modalité', () {
-      final back = _throughDisk(_full());
-      expect(back.sources, equals(_full().sources));
-      expect(back.mobilities, equals(_full().mobilities));
-      // Une portion par changement de valeur, la première à 0.
-      expect(back.sources.first.startIndex, 0);
-      expect(back.mobilities.first.startIndex, 0);
+    test('deux arêtes partent du même nœud et arrivent au même', () {
+      final back = _throughDisk(_diamond());
+      final fromFork = back.edges.where((e) => e.from == _n('n1'));
+      expect(fromFork.map((e) => e.title), ['par la côte', 'contournement']);
+      expect(fromFork.every((e) => e.to == _n('n2')), isTrue);
+      // La suite est partagée : une seule arête après la jonction.
+      expect(back.edges.where((e) => e.from == _n('n2')).length, 1);
     });
 
-    test("garde l'id de section ET sa position", () {
-      // Si la route a changé et que la section n'existe plus, la position
-      // reste juste : le tracé reste lisible.
-      final start = _throughDisk(_full()).start;
-      expect(start, isA<SectionAnchor>());
-      final anchor = start as SectionAnchor;
+    test('les nœuds portent leur position, ou leur ancre', () {
+      final back = _throughDisk(_diamond());
+      final fork = back.node(_n('n1'));
+      expect(fork.point!.latitude, closeTo(43.31, 1e-9));
+      expect(fork.point!.longitude, closeTo(5.39, 1e-9));
+      expect(fork.isOnRoute, isFalse);
+
+      expect(back.node(_n('n0')).anchor, isA<EndRouteAnchor>());
+      expect(back.node(_n('n0')).point, isNull);
+
+      // Une ancre de section garde son id ET sa position : le plan reste au bon
+      // endroit même si la section a disparu de la route.
+      final anchor = back.node(_n('n3')).anchor! as SectionAnchor;
       expect(anchor.sectionId.value, 'section-7');
-      expect(anchor.position.latitude, closeTo(43.2951, 1e-9));
-      expect(anchor.position.longitude, closeTo(5.3758, 1e-9));
+      expect(anchor.position.latitude, closeTo(43.35, 1e-9));
+      expect(back.routeNodes.map((n) => n.id), [_n('n0'), _n('n3')]);
     });
 
-    test('garde les ancres d\'extrémité et l\'instant de sauvegarde', () {
-      final back = _throughDisk(_full());
-      expect(back.end, isA<EndRouteAnchor>());
-      expect(back.updatedAt.toUtc(), equals(_updatedAt));
-      expect(back.title, 'Variante par la côte');
+    test('les portions sont par arête, sur sa polyligne complète', () {
+      final coast = _throughDisk(
+        _diamond(),
+      ).edges.firstWhere((e) => e.id == _e('e2'));
+      // Trois points intérieurs, plus les deux nœuds.
+      expect(coast.pointCount, 5);
+      expect(coast.sources, equals(_diamond().edges[1].sources));
+      expect(coast.mobilities, equals(_diamond().edges[1].mobilities));
+      expect(coast.mobilities.last.value, MobilityType.train);
     });
 
-    test('un tracé ouvert par son ancre, sans titre ni arrivée', () {
+    test('un plan réduit à une arête libre est valide', () {
       final sketch = StoredSketch(
-        id: Id<StoredSketch>('01JF-origine'),
-        points: const [LatLng(45.0, 1.0), LatLng(45.1, 1.1)],
-        sources: const [StoredSpan(0, GeometrySource.drawn)],
-        mobilities: const [StoredSpan(0, MobilityType.walk)],
-        start: const StartRouteAnchor(),
-        opensAtAnchor: true,
+        id: Id<StoredSketch>('01JF-simple'),
+        nodes: [
+          const StoredNode(id: Id<StoredNode>('a'), anchor: EndRouteAnchor()),
+          StoredNode(id: _n('b'), point: const LatLng(45.1, 1.1)),
+        ],
+        edges: [_edge('only', 'a', 'b')],
         updatedAt: _updatedAt,
       );
-      final back = _throughDisk(sketch);
-      expect(back.toJson(), equals(sketch.toJson()));
-      expect(back.start, isA<StartRouteAnchor>());
-      expect(back.end, isNull);
-      expect(back.title, isNull);
-      expect(back.opensAtAnchor, isTrue);
+      expect(_throughDisk(sketch).toJson(), equals(sketch.toJson()));
+      expect(_throughDisk(sketch).title, isNull);
     });
 
-    test("des portions qui violent l'invariant sont refusées", () {
-      final json = _full().toJson();
-      Object? hack(List<Map<String, Object?>> spans) =>
-          StoredSketch.fromJson({...json, 'sources': spans});
+    group('refuse un enregistrement incohérent', () {
+      test('une arête vers un nœud inconnu', () {
+        expect(
+          () => StoredSketch.fromJson(
+            _hacked(edges: [_edge('x', 'n0', 'fantome').toJson()]),
+          ),
+          _refused,
+        );
+      });
 
-      // La première portion ne commence pas à 0.
-      expect(
-        () => hack([
-          {'at': 1, 'value': 'drawn'},
-        ]),
-        throwsA(isA<FormatException>()),
-      );
-      // Indices non croissants.
-      expect(
-        () => hack([
-          {'at': 0, 'value': 'drawn'},
-          {'at': 0, 'value': 'matched'},
-        ]),
-        throwsA(isA<FormatException>()),
-      );
-      // Deux portions voisines de même valeur.
-      expect(
-        () => hack([
-          {'at': 0, 'value': 'drawn'},
-          {'at': 2, 'value': 'drawn'},
-        ]),
-        throwsA(isA<FormatException>()),
-      );
-      // Une portion au-delà des points (il y en a quatre).
-      expect(
-        () => hack([
-          {'at': 0, 'value': 'drawn'},
-          {'at': 9, 'value': 'matched'},
-        ]),
-        throwsA(isA<FormatException>()),
-      );
-      // Des points sans aucune portion.
-      expect(() => hack([]), throwsA(isA<FormatException>()));
-    });
+      test('une arête bouclée sur son nœud', () {
+        expect(
+          () => StoredSketch.fromJson(
+            _hacked(edges: [_edge('x', 'n0', 'n0').toJson()]),
+          ),
+          _refused,
+        );
+      });
 
-    test('un enregistrement illisible est refusé, pas deviné', () {
-      final json = _full().toJson();
-      // Une modalité que cette version ne connaît pas.
-      final hacked = {
-        ...json,
-        'mobilities': [
-          {'at': 0, 'value': 'teleportation'},
-        ],
-      };
-      expect(
-        () => StoredSketch.fromJson(hacked),
-        throwsA(isA<FormatException>()),
-      );
-      expect(
-        () => StoredSketch.fromJson({...json}..remove('points')),
-        throwsA(isA<FormatException>()),
-      );
+      test('un nœud à la fois sur la route et libre, ou ni l\'un ni l\'autre', () {
+        final both = {
+          'id': 'n1',
+          'anchor': {'kind': 'end'},
+          'point': {'lat': 1.0, 'lng': 2.0},
+        };
+        expect(
+          () => StoredSketch.fromJson(_hacked(nodes: [both])),
+          _refused,
+        );
+        expect(
+          () => StoredSketch.fromJson(_hacked(nodes: [{'id': 'n1'}])),
+          _refused,
+        );
+      });
+
+      test('aucun nœud sur la route', () {
+        final floating = [
+          {
+            'id': 'n0',
+            'point': {'lat': 1.0, 'lng': 2.0},
+          },
+          {
+            'id': 'n1',
+            'point': {'lat': 1.1, 'lng': 2.1},
+          },
+        ];
+        expect(
+          () => StoredSketch.fromJson(
+            _hacked(nodes: floating, edges: [_edge('x', 'n0', 'n1').toJson()]),
+          ),
+          _refused,
+        );
+      });
+
+      test('un plan qui tourne en rond', () {
+        expect(
+          () => StoredSketch.fromJson(
+            _hacked(
+              edges: [
+                _edge('e1', 'n0', 'n1').toJson(),
+                _edge('e2', 'n1', 'n2').toJson(),
+                // n2 revient sur n1 : impossible à parcourir.
+                _edge('e3', 'n2', 'n1').toJson(),
+                _edge('e4', 'n2', 'n3').toJson(),
+              ],
+            ),
+          ),
+          _refused,
+        );
+      });
+
+      test('un morceau détaché du reste', () {
+        expect(
+          () => StoredSketch.fromJson(
+            // n2 et n3 ne sont plus reliés à n0/n1.
+            _hacked(
+              edges: [
+                _edge('e1', 'n0', 'n1').toJson(),
+                _edge('e4', 'n2', 'n3').toJson(),
+              ],
+            ),
+          ),
+          _refused,
+        );
+      });
+
+      test('des ids en double', () {
+        expect(
+          () => StoredSketch.fromJson(
+            _hacked(
+              edges: [
+                _edge('même', 'n0', 'n1').toJson(),
+                _edge('même', 'n1', 'n2').toJson(),
+              ],
+            ),
+          ),
+          _refused,
+        );
+      });
+
+      test('des portions qui violent leur invariant', () {
+        Object? withSources(List<Map<String, Object?>> spans) =>
+            StoredSketch.fromJson(
+              _hacked(
+                edges: [
+                  {..._edge('e1', 'n0', 'n1').toJson(), 'sources': spans},
+                  _edge('e2', 'n1', 'n2').toJson(),
+                  _edge('e4', 'n2', 'n3').toJson(),
+                ],
+              ),
+            );
+
+        // La première ne commence pas à 0.
+        expect(() => withSources([{'at': 1, 'value': 'drawn'}]), _refused);
+        // Indices non croissants.
+        expect(
+          () => withSources([
+            {'at': 0, 'value': 'drawn'},
+            {'at': 0, 'value': 'matched'},
+          ]),
+          _refused,
+        );
+        // Deux portions voisines de même valeur.
+        expect(
+          () => withSources([
+            {'at': 0, 'value': 'drawn'},
+            {'at': 2, 'value': 'drawn'},
+          ]),
+          _refused,
+        );
+        // Au-delà des points : l'arête en compte cinq, nœuds compris.
+        expect(
+          () => withSources([
+            {'at': 0, 'value': 'drawn'},
+            {'at': 9, 'value': 'matched'},
+          ]),
+          _refused,
+        );
+        // Aucune portion.
+        expect(() => withSources([]), _refused);
+      });
+
+      test('une valeur que cette version ne connaît pas', () {
+        expect(
+          () => StoredSketch.fromJson(
+            _hacked(
+              edges: [
+                {
+                  ..._edge('e1', 'n0', 'n1').toJson(),
+                  'mobilities': [
+                    {'at': 0, 'value': 'téléportation'},
+                  ],
+                },
+                _edge('e2', 'n1', 'n2').toJson(),
+                _edge('e4', 'n2', 'n3').toJson(),
+              ],
+            ),
+          ),
+          _refused,
+        );
+      });
+
+      test('un champ manquant', () {
+        expect(
+          () => StoredSketch.fromJson({..._diamond().toJson()}..remove('nodes')),
+          _refused,
+        );
+      });
     });
   });
 }
