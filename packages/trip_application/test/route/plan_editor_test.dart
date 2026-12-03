@@ -387,7 +387,10 @@ void main() {
       );
       expect(at, isNotNull);
       // Au sommet le plus proche, et pas entre deux.
-      expect(at!.vertex, 1);
+      expect(
+        at!.spot,
+        PlanVertexSpot(edgeId: plan.edges.single.id, vertex: 1),
+      );
       expect(at.point.value, const Offset(1, 0));
     });
   });
