@@ -20,10 +20,15 @@ bool _pencilStillOn<T extends RouteElements>(
   SketchDraft? draft,
   SceneItem item,
   double zoomScale,
-) =>
-    draft != null &&
-    draft.startAnchor.object is T &&
-    draft.points.every((p) => item.isHitAt(p, zoomScale));
+) {
+  if (draft == null) return false;
+  // Un tracé parti d'un autre tracé ne cache aucune extrémité de route : il
+  // n'en vient pas.
+  if (draft.startAnchor case RouteSketchAnchor(hit: HitObject(object: T _))) {
+    return draft.points.every((p) => item.isHitAt(p, zoomScale));
+  }
+  return false;
+}
 
 /// Icône de départ de la route, absente tant que le crayon parti d'elle ne
 /// l'a pas quittée.

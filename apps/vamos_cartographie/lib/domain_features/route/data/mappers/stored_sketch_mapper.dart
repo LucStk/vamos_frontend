@@ -60,21 +60,23 @@ extension StoredSketchRestore on StoredSketch {
 }
 
 /// L'ancre de scène correspondant à une ancre de domaine, avec son point.
-SketchAnchor _anchorHit(
+RouteSketchAnchor _anchorHit(
   RouteAnchor anchor,
   TripId tripId,
   MapCameraReader camera,
   RouteFields route,
-) => HitObject<RouteElements>(
-  object: switch (anchor) {
-    StartRouteAnchor() => MapTripStart(tripId),
-    EndRouteAnchor() => MapTripEnd(tripId),
-    // `SpanId` est plus large que la clé du calque de modalité : on la
-    // resserre, la section visée étant une section de modalité.
-    SectionAnchor(:final sectionId) => MapMobilitySpan(
-      id: MobilitySpanId(sectionId.value),
-      tripId: tripId,
-    ),
-  },
-  point: camera.latLngToWorldOffset(routePointOf(anchor, route)),
+) => RouteSketchAnchor(
+  HitObject<RouteElements>(
+    object: switch (anchor) {
+      StartRouteAnchor() => MapTripStart(tripId),
+      EndRouteAnchor() => MapTripEnd(tripId),
+      // `SpanId` est plus large que la clé du calque de modalité : on la
+      // resserre, la section visée étant une section de modalité.
+      SectionAnchor(:final sectionId) => MapMobilitySpan(
+        id: MobilitySpanId(sectionId.value),
+        tripId: tripId,
+      ),
+    },
+    point: camera.latLngToWorldOffset(routePointOf(anchor, route)),
+  ),
 );

@@ -22,7 +22,7 @@ import 'package:vamos_cartographie/map/ui/chrome/toolbox/tool_panel.dart';
 Transition _drawFrom(
   WidgetRef ref,
   TripId tripId,
-  SketchAnchor anchor, {
+  HitObject<RouteElements> anchor, {
   required bool originOnly,
 }) {
   if (anchor.object is MapTripEnd) {

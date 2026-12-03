@@ -91,6 +91,16 @@ final class _TripScope implements TripScope {
 
   @override
   Future<void> saveSketch(SketchDraft draft) async {
+    final anchor = draft.startAnchor;
+    if (anchor is! RouteSketchAnchor) {
+      // Une branche s'écrit autrement : elle coupe l'arête dont elle part
+      // (`StoredSketch.forkedAt`) au lieu de faire un plan à elle. Le geste
+      // qui en produirait une n'existe pas encore, et l'écrire comme un tracé
+      // ordinaire remplacerait le plan hôte.
+      debugPrint('Branche non gardée : son écriture reste à faire.');
+      return;
+    }
+
     final camera = _ref.read(mapCameraProvider);
     try {
       // Le tracé reste dans le plan où il a commencé : sans cette mémoire, le
@@ -110,8 +120,8 @@ final class _TripScope implements TripScope {
           mobilities: [
             for (final s in draft.mobilities) StoredSpan(s.startIndex, s.value),
           ],
-          start: draft.startAnchor.toRouteAnchor(camera),
-          startPoint: camera.worldOffsetToLatLng(draft.startAnchor.point),
+          start: anchor.toRouteAnchor(camera),
+          startPoint: camera.worldOffsetToLatLng(anchor.point),
           opensAtAnchor: draft.opensAtAnchor,
           end: draft.endAnchor?.toRouteAnchor(camera),
           updatedAt: DateTime.now(),

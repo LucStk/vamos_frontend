@@ -5,13 +5,11 @@ import 'package:domain_core/domain_core.dart';
 import 'package:map_engine/src/domain/domain.dart';
 import 'package:map_engine/src/mode_engine/slots.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/editing/sketch_action.dart';
+import 'package:map_engine/src/modes/trip_edit/sketch/editing/sketch_anchor.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/editing/sketch_history.dart';
 import 'package:trip_application/trip_application.dart';
 
 const sketchDraftSlot = Slot<SketchDraft>('sketchDraft');
-
-/// Ancre d'un tracé : un endroit de la route existante.
-typedef SketchAnchor = HitObject<RouteElements>;
 
 /// Tracé en cours de saisie, destiné à `editRoute`.
 ///

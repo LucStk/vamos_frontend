@@ -109,7 +109,7 @@ class SketchEdition extends SketchToolMode {
       // le précédent où il est — c'est du crayon qu'on prolonge un tracé.
       return Transition.set(
         sketchDraftSlot,
-        SketchDraft(startAnchor: hit),
+        SketchDraft(startAnchor: RouteSketchAnchor(hit)),
       ).running(StartNewSketch(tripId: tripId));
     }
     return Transition.stay();
@@ -123,9 +123,10 @@ class SketchEdition extends SketchToolMode {
   Transition onDragging(DragUpdateGesture g) {
     if (!_drivesTrace(g.sourceObject)) return Transition.stay();
 
-    final end = g.travelPx < _minAnchorTravelPx
+    final target = g.travelPx < _minAnchorTravelPx
         ? null
         : g.target?.narrow<RouteElements>();
+    final end = target == null ? null : RouteSketchAnchor(target);
 
     return Transition.withState(
       (st) => Transition.update(
@@ -217,7 +218,7 @@ class SketchEdition extends SketchToolMode {
     WorldOffset cursor,
     MobilityType mobility,
   ) => SketchDraft(
-    startAnchor: from,
+    startAnchor: RouteSketchAnchor(from),
     opensAtAnchor: from.object is MapTripStart,
   ).appending([cursor], mobility);
 
@@ -274,7 +275,7 @@ class SketchEdition extends SketchToolMode {
       .and(
         sketchDraftSlot,
         SketchDraft(
-          startAnchor: from,
+          startAnchor: RouteSketchAnchor(from),
           opensAtAnchor: originOnly && from.object is MapTripStart,
         ),
       )
@@ -310,7 +311,10 @@ class SketchEdition extends SketchToolMode {
       Transition.to(SketchEdition(hit.object.tripId))
           .and(
             sketchDraftSlot,
-            SketchDraft(startAnchor: hit, opensAtAnchor: true),
+            SketchDraft(
+              startAnchor: RouteSketchAnchor(hit),
+              opensAtAnchor: true,
+            ),
           )
           .running(StartNewSketch(tripId: hit.object.tripId));
 

@@ -42,6 +42,20 @@ final class EditRoute extends SketchCommand<Either<Failure, EditRoutePayload>> {
     // se refermer sur elle-même (auquel cas elle peut raccourcir).
     final endAnchor = sketch.endAnchor?.toRouteAnchor(h.camera);
     final startAnchor = sketch.startAnchor.toRouteAnchor(h.camera);
+
+    // Une branche part d'un tracé qui n'est pas encore une route : le serveur
+    // n'a rien où l'accrocher. Il faut d'abord ajouter au voyage ce dont elle
+    // part. Le panneau le dit avant d'en arriver là ; ceci est le garde-fou.
+    if (startAnchor == null) {
+      return Left(
+        UnexpectedFailure(
+          message:
+              'Cette branche part d\'un tracé qui n\'est pas encore une '
+              'route : ajoutez-le d\'abord au voyage.',
+        ),
+      );
+    }
+
     final chains =
         !autoRoute &&
         runs.isNotEmpty &&
@@ -116,6 +130,8 @@ final class PreviewSketch
       .previewRouteEdit(
         geometry: _points.toLatLngList(h.camera),
         mobilityType: mobilityType,
+        // Null pour une branche : le serveur ne sait pas d'où elle part. Elle
+        // ne s'aperçoit donc pas plus qu'elle ne se valide (voir `EditRoute`).
         startAnchor: sketch.startAnchor.toRouteAnchor(h.camera),
         endAnchor: sketch.endAnchor?.toRouteAnchor(h.camera),
         directRoute: directRoute,

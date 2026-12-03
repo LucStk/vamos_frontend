@@ -12,6 +12,7 @@ export 'sketch/sketch_tool_mode.dart';
 export 'trip_edit_mode.dart';
 export 'route/select_route_mode.dart';
 export "sketch/editing/sketch_action.dart";
+export "sketch/editing/sketch_anchor.dart";
 export "sketch/editing/sketch_draft.dart";
 export "sketch/editing/sketch_mobility_slot.dart";
 export "sketch/editing/sketch_history.dart";
