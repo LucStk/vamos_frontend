@@ -94,6 +94,16 @@ final storedSketchesStoreProvider = Provider<StoredSketchesStore>(
   (ref) => const StoredSketchesStore(),
 );
 
+/// Sous quel plan le tracé en cours d'édition est gardé.
+///
+/// Posé au premier enregistrement, ou à la reprise d'un plan existant ; oublié
+/// quand le tracé est abandonné ou validé. Un nouveau tracé prend donc un
+/// nouveau plan au lieu d'écraser celui d'avant — c'est ce qui permet d'en
+/// garder plusieurs sans que l'outil ne sache rien du disque.
+final draftPlanIdProvider = StateProvider.family<Id<StoredSketch>?, TripId>(
+  (ref, _) => null,
+);
+
 /// Les tracés gardés pour ce voyage, relus depuis l'appareil.
 ///
 /// Invalidé par les écritures du tracé (voir `_TripScope`), pour que la carte

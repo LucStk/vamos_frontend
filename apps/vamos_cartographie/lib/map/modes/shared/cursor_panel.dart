@@ -5,12 +5,38 @@ import 'package:map_engine/map_engine.dart';
 
 import 'package:riverpod_annotation/experimental/scope.dart';
 import 'package:trip_application/trip_application.dart';
+import 'package:vamos_cartographie/domain_features/route/injection/route_frontier_provider.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/route_store.dart';
 import 'package:vamos_cartographie/map/camera/map_camera_provider.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/modes/shared/mobility_type_menu.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/sketch/providers/sketch_mobility_type_provider.dart';
 import 'package:vamos_cartographie/map/ui/chrome/toolbox/tool_panel.dart';
+
+/// Entrer dans l'outil « Tracer » depuis [anchor].
+///
+/// Dessiner depuis l'arrivée reprend le plan qui en part, quand il y en a un :
+/// c'est le prolonger, pas en commencer un autre à côté. Sans ça le tracé
+/// gardé n'apparaîtrait même pas dans l'outil, qui ne dessine que le tracé
+/// vivant.
+Transition _drawFrom(
+  WidgetRef ref,
+  TripId tripId,
+  SketchAnchor anchor, {
+  required bool originOnly,
+}) {
+  if (anchor.object is MapTripEnd) {
+    final at = ref
+        .read(routeFrontierProvider(tripId, ref.read(mapCameraProvider)))
+        ?.sketch;
+    if (at != null) {
+      return SketchEdition.resume(
+        MapPlanEdge(tripId: tripId, planId: at.planId, edgeId: at.edgeId),
+      );
+    }
+  }
+  return SketchEdition.startFromCursor(tripId, anchor, originOnly: originOnly);
+}
 
 /// Panneau du curseur : le point posé par un résultat de recherche ou en
 /// touchant la position de l'utilisateur.
@@ -133,11 +159,7 @@ class CursorPanel extends ConsumerWidget {
           icon: Icons.edit_outlined,
           label: cursor.onExtremity ? 'Dessiner depuis' : 'Tracer depuis',
           onPressed: () => ref.applyTransition(
-            SketchEdition.startFromCursor(
-              tripId,
-              anchor,
-              originOnly: originOnly,
-            ),
+            _drawFrom(ref, tripId, anchor, originOnly: originOnly),
           ),
         ),
       );
