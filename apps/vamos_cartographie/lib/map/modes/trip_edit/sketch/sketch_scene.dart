@@ -54,15 +54,6 @@ SceneSpec sketchScene(TripId tripId) => SceneSpec(
   ],
 );
 
-SceneSpec(
-  layers: [
-    (ref, cam) => [?ref.watch(tripEndItemProvider(tripId, cam))],
-    (ref, cam) => [?ref.watch(tripOriginItemProvider(tripId, cam))],
-    (ref, cam) => ref.watch(sketchTraceItemsProvider(true, cam)),
-    (ref, cam) => ref.watch(allSegmentItemProvider(tripId, cam)),
-  ],
-);
-
 /// Route actuelle (dessous) et portion que produirait le tracé (dessus), en
 /// style sketch : rien n'est encore ajouté à la route. Le crayon est au bout de
 /// l'itinéraire ; le curseur, s'il y en a un, propose d'en générer la suite.
