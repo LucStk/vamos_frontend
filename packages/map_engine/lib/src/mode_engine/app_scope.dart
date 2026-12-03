@@ -51,6 +51,19 @@ abstract class TripScope {
   /// deux obligerait à les ré-interpoler.
   Future<Either<Failure, EditRoutePayload>> moveRouteFrontier(double to);
 
+  /// Donne [mobilityType] à la portion de l'arête [edgeId] comprise entre les
+  /// positions continues [from] et [to] de sa polyligne.
+  ///
+  /// L'application les ramène aux sommets, qui sont le repère des calques : la
+  /// portion visée s'élargit donc jusqu'aux sommets qui l'encadrent.
+  Future<void> setPlanMobility({
+    required Id<StoredSketch> planId,
+    required Id<StoredEdge> edgeId,
+    required double from,
+    required double to,
+    required MobilityType mobilityType,
+  });
+
   /// Rend le tracé d'une arête gardée, prêt pour le slot.
   ///
   /// Null si cette arête ne peut pas être éditée telle quelle : c'est le cas

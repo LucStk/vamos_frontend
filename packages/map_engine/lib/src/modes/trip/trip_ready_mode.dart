@@ -12,6 +12,7 @@ import 'package:map_engine/src/modes/shared/trip_mode.dart';
 import 'package:map_engine/src/modes/trip/commands/edit_trip_command.dart';
 import 'package:map_engine/src/modes/trip_edit/waypoint/commands/waypoint_command.dart';
 import 'package:map_engine/src/modes/trip/slots/route_frontier_slot.dart';
+import 'package:map_engine/src/modes/trip_edit/plan/select_plan_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/route/commands/route_command.dart';
 import 'package:map_engine/src/modes/trip_edit/route/select_route_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/sketch_edition_mode.dart';
@@ -325,6 +326,13 @@ final class TripReadyMode extends TripMode {
           routeFrontierSlot,
           RouteFrontierDrag(from: position, at: position),
         ),
+      // Glisser sur un tracé gardé en sélectionne une portion, comme en
+      // édition : sinon le geste ne mènerait à rien, l'arête étant saisissable.
+      HitObject(
+        object: final MapPlanEdge edge,
+        detail: RouteHitDetail(:final position),
+      ) =>
+        SelectPlanMode.start(edge, position),
       HitObject(
         object:
             MapMobilitySpan() ||

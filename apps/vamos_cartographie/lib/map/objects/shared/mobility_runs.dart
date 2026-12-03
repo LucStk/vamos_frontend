@@ -22,12 +22,12 @@ Iterable<(List<T>, MobilityType)> mobilityRuns<T>(
 
   return [
     for (var i = 0; i < cuts.length - 1; i++)
-      (line.sublist(cuts[i], cuts[i + 1] + 1), _mobilityAt(spans, cuts[i])),
+      (line.sublist(cuts[i], cuts[i + 1] + 1), mobilityAt(spans, cuts[i])),
   ];
 }
 
 /// La mobilité qui couvre [index] : la dernière portion commencée avant lui.
-MobilityType _mobilityAt(List<(int, MobilityType)> spans, int index) {
+MobilityType mobilityAt(List<(int, MobilityType)> spans, int index) {
   var value = spans.first.$2;
   for (final (at, mobility) in spans) {
     if (at > index) break;

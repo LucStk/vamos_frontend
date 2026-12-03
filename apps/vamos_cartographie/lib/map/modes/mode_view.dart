@@ -7,6 +7,8 @@ import 'package:vamos_cartographie/map/modes/trip/trip_loading_view.dart';
 import 'package:vamos_cartographie/map/modes/trip/trip_view.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/annotation/annotation_panel.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/annotation/annotation_scene.dart';
+import 'package:vamos_cartographie/map/modes/trip_edit/plan/select_plan_panel.dart';
+import 'package:vamos_cartographie/map/modes/trip_edit/plan/select_plan_scene.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/route/edit_span_panel.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/route/edit_span_scene.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/route/portion_preview_panel.dart';
@@ -79,6 +81,12 @@ ModeView viewFor(AppMode mode) => switch (mode) {
     sketchPreviewScene(m),
     panel: (_) => (key: 'sketch', panel: SketchPreviewPanel(m)),
     onSearchPicked: CursorActions.place,
+  ),
+  // Viser une portion d'un tracé gardé, pour lui donner sa mobilité.
+  SelectPlanMode m => tripEditView(
+    m,
+    selectPlanScene(m),
+    panel: (_) => (key: 'select-plan', panel: SelectPlanPanel(m)),
   ),
   // Actions contextuelles (gestes sur la route).
   SelectRouteMode m => tripEditView(

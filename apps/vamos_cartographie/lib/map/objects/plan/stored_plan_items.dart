@@ -1,4 +1,5 @@
 import 'package:domain_core/domain_core.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:map_engine/map_engine.dart';
 import 'package:riverpod/riverpod.dart';
 import 'package:trip_application/trip_application.dart';
@@ -31,26 +32,62 @@ List<StoredPlanItem> storedPlanItems(
   final plans = ref.watch(storedSketchesProvider(tripId)).value;
   if (plans == null) return const [];
 
-  return [
-    for (final plan in plans)
-      // Le plan en cours d'édition est dessiné par l'outil, depuis le slot :
-      // la version vivante, pas celle du disque.
-      if (plan.id != except)
-        for (final edge in plan.edges)
-        // Une arête peut changer de mobilité en route : une portion par
-        // changement, toutes désignant la même arête.
-        for (final (line, mobility) in mobilityRuns(
-          plan.lineOf(edge, onRoute: (a) => routePointOf(a, route)),
-          [for (final s in edge.mobilities) (s.startIndex, s.value)],
-        ))
+  final items = <StoredPlanItem>[];
+  for (final plan in plans) {
+    // Le plan en cours d'édition est dessiné par l'outil, depuis le slot : la
+    // version vivante, pas celle du disque.
+    if (plan.id == except) continue;
+    for (final edge in plan.edges) {
+      final line = plan.lineOf(edge, onRoute: (a) => routePointOf(a, route));
+      final world = _projectPoints(line, camera);
+      // Une arête peut changer de mobilité en route : une portion par
+      // changement, toutes désignant la même arête et la même polyligne.
+      for (final (run, mobility) in mobilityRuns(line, [
+        for (final s in edge.mobilities) (s.startIndex, s.value),
+      ])) {
+        items.add(
           StoredPlanItem(
             object: MapPlanEdge(
               tripId: tripId,
               planId: plan.id,
               edgeId: edge.id,
             ),
-            worldSegments: projectLine(line, camera.latLngToWorldOffset),
+            worldSegments: projectLine(run, camera.latLngToWorldOffset),
             mobility: mobility,
+            polyline: RoutePolyline(world),
           ),
-  ];
+        );
+      }
+    }
+  }
+  return items;
 }
+
+/// La polyligne complète d'une arête de plan, en coordonnées monde.
+///
+/// C'est le repère commun du doigt et des calques : une position dessus se
+/// ramène aux sommets qu'indexent les portions. Null si l'arête n'est plus là.
+RoutePolyline? planEdgePolyline(
+  Ref ref,
+  MapPlanEdge edge,
+  MapCameraReader camera,
+) {
+  final route = ref.watch(routeStoreProvider(edge.tripId)).route?.current;
+  final plans = ref.watch(storedSketchesProvider(edge.tripId)).value;
+  if (route == null || plans == null) return null;
+
+  final plan = plans.where((p) => p.id == edge.planId).firstOrNull;
+  final found = plan?.edges.where((e) => e.id == edge.edgeId).firstOrNull;
+  if (plan == null || found == null) return null;
+
+  return RoutePolyline(
+    _projectPoints(
+      plan.lineOf(found, onRoute: (a) => routePointOf(a, route)),
+      camera,
+    ),
+  );
+}
+
+List<WorldOffset> _projectPoints(List<LatLng> line, MapCameraReader camera) => [
+  for (final p in line) camera.latLngToWorldOffset(p),
+];

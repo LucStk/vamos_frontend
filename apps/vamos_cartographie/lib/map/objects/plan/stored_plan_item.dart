@@ -15,6 +15,7 @@ final class StoredPlanItem extends LineItem {
     required this.object,
     required this.worldSegments,
     required this.mobility,
+    required this.polyline,
   });
 
   @override
@@ -25,6 +26,16 @@ final class StoredPlanItem extends LineItem {
 
   /// La mobilité de cette portion : une arête peut en changer en route.
   final MobilityType mobility;
+
+  /// L'arête entière, pas seulement cette portion : les positions que le doigt
+  /// vise doivent être celles qu'indexent les calques.
+  final RoutePolyline polyline;
+
+  @override
+  HitDetail? hitDetail(WorldOffset p) => RouteHitDetail(polyline.project(p));
+
+  @override
+  DragDetail? dragDetail(WorldOffset p) => RouteDragDetail(polyline.project(p));
 
   @override
   ScreenLength get visualRadius => 4.px;

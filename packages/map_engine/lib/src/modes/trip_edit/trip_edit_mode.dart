@@ -11,6 +11,7 @@ import 'package:map_engine/src/modes/shared/slots/selection_slot.dart';
 import 'package:map_engine/src/modes/shared/trip_mode.dart';
 import 'package:map_engine/src/modes/trip/commands/edit_trip_command.dart';
 import 'package:map_engine/src/modes/trip/trip_ready_mode.dart';
+import 'package:map_engine/src/modes/trip_edit/plan/select_plan_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/commands/sketch_command.dart';
 import 'package:map_engine/src/modes/trip_edit/waypoint/commands/waypoint_command.dart';
 import 'package:trip_application/trip_application.dart';
@@ -149,6 +150,13 @@ final class TripEditMode extends TripMode {
   /// plus ici : voir `TripReadyMode.onDragStart`.
   @override
   Transition onDragStart(DragStartGesture g) => switch (g.source) {
+    // Glisser sur un tracé gardé en sélectionne une portion : le même geste
+    // que sur la route, pour lui donner sa mobilité.
+    HitObject(
+      object: final MapPlanEdge edge,
+      detail: RouteHitDetail(:final position),
+    ) =>
+      SelectPlanMode.start(edge, position),
     HitObject(object: final MapWaypoint waypoint) => _select(waypoint),
     HitObject(object: MapWaypointAnchor(:final waypointId)) => _select(
       MapWaypoint(id: waypointId, tripId: tripId),

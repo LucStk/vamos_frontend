@@ -323,6 +323,35 @@ final class _TripScope implements TripScope {
   }
 
   @override
+  Future<void> setPlanMobility({
+    required Id<StoredSketch> planId,
+    required Id<StoredEdge> edgeId,
+    required double from,
+    required double to,
+    required MobilityType mobilityType,
+  }) async {
+    final store = _ref.read(storedSketchesStoreProvider);
+    try {
+      final (plan, edge) = await _planEdge((planId: planId, edgeId: edgeId));
+      if (plan == null || edge == null) return;
+
+      // Du continu aux sommets : la portion visée s'élargit jusqu'à ceux qui
+      // l'encadrent, plutôt que de laisser un bout de segment sans mobilité.
+      final a = from.floor().clamp(0, edge.pointCount - 1);
+      final b = to.ceil().clamp(0, edge.pointCount - 1);
+      if (a >= b) return;
+
+      await store.save(
+        tripId,
+        plan.withMobility(edge, from: a, to: b, mobility: mobilityType),
+      );
+    } on Object catch (e, stack) {
+      debugPrint('Mobilité du tracé non posée : $e\n$stack');
+    }
+    _ref.invalidate(storedSketchesProvider(tripId));
+  }
+
+  @override
   Future<SketchDraft?> loadSketch(
     Id<StoredSketch> planId,
     Id<StoredEdge> edgeId,

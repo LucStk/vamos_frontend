@@ -45,10 +45,11 @@ final class MapPlanEdge extends MapObject {
   final Id<StoredSketch> planId;
   final Id<StoredEdge> edgeId;
 
-  /// On la désigne d'un toucher. La glisser ne veut encore rien dire : ce
-  /// geste est pris par le tracé, dans l'outil.
+  /// On la désigne d'un toucher, et on la glisse pour en sélectionner une
+  /// portion (`SelectPlanMode`). Dans l'outil « Tracer », ce geste ne mène à
+  /// rien : le crayon ne part que de la route.
   @override
-  bool get isDraggable => false;
+  bool get isDraggable => true;
 
   @override
   bool get isDropTarget => false;
