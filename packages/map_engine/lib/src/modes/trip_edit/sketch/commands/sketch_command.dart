@@ -5,7 +5,6 @@ import 'package:latlong2/latlong.dart';
 import 'package:map_engine/src/domain/domain.dart';
 import 'package:map_engine/src/mode_engine/mode_engine.dart';
 import 'package:map_engine/src/modes/trip_edit/route/commands/route_command.dart';
-import 'package:map_engine/src/modes/trip_edit/sketch/editing/sketch_draft_slot.dart';
 import 'package:trip_application/trip_application.dart';
 
 sealed class SketchCommand<R extends Object> extends Command<R> {
@@ -176,21 +175,6 @@ final class RecordGpsTrace
           );
 }
 
-/// Garde le tracé en cours sur l'appareil : il n'est pas validé, mais il n'est
-/// pas perdu.
-final class SaveSketch extends SketchCommand<SketchTarget> {
-  const SaveSketch({required this.tripId, required this.draft});
-  final TripId tripId;
-  final SketchDraft draft;
-
-  /// Rend l'arête où le tracé est désormais gardé, pour que le tracé la
-  /// retienne : c'est l'enregistrement qui la choisit quand il en crée une.
-  /// Null si rien n'a pu être écrit.
-  @override
-  Future<SketchTarget?> handle(AppCommandScope h) =>
-      h.forTrip(tripId).saveSketch(draft);
-}
-
 /// Rend le tracé d'une arête gardée, pour le reprendre dans l'outil.
 ///
 /// Un résultat nul n'enchaîne rien : l'arête n'était pas éditable telle
@@ -208,22 +192,6 @@ final class ResumeSketch extends SketchCommand<SketchDraft> {
   @override
   Future<SketchDraft?> handle(AppCommandScope h) =>
       h.forTrip(tripId).loadSketch(planId, edgeId);
-}
-
-/// Oublie le tracé gardé : l'utilisateur l'a effacé, ou il est devenu de la
-/// route.
-final class DropSketch extends SketchCommand<Done> {
-  const DropSketch({required this.tripId, required this.target});
-  final TripId tripId;
-
-  /// Où le tracé était gardé. Null : il ne l'était pas, rien à oublier.
-  final SketchTarget? target;
-
-  @override
-  Future<Done?> handle(AppCommandScope h) async {
-    await h.forTrip(tripId).dropSketch(target);
-    return const Done();
-  }
 }
 
 /// Abandonne la proposition affichée (retour au tracé).

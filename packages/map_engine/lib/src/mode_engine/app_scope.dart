@@ -34,18 +34,6 @@ abstract class TripScope {
   /// voyage en cours. Les spans eux-mêmes restent hors de sa vue.
   MobilityType? get lastMobility;
 
-  /// Garde le tracé en cours sur l'appareil, et rend l'arête où il vit
-  /// désormais : c'est l'écriture qui la choisit quand le tracé vient de
-  /// naître. Null si rien n'a pu être écrit.
-  ///
-  /// L'engine ne passe que le tracé : c'est l'application qui sait le traduire
-  /// en données durables — coordonnées géographiques, ancres de route — et où
-  /// le ranger.
-  Future<SketchTarget?> saveSketch(SketchDraft draft);
-
-  /// Oublie ce qui était gardé en [target]. Null : rien ne l'était.
-  Future<void> dropSketch(SketchTarget? target);
-
   /// Avance la frontière route / tracé jusqu'à [to], position sur la
   /// polyligne continue des deux (voir `FrontierDragDetail`) : la route
   /// absorbe le début du tracé gardé, qui ne garde que le reste.

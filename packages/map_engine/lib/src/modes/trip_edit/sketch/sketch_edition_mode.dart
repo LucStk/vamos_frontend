@@ -27,15 +27,9 @@ class SketchEdition extends SketchToolMode {
   @override
   Set<Slot> get retainedSlots => {sketchDraftSlot, searchResultMarkerSlot};
 
-  /// Efface le tracé et son historique, et oublie ce qui était gardé.
-  Transition clearTrace() => Transition.withState(
-    (st) => Transition.set(sketchDraftSlot, null).running(
-      DropSketch(
-        tripId: tripId,
-        target: st.slots.get(sketchDraftSlot)?.target,
-      ),
-    ),
-  );
+  /// Efface le tracé et son historique. L'engine en tire les conséquences :
+  /// ce qui était gardé est oublié.
+  Transition clearTrace() => editSketch((_) => null, keep: true);
 
   /// Remplace le dessin par le tracé recalé sur les voies : « Ajouter »
   /// l'écrit tel quel, « Calculer » le confie au routeur.
@@ -68,27 +62,10 @@ class SketchEdition extends SketchToolMode {
   /// n'est pas un plan — il oublie ce qui était gardé. Rien n'est écrit si
   /// l'action ne change rien (un undo sans rien à annuler).
   Transition _saving(SketchDraft Function(SketchDraft draft) change) =>
-      Transition.withSlot<SketchDraft>(sketchDraftSlot, (draft) {
-        final next = change(draft);
-        if (next == draft) return Transition.stay();
-        final set = Transition.set(sketchDraftSlot, next);
-        // Rien à garder : ce qui l'était est oublié.
-        if (!next.hasSegment) {
-          return set.running(
-            DropSketch(tripId: tripId, target: next.target),
-          );
-        }
-        return set.running(
-          SaveSketch(tripId: tripId, draft: next),
-          // L'enregistrement choisit l'arête d'un tracé qui vient de naître :
-          // le tracé la retient, pour que le geste suivant la retrouve au lieu
-          // d'en créer une autre.
-          then: (_, at) => Transition.update(
-            sketchDraftSlot,
-            (d) => d.targetedAt(at),
-          ),
-        );
-      });
+      editSketch(
+        (draft) => draft == null ? null : change(draft),
+        keep: true,
+      );
 
   /// On saisit le crayon : on retient où, par rapport à sa pointe.
   @override
@@ -164,11 +141,7 @@ class SketchEdition extends SketchToolMode {
 
     final next = draft.endStroke();
     if (next == draft) return menu;
-    return menu.and(sketchDraftSlot, next).running(
-      SaveSketch(tripId: tripId, draft: next),
-      then: (_, at) =>
-          Transition.update(sketchDraftSlot, (d) => d.targetedAt(at)),
-    );
+    return menu.and(sketchDraftSlot, next).keepingSketch();
   });
 
   /// Le système a repris le pointeur après le spawn : on retire le tracé
@@ -220,9 +193,7 @@ class SketchEdition extends SketchToolMode {
             // Le tracé est devenu de la route : plus rien à garder.
             final done = Transition.to(SketchEdition(tripId))
                 .clearSlot(sketchDraftSlot)
-                .running(
-                  DropSketch(tripId: tripId, target: draft.target),
-                );
+                .keepingSketch();
             return consumesCursor
                 ? done.clearSlot(searchResultMarkerSlot)
                 : done;

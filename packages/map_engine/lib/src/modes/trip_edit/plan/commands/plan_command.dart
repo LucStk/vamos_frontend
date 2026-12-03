@@ -3,7 +3,8 @@ import 'package:map_engine/src/mode_engine/mode_engine.dart';
 import 'package:trip_application/trip_application.dart';
 
 /// Oublie le plan [planId], quel qu'il soit : celui qu'on a désigné sur la
-/// carte, et non celui du tracé en cours d'édition (voir `DropSketch`).
+/// carte, et non celui du tracé en cours d'édition, dont l'engine du tracé
+/// garde seul la trace.
 final class DropPlan extends Command<Done> {
   const DropPlan({required this.tripId, required this.planId});
   final TripId tripId;
