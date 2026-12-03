@@ -361,6 +361,94 @@ void main() {
       expect(named.renamed(null).title, isNull);
     });
 
+    group('réécrire une arête sans toucher au reste', () {
+      /// Une géométrie neuve pour l'arête : quatre sommets.
+      List<LatLng> fresh() => [
+        const LatLng(44.0, 2.0),
+        const LatLng(44.1, 2.1),
+        const LatLng(44.2, 2.2),
+        const LatLng(44.3, 2.3),
+      ];
+
+      test('la géométrie et le nœud d\'arrivée suivent', () {
+        final plan = _single();
+        final written = plan.withEdgeGeometry(
+          plan.edges.single,
+          points: fresh(),
+          sources: const [StoredSpan(0, GeometrySource.drawn)],
+          mobilities: const [StoredSpan(0, MobilityType.train)],
+        );
+        final edge = written.edges.single;
+
+        expect(edge.pointCount, 4);
+        // Le départ étant ancré, c'est la route qui donne son point : la
+        // polyligne est donc exactement la géométrie demandée.
+        expect(
+          written.lineOf(edge, onRoute: (_) => fresh().first),
+          equals(fresh()),
+        );
+        // Le départ reste ancré : c'est l'ancre, pas un point qu'on déplace.
+        expect(written.node(edge.from).anchor, const EndRouteAnchor());
+        expect(written.node(edge.to).point, fresh().last);
+        expect(_throughDisk(written).toJson(), equals(written.toJson()));
+      });
+
+      test('une arrivée rendue à la route perd son point', () {
+        final plan = _single();
+        final written = plan.withEdgeGeometry(
+          plan.edges.single,
+          points: fresh(),
+          sources: const [StoredSpan(0, GeometrySource.drawn)],
+          mobilities: const [StoredSpan(0, MobilityType.walk)],
+          end: const EndRouteAnchor(),
+        );
+        final to = written.node(written.edges.single.to);
+        expect(to.anchor, const EndRouteAnchor());
+        expect(to.point, isNull);
+      });
+
+      test('les autres arêtes d\'un plan ne bougent pas', () {
+        final plan = _diamond();
+        // e4 finit sur un nœud que personne d'autre ne touche.
+        final e4 = plan.edges.firstWhere((e) => e.id == _e('e4'));
+        final written = plan.withEdgeGeometry(
+          e4,
+          points: fresh(),
+          sources: const [StoredSpan(0, GeometrySource.drawn)],
+          mobilities: const [StoredSpan(0, MobilityType.walk)],
+        );
+        for (final e in written.edges.where((e) => e.id != _e('e4'))) {
+          expect(
+            e.toJson(),
+            equals(plan.edges.firstWhere((o) => o.id == e.id).toJson()),
+          );
+        }
+      });
+
+      test('refuse de déplacer un nœud partagé, et une arête sans segment', () {
+        final plan = _diamond();
+        // e2 et e3 se rejoignent sur n2 : le bouger bougerait l'autre.
+        expect(
+          () => plan.withEdgeGeometry(
+            plan.edges.firstWhere((e) => e.id == _e('e2')),
+            points: fresh(),
+            sources: const [StoredSpan(0, GeometrySource.drawn)],
+            mobilities: const [StoredSpan(0, MobilityType.walk)],
+          ),
+          _refused,
+        );
+        expect(
+          () => _single().withEdgeGeometry(
+            _single().edges.single,
+            points: [fresh().first],
+            sources: const [StoredSpan(0, GeometrySource.drawn)],
+            mobilities: const [StoredSpan(0, MobilityType.walk)],
+          ),
+          _refused,
+        );
+      });
+    });
+
     group('un embranchement part d\'un sommet', () {
       /// La branche, son point de départ compris : trois sommets.
       List<LatLng> branch() => [

@@ -302,6 +302,176 @@ final class StoredSketch {
     );
   }
 
+  /// Le plan après que [edge] a reçu une nouvelle géométrie et de nouveaux
+  /// calques, [points] allant de son nœud de départ à son nœud d'arrivée.
+  ///
+  /// Le reste du plan ne bouge pas : les autres arêtes, et le nœud de départ
+  /// — qui est l'ancre, donc l'affaire de personne d'autre. Le nœud d'arrivée
+  /// suit le dernier point, ou s'ancre à la route si [end] est donné.
+  ///
+  /// C'est par là que passe chaque geste d'une session qui a déjà écrit
+  /// quelque part : sans elle, réécrire le tracé d'un plan à plusieurs arêtes
+  /// les perdrait toutes sauf une.
+  StoredSketch withEdgeGeometry(
+    StoredEdge edge, {
+    required List<LatLng> points,
+    required List<StoredSpan<GeometrySource>> sources,
+    required List<StoredSpan<MobilityType>> mobilities,
+    RouteAnchor? end,
+    bool opensAtAnchor = false,
+  }) {
+    if (points.length < 2) _refuse('une arête sans segment');
+
+    // Un nœud d'arrivée partagé est une jonction : le déplacer déplacerait le
+    // bout d'une autre arête. On préfère refuser que de bouger ce qu'on ne
+    // nous a pas demandé.
+    final shared = edges.any(
+      (e) => e.id != edge.id && (e.from == edge.to || e.to == edge.to),
+    );
+    if (shared && end == null) {
+      _refuse('déplacer un nœud partagé par une autre arête');
+    }
+
+    return _validated(
+      StoredSketch(
+        id: id,
+        title: title,
+        nodes: [
+          for (final n in nodes)
+            if (n.id != edge.to || shared)
+              n
+            else
+              StoredNode(
+                id: n.id,
+                anchor: end,
+                point: end == null ? points.last : null,
+              ),
+        ],
+        edges: [
+          for (final e in edges)
+            if (e.id != edge.id)
+              e
+            else
+              StoredEdge(
+                id: e.id,
+                title: e.title,
+                from: e.from,
+                to: e.to,
+                points: points.sublist(1, points.length - 1),
+                sources: sources,
+                mobilities: mobilities,
+                opensAtAnchor: opensAtAnchor,
+              ),
+        ],
+        updatedAt: DateTime.now(),
+      ),
+    );
+  }
+
+  /// Le plan avec une branche partant du sommet [vertex] de [edge].
+  ///
+  /// C'est l'embranchement : « à partir d'ici, je peux aussi aller là ». Si le
+  /// sommet visé est un bout de l'arête, la branche part du nœud qui s'y
+  /// trouve déjà ; sinon l'arête est coupée en deux et le sommet devient un
+  /// nœud, que les deux moitiés et la branche se partagent.
+  ///
+  /// [points] est la branche entière, son point de départ compris (le sommet
+  /// visé), et ses portions sont indexées dessus. [end] rattache son autre
+  /// bout à la route ; sans lui il reste libre.
+  ///
+  /// L'arête coupée garde son id pour sa première moitié : ce qui la désignait
+  /// — une sélection, le tracé en cours d'édition — continue de parler de son
+  /// début.
+  StoredSketch forkedAt(
+    StoredEdge edge,
+    int vertex, {
+    required List<LatLng> points,
+    required List<StoredSpan<GeometrySource>> sources,
+    required List<StoredSpan<MobilityType>> mobilities,
+    RouteAnchor? end,
+    String? title,
+  }) {
+    if (vertex < 0 || vertex > edge.pointCount - 1) {
+      _refuse('sommet hors de l\'arête');
+    }
+    if (points.length < 2) _refuse('une branche sans segment');
+
+    final split = vertex > 0 && vertex < edge.pointCount - 1;
+    final junction = switch (vertex) {
+      0 => node(edge.from),
+      _ when !split => node(edge.to),
+      // Le sommet devient un nœud libre, là où il est déjà.
+      _ => StoredNode(
+        id: _freeNodeId('${edge.id.value}-s'),
+        point: edge.points[vertex - 1],
+      ),
+    };
+
+    final far = StoredNode(
+      id: _freeNodeId('${edge.id.value}-b'),
+      anchor: end,
+      point: end == null ? points.last : null,
+    );
+
+    final branch = StoredEdge(
+      id: _freeEdgeId('${edge.id.value}-b'),
+      title: title,
+      from: junction.id,
+      to: far.id,
+      points: points.sublist(1, points.length - 1),
+      sources: sources,
+      mobilities: mobilities,
+    );
+
+    return _validated(
+      StoredSketch(
+        id: id,
+        title: this.title,
+        nodes: [...nodes, if (split) junction, far],
+        edges: [
+          for (final e in edges)
+            if (e.id != edge.id)
+              e
+            else ...[
+              // La coupe : le début garde l'id, la fin en prend un neuf.
+              StoredEdge(
+                id: e.id,
+                title: e.title,
+                from: e.from,
+                to: split ? junction.id : e.to,
+                points: split ? e.points.sublist(0, vertex - 1) : e.points,
+                sources: split ? _spansBefore(e.sources, vertex) : e.sources,
+                mobilities: split
+                    ? _spansBefore(e.mobilities, vertex)
+                    : e.mobilities,
+                opensAtAnchor: e.opensAtAnchor,
+              ),
+              if (split)
+                StoredEdge(
+                  id: _freeEdgeId('${e.id.value}-s'),
+                  title: e.title,
+                  from: junction.id,
+                  to: e.to,
+                  points: e.points.sublist(vertex),
+                  sources: spansAfterCut(e.sources, vertex),
+                  mobilities: spansAfterCut(e.mobilities, vertex),
+                ),
+            ],
+          branch,
+        ],
+        updatedAt: DateTime.now(),
+      ),
+    );
+  }
+
+  /// Un id de nœud que ce plan n'occupe pas.
+  Id<StoredNode> _freeNodeId(String base) =>
+      Id<StoredNode>(_free(base, {for (final n in nodes) n.id.value}));
+
+  /// Un id d'arête que ce plan n'occupe pas.
+  Id<StoredEdge> _freeEdgeId(String base) =>
+      Id<StoredEdge>(_free(base, {for (final e in edges) e.id.value}));
+
   /// Le plan après que la route a rendu au tracé la portion qu'elle
   /// abandonne : [points] va de la coupe à son ancienne arrivée, et les
   /// portions sont indexées sur elle.
@@ -727,6 +897,17 @@ T _valueAt<T extends Object>(List<StoredSpan<T>> spans, int index) {
   }
   return value;
 }
+
+/// Les portions d'un tampon d'édition dans le repère d'une arête qui commence
+/// à son ancre : celle qui couvre le premier point dessiné couvre aussi le
+/// segment qui part de l'ancre.
+///
+/// Quand le tracé s'ouvre sur son ancre, elle fait déjà partie de ses points :
+/// il n'y a rien à décaler.
+List<StoredSpan<T>> spansFromDraft<T extends Object>(
+  List<StoredSpan<T>> spans, {
+  required bool opensAtAnchor,
+}) => _shifted(spans, shift: !opensAtAnchor);
 
 /// Les portions d'avant une coupe au sommet [cut] : le début de l'arête garde
 /// les siennes telles quelles, la dernière couvrant jusqu'à la coupe.
