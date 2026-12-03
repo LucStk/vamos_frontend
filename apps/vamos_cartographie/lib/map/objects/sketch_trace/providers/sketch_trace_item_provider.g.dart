@@ -91,7 +91,7 @@ final class SketchTraceItemsProvider
   }
 }
 
-String _$sketchTraceItemsHash() => r'9c17124ef6bca79c4bb25390212e5564fd8e8622';
+String _$sketchTraceItemsHash() => r'ffa1485fa335ecb716c5895e4f8cd8c1e7728f9d';
 
 /// Le tracé en cours, une portion par mobilité.
 ///

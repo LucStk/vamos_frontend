@@ -59,7 +59,7 @@ String _$storedSketchesStoreHash() =>
 
 /// Les tracés gardés pour ce voyage, relus depuis l'appareil.
 ///
-/// Invalidé par les écritures du tracé (voir `_TripScope`), pour que la carte
+/// Invalidé par les écritures du tracé (voir `PlanEditor`), pour que la carte
 /// montre ce que le disque contient sans qu'on ait à le lui dire deux fois.
 
 @ProviderFor(storedSketches)
@@ -67,7 +67,7 @@ final storedSketchesProvider = StoredSketchesFamily._();
 
 /// Les tracés gardés pour ce voyage, relus depuis l'appareil.
 ///
-/// Invalidé par les écritures du tracé (voir `_TripScope`), pour que la carte
+/// Invalidé par les écritures du tracé (voir `PlanEditor`), pour que la carte
 /// montre ce que le disque contient sans qu'on ait à le lui dire deux fois.
 
 final class StoredSketchesProvider
@@ -82,7 +82,7 @@ final class StoredSketchesProvider
         $FutureProvider<List<StoredSketch>> {
   /// Les tracés gardés pour ce voyage, relus depuis l'appareil.
   ///
-  /// Invalidé par les écritures du tracé (voir `_TripScope`), pour que la carte
+  /// Invalidé par les écritures du tracé (voir `PlanEditor`), pour que la carte
   /// montre ce que le disque contient sans qu'on ait à le lui dire deux fois.
   StoredSketchesProvider._({
     required StoredSketchesFamily super.from,
@@ -132,7 +132,7 @@ String _$storedSketchesHash() => r'161435b7bdab82dffb292843e8084e790f28dd53';
 
 /// Les tracés gardés pour ce voyage, relus depuis l'appareil.
 ///
-/// Invalidé par les écritures du tracé (voir `_TripScope`), pour que la carte
+/// Invalidé par les écritures du tracé (voir `PlanEditor`), pour que la carte
 /// montre ce que le disque contient sans qu'on ait à le lui dire deux fois.
 
 final class StoredSketchesFamily extends $Family
@@ -148,7 +148,7 @@ final class StoredSketchesFamily extends $Family
 
   /// Les tracés gardés pour ce voyage, relus depuis l'appareil.
   ///
-  /// Invalidé par les écritures du tracé (voir `_TripScope`), pour que la carte
+  /// Invalidé par les écritures du tracé (voir `PlanEditor`), pour que la carte
   /// montre ce que le disque contient sans qu'on ait à le lui dire deux fois.
 
   StoredSketchesProvider call(TripId tripId) =>

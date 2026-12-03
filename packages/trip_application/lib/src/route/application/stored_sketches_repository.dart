@@ -1,5 +1,6 @@
 import 'package:domain_core/domain_core.dart';
 import 'package:trip_application/src/route/sketch/stored_sketch.dart';
+import 'package:trip_application/trip_application.dart';
 
 /// Les plans d'un voyage, tels qu'ils sont gardés sur l'appareil.
 ///

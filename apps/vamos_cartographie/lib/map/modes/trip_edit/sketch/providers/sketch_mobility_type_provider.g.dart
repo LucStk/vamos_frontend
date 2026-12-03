@@ -74,4 +74,4 @@ final class SketchMobilityTypeProvider
 }
 
 String _$sketchMobilityTypeHash() =>
-    r'162cae20b66e2224063f3ebf625b9deea84064e9';
+    r'd33dd372739d6a9269e08e6aa358f048fbeb643a';

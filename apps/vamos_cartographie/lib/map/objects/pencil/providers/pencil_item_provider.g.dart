@@ -66,7 +66,7 @@ final class PencilItemProvider
   }
 }
 
-String _$pencilItemHash() => r'b0c6b42625f9e927a9315c84b44ed4f2db96d2bd';
+String _$pencilItemHash() => r'7f5d7639b1622c121ef8aedf29bbd81acd011a7c';
 
 final class PencilItemFamily extends $Family
     with $FunctionalFamilyOverride<SceneItem?, MapCameraReader> {
