@@ -238,9 +238,49 @@ void main() {
         expect(() => plan.withoutPrefix(only(plan), 5), _refused);
       });
 
-      test('refuse de couper dans un plan à plusieurs arêtes', () {
+      test('coupe dans un plan fourché sans toucher aux autres arêtes', () {
         final plan = _diamond();
-        expect(() => plan.withoutPrefix(plan.edges.first, 1), _refused);
+        final rest = plan.withoutPrefix(plan.edges.first, 1)!;
+
+        // Le bug : la coupe était refusée dès qu'un plan avait des branches,
+        // donc la route avançait et le plan gardait son préfixe, dessiné
+        // par-dessus elle.
+        expect(rest.edges.length, plan.edges.length);
+        expect(rest.nodes.length, plan.nodes.length);
+        expect(_throughDisk(rest).toJson(), equals(rest.toJson()));
+      });
+
+      test('une arête absorbée en entier rend son bout à la route', () {
+        // Le tracé, puis une branche greffée sur son dernier sommet : la
+        // route avance jusqu'au bout du tracé.
+        final plan = _single();
+        final forked = plan
+            .forkedAt(
+              plan.edges.first,
+              4,
+              points: [
+                const LatLng(43.4, 5.5),
+                const LatLng(43.5, 5.6),
+              ],
+              sources: const [StoredSpan(0, GeometrySource.drawn)],
+              mobilities: const [StoredSpan(0, MobilityType.walk)],
+            )
+            .plan;
+
+        final rest = forked.withoutPrefix(
+          forked.edges.firstWhere((e) => e.id == _e('only')),
+          4,
+        )!;
+
+        // L'arête absorbée s'en va ; la branche reste, et part désormais de
+        // l'arrivée de la route, qui s'arrête précisément là.
+        expect(rest.edges.length, 1);
+        expect(
+          rest.node(rest.edges.single.from).anchor,
+          const EndRouteAnchor(),
+        );
+        expect(rest.node(rest.edges.single.from).point, isNull);
+        expect(_throughDisk(rest).toJson(), equals(rest.toJson()));
       });
     });
 

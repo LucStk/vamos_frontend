@@ -319,18 +319,37 @@ final class StoredSketch {
   /// ce qui est après, et ses portions se décalent d'autant ; celle qui
   /// couvrait la coupe commence maintenant au premier point.
   ///
-  /// `null` quand il ne reste rien : l'arête absorbée en entier était la
-  /// dernière du plan. L'appelant oublie alors l'enregistrement.
+  /// Le reste du plan ne bouge pas non plus : une arête peut être absorbée
+  /// dans un plan qui en a d'autres, et ses branches restent.
+  ///
+  /// `null` quand il ne reste rien : l'arête a été absorbée en entier et rien
+  /// d'autre ne tenait à la route. L'appelant oublie alors l'enregistrement.
   StoredSketch? withoutPrefix(StoredEdge edge, int upTo) {
-    if (edges.length > 1) {
-      _refuse('couper une arête dans un plan qui en a plusieurs');
-    }
     if (upTo < 1) _refuse('une coupe doit laisser la route avancer');
     if (upTo > edge.pointCount - 1) _refuse('coupe au-delà de l\'arête');
 
     // Toute l'arête est passée à la route : il ne reste pas de segment, donc
-    // pas d'arête — et comme c'était la seule, pas de plan.
-    if (upTo == edge.pointCount - 1) return null;
+    // pas d'arête.
+    //
+    // Son nœud d'arrivée est alors exactement là où la route s'arrête : il
+    // devient l'arrivée de la route, et ce qui en partait part donc d'elle.
+    // Sans ça, une branche greffée au bout du tracé absorbé se retrouverait
+    // détachée, et [withoutEdge] l'emporterait.
+    if (upTo == edge.pointCount - 1) {
+      return StoredSketch(
+        id: id,
+        title: title,
+        nodes: [
+          for (final n in nodes)
+            if (n.id == edge.to)
+              StoredNode(id: n.id, anchor: const EndRouteAnchor())
+            else
+              n,
+        ],
+        edges: edges,
+        updatedAt: DateTime.now(),
+      ).withoutEdge(edge);
+    }
 
     return _validated(
       StoredSketch(
@@ -338,18 +357,22 @@ final class StoredSketch {
         title: title,
         nodes: nodes,
         edges: [
-          StoredEdge(
-            id: edge.id,
-            title: edge.title,
-            from: edge.from,
-            to: edge.to,
-            points: edge.points.sublist(upTo),
-            sources: spansAfterCut(edge.sources, upTo),
-            mobilities: spansAfterCut(edge.mobilities, upTo),
-            // La route a maintenant des points : ce qui reste du tracé ne
-            // l'ouvre plus.
-            opensAtAnchor: false,
-          ),
+          for (final e in edges)
+            if (e.id != edge.id)
+              e
+            else
+              StoredEdge(
+                id: edge.id,
+                title: edge.title,
+                from: edge.from,
+                to: edge.to,
+                points: edge.points.sublist(upTo),
+                sources: spansAfterCut(edge.sources, upTo),
+                mobilities: spansAfterCut(edge.mobilities, upTo),
+                // La route a maintenant des points : ce qui reste du tracé ne
+                // l'ouvre plus.
+                opensAtAnchor: false,
+              ),
         ],
         updatedAt: DateTime.now(),
       ),
