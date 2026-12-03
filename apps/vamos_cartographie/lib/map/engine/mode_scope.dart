@@ -323,6 +323,10 @@ final class _TripScope implements TripScope {
   }
 
   @override
+  void startNewSketch() =>
+      _ref.read(draftPlanIdProvider(tripId).notifier).forget();
+
+  @override
   Future<void> setPlanMobility({
     required Id<StoredSketch> planId,
     required Id<StoredEdge> edgeId,

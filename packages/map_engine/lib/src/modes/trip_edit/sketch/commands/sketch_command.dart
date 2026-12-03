@@ -193,6 +193,23 @@ final class ResumeSketch extends SketchCommand<SketchDraft> {
       h.forTrip(tripId).loadSketch(planId, edgeId);
 }
 
+/// Annonce qu'un nouveau tracé commence : ce qui sera gardé ne doit pas
+/// remplacer le plan du tracé précédent.
+///
+/// Sans ça, repartir de la route après avoir reprit un plan l'écraserait à la
+/// première portion dessinée : les deux tracés se partageraient un même
+/// enregistrement.
+final class StartNewSketch extends SketchCommand<Done> {
+  const StartNewSketch({required this.tripId});
+  final TripId tripId;
+
+  @override
+  Future<Done?> handle(AppCommandScope h) async {
+    h.forTrip(tripId).startNewSketch();
+    return const Done();
+  }
+}
+
 /// Oublie le tracé gardé : l'utilisateur l'a effacé, ou il est devenu de la
 /// route.
 final class DropSketch extends SketchCommand<Done> {

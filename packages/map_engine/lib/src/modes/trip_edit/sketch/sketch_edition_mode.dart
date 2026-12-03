@@ -104,7 +104,13 @@ class SketchEdition extends SketchToolMode {
   @override
   Transition onDragStart(DragStartGesture g) {
     if (g.source.narrow<RouteElements>() case final hit?) {
-      return Transition.set(sketchDraftSlot, SketchDraft(startAnchor: hit));
+      // Un tracé qui naît, et non la suite de celui qui est peut-être en
+      // mémoire : il fera son propre plan. Repartir de la route laisse donc
+      // le précédent où il est — c'est du crayon qu'on prolonge un tracé.
+      return Transition.set(
+        sketchDraftSlot,
+        SketchDraft(startAnchor: hit),
+      ).running(StartNewSketch(tripId: tripId));
     }
     return Transition.stay();
   }
@@ -272,7 +278,8 @@ class SketchEdition extends SketchToolMode {
           opensAtAnchor: originOnly && from.object is MapTripStart,
         ),
       )
-      .clearSlot(searchResultMarkerSlot);
+      .clearSlot(searchResultMarkerSlot)
+      .running(StartNewSketch(tripId: tripId));
 
   /// Reprend un tracé gardé : il revient dans l'outil, tel qu'il a été
   /// dessiné, et cesse d'être désigné sur la carte.
@@ -300,10 +307,12 @@ class SketchEdition extends SketchToolMode {
   /// Depuis le menu ouvert sur l'origine de la route : passe en édition de
   /// tracé, ancré au départ de la route.
   static Transition startFromOrigin(HitObject<MapTripStart> hit) =>
-      Transition.to(SketchEdition(hit.object.tripId)).and(
-        sketchDraftSlot,
-        SketchDraft(startAnchor: hit, opensAtAnchor: true),
-      );
+      Transition.to(SketchEdition(hit.object.tripId))
+          .and(
+            sketchDraftSlot,
+            SketchDraft(startAnchor: hit, opensAtAnchor: true),
+          )
+          .running(StartNewSketch(tripId: hit.object.tripId));
 
   /// Les deux seules origines qui pilotent le tracé.
   static bool _drivesTrace(MapObject o) =>
