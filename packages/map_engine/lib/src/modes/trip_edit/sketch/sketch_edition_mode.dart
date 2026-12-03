@@ -29,10 +29,14 @@ class SketchEdition extends SketchToolMode {
   Set<Slot> get retainedSlots => {sketchDraftSlot, searchResultMarkerSlot};
 
   /// Efface le tracé et son historique, et oublie ce qui était gardé.
-  Transition clearTrace() => Transition.set(
-    sketchDraftSlot,
-    null,
-  ).running(DropSketch(tripId: tripId));
+  Transition clearTrace() => Transition.withState(
+    (st) => Transition.set(sketchDraftSlot, null).running(
+      DropSketch(
+        tripId: tripId,
+        target: st.slots.get(sketchDraftSlot)?.target,
+      ),
+    ),
+  );
 
   /// Remplace le dessin par le tracé recalé sur les voies : « Ajouter »
   /// l'écrit tel quel, « Calculer » le confie au routeur.
@@ -68,13 +72,24 @@ class SketchEdition extends SketchToolMode {
       Transition.withSlot<SketchDraft>(sketchDraftSlot, (draft) {
         final next = change(draft);
         if (next == draft) return Transition.stay();
-        return Transition.set(sketchDraftSlot, next).running(_keeping(next));
+        final set = Transition.set(sketchDraftSlot, next);
+        // Rien à garder : ce qui l'était est oublié.
+        if (!next.hasSegment) {
+          return set.running(
+            DropSketch(tripId: tripId, target: next.target),
+          );
+        }
+        return set.running(
+          SaveSketch(tripId: tripId, draft: next),
+          // L'enregistrement choisit l'arête d'un tracé qui vient de naître :
+          // le tracé la retient, pour que le geste suivant la retrouve au lieu
+          // d'en créer une autre.
+          then: (_, at) => Transition.update(
+            sketchDraftSlot,
+            (d) => d.targetedAt(at),
+          ),
+        );
       });
-
-  /// Ce qu'il faut écrire pour que le disque dise la même chose que [draft].
-  Command<Done> _keeping(SketchDraft draft) => draft.hasSegment
-      ? SaveSketch(tripId: tripId, draft: draft)
-      : DropSketch(tripId: tripId);
 
   /// On saisit le crayon : on retient où, par rapport à sa pointe.
   @override
@@ -105,12 +120,13 @@ class SketchEdition extends SketchToolMode {
   Transition onDragStart(DragStartGesture g) {
     if (g.source.narrow<RouteElements>() case final hit?) {
       // Un tracé qui naît, et non la suite de celui qui est peut-être en
-      // mémoire : il fera son propre plan. Repartir de la route laisse donc
-      // le précédent où il est — c'est du crayon qu'on prolonge un tracé.
+      // mémoire : sans cible, il fera son propre plan. Repartir de la route
+      // laisse donc le précédent où il est — c'est du crayon qu'on prolonge un
+      // tracé.
       return Transition.set(
         sketchDraftSlot,
         SketchDraft(startAnchor: RouteSketchAnchor(hit)),
-      ).running(StartNewSketch(tripId: tripId));
+      );
     }
     return Transition.stay();
   }
@@ -149,7 +165,11 @@ class SketchEdition extends SketchToolMode {
 
     final next = draft.endStroke();
     if (next == draft) return menu;
-    return menu.and(sketchDraftSlot, next).running(_keeping(next));
+    return menu.and(sketchDraftSlot, next).running(
+      SaveSketch(tripId: tripId, draft: next),
+      then: (_, at) =>
+          Transition.update(sketchDraftSlot, (d) => d.targetedAt(at)),
+    );
   });
 
   /// Le système a repris le pointeur après le spawn : on retire le tracé
@@ -201,7 +221,9 @@ class SketchEdition extends SketchToolMode {
             // Le tracé est devenu de la route : plus rien à garder.
             final done = Transition.to(SketchEdition(tripId))
                 .clearSlot(sketchDraftSlot)
-                .running(DropSketch(tripId: tripId));
+                .running(
+                  DropSketch(tripId: tripId, target: draft.target),
+                );
             return consumesCursor
                 ? done.clearSlot(searchResultMarkerSlot)
                 : done;
@@ -279,8 +301,7 @@ class SketchEdition extends SketchToolMode {
           opensAtAnchor: originOnly && from.object is MapTripStart,
         ),
       )
-      .clearSlot(searchResultMarkerSlot)
-      .running(StartNewSketch(tripId: tripId));
+      .clearSlot(searchResultMarkerSlot);
 
   /// Reprend un tracé gardé : il revient dans l'outil, tel qu'il a été
   /// dessiné, et cesse d'être désigné sur la carte.
@@ -315,8 +336,7 @@ class SketchEdition extends SketchToolMode {
               startAnchor: RouteSketchAnchor(hit),
               opensAtAnchor: true,
             ),
-          )
-          .running(StartNewSketch(tripId: hit.object.tripId));
+          );
 
   /// Les deux seules origines qui pilotent le tracé.
   static bool _drivesTrace(MapObject o) =>

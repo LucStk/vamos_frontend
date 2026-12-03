@@ -26,6 +26,7 @@ final class SketchDraft {
   SketchDraft._({
     required this.startAnchor,
     required this.endAnchor,
+    required this.target,
     required this.opensAtAnchor,
     required this.history,
     required ResolvedSketch base,
@@ -54,6 +55,10 @@ final class SketchDraft {
     return SketchDraft._(
       startAnchor: startAnchor,
       endAnchor: null,
+      // Un tracé qui naît n'est gardé nulle part : son premier enregistrement
+      // lui donnera une arête, et c'est ainsi qu'il ne remplace pas celle d'un
+      // autre.
+      target: null,
       opensAtAnchor: opensAtAnchor,
       history: SketchHistory.empty,
       base: base,
@@ -83,6 +88,7 @@ final class SketchDraft {
     required List<SketchSpan<MobilityType>> mobilities,
     SketchAnchor? endAnchor,
     bool opensAtAnchor = false,
+    required SketchTarget target,
   }) {
     final base = ResolvedSketch(
       points: points,
@@ -92,6 +98,7 @@ final class SketchDraft {
     return SketchDraft._(
       startAnchor: startAnchor,
       endAnchor: endAnchor,
+      target: target,
       opensAtAnchor: opensAtAnchor,
       history: SketchHistory.empty,
       base: base,
@@ -108,6 +115,13 @@ final class SketchDraft {
 
   /// Ancre d'arrivée, si le tracé est venu se raccrocher à la route.
   final SketchAnchor? endAnchor;
+
+  /// L'arête où ce tracé est gardé, null tant qu'il ne l'est pas.
+  ///
+  /// C'est l'identité de la session d'édition : sans elle, deux tracés se
+  /// partageraient un enregistrement, et un tracé repris se ferait remplacer
+  /// par le suivant.
+  final SketchTarget? target;
 
   /// [startAnchor] fait partie des points du tracé.
   final bool opensAtAnchor;
@@ -240,6 +254,11 @@ final class SketchDraft {
   SketchDraft redo() => canRedo ? _replaying(history.redo()) : this;
 
   /// Rattache l'arrivée du tracé à une ancre, ou la détache si [hit] est nul.
+  /// Le tracé sait désormais où il est gardé. Dit par l'enregistrement, qui
+  /// seul choisit l'arête d'un tracé qui vient de naître.
+  SketchDraft targetedAt(SketchTarget at) =>
+      at == target ? this : _copy(target: at);
+
   SketchDraft endingAt(SketchAnchor? hit) =>
       hit == null ? _copy(detach: true) : _copy(endAnchor: hit);
 
@@ -268,11 +287,13 @@ final class SketchDraft {
     MobilityType? strokeMobility,
     Offset? grabOffset,
     SketchAnchor? endAnchor,
+    SketchTarget? target,
     bool detach = false,
     Failure? failure,
   }) => SketchDraft._(
     startAnchor: startAnchor,
     endAnchor: detach ? null : (endAnchor ?? this.endAnchor),
+    target: target ?? this.target,
     opensAtAnchor: opensAtAnchor,
     history: history ?? this.history,
     base: _base,
@@ -293,6 +314,7 @@ final class SketchDraft {
       const ListEquality<WorldOffset>().equals(other._base.points, _base.points) &&
       other.startAnchor == startAnchor &&
       other.endAnchor == endAnchor &&
+      other.target == target &&
       other.opensAtAnchor == opensAtAnchor &&
       other.grabOffset == grabOffset &&
       other.lastFailure == lastFailure &&
@@ -303,6 +325,7 @@ final class SketchDraft {
   int get hashCode => Object.hash(
     startAnchor,
     endAnchor,
+    target,
     opensAtAnchor,
     grabOffset,
     lastFailure,

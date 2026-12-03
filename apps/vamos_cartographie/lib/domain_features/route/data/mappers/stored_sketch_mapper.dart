@@ -39,6 +39,9 @@ extension StoredSketchRestore on StoredSketch {
     final end = node(edge.to).anchor;
 
     return SketchDraft.restored(
+      // Le tracé repris sait d'où il vient : ses prochains enregistrements
+      // réécriront cette arête au lieu d'en créer une autre.
+      target: (planId: id, edgeId: edge.id),
       startAnchor: _anchorHit(start, tripId, camera, route),
       endAnchor: end == null ? null : _anchorHit(end, tripId, camera, route),
       opensAtAnchor: edge.opensAtAnchor,

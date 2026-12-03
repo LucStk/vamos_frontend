@@ -64,13 +64,21 @@ final class SketchPreviewing extends SketchToolMode {
 
   /// Supprime l'itinéraire calculé et le tracé : on retrouve l'outil sans rien
   /// de dessiné. La proposition est abandonnée.
-  Transition delete() => Transition.to(SketchEdition(tripId))
-      .clearSlot(sketchDraftSlot)
-      .running(
-        DiscardSketchPreview(tripId: tripId),
-        // Une transition ne porte qu'un effet : le second s'enchaîne.
-        then: (_, __) => Transition.run(DropSketch(tripId: tripId)),
-      );
+  Transition delete() => Transition.withState(
+    // Où le tracé était gardé, lu avant d'effacer le slot.
+    (st) => Transition.to(SketchEdition(tripId))
+        .clearSlot(sketchDraftSlot)
+        .running(
+          DiscardSketchPreview(tripId: tripId),
+          // Une transition ne porte qu'un effet : le second s'enchaîne.
+          then: (_, __) => Transition.run(
+            DropSketch(
+              tripId: tripId,
+              target: st.slots.get(sketchDraftSlot)?.target,
+            ),
+          ),
+        ),
+  );
 
   /// Autre prévisualisation du même tracé, par exemple avec une autre mobilité.
   Transition recalculate(MobilityType mobilityType) => SketchGenerating.preview(
@@ -92,7 +100,10 @@ final class SketchPreviewing extends SketchToolMode {
         ),
         (_) => Transition.run(
           // Le tracé est devenu de la route : plus rien à garder.
-          DropSketch(tripId: tripId),
+          DropSketch(
+            tripId: tripId,
+            target: current.slots.get(sketchDraftSlot)?.target,
+          ),
           then: (_, __) => TripMode.open(tripId),
         ),
       );

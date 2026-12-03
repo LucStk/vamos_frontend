@@ -34,13 +34,17 @@ abstract class TripScope {
   /// voyage en cours. Les spans eux-mêmes restent hors de sa vue.
   MobilityType? get lastMobility;
 
-  /// Garde le tracé en cours sur l'appareil, ou oublie celui qui y est.
+  /// Garde le tracé en cours sur l'appareil, et rend l'arête où il vit
+  /// désormais : c'est l'écriture qui la choisit quand le tracé vient de
+  /// naître. Null si rien n'a pu être écrit.
   ///
   /// L'engine ne passe que le tracé : c'est l'application qui sait le traduire
-  /// en données durables — coordonnées géographiques, modalité choisie — et où
+  /// en données durables — coordonnées géographiques, ancres de route — et où
   /// le ranger.
-  Future<void> saveSketch(SketchDraft draft);
-  Future<void> dropSketch();
+  Future<SketchTarget?> saveSketch(SketchDraft draft);
+
+  /// Oublie ce qui était gardé en [target]. Null : rien ne l'était.
+  Future<void> dropSketch(SketchTarget? target);
 
   /// Avance la frontière route / tracé jusqu'à [to], position sur la
   /// polyligne continue des deux (voir `FrontierDragDetail`) : la route
@@ -57,10 +61,6 @@ abstract class TripScope {
 
   /// Renomme le plan [planId]. Un titre vide lui retire son nom.
   Future<void> renamePlan(Id<StoredSketch> planId, String? title);
-
-  /// Un nouveau tracé commence : ce qui sera gardé fera son propre plan, au
-  /// lieu de remplacer celui du tracé précédent.
-  void startNewSketch();
 
   /// Donne [mobilityType] à la portion de l'arête [edgeId] comprise entre les
   /// positions continues [from] et [to] de sa polyligne.

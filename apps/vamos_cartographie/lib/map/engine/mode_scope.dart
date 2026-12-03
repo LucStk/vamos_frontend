@@ -72,6 +72,25 @@ final class _TripScope implements TripScope {
   MobilityType? get lastMobility =>
       _ref.read(lastRouteMobilityProvider(tripId));
 
+  /// L'ancre du tracé telle que le modèle la comprend.
+  ///
+  /// C'est le seul endroit où la caméra sert à ça : la scène parle en hits et
+  /// en offsets, le disque en ancres de route et en latitudes.
+  SketchOrigin _originOf(SketchAnchor anchor, MapCameraReader camera) =>
+      switch (anchor) {
+        RouteSketchAnchor() => RouteOrigin(
+          anchor.toRouteAnchor(camera),
+          point: camera.worldOffsetToLatLng(anchor.point),
+        ),
+        PlanSketchAnchor(:final planId, :final edgeId, :final vertex) =>
+          ForkOrigin(
+            planId: planId,
+            edgeId: edgeId,
+            vertex: vertex,
+            point: camera.worldOffsetToLatLng(anchor.point),
+          ),
+      };
+
   /// Un id qu'aucun plan gardé n'occupe.
   ///
   /// Le premier tracé d'un voyage prend le nom simple ; les suivants se
@@ -90,27 +109,16 @@ final class _TripScope implements TripScope {
   }
 
   @override
-  Future<void> saveSketch(SketchDraft draft) async {
-    final anchor = draft.startAnchor;
-    if (anchor is! RouteSketchAnchor) {
-      // Une branche s'écrit autrement : elle coupe l'arête dont elle part
-      // (`StoredSketch.forkedAt`) au lieu de faire un plan à elle. Le geste
-      // qui en produirait une n'existe pas encore, et l'écrire comme un tracé
-      // ordinaire remplacerait le plan hôte.
-      debugPrint('Branche non gardée : son écriture reste à faire.');
-      return;
-    }
-
+  Future<SketchTarget?> saveSketch(SketchDraft draft) async {
     final camera = _ref.read(mapCameraProvider);
     try {
-      // Le tracé reste dans le plan où il a commencé : sans cette mémoire, le
-      // deuxième tracé d'un voyage remplacerait le premier.
-      final id =
-          _ref.read(draftPlanIdProvider(tripId)) ?? await _freePlanId();
-      await _ref.read(storedSketchesStoreProvider).save(
-        tripId,
-        StoredSketch.singleEdge(
-          id: id,
+      // Le service décide seul entre plan neuf, fourche et réécriture de
+      // l'arête : ici on ne fait que traduire ce que le tracé a en mémoire.
+      final written = writeSketch(
+        plans: await _ref.read(storedSketchesProvider(tripId).future),
+        newPlanId: await _freePlanId(),
+        write: SketchWrite(
+          origin: _originOf(draft.startAnchor, camera),
           points: [for (final p in draft.points) camera.worldOffsetToLatLng(p)],
           sources: [
             for (final s in draft.sources) StoredSpan(s.startIndex, s.value),
@@ -120,18 +128,19 @@ final class _TripScope implements TripScope {
           mobilities: [
             for (final s in draft.mobilities) StoredSpan(s.startIndex, s.value),
           ],
-          start: anchor.toRouteAnchor(camera),
-          startPoint: camera.worldOffsetToLatLng(anchor.point),
-          opensAtAnchor: draft.opensAtAnchor,
           end: draft.endAnchor?.toRouteAnchor(camera),
-          updatedAt: DateTime.now(),
+          opensAtAnchor: draft.opensAtAnchor,
+          target: draft.target,
         ),
       );
-      _ref.read(draftPlanIdProvider(tripId).notifier).keep(id);
+      await _ref.read(storedSketchesStoreProvider).save(tripId, written.plan);
+      _ref.invalidate(storedSketchesProvider(tripId));
+      return written.at;
     } on Object catch (e, stack) {
       // Garder un tracé est une commodité : l'échouer ne doit pas interrompre
       // l'édition. Sans ce log, l'erreur serait invisible.
       debugPrint('Tracé non gardé : $e\n$stack');
+      return null;
     }
     _ref.invalidate(storedSketchesProvider(tripId));
   }
@@ -337,9 +346,6 @@ final class _TripScope implements TripScope {
     await _ref.read(storedSketchesStoreProvider).remove(tripId, planId);
     // C'était celui qu'on éditait : son prochain enregistrement ne doit pas le
     // faire revenir sous le même nom.
-    if (_ref.read(draftPlanIdProvider(tripId)) == planId) {
-      _ref.read(draftPlanIdProvider(tripId).notifier).forget();
-    }
     _ref.invalidate(storedSketchesProvider(tripId));
   }
 
@@ -359,10 +365,6 @@ final class _TripScope implements TripScope {
     }
     _ref.invalidate(storedSketchesProvider(tripId));
   }
-
-  @override
-  void startNewSketch() =>
-      _ref.read(draftPlanIdProvider(tripId).notifier).forget();
 
   @override
   Future<void> setPlanMobility({
@@ -412,11 +414,6 @@ final class _TripScope implements TripScope {
           camera: _ref.read(mapCameraProvider),
           route: route,
         );
-        // Reprendre un plan, c'est continuer celui-là : ses prochains
-        // enregistrements doivent le retrouver, pas en créer un autre.
-        if (draft != null) {
-          _ref.read(draftPlanIdProvider(tripId).notifier).keep(planId);
-        }
         return draft;
       }
     }
@@ -424,13 +421,13 @@ final class _TripScope implements TripScope {
   }
 
   @override
-  Future<void> dropSketch() async {
-    final id = _ref.read(draftPlanIdProvider(tripId));
+  Future<void> dropSketch(SketchTarget? target) async {
     // Rien n'a encore été gardé : il n'y a pas de plan à oublier, et surtout
     // pas celui d'un autre tracé.
-    if (id == null) return;
-    await _ref.read(storedSketchesStoreProvider).remove(tripId, id);
-    _ref.read(draftPlanIdProvider(tripId).notifier).forget();
+    if (target == null) return;
+    // Un tracé d'une seule arête est tout son plan. Oublier une branche sans
+    // toucher à son hôte demandera de retirer l'arête seule.
+    await _ref.read(storedSketchesStoreProvider).remove(tripId, target.planId);
     _ref.invalidate(storedSketchesProvider(tripId));
   }
 }

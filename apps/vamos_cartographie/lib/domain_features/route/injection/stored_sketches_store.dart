@@ -97,28 +97,6 @@ final class StoredSketchesStore {
 StoredSketchesStore storedSketchesStore(Ref ref) =>
     const StoredSketchesStore();
 
-/// Sous quel plan le tracé en cours d'édition est gardé.
-///
-/// Posé au premier enregistrement, ou à la reprise d'un plan existant ; oublié
-/// quand le tracé est abandonné ou validé. Un nouveau tracé prend donc un
-/// nouveau plan au lieu d'écraser celui d'avant — c'est ce qui permet d'en
-/// garder plusieurs sans que l'outil ne sache rien du disque.
-///
-/// Gardé en vie : il traverse l'édition entière du tracé, et le perdre
-/// reviendrait à repartir sur un nouveau plan au prochain geste.
-@Riverpod(keepAlive: true)
-class DraftPlanIdNotifier extends _$DraftPlanIdNotifier {
-  @override
-  Id<StoredSketch>? build(TripId tripId) => null;
-
-  /// Le tracé est gardé sous [id] : ses prochains enregistrements doivent le
-  /// retrouver.
-  void keep(Id<StoredSketch> id) => state = id;
-
-  /// Plus de tracé en cours : le suivant fera son propre plan.
-  void forget() => state = null;
-}
-
 /// Les tracés gardés pour ce voyage, relus depuis l'appareil.
 ///
 /// Invalidé par les écritures du tracé (voir `_TripScope`), pour que la carte

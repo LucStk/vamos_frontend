@@ -178,16 +178,17 @@ final class RecordGpsTrace
 
 /// Garde le tracé en cours sur l'appareil : il n'est pas validé, mais il n'est
 /// pas perdu.
-final class SaveSketch extends SketchCommand<Done> {
+final class SaveSketch extends SketchCommand<SketchTarget> {
   const SaveSketch({required this.tripId, required this.draft});
   final TripId tripId;
   final SketchDraft draft;
 
+  /// Rend l'arête où le tracé est désormais gardé, pour que le tracé la
+  /// retienne : c'est l'enregistrement qui la choisit quand il en crée une.
+  /// Null si rien n'a pu être écrit.
   @override
-  Future<Done?> handle(AppCommandScope h) async {
-    await h.forTrip(tripId).saveSketch(draft);
-    return const Done();
-  }
+  Future<SketchTarget?> handle(AppCommandScope h) =>
+      h.forTrip(tripId).saveSketch(draft);
 }
 
 /// Rend le tracé d'une arête gardée, pour le reprendre dans l'outil.
@@ -209,32 +210,18 @@ final class ResumeSketch extends SketchCommand<SketchDraft> {
       h.forTrip(tripId).loadSketch(planId, edgeId);
 }
 
-/// Annonce qu'un nouveau tracé commence : ce qui sera gardé ne doit pas
-/// remplacer le plan du tracé précédent.
-///
-/// Sans ça, repartir de la route après avoir reprit un plan l'écraserait à la
-/// première portion dessinée : les deux tracés se partageraient un même
-/// enregistrement.
-final class StartNewSketch extends SketchCommand<Done> {
-  const StartNewSketch({required this.tripId});
-  final TripId tripId;
-
-  @override
-  Future<Done?> handle(AppCommandScope h) async {
-    h.forTrip(tripId).startNewSketch();
-    return const Done();
-  }
-}
-
 /// Oublie le tracé gardé : l'utilisateur l'a effacé, ou il est devenu de la
 /// route.
 final class DropSketch extends SketchCommand<Done> {
-  const DropSketch({required this.tripId});
+  const DropSketch({required this.tripId, required this.target});
   final TripId tripId;
+
+  /// Où le tracé était gardé. Null : il ne l'était pas, rien à oublier.
+  final SketchTarget? target;
 
   @override
   Future<Done?> handle(AppCommandScope h) async {
-    await h.forTrip(tripId).dropSketch();
+    await h.forTrip(tripId).dropSketch(target);
     return const Done();
   }
 }
