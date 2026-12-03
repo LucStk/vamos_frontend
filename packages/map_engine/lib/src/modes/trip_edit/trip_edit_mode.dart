@@ -11,8 +11,8 @@ import 'package:map_engine/src/modes/shared/slots/selection_slot.dart';
 import 'package:map_engine/src/modes/shared/trip_mode.dart';
 import 'package:map_engine/src/modes/trip/commands/edit_trip_command.dart';
 import 'package:map_engine/src/modes/trip/trip_ready_mode.dart';
+import 'package:map_engine/src/modes/trip_edit/plan/commands/plan_command.dart';
 import 'package:map_engine/src/modes/trip_edit/plan/select_plan_mode.dart';
-import 'package:map_engine/src/modes/trip_edit/sketch/commands/sketch_command.dart';
 import 'package:map_engine/src/modes/trip_edit/waypoint/commands/waypoint_command.dart';
 import 'package:trip_application/trip_application.dart';
 
@@ -105,10 +105,16 @@ final class TripEditMode extends TripMode {
   /// Sans argument parce qu'il n'y en a qu'un pour l'instant. Le jour où
   /// l'utilisateur en gardera plusieurs, c'est l'arête désignée qui dira
   /// lequel.
-  Transition removePlan() => Transition.set<MapObject>(
+  Transition removePlan(MapPlanEdge edge) => Transition.set<MapObject>(
     selectionSlot,
     null,
-  ).running(DropSketch(tripId: tripId));
+  ).running(DropPlan(tripId: tripId, planId: edge.planId));
+
+  /// Renomme le plan désigné : plusieurs tracés se ressemblent vite, et c'est
+  /// le nom qui les distingue.
+  Transition renamePlan(MapPlanEdge edge, String? title) => Transition.run(
+    RenamePlan(tripId: tripId, planId: edge.planId, title: title),
+  );
 
   /// Toucher autre chose qu'une étape (ou son ancre) l'abandonne : on
   /// désélectionne dès le contact, avant même de savoir si c'est un tap, un

@@ -35,8 +35,10 @@ DockPanel? tripEditPanel(TripEditMode mode, PanelSlots slots) {
     return (
       key: ('plan', edge.edgeId),
       panel: SelectedPlanEdgePanel(
+        edge: edge,
         resume: SketchEdition.resume(edge),
-        remove: mode.removePlan(),
+        remove: mode.removePlan(edge),
+        rename: (title) => mode.renamePlan(edge, title),
       ),
     );
   }

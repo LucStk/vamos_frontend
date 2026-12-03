@@ -323,6 +323,34 @@ final class _TripScope implements TripScope {
   }
 
   @override
+  Future<void> dropPlan(Id<StoredSketch> planId) async {
+    await _ref.read(storedSketchesStoreProvider).remove(tripId, planId);
+    // C'était celui qu'on éditait : son prochain enregistrement ne doit pas le
+    // faire revenir sous le même nom.
+    if (_ref.read(draftPlanIdProvider(tripId)) == planId) {
+      _ref.read(draftPlanIdProvider(tripId).notifier).forget();
+    }
+    _ref.invalidate(storedSketchesProvider(tripId));
+  }
+
+  @override
+  Future<void> renamePlan(Id<StoredSketch> planId, String? title) async {
+    final store = _ref.read(storedSketchesStoreProvider);
+    try {
+      final plans = await _ref.read(storedSketchesProvider(tripId).future);
+      final plan = plans.where((p) => p.id == planId).firstOrNull;
+      if (plan == null) return;
+      await store.save(
+        tripId,
+        plan.renamed(title == null || title.isEmpty ? null : title),
+      );
+    } on Object catch (e, stack) {
+      debugPrint('Plan non renommé : $e\n$stack');
+    }
+    _ref.invalidate(storedSketchesProvider(tripId));
+  }
+
+  @override
   void startNewSketch() =>
       _ref.read(draftPlanIdProvider(tripId).notifier).forget();
 

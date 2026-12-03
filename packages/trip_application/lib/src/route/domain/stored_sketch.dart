@@ -348,6 +348,16 @@ final class StoredSketch {
     );
   }
 
+  /// Le même plan sous un autre nom. Null l'efface : il n'a alors plus que son
+  /// tracé pour se distinguer des autres.
+  StoredSketch renamed(String? title) => StoredSketch(
+    id: id,
+    title: title,
+    nodes: nodes,
+    edges: edges,
+    updatedAt: DateTime.now(),
+  );
+
   /// Le plan après qu'une portion de [edge] — des sommets [from] à [to] de sa
   /// polyligne — a reçu la mobilité [mobility].
   ///

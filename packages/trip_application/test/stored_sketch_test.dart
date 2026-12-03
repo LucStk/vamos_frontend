@@ -353,6 +353,14 @@ void main() {
       });
     });
 
+    test('un plan se nomme, et son nom passe le disque', () {
+      final named = _single().renamed('Par la côte');
+      expect(named.title, 'Par la côte');
+      expect(_throughDisk(named).title, 'Par la côte');
+      // Et se dénomme : il n'a alors plus que son tracé pour se distinguer.
+      expect(named.renamed(null).title, isNull);
+    });
+
     group('poser une mobilité sur une portion', () {
       test('coupe au milieu et reprend après', () {
         final plan = _single();

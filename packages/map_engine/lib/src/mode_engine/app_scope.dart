@@ -51,6 +51,13 @@ abstract class TripScope {
   /// deux obligerait à les ré-interpoler.
   Future<Either<Failure, EditRoutePayload>> moveRouteFrontier(double to);
 
+  /// Oublie le plan [planId] : celui qu'on a désigné sur la carte, qui n'est
+  /// pas forcément celui du tracé en cours.
+  Future<void> dropPlan(Id<StoredSketch> planId);
+
+  /// Renomme le plan [planId]. Un titre vide lui retire son nom.
+  Future<void> renamePlan(Id<StoredSketch> planId, String? title);
+
   /// Un nouveau tracé commence : ce qui sera gardé fera son propre plan, au
   /// lieu de remplacer celui du tracé précédent.
   void startNewSketch();
