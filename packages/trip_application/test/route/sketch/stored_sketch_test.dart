@@ -554,6 +554,45 @@ void main() {
         expect(_throughDisk(forkedPlan).toJson(), equals(forkedPlan.toJson()));
       });
 
+      test('retirer la branche laisse son hôte intact', () {
+        final plan = forked(2);
+        final fork = plan.edges.firstWhere((e) => e.title == 'Par la côte');
+
+        final rest = plan.withoutEdge(fork)!;
+        expect(rest.edges.length, 2);
+        expect(rest.edges.any((e) => e.title == 'Par la côte'), isFalse);
+        // Le nœud de la fourche sert encore aux deux moitiés : il reste.
+        expect(rest.nodes.length, 3);
+        expect(_throughDisk(rest).toJson(), equals(rest.toJson()));
+      });
+
+      test('retirer la fin laisse le début et la branche', () {
+        final plan = forked(2);
+        final second = plan.edges.firstWhere(
+          (e) => e.id != _e('only') && e.title != 'Par la côte',
+        );
+
+        final rest = plan.withoutEdge(second)!;
+        expect(rest.edges.length, 2);
+        expect(rest.edges.any((e) => e.title == 'Par la côte'), isTrue);
+        // Le nœud d'arrivée de la moitié retirée ne sert plus à personne.
+        expect(rest.nodes.length, 3);
+      });
+
+      test('retirer ce qui tient le plan à la route emporte le reste', () {
+        final plan = forked(2);
+        final first = plan.edges.firstWhere((e) => e.id == _e('only'));
+
+        // La moitié qui part de la route s'en va : plus rien n'y touche, et
+        // un plan qui ne touche pas la route ne peut plus y être ajouté.
+        expect(plan.withoutEdge(first), isNull);
+      });
+
+      test('retirer la seule arête supprime le plan', () {
+        final plan = _single();
+        expect(plan.withoutEdge(plan.edges.single), isNull);
+      });
+
       test('refuse un sommet hors de l\'arête, ou une branche sans segment', () {
         final plan = _single();
         expect(() => forked(5), _refused);

@@ -108,7 +108,13 @@ final class TripEditMode extends TripMode {
   Transition removePlan(MapPlanEdge edge) => Transition.set<MapObject>(
     selectionSlot,
     null,
-  ).running(DropPlan(tripId: tripId, planId: edge.planId));
+  ).running(
+    DropPlanEdge(
+      tripId: tripId,
+      planId: edge.planId,
+      edgeId: edge.edgeId,
+    ),
+  );
 
   /// Renomme le plan désigné : plusieurs tracés se ressemblent vite, et c'est
   /// le nom qui les distingue.

@@ -64,8 +64,16 @@ void main() {
       expect(drawn.hasSegment, isTrue);
     });
 
-    test('un seul point ne fait pas de segment', () {
-      expect(_stroke(_fresh(), [_w(1, 0)], _bike).hasSegment, isFalse);
+    test("seule l'ancre qui ouvre le tracé ne fait pas de segment", () {
+      // Parti de la route : l'ancre n'est pas dans les points, mais elle
+      // ouvre la ligne envoyée — un point dessiné fait donc un segment.
+      expect(_stroke(_fresh(), [_w(1, 0)], _bike).hasSegment, isTrue);
+
+      // Parti de l'origine d'un voyage sans route : l'origine est dans les
+      // points, et seule elle ne fait pas de segment.
+      final opened = SketchDraft(startAnchor: _anchor, opensAtAnchor: true);
+      expect(opened.hasSegment, isFalse);
+      expect(_stroke(opened, [_w(1, 0)], _bike).hasSegment, isTrue);
     });
 
     test('la mobilité du geste est portée par son action', () {
@@ -157,8 +165,7 @@ void main() {
     test("part d'un autre tracé, et le dit", () {
       const onPlan = PlanSketchAnchor(
         planId: Id<StoredSketch>('p'),
-        edgeId: Id<StoredEdge>('e'),
-        vertex: 2,
+        spot: PlanVertexSpot(edgeId: Id<StoredEdge>('e'), vertex: 2),
         point: WorldOffset(Offset(5, 0)),
       );
       final branch = SketchDraft(startAnchor: onPlan);

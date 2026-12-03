@@ -109,10 +109,14 @@ mixin PlanEditor implements StateWriter<PlanStore> {
 
   // --- Les plans gardés ----------------------------------------------------
 
-  /// Oublie le plan [planId] : celui qu'on a désigné sur la carte, qui n'est
-  /// pas forcément celui du tracé en cours.
-  Future<void> dropPlan(Id<StoredSketch> planId) async {
-    await plansRepo.remove(tripId, planId);
+  /// Oublie l'arête [edgeId] : celle qu'on a désignée sur la carte, qui n'est
+  /// pas forcément celle du tracé en cours.
+  ///
+  /// L'arête seule, et non tout son plan : une branche se supprime sans
+  /// emporter son hôte. Ce qui ne tenait à la route que par elle s'en va avec
+  /// (voir [StoredSketch.withoutEdge]).
+  Future<void> dropEdge(Id<StoredSketch> planId, Id<StoredEdge> edgeId) async {
+    await _dropping((planId: planId, edgeId: edgeId));
     plansChanged();
   }
 
@@ -163,11 +167,11 @@ mixin PlanEditor implements StateWriter<PlanStore> {
     plansChanged();
   }
 
-  /// Le tracé de l'arête [edgeId], prêt à être adopté.
+  /// Le tracé de l'arête [edgeId], prêt à être adopté. Null si elle n'est
+  /// plus là.
   ///
-  /// Null si cette arête ne peut pas être éditée telle quelle : c'est le cas
-  /// d'une arête qui part d'une fourche, tant que l'ancre d'un tracé doit être
-  /// un élément de la route.
+  /// Une branche se reprend comme les autres : son ancre désigne alors le
+  /// nœud du plan où elle est accrochée.
   Future<SketchDraft?> loadSketch(
     Id<StoredSketch> planId,
     Id<StoredEdge> edgeId,
@@ -206,8 +210,7 @@ mixin PlanEditor implements StateWriter<PlanStore> {
     final vertex = position.round().clamp(0, line.length - 1);
     return PlanSketchAnchor(
       planId: planId,
-      edgeId: edgeId,
-      vertex: vertex,
+      spot: PlanVertexSpot(edgeId: edgeId, vertex: vertex),
       point: projector.toWorld(line[vertex]),
     );
   }
@@ -305,10 +308,22 @@ mixin PlanEditor implements StateWriter<PlanStore> {
   }
 
   Future<void> _forgetting(SketchTarget at) async {
-    // Un tracé d'une seule arête est tout son plan. Oublier une branche sans
-    // toucher à son hôte demandera de retirer l'arête seule.
-    await plansRepo.remove(tripId, at.planId);
+    await _dropping(at);
     plansChanged();
+  }
+
+  /// Retire l'arête de son plan, et le plan s'il n'en reste rien.
+  Future<void> _dropping(SketchTarget at) async {
+    try {
+      final (plan, edge) = _edgeOf(await plansRepo.load(tripId), at);
+      if (plan == null || edge == null) return;
+      final rest = plan.withoutEdge(edge);
+      await (rest == null
+          ? plansRepo.remove(tripId, plan.id)
+          : plansRepo.save(tripId, rest));
+    } on Object catch (e, stack) {
+      reportFailure('Tracé non supprimé', e, stack);
+    }
   }
 
   Future<void> _write() async {
@@ -362,13 +377,19 @@ mixin PlanEditor implements StateWriter<PlanStore> {
         projector.toRouteAnchor(anchor)!,
         point: point,
       ),
-      PlanSketchAnchor(:final planId, :final edgeId, :final vertex) =>
-        ForkOrigin(
+      PlanSketchAnchor(:final planId, :final spot) => switch (spot) {
+        PlanVertexSpot(:final edgeId, :final vertex) => ForkOrigin(
           planId: planId,
           edgeId: edgeId,
           vertex: vertex,
           point: point,
         ),
+        PlanNodeSpot(:final nodeId) => NodeOrigin(
+          planId: planId,
+          nodeId: nodeId,
+          point: point,
+        ),
+      },
     };
   }
 

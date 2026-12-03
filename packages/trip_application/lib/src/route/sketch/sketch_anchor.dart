@@ -78,20 +78,22 @@ final class RouteSketchAnchor extends SketchAnchor {
   int get hashCode => Object.hash(spot, point.value);
 }
 
-/// Ancre sur un tracé gardé : le sommet [vertex] de la polyligne de l'arête
-/// [edgeId], dans le plan [planId].
+/// Ce qu'une ancre désigne sur un tracé gardé.
 ///
-/// Un tracé qui part de là est une branche : l'enregistrer coupe l'arête à ce
-/// sommet et l'y accroche (`StoredSketch.forkedAt`).
-final class PlanSketchAnchor extends SketchAnchor {
-  const PlanSketchAnchor({
-    required this.planId,
-    required this.edgeId,
-    required this.vertex,
-    required super.point,
-  });
+/// Deux choses, et c'est toute la différence entre naître et revenir : un
+/// sommet d'une arête, où une branche neuve viendra se greffer, ou un nœud du
+/// plan, où une branche est déjà accrochée.
+sealed class PlanSpot {
+  const PlanSpot();
+}
 
-  final Id<StoredSketch> planId;
+/// Le sommet [vertex] de la polyligne de l'arête [edgeId].
+///
+/// Un tracé qui part de là est une branche neuve : l'enregistrer coupe
+/// l'arête à ce sommet et l'y accroche (`StoredSketch.forkedAt`).
+final class PlanVertexSpot extends PlanSpot {
+  const PlanVertexSpot({required this.edgeId, required this.vertex});
+
   final Id<StoredEdge> edgeId;
 
   /// Sommet visé, dans le repère de la polyligne de l'arête — celui
@@ -100,11 +102,51 @@ final class PlanSketchAnchor extends SketchAnchor {
 
   @override
   bool operator ==(Object other) =>
-      other is PlanSketchAnchor &&
-      other.planId == planId &&
+      other is PlanVertexSpot &&
       other.edgeId == edgeId &&
       other.vertex == vertex;
 
   @override
-  int get hashCode => Object.hash(planId, edgeId, vertex);
+  int get hashCode => Object.hash(edgeId, vertex);
+}
+
+/// Un nœud du plan, où une branche est déjà accrochée.
+///
+/// C'est par là qu'une branche gardée se reprend : elle ne fourche plus rien,
+/// elle repart d'où elle part déjà.
+final class PlanNodeSpot extends PlanSpot {
+  const PlanNodeSpot(this.nodeId);
+
+  final Id<StoredNode> nodeId;
+
+  @override
+  bool operator ==(Object other) =>
+      other is PlanNodeSpot && other.nodeId == nodeId;
+
+  @override
+  int get hashCode => nodeId.hashCode;
+}
+
+/// Ancre sur un tracé gardé : ce que [spot] désigne dans le plan [planId].
+///
+/// Un tracé qui part de là est une branche : le serveur n'en sait rien tant
+/// que ce dont elle part n'est pas devenu de la route.
+final class PlanSketchAnchor extends SketchAnchor {
+  const PlanSketchAnchor({
+    required this.planId,
+    required this.spot,
+    required super.point,
+  });
+
+  final Id<StoredSketch> planId;
+  final PlanSpot spot;
+
+  @override
+  bool operator ==(Object other) =>
+      other is PlanSketchAnchor &&
+      other.planId == planId &&
+      other.spot == spot;
+
+  @override
+  int get hashCode => Object.hash(planId, spot);
 }

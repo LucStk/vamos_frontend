@@ -17,22 +17,31 @@ import 'package:trip_application/src/route/sketch/stored_sketch.dart';
 extension StoredSketchRestore on StoredSketch {
   /// Le tracé de [edge], prêt à être adopté par l'éditeur.
   ///
-  /// Null si l'arête part d'un nœud libre : il faudra lire ce nœud comme une
-  /// ancre de plan pour reprendre une branche.
-  SketchDraft? draftOf(
+  /// Une arête qui part d'un nœud libre est une branche : son ancre désigne
+  /// alors ce nœud, et non un élément de la route. Elle se redessine comme
+  /// les autres, mais ne s'ajoute pas au voyage tant que ce dont elle part
+  /// n'en est pas.
+  SketchDraft draftOf(
     StoredEdge edge, {
     required SketchProjector projector,
     required RouteFields route,
   }) {
-    final start = node(edge.from).anchor;
-    if (start == null) return null;
+    final from = node(edge.from);
     final end = node(edge.to).anchor;
 
     return SketchDraft.restored(
       // Le tracé repris sait d'où il vient : ses prochains enregistrements
       // réécriront cette arête au lieu d'en créer une autre.
       target: (planId: id, edgeId: edge.id),
-      startAnchor: _anchorHit(start, projector, route),
+      startAnchor: switch (from.anchor) {
+        final RouteAnchor anchor => _anchorHit(anchor, projector, route),
+        // Un nœud libre : la branche repart d'où elle est accrochée.
+        _ => PlanSketchAnchor(
+          planId: id,
+          spot: PlanNodeSpot(from.id),
+          point: projector.toWorld(from.point!),
+        ),
+      },
       endAnchor: end == null ? null : _anchorHit(end, projector, route),
       opensAtAnchor: edge.opensAtAnchor,
       points: [

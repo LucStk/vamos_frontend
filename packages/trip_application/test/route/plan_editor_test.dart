@@ -175,6 +175,80 @@ void main() {
     });
   });
 
+  group('une branche', () {
+    /// Un tracé gardé, puis une branche partie de son premier sommet.
+    Future<(StoredSketch, Id<StoredEdge>)> branched() async {
+      editor.start(_anchor);
+      _stroke(editor, [_w(1, 0), _w(2, 0)]);
+      await editor.writes;
+      final host = repo.plans.single;
+
+      editor.start(
+        PlanSketchAnchor(
+          planId: host.id,
+          spot: PlanVertexSpot(edgeId: host.edges.single.id, vertex: 1),
+          point: _w(1, 0),
+        ),
+      );
+      _stroke(editor, [_w(1, 1), _w(1, 2)]);
+      await editor.writes;
+      return (repo.plans.single, editor.state.target!.edgeId);
+    }
+
+    test("s'écrit dans le plan de son hôte, sans le remplacer", () async {
+      final (plan, branch) = await branched();
+      // Un seul plan : la branche a fourché l'arête hôte au lieu d'en faire
+      // un autre.
+      expect(repo.plans, hasLength(1));
+      expect(plan.edges.any((e) => e.id == branch), isTrue);
+      // L'hôte a été coupé au sommet de la fourche : deux moitiés, plus elle.
+      expect(plan.edges, hasLength(3));
+    });
+
+    test('se reprend par le nœud où elle est accrochée', () async {
+      final (plan, branch) = await branched();
+
+      final draft = await editor.loadSketch(plan.id, branch);
+      expect(draft, isNotNull);
+      // Son ancre désigne le plan, pas la route : elle ne s'ajoute pas au
+      // voyage tant que son hôte n'en est pas.
+      expect(draft!.isBranch, isTrue);
+      expect(draft.startAnchor, isA<PlanSketchAnchor>());
+      expect(
+        (draft.startAnchor as PlanSketchAnchor).spot,
+        isA<PlanNodeSpot>(),
+      );
+      // Le crayon repart de la fourche.
+      expect(draft.startAnchor.point.value, const Offset(1, 0));
+    });
+
+    test('reprise, elle réécrit son arête sans refourcher', () async {
+      final (plan, branch) = await branched();
+      final draft = await editor.loadSketch(plan.id, branch);
+
+      editor.adopt(draft!);
+      _stroke(editor, [_w(1, 3)]);
+      await editor.writes;
+
+      // Toujours trois arêtes : la branche a été réécrite, pas refourchée.
+      expect(repo.plans.single.edges, hasLength(3));
+      expect(editor.state.target!.edgeId, branch);
+    });
+
+    test("l'effacer laisse son hôte sur l'appareil", () async {
+      final (_, branch) = await branched();
+
+      editor.clear();
+      await editor.writes;
+
+      // Le bug : oublier une branche retirait tout le plan, donc le tracé
+      // d'où elle partait.
+      expect(repo.plans, hasLength(1));
+      expect(repo.plans.single.edges.any((e) => e.id == branch), isFalse);
+      expect(repo.plans.single.edges, hasLength(2));
+    });
+  });
+
   group('les plans gardés', () {
     test('se renomment et se suppriment', () async {
       editor.start(_anchor);
@@ -189,7 +263,7 @@ void main() {
       await editor.renamePlan(id, '');
       expect(repo.plans.single.title, isNull);
 
-      await editor.dropPlan(id);
+      await editor.dropEdge(id, repo.plans.single.edges.single.id);
       expect(repo.plans, isEmpty);
     });
 

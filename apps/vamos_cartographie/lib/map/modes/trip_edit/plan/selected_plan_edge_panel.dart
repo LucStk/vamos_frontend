@@ -23,11 +23,10 @@ class SelectedPlanEdgePanel extends ConsumerWidget {
 
   final MapPlanEdge edge;
 
-  /// Ce que fait la reprise du tracé dans l'outil. Si cette arête n'est pas
-  /// éditable telle quelle, la commande ne rend rien et l'on reste ici.
+  /// Ce que fait la reprise du tracé dans l'outil.
   final Transition resume;
 
-  /// Ce que fait la suppression du plan (propre au mode qui affiche le
+  /// Ce que fait la suppression de l'arête (propre au mode qui affiche le
   /// panneau).
   final Transition remove;
 
@@ -36,12 +35,17 @@ class SelectedPlanEdgePanel extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final title = ref
+    final plan = ref
         .watch(storedSketchesProvider(edge.tripId))
         .value
         ?.where((p) => p.id == edge.planId)
-        .firstOrNull
-        ?.title;
+        .firstOrNull;
+    final title = plan?.title;
+
+    // Un plan à plusieurs arêtes a des branches : supprimer celle-ci peut en
+    // détacher d'autres, qui s'en vont avec. On le dit avant, plutôt que de
+    // le faire découvrir.
+    final branched = (plan?.edges.length ?? 1) > 1;
 
     return ToolPanel(
       hint: title ?? 'Tracé gardé, pas encore ajouté au voyage.',
@@ -52,8 +56,11 @@ class SelectedPlanEdgePanel extends ConsumerWidget {
           destructive: true,
           confirmation: const ToolConfirmation(
             title: 'Supprimer ce tracé ?',
-            message:
-                'Il n’a pas été ajouté au voyage : la route ne change pas.',
+            message: branched
+                ? 'Il n’a pas été ajouté au voyage : la route ne change '
+                      'pas. Ce qui ne tenait à elle que par ce tracé sera '
+                      'supprimé aussi.'
+                : 'Il n’a pas été ajouté au voyage : la route ne change pas.',
             confirmLabel: 'Supprimer',
           ),
           onPressed: () => ref.applyTransition(remove),

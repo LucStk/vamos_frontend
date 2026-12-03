@@ -177,8 +177,8 @@ final class RecordGpsTrace
 
 /// Rend le tracé d'une arête gardée, pour le reprendre dans l'outil.
 ///
-/// Un résultat nul n'enchaîne rien : l'arête n'était pas éditable telle
-/// quelle, et l'utilisateur reste où il est.
+/// Un résultat nul n'enchaîne rien : l'arête a disparu entre le geste et sa
+/// lecture, et l'utilisateur reste où il est.
 final class ResumeSketch extends SketchCommand<SketchDraft> {
   const ResumeSketch({
     required this.tripId,

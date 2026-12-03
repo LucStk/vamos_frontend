@@ -257,6 +257,60 @@ final class StoredSketch {
     );
   }
 
+  /// Le plan sans [edge], et sans ce qui ne tenait à la route que par elle.
+  ///
+  /// Retirer une arête peut en détacher d'autres : une branche qui en partait
+  /// n'aurait plus par où rejoindre la route, et un plan qui ne la touche plus
+  /// ne peut plus y être ajouté. Celles-là s'en vont avec — retirer le
+  /// morceau qui tient tout le plan le supprime donc entièrement.
+  ///
+  /// Les nœuds qu'aucune arête ne touche plus s'en vont aussi.
+  ///
+  /// `null` quand il ne reste rien.
+  StoredSketch? withoutEdge(StoredEdge edge) {
+    final kept = [
+      for (final e in edges)
+        if (e.id != edge.id) e,
+    ];
+    if (kept.isEmpty) return null;
+
+    // Ce qui tient encore à la route, de proche en proche : on n'atteint une
+    // arête que par son nœud de départ, puisque c'est de la route que le plan
+    // part.
+    final reached = {
+      for (final n in nodes)
+        if (n.isOnRoute) n.id,
+    };
+    for (var grown = true; grown;) {
+      grown = false;
+      for (final e in kept) {
+        if (reached.contains(e.from) && reached.add(e.to)) grown = true;
+      }
+    }
+
+    final held = [
+      for (final e in kept)
+        if (reached.contains(e.from)) e,
+    ];
+    if (held.isEmpty) return null;
+
+    final used = {
+      for (final e in held) ...[e.from, e.to],
+    };
+    return _validated(
+      StoredSketch(
+        id: id,
+        title: title,
+        nodes: [
+          for (final n in nodes)
+            if (used.contains(n.id)) n,
+        ],
+        edges: held,
+        updatedAt: DateTime.now(),
+      ),
+    );
+  }
+
   /// Le plan après que la route a absorbé le début de [edge], jusqu'au sommet
   /// [upTo] de sa polyligne (repère de [lineOf] : 0 est le nœud de départ).
   ///

@@ -2,17 +2,22 @@ import 'package:domain_core/domain_core.dart';
 import 'package:map_engine/src/mode_engine/mode_engine.dart';
 import 'package:trip_application/trip_application.dart';
 
-/// Oublie le plan [planId], quel qu'il soit : celui qu'on a désigné sur la
-/// carte, et non celui du tracé en cours d'édition, dont l'engine du tracé
-/// garde seul la trace.
-final class DropPlan extends Command<Done> {
-  const DropPlan({required this.tripId, required this.planId});
+/// Oublie l'arête [edgeId], quelle qu'elle soit : celle qu'on a désignée sur
+/// la carte, et non celle du tracé en cours d'édition, dont l'éditeur garde
+/// seul la trace.
+final class DropPlanEdge extends Command<Done> {
+  const DropPlanEdge({
+    required this.tripId,
+    required this.planId,
+    required this.edgeId,
+  });
   final TripId tripId;
   final Id<StoredSketch> planId;
+  final Id<StoredEdge> edgeId;
 
   @override
   Future<Done?> handle(AppCommandScope h) async {
-    await h.forTrip(tripId).planEditor.dropPlan(planId);
+    await h.forTrip(tripId).planEditor.dropEdge(planId, edgeId);
     return const Done();
   }
 }

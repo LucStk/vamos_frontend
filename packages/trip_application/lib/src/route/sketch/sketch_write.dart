@@ -41,6 +41,21 @@ final class ForkOrigin extends SketchOrigin {
   final int vertex;
 }
 
+/// D'un nœud d'un plan : la branche y est déjà accrochée, et on la reprend.
+///
+/// Rien à fourcher, donc : son enregistrement réécrit son arête, que le
+/// tracé retrouve par sa cible.
+final class NodeOrigin extends SketchOrigin {
+  const NodeOrigin({
+    required this.planId,
+    required this.nodeId,
+    required super.point,
+  });
+
+  final Id<StoredSketch> planId;
+  final Id<StoredNode> nodeId;
+}
+
 /// Ce qu'une session d'édition veut garder.
 ///
 /// [points] et les deux calques sont dans le repère du tampon d'édition :
@@ -125,6 +140,11 @@ final class SketchWrite {
   return switch (write.origin) {
     RouteOrigin(:final anchor) => _asNewPlan(write, anchor, newPlanId),
     ForkOrigin origin => _asBranch(plans, write, origin),
+    // Une branche reprise dont l'arête a disparu entre-temps : il n'y a plus
+    // rien où l'accrocher, et refourcher n'aurait pas de sens.
+    NodeOrigin() => throw const FormatException(
+      'branche reprise sans son arête',
+    ),
   };
 }
 
