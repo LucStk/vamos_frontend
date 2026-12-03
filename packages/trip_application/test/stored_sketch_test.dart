@@ -361,6 +361,121 @@ void main() {
       expect(named.renamed(null).title, isNull);
     });
 
+    group('un embranchement part d\'un sommet', () {
+      /// La branche, son point de départ compris : trois sommets.
+      List<LatLng> branch() => [
+        _interior()[1],
+        const LatLng(43.4, 5.5),
+        const LatLng(43.5, 5.6),
+      ];
+
+      StoredSketch forked(int vertex, {StoredSketch? of}) {
+        final plan = of ?? _single();
+        return plan.forkedAt(
+          plan.edges.first,
+          vertex,
+          points: branch(),
+          sources: const [StoredSpan(0, GeometrySource.drawn)],
+          mobilities: const [StoredSpan(0, MobilityType.walk)],
+          title: 'Par la côte',
+        );
+      }
+
+      test('au milieu, l\'arête est coupée et le sommet devient un nœud', () {
+        final plan = forked(2);
+
+        // Deux moitiés plus la branche ; le nœud de coupe en plus.
+        expect(plan.edges.length, 3);
+        expect(plan.nodes.length, 4);
+
+        final first = plan.edges.firstWhere((e) => e.id == _e('only'));
+        final second = plan.edges.firstWhere(
+          (e) => e.id != _e('only') && e.title != 'Par la côte',
+        );
+        final fork = plan.edges.firstWhere((e) => e.title == 'Par la côte');
+
+        // Cinq sommets coupés en deux : trois d'un côté, trois de l'autre,
+        // celui de la coupe étant commun.
+        expect(first.pointCount, 3);
+        expect(second.pointCount, 3);
+        expect(first.to, second.from);
+        expect(fork.from, first.to);
+
+        // Le nœud de coupe est là où le sommet était.
+        expect(plan.node(first.to).point, _interior()[1]);
+
+        // Les portions suivent la coupe.
+        expect(
+          first.mobilities,
+          equals(const [StoredSpan(0, MobilityType.bike)]),
+        );
+        expect(
+          second.mobilities,
+          equals(const [
+            StoredSpan(0, MobilityType.bike),
+            StoredSpan(1, MobilityType.train),
+          ]),
+        );
+        expect(fork.pointCount, 3);
+        expect(_throughDisk(plan).toJson(), equals(plan.toJson()));
+      });
+
+      test('au bout, la branche part du nœud qui y est déjà', () {
+        final start = forked(0);
+        expect(start.edges.length, 2); // rien n'est coupé
+        expect(start.nodes.length, 3);
+        expect(
+          start.edges.firstWhere((e) => e.title == 'Par la côte').from,
+          _n('a'),
+        );
+
+        final end = forked(4);
+        expect(end.edges.length, 2);
+        expect(
+          end.edges.firstWhere((e) => e.title == 'Par la côte').from,
+          _n('b'),
+        );
+      });
+
+      test('une branche peut se rattacher à la route', () {
+        final plan = _single();
+        final forkedToRoute = plan.forkedAt(
+          plan.edges.first,
+          2,
+          points: branch(),
+          sources: const [StoredSpan(0, GeometrySource.drawn)],
+          mobilities: const [StoredSpan(0, MobilityType.walk)],
+          end: const EndRouteAnchor(),
+        );
+        final fork = forkedToRoute.edges.last;
+        // Le bout est sur la route, donc sans position propre.
+        expect(forkedToRoute.node(fork.to).anchor, const EndRouteAnchor());
+        expect(forkedToRoute.node(fork.to).point, isNull);
+      });
+
+      test('un plan qui a déjà des arêtes se fourche aussi', () {
+        final plan = _diamond();
+        final forkedPlan = forked(1, of: plan);
+        expect(forkedPlan.edges.length, plan.edges.length + 2);
+        expect(_throughDisk(forkedPlan).toJson(), equals(forkedPlan.toJson()));
+      });
+
+      test('refuse un sommet hors de l\'arête, ou une branche sans segment', () {
+        final plan = _single();
+        expect(() => forked(5), _refused);
+        expect(
+          () => plan.forkedAt(
+            plan.edges.first,
+            2,
+            points: [branch().first],
+            sources: const [StoredSpan(0, GeometrySource.drawn)],
+            mobilities: const [StoredSpan(0, MobilityType.walk)],
+          ),
+          _refused,
+        );
+      });
+    });
+
     group('poser une mobilité sur une portion', () {
       test('coupe au milieu et reprend après', () {
         final plan = _single();

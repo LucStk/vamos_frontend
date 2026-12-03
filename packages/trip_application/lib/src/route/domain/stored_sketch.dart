@@ -728,6 +728,24 @@ T _valueAt<T extends Object>(List<StoredSpan<T>> spans, int index) {
   return value;
 }
 
+/// Les portions d'avant une coupe au sommet [cut] : le début de l'arête garde
+/// les siennes telles quelles, la dernière couvrant jusqu'à la coupe.
+List<StoredSpan<T>> _spansBefore<T extends Object>(
+  List<StoredSpan<T>> spans,
+  int cut,
+) => [
+  for (final span in spans)
+    if (span.startIndex < cut) span,
+];
+
+/// [base], ou [base] suivi du premier nombre qui le rende libre.
+String _free(String base, Set<String> taken) {
+  if (!taken.contains(base)) return base;
+  for (var n = 2; ; n++) {
+    if (!taken.contains('$base$n')) return '$base$n';
+  }
+}
+
 /// Les portions d'une arête allongée par l'avant : celles de la portion rendue
 /// (déjà à partir de 0), puis les siennes décalées de [shift].
 ///
