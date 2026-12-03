@@ -19,6 +19,12 @@ class GpsReconciliationPanel extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // La trace est en route vers le serveur : plus rien à toucher d'ici sa
+    // réponse.
+    if (ref.watch(modeBusyProvider)) {
+      return const WaitingPanel('Enregistrement de la trace…');
+    }
+
     final trace = ref.watch(modeSlotProvider(gpsTraceSlot));
     final pointCount = trace?.length ?? 0;
 

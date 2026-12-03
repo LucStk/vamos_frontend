@@ -257,3 +257,31 @@ class _MainAction extends StatelessWidget {
           );
   }
 }
+
+/// Le panneau d'une attente : le moteur a lancé un calcul ou un envoi, et il
+/// n'y a rien d'autre à proposer d'ici sa réponse. C'est la même attente pour
+/// tout le monde, quel que soit l'outil — seul [label] change.
+///
+/// [onCancel] null : l'attente ne s'annule pas (ce qui est parti est parti).
+class WaitingPanel extends StatelessWidget {
+  const WaitingPanel(this.label, {this.onCancel, super.key});
+
+  final String label;
+  final VoidCallback? onCancel;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      const SizedBox.square(
+        dimension: 20,
+        child: CircularProgressIndicator(strokeWidth: 2),
+      ),
+      const SizedBox(width: 12),
+      Expanded(
+        child: Text(label, style: Theme.of(context).textTheme.bodyMedium),
+      ),
+      if (onCancel != null)
+        TextButton(onPressed: onCancel, child: const Text('Annuler')),
+    ],
+  );
+}

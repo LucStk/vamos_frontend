@@ -54,13 +54,15 @@ class GpsReconciliationMode extends TripMode {
   @override
   Transition get back => Transition.to(GpsRecordingMode(tripId));
 
+  /// On reste sur la réconciliation pendant l'envoi : l'attente du moteur
+  /// suffit à le dire, et à rendre le panneau inerte.
   Transition _send({RouteAnchor? startAnchor, RouteAnchor? endAnchor}) =>
       Transition.withSlot<GpsTrace>(gpsTraceSlot, (trace) {
         if (!trace.hasSegment) return Transition.stay();
 
-        final committing = GpsCommittingMode(tripId, this);
+        final asked = Object();
 
-        return Transition.to(committing).running(
+        return Transition.stay().waiting(asked).running(
           RecordGpsTrace(
             tripId: tripId,
             mobilityType: mobilityType,
@@ -69,10 +71,8 @@ class GpsReconciliationMode extends TripMode {
             endAnchor: endAnchor,
           ),
           then: (current, result) {
-            final m = current.mode;
-            if (m is! GpsCommittingMode || m.token != committing.token) {
-              return null;
-            }
+            // Annulé ou remplacé entre-temps : on ignore cette réponse.
+            if (current.busy != asked) return null;
             return result.fold(
               (failure) => Transition.to(
                 GpsReconciliationMode(

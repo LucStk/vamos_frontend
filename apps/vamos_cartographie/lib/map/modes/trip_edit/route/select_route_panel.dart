@@ -31,6 +31,17 @@ class _SelectRoutePanelState extends ConsumerState<SelectRoutePanel> {
   @override
   Widget build(BuildContext context) {
     final mode = widget.mode;
+
+    // Le re-routage de la portion est en calcul : on reste sur la sélection,
+    // qui reste visible, et il n'y a rien d'autre à proposer que de l'annuler.
+    if (ref.watch(modeBusyProvider)) {
+      return WaitingPanel(
+        'Calcul de l’itinéraire…',
+        onCancel: () =>
+            ref.applyTransition(PortionPreviewMode.cancel(mode.tripId)),
+      );
+    }
+
     final selection = ref.watch(modeSlotProvider(routeSelectionSlot));
     final hasPortion = selection != null && !selection.isCollapsed;
 

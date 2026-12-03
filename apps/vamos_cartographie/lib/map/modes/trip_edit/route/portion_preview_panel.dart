@@ -29,11 +29,13 @@ class _PortionPreviewPanelState extends ConsumerState<PortionPreviewPanel> {
   Widget build(BuildContext context) {
     final mode = widget.mode;
 
-    // Annuler : la réponse du calcul sera ignorée (le mode ne correspondra
-    // plus), et la sélection est retrouvée.
-    if (mode.isLoading) {
-      return _LoadingPanel(
-        onCancel: () => ref.applyTransition(mode.backToSelection()),
+    // Un recalcul (ou une validation) est en route : rien d'autre à proposer
+    // que de l'annuler. L'aperçu affiché, lui, reste en place.
+    if (ref.watch(modeBusyProvider)) {
+      return WaitingPanel(
+        'Calcul de l’itinéraire…',
+        onCancel: () =>
+            ref.applyTransition(PortionPreviewMode.cancel(mode.tripId)),
       );
     }
 
@@ -65,28 +67,4 @@ class _PortionPreviewPanelState extends ConsumerState<PortionPreviewPanel> {
       ),
     );
   }
-}
-
-class _LoadingPanel extends StatelessWidget {
-  const _LoadingPanel({required this.onCancel});
-
-  final VoidCallback onCancel;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      const SizedBox.square(
-        dimension: 20,
-        child: CircularProgressIndicator(strokeWidth: 2),
-      ),
-      const SizedBox(width: 12),
-      Expanded(
-        child: Text(
-          'Calcul de l’itinéraire…',
-          style: Theme.of(context).textTheme.bodyMedium,
-        ),
-      ),
-      TextButton(onPressed: onCancel, child: const Text('Annuler')),
-    ],
-  );
 }
