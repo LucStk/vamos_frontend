@@ -17,6 +17,7 @@ import 'package:vamos_cartographie/domain_features/trip/injection/trip_data_load
 import 'package:vamos_cartographie/domain_features/trip/injection/trip_store.dart';
 import 'package:vamos_cartographie/map/camera/camera_director_provider.dart';
 import 'package:vamos_cartographie/map/camera/map_camera_provider.dart';
+import 'package:vamos_cartographie/map/engine/sketch_engine.dart';
 
 part "mode_scope.g.dart";
 
@@ -71,6 +72,10 @@ final class _TripScope implements TripScope {
   @override
   MobilityType? get lastMobility =>
       _ref.read(lastRouteMobilityProvider(tripId));
+
+  @override
+  SketchScope get sketch =>
+      _ref.read(sketchEngineProvider(tripId).notifier);
 
   /// Un id qu'aucun plan gardé n'occupe.
   ///

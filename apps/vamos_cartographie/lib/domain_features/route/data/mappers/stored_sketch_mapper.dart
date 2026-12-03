@@ -24,7 +24,7 @@ LatLng routePointOf(RouteAnchor anchor, RouteFields route) => switch (anchor) {
 /// traduit sans caméra — c'est tout l'intérêt de la garder séparée de sa
 /// position.
 extension StoredSketchRestore on StoredSketch {
-  /// Le tracé de [edge], prêt pour `sketchDraftSlot`.
+  /// Le tracé de [edge], prêt à être adopté par l'engine du tracé.
   ///
   /// Null si l'arête part d'un nœud libre : il faudra lire ce nœud comme une
   /// ancre de plan pour reprendre une branche.

@@ -6,8 +6,8 @@ import 'package:map_engine/src/modes/shared/commands/camera_command.dart';
 import 'package:map_engine/src/modes/shared/commands/trip_entry.dart';
 import 'package:map_engine/src/modes/shared/slots/pending_waypoint_slot.dart';
 import 'package:map_engine/src/modes/shared/slots/search_result_marker_slot.dart';
-import 'package:map_engine/src/sketch_engine/sketch_mobility_slot.dart';
 import 'package:map_engine/src/modes/shared/slots/selection_slot.dart';
+import 'package:map_engine/src/sketch_engine/sketch_dispatch.dart';
 import 'package:map_engine/src/modes/trip/trip_loading_mode.dart';
 import 'package:map_engine/src/modes/trip/trip_ready_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/trip_edit_mode.dart';
@@ -20,9 +20,6 @@ abstract class TripMode extends AppMode {
   Set<Slot> get retainedSlots => const {
     selectionSlot,
     searchResultMarkerSlot,
-    // Le choix de mobilité survit à la sortie de l'outil : on trace souvent
-    // plusieurs traits de suite dans la même.
-    sketchMobilitySlot,
     // Un déplacement posé du doigt attend sa confirmation : il ne doit pas
     // être perdu de vue en passant par un outil et en revenant.
     pendingWaypointSlot,
@@ -77,13 +74,16 @@ abstract class TripMode extends AppMode {
           final opened = next
               .and<MapObject>(selectionSlot, showInfo ? MapTrip(id) : null)
               // Le crayon part dans la modalité du dernier tracé de la route,
-              // celle que montre son arrivée — mais seulement à défaut : cette
-              // branche repasse à chaque retour à la lecture (sortie d'outil
-              // comprise) et ne doit pas effacer un choix fait entre-temps.
-              .and(
-                sketchMobilitySlot,
-                current.slots.get(sketchMobilitySlot) ??
-                    (entry is TripReady ? entry.lastMobility : null),
+              // celle que montre son arrivée. L'engine ne la sème qu'à défaut
+              // de choix : cette branche repasse à chaque retour à la lecture,
+              // sortie d'outil comprise.
+              .dispatching(
+                SketchDispatch(
+                  id,
+                  (s) => s.seedMobility(
+                    entry is TripReady ? entry.lastMobility : null,
+                  ),
+                ),
               );
           return focus ? opened.running(FocusTrip(id)) : opened;
         },

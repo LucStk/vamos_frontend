@@ -1,20 +1,17 @@
-import 'package:map_engine/map_engine.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:trip_application/trip_application.dart';
-import 'package:vamos_cartographie/map/engine/mode_machine.dart';
+import 'package:vamos_cartographie/map/engine/sketch_engine.dart';
 
 part 'sketch_mobility_type_provider.g.dart';
 
 /// Type de mobilité choisi pendant le dessin du tracé.
 ///
-/// Dérivé de `sketchMobilitySlot`, et non l'inverse : la vérité est dans l'état
-/// du moteur, parce que les gestes y sont traités et qu'un trait doit savoir,
-/// au moment où le doigt se lève, dans quelle mobilité il a été dessiné. Ce
-/// provider n'est qu'une lecture confortable — pour choisir, appliquer
-/// `chooseMobility`.
+/// Dérivé de l'engine du tracé, et non l'inverse : la vérité est là-bas, parce
+/// qu'un trait doit savoir, au moment où le doigt se lève, dans quelle
+/// mobilité il a été dessiné. Ce provider n'est qu'une lecture confortable —
+/// pour choisir, `SketchEdition.setMobility`.
 ///
-/// Le choix survit à la sortie de l'outil (`TripMode.retainedSlots`) et meurt
-/// avec le voyage.
+/// Le choix survit à la sortie de l'outil et meurt avec le voyage.
 @Riverpod(keepAlive: true)
 MobilityType sketchMobilityType(Ref ref) =>
-    ref.watch(modeSlotProvider(sketchMobilitySlot)) ?? kDefaultMobility;
+    ref.watch(currentSketchProvider.select((e) => e.mobility));

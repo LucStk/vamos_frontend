@@ -5,6 +5,7 @@ import 'package:map_engine/map_engine.dart';
 import 'package:riverpod_annotation/experimental/scope.dart';
 import 'package:vamos_cartographie/map/camera/map_camera_provider.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
+import 'package:vamos_cartographie/map/engine/sketch_engine.dart';
 import 'package:vamos_cartographie/map/modes/shared/cursor_panel.dart';
 import 'package:vamos_cartographie/map/modes/shared/mobility_type_menu.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/sketch/local_match/local_sketch_match.dart';
@@ -26,7 +27,7 @@ class SketchEditionPanel extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final draft = ref.watch(modeSlotProvider(sketchDraftSlot));
+    final draft = ref.watch(currentSketchProvider).draft;
     final mobilityType = ref.watch(sketchMobilityTypeProvider);
     final cursor = ref.watch(modeSlotProvider(searchResultMarkerSlot));
 
@@ -60,7 +61,9 @@ class SketchEditionPanel extends ConsumerWidget {
       settings: [
         MobilityTypeMenu(
           selected: mobilityType,
-          onChanged: (type) => ref.applyTransition(chooseMobility(type)),
+          onChanged: (type) => ref.applyTransition(
+            sketching(mode.tripId, (s) => s.chooseMobility(type)),
+          ),
         ),
       ],
       trailing: [
@@ -139,7 +142,7 @@ class SketchPreviewPanel extends ConsumerWidget {
         tripId: mode.tripId,
         cursor: cursor,
         canTrace: true,
-        pencil: ref.watch(modeSlotProvider(sketchDraftSlot)),
+        pencil: ref.watch(currentSketchProvider).draft,
         error: mode.error?.message,
       );
     }
@@ -149,7 +152,9 @@ class SketchPreviewPanel extends ConsumerWidget {
       settings: [
         MobilityTypeMenu(
           selected: mobilityType,
-          onChanged: (type) => ref.applyTransition(chooseMobility(type)),
+          onChanged: (type) => ref.applyTransition(
+            sketching(mode.tripId, (s) => s.chooseMobility(type)),
+          ),
         ),
       ],
       trailing: [

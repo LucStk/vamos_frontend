@@ -4,7 +4,6 @@ import 'package:map_engine/map_engine.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:riverpod_annotation/experimental/scope.dart';
 import 'package:vamos_cartographie/map/engine/mode_scope.dart';
-import 'package:vamos_cartographie/map/engine/sketch_keeper.dart';
 
 part 'mode_machine.g.dart';
 
@@ -32,8 +31,6 @@ class AppModeMachine extends _$AppModeMachine with ModeMachine {
   @override
   HandlerRegistry get registry => ref.read(handlerRegistryProvider);
 
-  @override
-  Keeper get keeper => ref.read(sketchKeeperProvider);
 }
 
 // Dérivés : ils ne dépendent plus que de l'état

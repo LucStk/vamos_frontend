@@ -3,7 +3,7 @@ import 'package:map_engine/map_engine.dart';
 import 'package:riverpod/riverpod.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/proposal_ways_provider.dart';
-import 'package:vamos_cartographie/map/engine/mode_machine.dart';
+import 'package:vamos_cartographie/map/engine/sketch_engine.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/sketch/local_match/local_match_item.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/sketch/local_match/local_sketch_match.dart';
 import 'package:vamos_cartographie/map/objects/annotations/providers/localization_item_provider.dart';
@@ -37,10 +37,10 @@ SceneSpec sketchScene(TripId tripId) => SceneSpec(
       ref,
       tripId,
       cam,
-      // Le plan du tracé en cours : c'est le slot qui en montre la version
+      // Le plan du tracé en cours : c'est l'engine qui en montre la version
       // vivante, pas le disque.
       except: ref.watch(
-        modeSlotProvider(sketchDraftSlot).select((d) => d?.target?.planId),
+        currentSketchProvider.select((e) => e.draft?.target?.planId),
       ),
     ),
     (ref, cam) => ref.watch(allSegmentItemProvider(tripId, cam)),

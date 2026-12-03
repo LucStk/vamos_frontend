@@ -79,7 +79,7 @@ void main() {
     });
 
     test('startedAt abandonne le tracé précédent', () {
-      final first = SketchEngine.idle.resumed(_kept());
+      final first = SketchEngine.idle.adopted(_kept());
       final second = first.startedAt(_elsewhere);
       expect(second.draft!.startAnchor, _elsewhere);
       // Le nouveau ne reprend pas l'arête de l'ancien : sinon il la
@@ -170,8 +170,22 @@ void main() {
       expect(e.choosing(_train), same(e));
     });
 
-    test('reprendre un tracé reprend la mobilité de sa dernière portion', () {
-      final e = SketchEngine.idle.choosing(_bike).resumed(_kept());
+    test('semer pose la mobilité à défaut de choix', () {
+      final seeded = SketchEngine.idle.seeded(_train);
+      expect(seeded.mobility, _train);
+      // L'ouverture du voyage repasse à chaque retour à la lecture : elle ne
+      // doit pas effacer un choix fait entre-temps.
+      expect(seeded.choosing(_bike).seeded(_train).mobility, _bike);
+    });
+
+    test('semer rien ne change rien', () {
+      const e = SketchEngine.idle;
+      expect(e.seeded(null), same(e));
+      expect(e.mobility, kDefaultMobility);
+    });
+
+    test('adopter un tracé reprend la mobilité de sa dernière portion', () {
+      final e = SketchEngine.idle.choosing(_bike).adopted(_kept());
       expect(e.mobility, _train);
       expect(e.target, isNotNull);
     });
@@ -185,7 +199,7 @@ void main() {
     });
 
     test('reposer la même cible ne change rien', () {
-      final e = SketchEngine.idle.resumed(_kept());
+      final e = SketchEngine.idle.adopted(_kept());
       expect(e.targetedAt(e.target!), same(e));
     });
   });

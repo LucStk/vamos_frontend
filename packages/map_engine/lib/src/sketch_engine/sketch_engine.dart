@@ -1,10 +1,11 @@
-// L'engine du tracé, côté moteur : l'état du tracé en cours — ses slots — et
-// le dispatch qui le modifie dans le tour du geste (`editSketch`).
+// L'engine du tracé, côté moteur : le contrat avec l'application qui le monte
+// (`SketchScope`), et ce que les modes lui disent dans le tour du geste
+// (`sketching`, `withSketch`).
 //
-// Le modèle et ses décisions vivent dans `trip_application/src/route/sketch`,
-// où ils s'éprouvent sans moteur ni carte. L'écriture sur l'appareil est
-// fournie par l'application, à travers le port `Keeper`. Les modes du tracé
+// L'état et les règles vivent dans `trip_application/src/route/sketch`, où ils
+// s'éprouvent sans moteur ni carte ; l'application les monte sur un provider,
+// qui traduit les coordonnées et écrit sur l'appareil. Les modes du tracé
 // restent des modes, sous `modes/trip_edit/sketch`.
 
-export "sketch_draft_slot.dart";
-export "sketch_mobility_slot.dart";
+export "sketch_dispatch.dart";
+export "sketch_scope.dart";

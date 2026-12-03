@@ -20,17 +20,22 @@ import 'package:trip_application/src/route/sketch/sketch_write.dart';
 /// et chaque comparaison parcourrait toute sa liste de points ; l'identité
 /// suffit, puisqu'une intention qui ne change rien rend déjà `this`.
 final class SketchEngine {
-  const SketchEngine({this.draft, this.mobility = kDefaultMobility});
+  const SketchEngine({this.draft, this.chosen});
 
-  /// Rien en cours, dans la mobilité par défaut.
+  /// Rien en cours, aucune mobilité choisie.
   static const idle = SketchEngine();
 
   /// Le tracé en cours, null s'il n'y en a pas.
   final SketchDraft? draft;
 
+  /// La mobilité choisie, null si personne ne l'a encore choisie. Voir
+  /// [seeded] : l'ouverture du voyage sème celle du dernier tracé de la route,
+  /// mais ne remplace pas un choix.
+  final MobilityType? chosen;
+
   /// La mobilité des gestes à venir. Ce qui est déjà tracé garde la sienne :
   /// en changer ouvre une portion, ça ne repeint pas le tracé.
-  final MobilityType mobility;
+  MobilityType get mobility => chosen ?? kDefaultMobility;
 
   /// Il y a de quoi écrire : un tracé, et au moins un segment dedans.
   bool get hasSegment => draft?.hasSegment ?? false;
@@ -47,14 +52,27 @@ final class SketchEngine {
   SketchEngine startedAt(SketchAnchor anchor, {bool opensAtAnchor = false}) =>
       _with(SketchDraft(startAnchor: anchor, opensAtAnchor: opensAtAnchor));
 
-  /// Reprend un tracé gardé.
+  /// Le tracé devient [taken] : un tracé repris du disque, ou celui qu'un
+  /// aperçu vient de construire.
   ///
   /// Le crayon reprend la mobilité où ce tracé s'est arrêté : sans ça on le
   /// prolongerait dans celle du dernier tracé de la route.
-  SketchEngine resumed(SketchDraft kept) => SketchEngine(
-    draft: kept,
-    mobility: kept.mobilities.lastOrNull?.value ?? mobility,
+  SketchEngine adopted(SketchDraft taken) => SketchEngine(
+    draft: taken,
+    chosen: taken.mobilities.lastOrNull?.value ?? chosen,
   );
+
+  /// Sème [type] comme mobilité du crayon, à défaut de choix.
+  ///
+  /// L'ouverture du voyage y met celle de son dernier tracé : le crayon part
+  /// dans la mobilité où la route s'est arrêtée. Cette branche repasse à
+  /// chaque retour à la lecture, sortie d'outil comprise, donc elle ne doit
+  /// pas effacer un choix fait entre-temps.
+  SketchEngine seeded(MobilityType? type) =>
+      chosen != null || type == null ? this : SketchEngine(
+        draft: draft,
+        chosen: type,
+      );
 
   /// Oublie le tracé. La mobilité choisie reste : elle appartient au crayon,
   /// pas au tracé.
@@ -105,12 +123,12 @@ final class SketchEngine {
 
   /// Choisit la mobilité des gestes à venir.
   SketchEngine choosing(MobilityType type) =>
-      type == mobility ? this : SketchEngine(draft: draft, mobility: type);
+      type == chosen ? this : SketchEngine(draft: draft, chosen: type);
 
   // --- Copies --------------------------------------------------------------
 
   SketchEngine _with(SketchDraft? next) =>
-      SketchEngine(draft: next, mobility: mobility);
+      SketchEngine(draft: next, chosen: chosen);
 
   /// Applique [change] au tracé en cours. Sans tracé, ou si l'action ne change
   /// rien — un undo sans rien à annuler —, rend `this` : l'appelant y lit qu'il

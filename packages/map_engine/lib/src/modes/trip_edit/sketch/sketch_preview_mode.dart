@@ -5,7 +5,7 @@ import 'package:map_engine/src/modes/shared/cursor_actions.dart';
 import 'package:map_engine/src/modes/shared/slots/search_result_marker_slot.dart';
 import 'package:map_engine/src/modes/shared/trip_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/commands/sketch_command.dart';
-import 'package:map_engine/src/sketch_engine/sketch_draft_slot.dart';
+import 'package:map_engine/src/sketch_engine/sketch_dispatch.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/sketch_edition_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/sketch_generating_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/sketch_tool_mode.dart';
@@ -41,7 +41,7 @@ final class SketchPreviewing extends SketchToolMode {
   Failure? get error => failure ?? preview.routingFailure;
 
   @override
-  Set<Slot> get retainedSlots => {sketchDraftSlot, searchResultMarkerSlot};
+  Set<Slot> get retainedSlots => {searchResultMarkerSlot};
 
   /// Retour, croix et retour système ferment l'outil (retour à l'édition) ;
   /// la proposition est abandonnée. Pour revenir au tracé : [backToSketch].
@@ -65,9 +65,8 @@ final class SketchPreviewing extends SketchToolMode {
   /// Supprime l'itinéraire calculé et le tracé : on retrouve l'outil sans rien
   /// de dessiné. La proposition est abandonnée.
   Transition delete() => Transition.to(SketchEdition(tripId))
-      .clearSlot(sketchDraftSlot)
       // L'engine oublie ce qui était gardé ; l'aperçu, lui, est un effet.
-      .keeping()
+      .dispatching(SketchDispatch(tripId, (s) => s.clear()))
       .running(DiscardSketchPreview(tripId: tripId));
 
   /// Autre prévisualisation du même tracé, par exemple avec une autre mobilité.
@@ -91,7 +90,7 @@ final class SketchPreviewing extends SketchToolMode {
         // Le tracé est devenu de la route : plus rien à garder.
         (_) => TripMode.open(
           tripId,
-        ).clearSlot(sketchDraftSlot).keeping(),
+        ).dispatching(SketchDispatch(tripId, (s) => s.clear())),
       );
     },
   );

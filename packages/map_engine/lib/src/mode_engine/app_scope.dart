@@ -63,7 +63,10 @@ abstract class TripScope {
     required MobilityType mobilityType,
   });
 
-  /// Rend le tracé d'une arête gardée, prêt pour le slot.
+  /// L'engine du tracé de ce voyage.
+  SketchScope get sketch;
+
+  /// Rend le tracé d'une arête gardée, prêt à être adopté.
   ///
   /// Null si cette arête ne peut pas être éditée telle quelle : c'est le cas
   /// d'une arête qui part d'une fourche, tant que l'ancre d'un tracé doit être

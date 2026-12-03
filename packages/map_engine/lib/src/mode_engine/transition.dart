@@ -1,4 +1,6 @@
+import 'package:map_engine/src/mode_engine/app_scope.dart';
 import 'package:map_engine/src/mode_engine/command.dart';
+import 'package:map_engine/src/mode_engine/dispatch.dart';
 import 'package:map_engine/src/mode_engine/effect/effect.dart';
 import 'package:map_engine/src/mode_engine/mode.dart';
 import 'package:map_engine/src/mode_engine/mode_state.dart';
@@ -9,6 +11,14 @@ import 'package:map_engine/src/mode_engine/slots.dart';
 
 part 'transition/resolved.dart';
 part 'transition/deferred.dart';
+
+/// Ce qu'une transition différée peut lire pour se décider : l'état du mode,
+/// et l'application elle-même quand elle est joignable.
+final class TransitionContext {
+  const TransitionContext(this.state, [this.scope]);
+  final ModeState state;
+  final AppCommandScope? scope;
+}
 
 /// Ce qu'un mode ou un intent renvoie :
 /// - [ResolvedTransition] : décrite complètement ;
@@ -21,7 +31,7 @@ part 'transition/deferred.dart';
 sealed class Transition {
   const Transition();
 
-  ResolvedTransition? resolve(ModeState state);
+  ResolvedTransition? resolve(TransitionContext context);
 
   /// Applique [f] au résultat, quand il sera connu.
   Transition _map(ResolvedTransition Function(ResolvedTransition) f);
@@ -41,9 +51,8 @@ sealed class Transition {
   /// Ferme explicitement l'overlay.
   Transition closingOverlay() => _map((r) => r.closingOverlay());
 
-  /// Dit que l'état s'arrête ici sur un point qui mérite le disque. Voir
-  /// `editSketch`.
-  Transition keeping() => _map((r) => r.keeping());
+  /// Appelle [d] dans le tour du geste, juste après que l'état est posé.
+  Transition dispatching(Dispatch d) => _map((r) => r.dispatching(d));
 
   /// Change de mode. Dernier appel gagnant.
   Transition switchingTo(Mode mode) => _map((r) => r.switchingTo(mode));
@@ -83,7 +92,17 @@ sealed class Transition {
 
   static DeferredTransition withState(
     Transition? Function(ModeState state) build,
-  ) => DeferredTransition(build);
+  ) => DeferredTransition((c) => build(c.state));
+
+  /// Se décide sur ce que l'application tient en ce moment, sans passer par la
+  /// file : un mode y lit ce dont il a besoin pour choisir, là où un dispatch
+  /// ne ferait qu'agir. Rien si le scope n'est pas là.
+  static DeferredTransition withScope(
+    Transition? Function(AppCommandScope scope) build,
+  ) => DeferredTransition((c) {
+    final scope = c.scope;
+    return scope == null ? null : build(scope);
+  });
 
   static DeferredTransition withMode<S extends Mode>(
     Transition? Function(S mode) build,

@@ -7,7 +7,7 @@ final class ResolvedTransition extends Transition {
     this.overlay,
     this.closesOverlay = false,
     this.slots = const [],
-    this.keeps = false,
+    this.dispatch,
   });
 
   final Mode? mode;
@@ -16,9 +16,8 @@ final class ResolvedTransition extends Transition {
   final bool closesOverlay; // ferme explicitement
   final List<SlotChange> slots;
 
-  /// L'état s'arrête sur un point qui mérite le disque : le moteur prévient
-  /// le gardien, qui décide seul quoi en écrire.
-  final bool keeps;
+  /// Ce que l'application doit faire dans ce tour-ci, une fois l'état posé.
+  final Dispatch? dispatch;
 
   /// Règle unique : une transition qui change de mode ferme l'overlay ;
   /// sinon elle le laisse tel quel, sauf demande explicite.
@@ -31,14 +30,14 @@ final class ResolvedTransition extends Transition {
     List<SlotChange>? slots,
     Overlay? overlay,
     bool? closesOverlay,
-    bool? keeps,
+    Dispatch? dispatch,
   }) => ResolvedTransition(
     mode: mode ?? this.mode,
     pending: pending ?? this.pending,
     overlay: overlay ?? this.overlay,
     closesOverlay: closesOverlay ?? this.closesOverlay,
     slots: slots ?? this.slots,
-    keeps: keeps ?? this.keeps,
+    dispatch: dispatch ?? this.dispatch,
   );
 
   // Les combinateurs restent, avec un type de retour plus précis.
@@ -57,7 +56,10 @@ final class ResolvedTransition extends Transition {
   ResolvedTransition closingOverlay() => _copy(closesOverlay: true);
 
   @override
-  ResolvedTransition keeping() => _copy(keeps: true);
+  ResolvedTransition dispatching(Dispatch d) {
+    assert(dispatch == null, 'Une transition ne porte qu\'un seul dispatch');
+    return _copy(dispatch: d);
+  }
 
   @override
   ResolvedTransition switchingTo(Mode m) => _copy(mode: m);
@@ -76,5 +78,5 @@ final class ResolvedTransition extends Transition {
       f(this);
 
   @override
-  ResolvedTransition resolve(ModeState state) => this;
+  ResolvedTransition resolve(TransitionContext context) => this;
 }

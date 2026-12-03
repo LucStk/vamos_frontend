@@ -172,7 +172,9 @@ class CursorPanel extends ConsumerWidget {
         if (canTrace)
           MobilityTypeMenu(
             selected: mobility,
-            onChanged: (type) => ref.applyTransition(chooseMobility(type)),
+            onChanged: (type) => ref.applyTransition(
+              sketching(tripId, (s) => s.chooseMobility(type)),
+            ),
           ),
       ],
       trailing: [
