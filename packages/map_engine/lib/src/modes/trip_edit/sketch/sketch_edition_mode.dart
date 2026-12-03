@@ -10,8 +10,8 @@ import 'package:map_engine/src/modes/shared/overlays/context_menu.dart';
 import 'package:map_engine/src/modes/shared/trip_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/commands/sketch_command.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/sketch_generating_mode.dart';
-import 'package:map_engine/src/modes/trip_edit/sketch/editing/sketch_draft_slot.dart';
-import 'package:map_engine/src/modes/trip_edit/sketch/editing/sketch_mobility_slot.dart';
+import 'package:map_engine/src/sketch_engine/sketch_draft_slot.dart';
+import 'package:map_engine/src/sketch_engine/sketch_mobility_slot.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/sketch_tool_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/trip_edit_mode.dart';
 import 'package:trip_application/trip_application.dart';
@@ -141,7 +141,7 @@ class SketchEdition extends SketchToolMode {
 
     final next = draft.endStroke();
     if (next == draft) return menu;
-    return menu.and(sketchDraftSlot, next).keepingSketch();
+    return menu.and(sketchDraftSlot, next).keeping();
   });
 
   /// Le système a repris le pointeur après le spawn : on retire le tracé
@@ -193,7 +193,7 @@ class SketchEdition extends SketchToolMode {
             // Le tracé est devenu de la route : plus rien à garder.
             final done = Transition.to(SketchEdition(tripId))
                 .clearSlot(sketchDraftSlot)
-                .keepingSketch();
+                .keeping();
             return consumesCursor
                 ? done.clearSlot(searchResultMarkerSlot)
                 : done;

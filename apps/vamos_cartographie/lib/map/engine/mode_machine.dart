@@ -33,7 +33,7 @@ class AppModeMachine extends _$AppModeMachine with ModeMachine {
   HandlerRegistry get registry => ref.read(handlerRegistryProvider);
 
   @override
-  SketchKeeper get sketchKeeper => ref.read(sketchKeeperProvider);
+  Keeper get keeper => ref.read(sketchKeeperProvider);
 }
 
 // Dérivés : ils ne dépendent plus que de l'état

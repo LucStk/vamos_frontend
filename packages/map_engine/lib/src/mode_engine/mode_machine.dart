@@ -4,7 +4,7 @@ import 'package:map_engine/src/mode_engine/effect/effect.dart';
 import 'package:map_engine/src/mode_engine/mode.dart';
 import 'package:map_engine/src/mode_engine/mode_state.dart';
 import 'package:map_engine/src/mode_engine/overlay.dart';
-import 'package:map_engine/src/mode_engine/sketch_keeper.dart';
+import 'package:map_engine/src/mode_engine/keeper.dart';
 import 'package:map_engine/src/mode_engine/transition.dart';
 
 mixin ModeMachine implements GestureSink {
@@ -15,8 +15,8 @@ mixin ModeMachine implements GestureSink {
   HandlerRegistry get registry;
   EffectQueue get effectQueue;
 
-  /// L'engine du tracé, prévenu dans le tour du geste.
-  SketchKeeper get sketchKeeper;
+  /// Ce qui garde l'état hors de la mémoire, prévenu dans le tour du geste.
+  Keeper get keeper;
 
   void schedule(PendingRun run) {
     final reg = registry; // lu ici, donc après le _commit de apply()
@@ -34,9 +34,9 @@ mixin ModeMachine implements GestureSink {
     final t = transition?.resolve(state);
     if (t == null) return;
     _commit(state.after(t));
-    // Hors de la file : le tracé vient d'être modifié dans ce tour-ci, et son
+    // Hors de la file : l'état vient d'être modifié dans ce tour-ci, et son
     // écriture n'a pas à attendre derrière un appel réseau en cours.
-    if (t.keepsSketch) sketchKeeper.keepSketch();
+    if (t.keeps) keeper.keep();
     final pending = t.pending;
     if (pending != null) schedule(pending);
   }

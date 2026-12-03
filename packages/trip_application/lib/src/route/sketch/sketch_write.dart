@@ -3,7 +3,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:trip_application/src/route/domain/mobility_types.dart';
 import 'package:trip_application/src/route/domain/route_anchor.dart';
 import 'package:trip_application/src/route/domain/spans/edit_span.dart';
-import 'package:trip_application/src/route/domain/stored_sketch.dart';
+import 'package:trip_application/src/route/sketch/stored_sketch.dart';
 
 /// L'arête qu'une session d'édition est en train d'écrire.
 ///

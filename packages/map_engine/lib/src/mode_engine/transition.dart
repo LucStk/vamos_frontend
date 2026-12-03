@@ -41,9 +41,9 @@ sealed class Transition {
   /// Ferme explicitement l'overlay.
   Transition closingOverlay() => _map((r) => r.closingOverlay());
 
-  /// Dit que le tracé s'arrête ici sur un état qui mérite le disque. Voir
+  /// Dit que l'état s'arrête ici sur un point qui mérite le disque. Voir
   /// `editSketch`.
-  Transition keepingSketch() => _map((r) => r.keepingSketch());
+  Transition keeping() => _map((r) => r.keeping());
 
   /// Change de mode. Dernier appel gagnant.
   Transition switchingTo(Mode mode) => _map((r) => r.switchingTo(mode));

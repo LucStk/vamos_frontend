@@ -11,7 +11,7 @@ part 'sketch_keeper.g.dart';
 
 /// L'engine du tracé : ce qui décide de ce qui sort de la mémoire.
 ///
-/// Le moteur le prévient à chaque point d'arrêt d'un geste ([keepSketch]), sans
+/// Le moteur le prévient à chaque point d'arrêt d'un geste ([keep]), sans
 /// rien lui passer. À lui de lire le tracé, de le traduire en données durables
 /// et de choisir où l'écrire — `writeSketch` tranche entre plan neuf, fourche
 /// et réécriture d'une arête.
@@ -19,15 +19,15 @@ part 'sketch_keeper.g.dart';
 /// Les modes n'ont donc plus à nommer d'enregistrement, ni à se souvenir d'où
 /// un tracé est gardé : ils disent qu'un geste s'achève, c'est tout.
 @Riverpod(keepAlive: true)
-SketchKeeper sketchKeeper(Ref ref) => _SketchKeeper(ref);
+Keeper sketchKeeper(Ref ref) => _SketchKeeper(ref);
 
-class _SketchKeeper implements SketchKeeper {
+class _SketchKeeper implements Keeper {
   _SketchKeeper(this._ref);
 
   final Ref _ref;
 
   @override
-  void keepSketch() {
+  void keep() {
     // Rien à attendre : le geste a déjà modifié le tracé en mémoire, et la
     // carte le montre. L'écriture suit à son rythme.
     _write().catchError((Object e, StackTrace stack) {

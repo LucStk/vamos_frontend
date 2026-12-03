@@ -27,7 +27,7 @@ Transition editSketch(
   Transition edit(ModeState st) {
     final next = change(st.slots.get(sketchDraftSlot));
     final set = Transition.set(sketchDraftSlot, next);
-    return keep ? set.keepingSketch() : set;
+    return keep ? set.keeping() : set;
   }
 
   return Transition.withState(edit);

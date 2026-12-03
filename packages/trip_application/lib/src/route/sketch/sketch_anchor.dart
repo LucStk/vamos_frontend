@@ -1,6 +1,6 @@
 import 'package:domain_core/domain_core.dart';
 import 'package:trip_application/src/route/domain/spans/mobility_span.dart';
-import 'package:trip_application/src/route/domain/stored_sketch.dart';
+import 'package:trip_application/src/route/sketch/stored_sketch.dart';
 
 /// Ce qu'une ancre de tracé désigne sur la route.
 ///

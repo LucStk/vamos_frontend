@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:domain_core/domain_core.dart';
 import 'package:trip_application/src/route/domain/mobility_types.dart';
 import 'package:trip_application/src/route/domain/spans/edit_span.dart';
-import 'package:trip_application/src/route/editing/sketch_action.dart';
+import 'package:trip_application/src/route/sketch/sketch_action.dart';
 
 /// Début d'une portion homogène dans une liste de points.
 ///

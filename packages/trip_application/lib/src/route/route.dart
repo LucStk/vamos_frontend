@@ -3,13 +3,14 @@ export "domain/route.dart";
 export 'domain/route_insights.dart';
 export "domain/spans/spans.dart";
 export 'domain/route_anchor.dart';
-export "editing/sketch_action.dart";
-export "editing/sketch_anchor.dart";
-export "editing/sketch_draft.dart";
-export "editing/sketch_history.dart";
-export 'domain/sketch_write.dart';
-export 'domain/stored_sketch.dart';
 export 'domain/routing_failure.dart';
+
+export "sketch/sketch_action.dart";
+export "sketch/sketch_anchor.dart";
+export "sketch/sketch_draft.dart";
+export "sketch/sketch_history.dart";
+export 'sketch/sketch_write.dart';
+export 'sketch/stored_sketch.dart';
 
 export "application/route_editor.dart";
 export "application/route_store.dart";

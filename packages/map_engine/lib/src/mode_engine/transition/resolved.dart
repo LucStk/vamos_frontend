@@ -7,7 +7,7 @@ final class ResolvedTransition extends Transition {
     this.overlay,
     this.closesOverlay = false,
     this.slots = const [],
-    this.keepsSketch = false,
+    this.keeps = false,
   });
 
   final Mode? mode;
@@ -16,9 +16,9 @@ final class ResolvedTransition extends Transition {
   final bool closesOverlay; // ferme explicitement
   final List<SlotChange> slots;
 
-  /// Le tracé s'arrête sur un état qui mérite le disque : le moteur prévient
-  /// l'engine du tracé, qui décide quoi en faire.
-  final bool keepsSketch;
+  /// L'état s'arrête sur un point qui mérite le disque : le moteur prévient
+  /// le gardien, qui décide seul quoi en écrire.
+  final bool keeps;
 
   /// Règle unique : une transition qui change de mode ferme l'overlay ;
   /// sinon elle le laisse tel quel, sauf demande explicite.
@@ -31,14 +31,14 @@ final class ResolvedTransition extends Transition {
     List<SlotChange>? slots,
     Overlay? overlay,
     bool? closesOverlay,
-    bool? keepsSketch,
+    bool? keeps,
   }) => ResolvedTransition(
     mode: mode ?? this.mode,
     pending: pending ?? this.pending,
     overlay: overlay ?? this.overlay,
     closesOverlay: closesOverlay ?? this.closesOverlay,
     slots: slots ?? this.slots,
-    keepsSketch: keepsSketch ?? this.keepsSketch,
+    keeps: keeps ?? this.keeps,
   );
 
   // Les combinateurs restent, avec un type de retour plus précis.
@@ -57,7 +57,7 @@ final class ResolvedTransition extends Transition {
   ResolvedTransition closingOverlay() => _copy(closesOverlay: true);
 
   @override
-  ResolvedTransition keepingSketch() => _copy(keepsSketch: true);
+  ResolvedTransition keeping() => _copy(keeps: true);
 
   @override
   ResolvedTransition switchingTo(Mode m) => _copy(mode: m);
