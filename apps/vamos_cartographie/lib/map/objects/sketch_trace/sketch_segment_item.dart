@@ -24,9 +24,19 @@ abstract final class SketchSegmentStyle {
   static const _pulsePeriod = 1.4; // secondes
   static const _hatchSpeed = 28.0; // px / s
 
-  /// Tirets courts, en pixels écran : assez serrés pour se lire sur un trait
-  /// court, assez espacés pour ne pas passer pour un trait plein.
-  static const _dash = [6.0, 6.0];
+  /// Le motif de tirets dit d'où vient la géométrie, sur la même échelle de
+  /// confiance que la route (`GeometrySourceAppearance`) : tirets longs quand
+  /// le trait suit une voie connue, courts quand il est à main levée.
+  ///
+  /// À une différence près, et elle compte : rien n'est plein ici. Le plein
+  /// veut dire « c'est de la route », et un tracé ne l'est pas encore, si bien
+  /// tracé soit-il.
+  static List<double> _dashFor(GeometrySource source) => switch (source) {
+    GeometrySource.drawn => const [6.0, 6.0],
+    GeometrySource.matched ||
+    GeometrySource.computed ||
+    GeometrySource.gpsRecorded => const [12.0, 6.0],
+  };
 
   /// Liseré blanc, pour que le trait se détache du fond de carte.
   static const _casing = Color(0xD9FFFFFF); // blanc ~85 %
@@ -45,14 +55,16 @@ abstract final class SketchSegmentStyle {
     bool pending = false,
     double time = 0,
     Color? tint,
+    GeometrySource source = GeometrySource.drawn,
   }) {
     if (pending) return _busy(path, radius: radius, time: time, tint: tint);
 
     final width = radius.value;
+    final dash = _dashFor(source);
     Stroke stroke(Color c, double w) => Stroke(
       c,
       width: w.px,
-      dash: [for (final d in _dash) d.px],
+      dash: [for (final d in dash) d.px],
       // Cap rond sur un pointillé : il « bave », comme sur la route.
       cap: StrokeCap.butt,
       join: StrokeJoin.round,
@@ -97,6 +109,7 @@ final class SketchSegmentItem extends LineItem {
     required this.worldSegments,
     this.pending = false,
     this.mobility,
+    this.source = GeometrySource.drawn,
   });
 
   @override
@@ -111,6 +124,9 @@ final class SketchSegmentItem extends LineItem {
   /// La mobilité en cours de dessin : le tracé en prend la couleur, comme les
   /// plans gardés. Null : le papier nu.
   final MobilityType? mobility;
+
+  /// D'où vient la géométrie de cette portion : le motif de tirets le dit.
+  final GeometrySource source;
 
   /// Demi-largeur du trait (10 px au total) : il faut un peu de place
   /// pour que les hachures se lisent.
@@ -129,5 +145,6 @@ final class SketchSegmentItem extends LineItem {
     pending: pending,
     time: context.time,
     tint: mobility == null ? null : MobilityAppearances.of(mobility).color,
+    source: source,
   );
 }

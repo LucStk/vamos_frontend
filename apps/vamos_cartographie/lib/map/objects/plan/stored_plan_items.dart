@@ -44,11 +44,14 @@ List<StoredPlanItem> storedPlanItems(
       }
       final line = plan.lineOf(edge, onRoute: (a) => routePointOf(a, route));
       final world = _projectPoints(line, camera);
-      // Une arête peut changer de mobilité en route : une portion par
-      // changement, toutes désignant la même arête et la même polyligne.
-      for (final (run, mobility) in mobilityRuns(line, [
-        for (final s in edge.mobilities) (s.startIndex, s.value),
-      ])) {
+      // Une arête peut changer de mobilité ou de provenance en route : une
+      // portion par changement, toutes désignant la même arête et la même
+      // polyligne.
+      for (final (run, mobility, source) in styledRuns(
+        line,
+        [for (final s in edge.mobilities) (s.startIndex, s.value)],
+        [for (final s in edge.sources) (s.startIndex, s.value)],
+      )) {
         items.add(
           StoredPlanItem(
             object: MapPlanEdge(
@@ -58,6 +61,7 @@ List<StoredPlanItem> storedPlanItems(
             ),
             worldSegments: projectLine(run, camera.latLngToWorldOffset),
             mobility: mobility,
+            source: source,
             polyline: RoutePolyline(world),
           ),
         );

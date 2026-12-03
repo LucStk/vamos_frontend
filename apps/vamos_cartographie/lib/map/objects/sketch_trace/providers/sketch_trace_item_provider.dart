@@ -8,12 +8,13 @@ import 'package:vamos_cartographie/map/objects/sketch_trace/sketch_segment_item.
 
 part 'sketch_trace_item_provider.g.dart';
 
-/// Le tracé en cours, une portion par mobilité.
+/// Le tracé en cours, une portion par mobilité et par provenance.
 ///
 /// Le crayon peut changer de mobilité en pleine route : sans ce découpage, le
 /// trait entier prendrait la couleur de la dernière choisie et on ne verrait
-/// plus ce qui a été dessiné à vélo ou en train. Ce sont les mêmes portions que
-/// celles qui seront gardées.
+/// plus ce qui a été dessiné à vélo ou en train. La provenance coupe de même :
+/// ce qui a été recalé sur une voie ne se dessine pas comme ce qui est resté à
+/// main levée. Ce sont les mêmes portions que celles qui seront gardées.
 @Riverpod(keepAlive: true)
 List<SketchSegmentItem> sketchTraceItems(
   Ref ref,
@@ -24,14 +25,17 @@ List<SketchSegmentItem> sketchTraceItems(
   if (draft == null) return const [];
 
   return [
-    for (final (line, mobility) in mobilityRuns(draft.points, [
-      for (final s in draft.mobilities) (s.startIndex, s.value),
-    ]))
+    for (final (line, mobility, source) in styledRuns(
+      draft.points,
+      [for (final s in draft.mobilities) (s.startIndex, s.value)],
+      [for (final s in draft.sources) (s.startIndex, s.value)],
+    ))
       SketchSegmentItem(
         object: MapSketchSegment(),
         worldSegments: projectLine<WorldOffset>(line, (w) => w),
         pending: pending,
         mobility: mobility,
+        source: source,
       ),
   ];
 }

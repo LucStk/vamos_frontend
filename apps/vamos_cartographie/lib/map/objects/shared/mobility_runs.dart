@@ -1,37 +1,51 @@
 import 'package:trip_application/trip_application.dart';
 
-/// Les portions d'une polyligne, coupées à chaque changement de mobilité.
+/// Les portions d'une polyligne, coupées à chaque changement de mobilité **ou**
+/// de provenance.
 ///
-/// Une portion court jusqu'au début de la suivante : chaque borne est une
-/// coupure, comme pour l'aperçu d'itinéraire. Les deux tracés s'en servent —
-/// celui du disque (indexé sur ses points) et celui en cours de dessin — pour
-/// qu'une portion à vélo ne se confonde pas avec la suivante en train.
-///
-/// Vide si la ligne n'a pas de segment, ou si aucune portion ne la couvre.
-Iterable<(List<T>, MobilityType)> mobilityRuns<T>(
+/// Un trait recalé sur une voie ne se dessine pas comme un trait à main levée,
+/// même dans la même mobilité : les deux calques coupent donc ensemble.
+Iterable<(List<T>, MobilityType, GeometrySource)> styledRuns<T>(
   List<T> line,
-  List<(int, MobilityType)> spans,
+  List<(int, MobilityType)> mobilities,
+  List<(int, GeometrySource)> sources,
 ) {
-  if (line.length < 2 || spans.isEmpty) return const [];
+  if (line.length < 2 || mobilities.isEmpty || sources.isEmpty) {
+    return const [];
+  }
 
   final last = line.length - 1;
-  final cuts = {0, last, for (final (at, _) in spans) at}
-      .where((i) => i >= 0 && i <= last)
-      .toList()
-    ..sort();
+  final cuts =
+      {
+            0,
+            last,
+            for (final (at, _) in mobilities) at,
+            for (final (at, _) in sources) at,
+          }
+          .where((i) => i >= 0 && i <= last)
+          .toList()
+        ..sort();
 
   return [
     for (var i = 0; i < cuts.length - 1; i++)
-      (line.sublist(cuts[i], cuts[i + 1] + 1), mobilityAt(spans, cuts[i])),
+      (
+        line.sublist(cuts[i], cuts[i + 1] + 1),
+        spanValueAt(mobilities, cuts[i]),
+        spanValueAt(sources, cuts[i]),
+      ),
   ];
 }
 
 /// La mobilité qui couvre [index] : la dernière portion commencée avant lui.
-MobilityType mobilityAt(List<(int, MobilityType)> spans, int index) {
+MobilityType mobilityAt(List<(int, MobilityType)> spans, int index) =>
+    spanValueAt(spans, index);
+
+/// La valeur qui couvre [index] : la dernière portion commencée avant lui.
+V spanValueAt<V>(List<(int, V)> spans, int index) {
   var value = spans.first.$2;
-  for (final (at, mobility) in spans) {
+  for (final (at, v) in spans) {
     if (at > index) break;
-    value = mobility;
+    value = v;
   }
   return value;
 }
