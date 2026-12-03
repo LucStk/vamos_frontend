@@ -8,62 +8,81 @@ part of 'sketch_trace_item_provider.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// Le tracé en cours, une portion par mobilité.
+///
+/// Le crayon peut changer de mobilité en pleine route : sans ce découpage, le
+/// trait entier prendrait la couleur de la dernière choisie et on ne verrait
+/// plus ce qui a été dessiné à vélo ou en train. Ce sont les mêmes portions que
+/// celles qui seront gardées.
 
-@ProviderFor(sketchTraceItem)
-final sketchTraceItemProvider = SketchTraceItemFamily._();
+@ProviderFor(sketchTraceItems)
+final sketchTraceItemsProvider = SketchTraceItemsFamily._();
 
-final class SketchTraceItemProvider
+/// Le tracé en cours, une portion par mobilité.
+///
+/// Le crayon peut changer de mobilité en pleine route : sans ce découpage, le
+/// trait entier prendrait la couleur de la dernière choisie et on ne verrait
+/// plus ce qui a été dessiné à vélo ou en train. Ce sont les mêmes portions que
+/// celles qui seront gardées.
+
+final class SketchTraceItemsProvider
     extends
         $FunctionalProvider<
-          SketchSegmentItem?,
-          SketchSegmentItem?,
-          SketchSegmentItem?
+          List<SketchSegmentItem>,
+          List<SketchSegmentItem>,
+          List<SketchSegmentItem>
         >
-    with $Provider<SketchSegmentItem?> {
-  SketchTraceItemProvider._({
-    required SketchTraceItemFamily super.from,
+    with $Provider<List<SketchSegmentItem>> {
+  /// Le tracé en cours, une portion par mobilité.
+  ///
+  /// Le crayon peut changer de mobilité en pleine route : sans ce découpage, le
+  /// trait entier prendrait la couleur de la dernière choisie et on ne verrait
+  /// plus ce qui a été dessiné à vélo ou en train. Ce sont les mêmes portions que
+  /// celles qui seront gardées.
+  SketchTraceItemsProvider._({
+    required SketchTraceItemsFamily super.from,
     required (bool, MapCameraReader) super.argument,
   }) : super(
          retry: null,
-         name: r'sketchTraceItemProvider',
+         name: r'sketchTraceItemsProvider',
          isAutoDispose: false,
          dependencies: null,
          $allTransitiveDependencies: null,
        );
 
   @override
-  String debugGetCreateSourceHash() => _$sketchTraceItemHash();
+  String debugGetCreateSourceHash() => _$sketchTraceItemsHash();
 
   @override
   String toString() {
-    return r'sketchTraceItemProvider'
+    return r'sketchTraceItemsProvider'
         ''
         '$argument';
   }
 
   @$internal
   @override
-  $ProviderElement<SketchSegmentItem?> $createElement(
+  $ProviderElement<List<SketchSegmentItem>> $createElement(
     $ProviderPointer pointer,
   ) => $ProviderElement(pointer);
 
   @override
-  SketchSegmentItem? create(Ref ref) {
+  List<SketchSegmentItem> create(Ref ref) {
     final argument = this.argument as (bool, MapCameraReader);
-    return sketchTraceItem(ref, argument.$1, argument.$2);
+    return sketchTraceItems(ref, argument.$1, argument.$2);
   }
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(SketchSegmentItem? value) {
+  Override overrideWithValue(List<SketchSegmentItem> value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<SketchSegmentItem?>(value),
+      providerOverride: $SyncValueProvider<List<SketchSegmentItem>>(value),
     );
   }
 
   @override
   bool operator ==(Object other) {
-    return other is SketchTraceItemProvider && other.argument == argument;
+    return other is SketchTraceItemsProvider && other.argument == argument;
   }
 
   @override
@@ -72,23 +91,40 @@ final class SketchTraceItemProvider
   }
 }
 
-String _$sketchTraceItemHash() => r'14d90b974a2c9f53b8280ae935231c3eacf160b4';
+String _$sketchTraceItemsHash() => r'c39223276f64aa0c423d432dc49e735460194429';
 
-final class SketchTraceItemFamily extends $Family
+/// Le tracé en cours, une portion par mobilité.
+///
+/// Le crayon peut changer de mobilité en pleine route : sans ce découpage, le
+/// trait entier prendrait la couleur de la dernière choisie et on ne verrait
+/// plus ce qui a été dessiné à vélo ou en train. Ce sont les mêmes portions que
+/// celles qui seront gardées.
+
+final class SketchTraceItemsFamily extends $Family
     with
-        $FunctionalFamilyOverride<SketchSegmentItem?, (bool, MapCameraReader)> {
-  SketchTraceItemFamily._()
+        $FunctionalFamilyOverride<
+          List<SketchSegmentItem>,
+          (bool, MapCameraReader)
+        > {
+  SketchTraceItemsFamily._()
     : super(
         retry: null,
-        name: r'sketchTraceItemProvider',
+        name: r'sketchTraceItemsProvider',
         dependencies: null,
         $allTransitiveDependencies: null,
         isAutoDispose: false,
       );
 
-  SketchTraceItemProvider call(bool pending, MapCameraReader camera) =>
-      SketchTraceItemProvider._(argument: (pending, camera), from: this);
+  /// Le tracé en cours, une portion par mobilité.
+  ///
+  /// Le crayon peut changer de mobilité en pleine route : sans ce découpage, le
+  /// trait entier prendrait la couleur de la dernière choisie et on ne verrait
+  /// plus ce qui a été dessiné à vélo ou en train. Ce sont les mêmes portions que
+  /// celles qui seront gardées.
+
+  SketchTraceItemsProvider call(bool pending, MapCameraReader camera) =>
+      SketchTraceItemsProvider._(argument: (pending, camera), from: this);
 
   @override
-  String toString() => r'sketchTraceItemProvider';
+  String toString() => r'sketchTraceItemsProvider';
 }
