@@ -353,6 +353,100 @@ void main() {
       });
     });
 
+    group('poser une mobilité sur une portion', () {
+      test('coupe au milieu et reprend après', () {
+        final plan = _single();
+        // [0 vélo, 3 train] sur cinq sommets : le train devient marche de 1 à 2.
+        final posed = plan.withMobility(
+          plan.edges.single,
+          from: 1,
+          to: 2,
+          mobility: MobilityType.walk,
+        );
+        expect(
+          posed.edges.single.mobilities,
+          equals(const [
+            StoredSpan(0, MobilityType.bike),
+            StoredSpan(1, MobilityType.walk),
+            StoredSpan(2, MobilityType.bike),
+            StoredSpan(3, MobilityType.train),
+          ]),
+        );
+        expect(_throughDisk(posed).toJson(), equals(posed.toJson()));
+      });
+
+      test('une portion de la même mobilité que sa voisine fusionne', () {
+        final plan = _single();
+        // Le vélo s'étend sur ce qui était du train : une seule portion.
+        final posed = plan.withMobility(
+          plan.edges.single,
+          from: 3,
+          to: 4,
+          mobility: MobilityType.bike,
+        );
+        expect(
+          posed.edges.single.mobilities,
+          equals(const [StoredSpan(0, MobilityType.bike)]),
+        );
+      });
+
+      test('toute l\'arête ne garde qu\'une portion', () {
+        final plan = _single();
+        final posed = plan.withMobility(
+          plan.edges.single,
+          from: 0,
+          to: 4,
+          mobility: MobilityType.walk,
+        );
+        expect(
+          posed.edges.single.mobilities,
+          equals(const [StoredSpan(0, MobilityType.walk)]),
+        );
+      });
+
+      test('les autres arêtes et le graphe ne bougent pas', () {
+        final plan = _diamond();
+        final edge = plan.edges.first;
+        final posed = plan.withMobility(
+          edge,
+          from: 0,
+          to: 1,
+          mobility: MobilityType.train,
+        );
+        expect(posed.nodes.length, plan.nodes.length);
+        expect(posed.edges.length, plan.edges.length);
+        for (final e in posed.edges.where((e) => e.id != edge.id)) {
+          expect(
+            e.mobilities,
+            equals(plan.edges.firstWhere((o) => o.id == e.id).mobilities),
+          );
+        }
+      });
+
+      test('refuse une portion vide ou hors de l\'arête', () {
+        final plan = _single();
+        final edge = plan.edges.single;
+        expect(
+          () => plan.withMobility(
+            edge,
+            from: 2,
+            to: 2,
+            mobility: MobilityType.walk,
+          ),
+          _refused,
+        );
+        expect(
+          () => plan.withMobility(
+            edge,
+            from: 1,
+            to: 9,
+            mobility: MobilityType.walk,
+          ),
+          _refused,
+        );
+      });
+    });
+
     group('refuse un enregistrement incohérent', () {
       test('une arête vers un nœud inconnu', () {
         expect(

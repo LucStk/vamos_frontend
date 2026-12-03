@@ -348,6 +348,56 @@ final class StoredSketch {
     );
   }
 
+  /// Le plan après qu'une portion de [edge] — des sommets [from] à [to] de sa
+  /// polyligne — a reçu la mobilité [mobility].
+  ///
+  /// Les autres arêtes ne bougent pas : poser une mobilité ne touche pas au
+  /// graphe, seulement à un calque. Les portions voisines de même mobilité
+  /// fusionnent, pour qu'un calque ne garde jamais deux fois la même valeur de
+  /// suite.
+  StoredSketch withMobility(
+    StoredEdge edge, {
+    required int from,
+    required int to,
+    required MobilityType mobility,
+  }) {
+    if (from < 0 || to > edge.pointCount - 1) {
+      _refuse('portion hors de l\'arête');
+    }
+    if (from >= to) _refuse('une portion sans segment ne porte pas de mobilité');
+
+    return _validated(
+      StoredSketch(
+        id: id,
+        title: title,
+        nodes: nodes,
+        edges: [
+          for (final e in edges)
+            if (e.id != edge.id)
+              e
+            else
+              StoredEdge(
+                id: e.id,
+                title: e.title,
+                from: e.from,
+                to: e.to,
+                points: e.points,
+                sources: e.sources,
+                mobilities: _withRange(
+                  e.mobilities,
+                  from,
+                  to,
+                  mobility,
+                  e.pointCount,
+                ),
+                opensAtAnchor: e.opensAtAnchor,
+              ),
+        ],
+        updatedAt: DateTime.now(),
+      ),
+    );
+  }
+
   /// Le plan que fait une portion rendue par la route quand aucun tracé ne la
   /// prolongeait : une arête de la coupe à l'ancienne arrivée.
   ///
@@ -618,6 +668,54 @@ List<StoredSpan<T>> spansAfterCut<T extends Object>(
     }
   }
   return out;
+}
+
+/// Le calque après qu'on a posé [value] sur les arêtes des sommets [from] à
+/// [to].
+///
+/// Ce qui précède la portion est gardé tel quel ; ce qui la suit reprend là où
+/// elle s'arrête, avec la valeur qui couvrait déjà ce sommet. Deux portions de
+/// même valeur n'en font qu'une, et deux portions au même indice non plus :
+/// c'est la dernière posée qui gagne.
+List<StoredSpan<T>> _withRange<T extends Object>(
+  List<StoredSpan<T>> spans,
+  int from,
+  int to,
+  T value,
+  int pointCount,
+) {
+  final after = _valueAt(spans, to);
+  final out = <StoredSpan<T>>[];
+
+  void push(int at, T v) {
+    if (out.isNotEmpty && out.last.value == v) return;
+    if (out.isNotEmpty && out.last.startIndex == at) {
+      out[out.length - 1] = StoredSpan(at, v);
+      return;
+    }
+    out.add(StoredSpan(at, v));
+  }
+
+  for (final s in spans) {
+    if (s.startIndex < from) push(s.startIndex, s.value);
+  }
+  push(from, value);
+  // Rien à reprendre si la portion va jusqu'au bout de l'arête.
+  if (to < pointCount - 1) push(to, after);
+  for (final s in spans) {
+    if (s.startIndex > to) push(s.startIndex, s.value);
+  }
+  return out;
+}
+
+/// La valeur qui couvre [index] : la dernière portion commencée avant lui.
+T _valueAt<T extends Object>(List<StoredSpan<T>> spans, int index) {
+  var value = spans.first.value;
+  for (final span in spans) {
+    if (span.startIndex > index) break;
+    value = span.value;
+  }
+  return value;
 }
 
 /// Les portions d'une arête allongée par l'avant : celles de la portion rendue
