@@ -10,7 +10,7 @@ part of 'sketch_keeper.dart';
 // ignore_for_file: type=lint, type=warning
 /// L'engine du tracé : ce qui décide de ce qui sort de la mémoire.
 ///
-/// Le moteur le prévient à chaque point d'arrêt d'un geste ([keepSketch]), sans
+/// Le moteur le prévient à chaque point d'arrêt d'un geste ([keep]), sans
 /// rien lui passer. À lui de lire le tracé, de le traduire en données durables
 /// et de choisir où l'écrire — `writeSketch` tranche entre plan neuf, fourche
 /// et réécriture d'une arête.
@@ -23,7 +23,7 @@ final sketchKeeperProvider = SketchKeeperProvider._();
 
 /// L'engine du tracé : ce qui décide de ce qui sort de la mémoire.
 ///
-/// Le moteur le prévient à chaque point d'arrêt d'un geste ([keepSketch]), sans
+/// Le moteur le prévient à chaque point d'arrêt d'un geste ([keep]), sans
 /// rien lui passer. À lui de lire le tracé, de le traduire en données durables
 /// et de choisir où l'écrire — `writeSketch` tranche entre plan neuf, fourche
 /// et réécriture d'une arête.
@@ -32,11 +32,11 @@ final sketchKeeperProvider = SketchKeeperProvider._();
 /// un tracé est gardé : ils disent qu'un geste s'achève, c'est tout.
 
 final class SketchKeeperProvider
-    extends $FunctionalProvider<SketchKeeper, SketchKeeper, SketchKeeper>
-    with $Provider<SketchKeeper> {
+    extends $FunctionalProvider<Keeper, Keeper, Keeper>
+    with $Provider<Keeper> {
   /// L'engine du tracé : ce qui décide de ce qui sort de la mémoire.
   ///
-  /// Le moteur le prévient à chaque point d'arrêt d'un geste ([keepSketch]), sans
+  /// Le moteur le prévient à chaque point d'arrêt d'un geste ([keep]), sans
   /// rien lui passer. À lui de lire le tracé, de le traduire en données durables
   /// et de choisir où l'écrire — `writeSketch` tranche entre plan neuf, fourche
   /// et réécriture d'une arête.
@@ -59,21 +59,21 @@ final class SketchKeeperProvider
 
   @$internal
   @override
-  $ProviderElement<SketchKeeper> $createElement($ProviderPointer pointer) =>
+  $ProviderElement<Keeper> $createElement($ProviderPointer pointer) =>
       $ProviderElement(pointer);
 
   @override
-  SketchKeeper create(Ref ref) {
+  Keeper create(Ref ref) {
     return sketchKeeper(ref);
   }
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(SketchKeeper value) {
+  Override overrideWithValue(Keeper value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<SketchKeeper>(value),
+      providerOverride: $SyncValueProvider<Keeper>(value),
     );
   }
 }
 
-String _$sketchKeeperHash() => r'a099a6de6a9babb6a240782d5feb54022d1fa439';
+String _$sketchKeeperHash() => r'ff3a07903cfc4c621aa68d7c2fe0e60875df2dd6';
