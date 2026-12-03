@@ -40,6 +40,40 @@ final class RenamePlan extends Command<Done> {
   }
 }
 
+/// Efface la portion des sommets [from] à [to] d'une arête de plan : son
+/// début est recousu à sa fin.
+///
+/// L'arête reste : supprimer le tracé entier est [DropPlanEdge].
+final class ErasePlanPortion extends Command<Done> {
+  const ErasePlanPortion({
+    required this.tripId,
+    required this.planId,
+    required this.edgeId,
+    required this.from,
+    required this.to,
+  });
+
+  final TripId tripId;
+  final Id<StoredSketch> planId;
+  final Id<StoredEdge> edgeId;
+
+  /// Positions continues sur la polyligne de l'arête : l'application les
+  /// ramène aux sommets, qui sont le repère des calques.
+  final double from;
+  final double to;
+
+  @override
+  Future<Done?> handle(AppCommandScope h) async {
+    await h.forTrip(tripId).planEditor.erasePortion(
+      planId: planId,
+      edgeId: edgeId,
+      from: from,
+      to: to,
+    );
+    return const Done();
+  }
+}
+
 /// Donne [mobilityType] aux sommets [from] à [to] d'une arête de plan.
 ///
 /// Tout est local : un plan ne vit que sur l'appareil tant qu'il n'est pas

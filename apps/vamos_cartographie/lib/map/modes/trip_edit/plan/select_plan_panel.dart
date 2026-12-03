@@ -10,7 +10,8 @@ import 'package:vamos_cartographie/map/objects/shared/mobility_runs.dart';
 import 'package:vamos_cartographie/map/ui/chrome/toolbox/tool_panel.dart';
 
 /// Panneau contextuel de [SelectPlanMode] : sur la portion visée, lui donner
-/// une mobilité ou la redessiner ; sur un point, en faire partir une branche.
+/// une mobilité, la redessiner ou l'effacer ; sur un point, en faire partir
+/// une branche.
 ///
 /// Jamais proposés ensemble : une sélection ouverte tient une portion, une
 /// sélection fermée tient un point.
@@ -53,6 +54,20 @@ class _SelectPlanPanelState extends ConsumerState<SelectPlanPanel> {
           label: 'Redessiner',
           onPressed: hasPortion
               ? () => ref.applyTransition(mode.redrawPortion())
+              : null,
+        ),
+        ToolAction(
+          icon: Icons.content_cut,
+          label: 'Effacer',
+          destructive: true,
+          confirmation: const ToolConfirmation(
+            title: 'Effacer cette portion ?',
+            message: 'Le tracé sera recousu de part et d\'autre. Le reste du '
+                'tracé et la route ne changent pas.',
+            confirmLabel: 'Effacer',
+          ),
+          onPressed: hasPortion
+              ? () => ref.applyTransition(mode.erasePortion())
               : null,
         ),
       ],

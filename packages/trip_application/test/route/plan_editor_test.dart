@@ -340,6 +340,46 @@ void main() {
     });
   });
 
+  group('effacer une portion', () {
+    test('recoud le début à la fin', () async {
+      editor.start(_anchor);
+      _stroke(editor, [_w(1, 0), _w(2, 0), _w(3, 0)]);
+      await editor.writes;
+      final plan = repo.plans.single;
+
+      await editor.erasePortion(
+        planId: plan.id,
+        edgeId: plan.edges.single.id,
+        from: 1,
+        to: 3,
+      );
+
+      // Le sommet du milieu s'en va ; l'arête reste, et ses deux nœuds avec.
+      final edge = repo.plans.single.edges.single;
+      expect([for (final p in edge.points) p.longitude], [1]);
+      expect(repo.plans, hasLength(1));
+      expect(editor.failures, isEmpty);
+    });
+
+    test('une portion plus courte qu\'un segment ne fait rien', () async {
+      editor.start(_anchor);
+      _stroke(editor, [_w(1, 0), _w(2, 0), _w(3, 0)]);
+      await editor.writes;
+      final plan = repo.plans.single;
+      final before = plan.edges.single.points.length;
+
+      // Les deux bornes tombent sur le même sommet.
+      await editor.erasePortion(
+        planId: plan.id,
+        edgeId: plan.edges.single.id,
+        from: 1.1,
+        to: 1.3,
+      );
+
+      expect(repo.plans.single.edges.single.points, hasLength(before));
+    });
+  });
+
   group('les plans gardés', () {
     test('se renomment et se suppriment', () async {
       editor.start(_anchor);

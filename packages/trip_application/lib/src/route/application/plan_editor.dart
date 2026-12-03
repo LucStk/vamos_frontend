@@ -210,6 +210,50 @@ mixin PlanEditor implements StateWriter<PlanStore> {
     plansChanged();
   }
 
+  /// Efface la portion qui va de [from] à [to] sur la polyligne de l'arête :
+  /// son début est recousu à sa fin.
+  ///
+  /// Les bornes sont ramenées au sommet le plus proche, comme pour un
+  /// redessin : c'est la même portion qu'on désigne du doigt. Rien ne se
+  /// passe si elles tombent sur le même sommet.
+  ///
+  /// L'arête reste, même réduite à ses deux nœuds : supprimer un tracé est un
+  /// autre geste ([dropEdge]).
+  Future<void> erasePortion({
+    required Id<StoredSketch> planId,
+    required Id<StoredEdge> edgeId,
+    required double from,
+    required double to,
+  }) async {
+    try {
+      final (plan, edge) = _edgeOf(
+        await plansRepo.load(tripId),
+        (planId: planId, edgeId: edgeId),
+      );
+      if (plan == null || edge == null) return;
+
+      final last = edge.pointCount - 1;
+      final a = from.round().clamp(0, last);
+      final b = to.round().clamp(0, last);
+      if (a >= b) return;
+
+      await plansRepo.save(
+        tripId,
+        plan.withSplicedEdge(
+          edge,
+          from: a,
+          to: b,
+          points: const [],
+          sources: const [],
+          mobilities: const [],
+        ),
+      );
+    } on Object catch (e, stack) {
+      reportFailure('Portion non effacée', e, stack);
+    }
+    plansChanged();
+  }
+
   /// Le tracé de l'arête [edgeId], prêt à être adopté. Null si elle n'est
   /// plus là.
   ///

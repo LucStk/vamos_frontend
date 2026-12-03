@@ -13,10 +13,10 @@ import 'package:trip_application/trip_application.dart';
 /// depuis l'édition du voyage : [TripEditMode.onDragStart]. Le glissement qui
 /// l'a ouverte continue ici : la poignée `b` suit le doigt.
 ///
-/// Le même geste dit trois choses, selon ce qu'il désigne. Une portion reçoit
-/// une mobilité ([setMobility]) ou se redessine ([redrawPortion]) ; relâcher
-/// sans étendre la sélection la laisse fermée sur un point, et c'est de là
-/// qu'une branche part ([branchHere]).
+/// Le même geste dit plusieurs choses, selon ce qu'il désigne. Une portion
+/// reçoit une mobilité ([setMobility]), se redessine ([redrawPortion]) ou
+/// s'efface ([erasePortion]) ; relâcher sans étendre la sélection la laisse
+/// fermée sur un point, et c'est de là qu'une branche part ([branchHere]).
 ///
 /// Le tracé n'est pas de la route — rien à re-router, rien à supprimer côté
 /// serveur. C'est pourquoi, contrairement à `SelectRouteMode`, ce mode n'a pas
@@ -62,6 +62,25 @@ class SelectPlanMode extends RouteToolMode {
             from: s.start,
             to: s.end,
             mobilityType: mobilityType,
+          ),
+        );
+      });
+
+  /// Efface la portion visée : le début de l'arête est recousu à sa fin, et
+  /// l'on revient à la lecture.
+  ///
+  /// L'arête reste, même réduite à ses deux nœuds : la supprimer entièrement
+  /// se fait en la désignant d'un toucher.
+  Transition erasePortion() =>
+      Transition.withSlot<RouteSelection>(planSelectionSlot, (s) {
+        if (s.isCollapsed) return Transition.stay();
+        return exit.running(
+          ErasePlanPortion(
+            tripId: tripId,
+            planId: planId,
+            edgeId: edgeId,
+            from: s.start,
+            to: s.end,
           ),
         );
       });
