@@ -8,10 +8,14 @@ import 'package:map_engine/src/modes/trip_edit/sketch/sketch_preview_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/sketch_tool_mode.dart';
 import 'package:trip_application/trip_application.dart';
 
+/// Un calcul d'itinéraire en cours : les gestes n'y font rien, et la scène
+/// comme le panneau montrent qu'on attend.
+///
+/// Pas de constructeur `const`, et c'est voulu : deux calculs successifs sont
+/// deux instances distinctes, et c'est cette identité qui dit si une réponse
+/// est encore attendue. Un jeton séparé ne dirait rien de plus.
 final class SketchGenerating extends SketchToolMode {
-  SketchGenerating(super.tripId) : token = Object();
-
-  final Object token; // identifie la requête en cours
+  SketchGenerating(super.tripId);
 
   @override
   Set<Slot> get retainedSlots => {searchResultMarkerSlot};
@@ -67,11 +71,8 @@ final class SketchGenerating extends SketchToolMode {
             directRoute: directRoute,
           ),
           then: (current, result) {
-            final m = current.mode;
             // Annulé ou remplacé entre-temps : on ignore cette réponse.
-            if (m is! SketchGenerating || m.token != generating.token) {
-              return null;
-            }
+            if (!identical(current.mode, generating)) return null;
             return result.fold(
               // Retour au tracé, avec la raison de l'échec.
               (failure) => Transition.to(

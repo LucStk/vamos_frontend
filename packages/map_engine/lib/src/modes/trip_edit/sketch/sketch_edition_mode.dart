@@ -147,11 +147,8 @@ class SketchEdition extends SketchToolMode {
         autoRoute: false,
       ),
       then: (current, result) {
-        final m = current.mode;
         // Annulé ou remplacé entre-temps : on ignore cette réponse.
-        if (m is! SketchGenerating || m.token != generating.token) {
-          return null;
-        }
+        if (!identical(current.mode, generating)) return null;
         return result.fold(
           // Retour au tracé, avec la raison de l'échec.
           (failure) => Transition.to(
