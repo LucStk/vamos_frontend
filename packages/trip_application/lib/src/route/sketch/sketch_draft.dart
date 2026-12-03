@@ -269,7 +269,11 @@ final class SketchDraft {
       : _replaying(history.push(AppendAction(added, mobility)));
 
   /// Efface les [count] derniers points.
-  SketchDraft erase(int count) => count <= 0 || points.isEmpty
+  ///
+  /// Jamais le point d'ouverture : il n'est pas dessiné, c'est l'origine du
+  /// voyage. Quand il ne reste que lui, il n'y a plus rien à effacer.
+  SketchDraft erase(int count) =>
+      count <= 0 || points.length <= (_startPoint == null ? 0 : 1)
       ? this
       : _replaying(history.push(EraseAction(count)));
 

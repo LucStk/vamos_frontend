@@ -126,9 +126,10 @@ final class SketchHistory {
   /// annuler la rend telle quelle.
   ///
   /// [startPoint] est le point qui ouvre le tracé, quand l'ancre de départ en
-  /// fait partie (l'origine d'un voyage sans route). Il survit à un recalage :
-  /// le tracé doit continuer de partir exactement de l'origine. La base, quand
-  /// il y en a une, le contient déjà.
+  /// fait partie (l'origine d'un voyage sans route). Il survit à un recalage
+  /// comme à un effacement : le voyage a une origine même sans route, et le
+  /// tracé ne fait que repartir d'elle. La base, quand il y en a une, le
+  /// contient déjà.
   ResolvedSketch resolve({
     WorldOffset? startPoint,
     ResolvedSketch base = ResolvedSketch.empty,
@@ -154,7 +155,15 @@ final class SketchHistory {
           mobilities = _opened(mobilities, points.length, mobility);
           points = [...points, ...added];
         case EraseAction(count: final count):
-          final keep = math.max(0, points.length - count);
+          // Le point d'ouverture n'est pas un point dessiné : c'est l'origine
+          // du voyage, qui existe sans lui et que le tracé ne fait que
+          // reprendre. Effacer ne peut donc pas l'emporter — le crayon
+          // repartirait d'ailleurs.
+          //
+          // Le reste de la base, lui, s'efface comme tout : un tracé repris du
+          // disque doit pouvoir être défait jusqu'à son ancre.
+          final floor = startPoint == null ? 0 : 1;
+          final keep = math.max(floor, points.length - count);
           points = points.sublist(0, keep);
           sources = [
             for (final span in sources)

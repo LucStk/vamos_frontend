@@ -161,6 +161,39 @@ void main() {
     });
   });
 
+  group("le point d'ouverture", () {
+    test("survit à un effacement complet : c'est l'origine du voyage", () {
+      final opened = _stroke(
+        SketchDraft(startAnchor: _anchor, opensAtAnchor: true),
+        [_w(1, 0), _w(2, 0)],
+        _bike,
+      );
+      final erased = opened.erase(99);
+
+      // Le voyage a une origine même sans route : le crayon doit pouvoir
+      // repartir d'elle, pas d'ailleurs.
+      expect(_at(erased), [Offset.zero]);
+      expect(erased.hasSegment, isFalse);
+      expect(erased.tip.value, Offset.zero);
+    });
+
+    test("quand il ne reste que lui, effacer ne change plus rien", () {
+      final erased = _stroke(
+        SketchDraft(startAnchor: _anchor, opensAtAnchor: true),
+        [_w(1, 0)],
+        _bike,
+      ).erase(99);
+      expect(erased.erase(99), same(erased));
+    });
+
+    test('un tracé qui ne part pas de lui se vide entièrement', () {
+      // Parti de la route : l'ancre n'est pas dans les points, donc rien n'y
+      // fait plancher.
+      final drawn = _stroke(_fresh(), [_w(1, 0), _w(2, 0)], _bike);
+      expect(_at(drawn.erase(99)), isEmpty);
+    });
+  });
+
   group('une branche', () {
     test("part d'un autre tracé, et le dit", () {
       const onPlan = PlanSketchAnchor(
