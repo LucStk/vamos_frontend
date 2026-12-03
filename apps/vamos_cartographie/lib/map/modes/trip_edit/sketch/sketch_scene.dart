@@ -6,7 +6,9 @@ import 'package:vamos_cartographie/map/modes/trip_edit/sketch/local_match/local_
 import 'package:vamos_cartographie/map/modes/trip_edit/sketch/local_match/local_sketch_match.dart';
 import 'package:vamos_cartographie/map/objects/annotations/providers/localization_item_provider.dart';
 import 'package:vamos_cartographie/map/objects/annotations/providers/search_result_item_provider.dart';
+import 'package:vamos_cartographie/map/modes/trip_edit/sketch/providers/sketch_mobility_type_provider.dart';
 import 'package:vamos_cartographie/map/objects/pencil/providers/pencil_item_provider.dart';
+import 'package:vamos_cartographie/map/objects/route/segment/appearance/mobility_appearance.dart';
 import 'package:vamos_cartographie/map/objects/sketch_trace/sketch_trace.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/stored_sketches_store.dart';
 import 'package:vamos_cartographie/map/objects/pin/providers/pin_item_provider.dart';
@@ -23,8 +25,11 @@ SceneSpec sketchScene(TripId tripId) => SceneSpec(
     (ref, cam) => [?ref.watch(pencilItemProvider(cam))],
     (ref, cam) => ref.watch(allPinItemProvider(tripId, cam)),
     // Prototype : le tracé recalé localement, par-dessus le trait.
-    (ref, cam) =>
-        localMatchItems(ref.watch(localSketchMatchProvider(cam)).value, cam),
+    (ref, cam) => localMatchItems(
+      ref.watch(localSketchMatchProvider(cam)).value,
+      cam,
+      tint: MobilityAppearances.of(ref.watch(sketchMobilityTypeProvider)).color,
+    ),
     (ref, cam) => ref.watch(sketchTraceItemsProvider(false, cam)),
     // Les autres plans gardés restent visibles : on dessine à côté d'eux.
     (ref, cam) => storedPlanItems(
