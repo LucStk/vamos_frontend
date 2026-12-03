@@ -449,6 +449,143 @@ void main() {
       });
     });
 
+    group('un redessin remplace une portion', () {
+      /// Deux points neufs, reconnaissables.
+      List<LatLng> fresh() => [
+        const LatLng(10.1, 10.1),
+        const LatLng(10.2, 10.2),
+      ];
+
+      /// Le redessin de la portion [from]..[to] de l'arête d'un plan simple :
+      /// cinq sommets, vélo puis train à partir du sommet 3.
+      StoredSketch spliced(int from, int to, {List<LatLng>? points}) {
+        final plan = _single();
+        final empty = points != null && points.isEmpty;
+        return plan.withSplicedEdge(
+          plan.edges.single,
+          from: from,
+          to: to,
+          points: points ?? fresh(),
+          sources: empty
+              ? const []
+              : const [StoredSpan(0, GeometrySource.drawn)],
+          mobilities: empty
+              ? const []
+              : const [StoredSpan(0, MobilityType.walk)],
+        );
+      }
+
+      test('les deux bornes restent, ce qui est entre elles est remplacé', () {
+        final edge = spliced(1, 3).edges.single;
+
+        // Le sommet 2 s'en va, deux neufs le remplacent : un de plus.
+        expect(edge.pointCount, 6);
+        expect(edge.points.first, _interior().first);
+        expect(edge.points[1], const LatLng(10.1, 10.1));
+        expect(edge.points[2], const LatLng(10.2, 10.2));
+        expect(edge.points.last, _interior().last);
+
+        // La portion du trait neuf part du sommet où il commence, et ce qui
+        // suivait retrouve sa mobilité, décalée d'autant.
+        expect(
+          edge.mobilities,
+          equals(const [
+            StoredSpan(0, MobilityType.bike),
+            StoredSpan(1, MobilityType.walk),
+            StoredSpan(4, MobilityType.train),
+          ]),
+        );
+        // Tout était dessiné, tout l'est encore : une seule portion.
+        expect(
+          edge.sources,
+          equals(const [StoredSpan(0, GeometrySource.drawn)]),
+        );
+      });
+
+      test("depuis le nœud de départ, l'arête repart du trait neuf", () {
+        final plan = spliced(0, 2);
+        final edge = plan.edges.single;
+        expect(
+          edge.mobilities,
+          equals(const [
+            StoredSpan(0, MobilityType.walk),
+            StoredSpan(3, MobilityType.bike),
+            StoredSpan(4, MobilityType.train),
+          ]),
+        );
+        // Le nœud de départ n'a pas bougé : il est l'ancre, pas un point.
+        expect(plan.node(edge.from).anchor, const EndRouteAnchor());
+      });
+
+      test("jusqu'au nœud d'arrivée, rien ne traîne après le trait", () {
+        final edge = spliced(2, 4).edges.single;
+        expect(
+          edge.mobilities,
+          equals(const [
+            StoredSpan(0, MobilityType.bike),
+            StoredSpan(2, MobilityType.walk),
+          ]),
+        );
+        // Une portion sur le dernier sommet ne couvrirait aucun segment.
+        expect(edge.mobilities.last.startIndex, lessThan(edge.pointCount - 1));
+      });
+
+      test('sans point neuf, le début est recousu à la fin', () {
+        final edge = spliced(1, 3, points: const []).edges.single;
+
+        // Le sommet du milieu s'en va, et le segment recousu garde la valeur
+        // qui le couvrait.
+        expect(edge.pointCount, 4);
+        expect(
+          edge.mobilities,
+          equals(const [
+            StoredSpan(0, MobilityType.bike),
+            StoredSpan(2, MobilityType.train),
+          ]),
+        );
+      });
+
+      test('deux fois la même portion donne le même plan', () {
+        final plan = _single();
+        StoredSketch redraw(StoredSketch of) => of.withSplicedEdge(
+          // L'arête d'origine, pas celle du redessin précédent : c'est ce qui
+          // permet d'écrire à chaque geste sans se recouper.
+          plan.edges.single,
+          from: 1,
+          to: 3,
+          points: fresh(),
+          sources: const [StoredSpan(0, GeometrySource.drawn)],
+          mobilities: const [StoredSpan(0, MobilityType.walk)],
+        );
+
+        final once = redraw(plan);
+        final twice = redraw(once);
+        expect(twice.edges.single.points, once.edges.single.points);
+        expect(twice.edges.single.mobilities, once.edges.single.mobilities);
+      });
+
+      test('le reste du plan ne bouge pas', () {
+        final plan = _diamond();
+        final after = plan.withSplicedEdge(
+          plan.edges.first,
+          from: 1,
+          to: 2,
+          points: fresh(),
+          sources: const [StoredSpan(0, GeometrySource.drawn)],
+          mobilities: const [StoredSpan(0, MobilityType.walk)],
+        );
+        expect(after.edges.length, plan.edges.length);
+        expect(after.nodes.length, plan.nodes.length);
+        expect(_throughDisk(after).toJson(), equals(after.toJson()));
+      });
+
+      test("refuse une portion hors de l'arête, ou qui n'en est pas une", () {
+        expect(() => spliced(0, 5), _refused);
+        expect(() => spliced(2, 2), _refused);
+        expect(() => spliced(3, 1), _refused);
+      });
+    });
+
     group('un embranchement part d\'un sommet', () {
       /// La branche, son point de départ compris : trois sommets.
       List<LatLng> branch() => [

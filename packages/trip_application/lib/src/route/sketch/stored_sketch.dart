@@ -422,6 +422,94 @@ final class StoredSketch {
     );
   }
 
+  /// Le plan où [edge] a reçu [points] entre ses sommets [from] et [to].
+  ///
+  /// Les deux bornes restent, et avec elles tout ce qui est avant la première
+  /// et après la seconde : géométrie, portions, et les nœuds de l'arête.
+  /// C'est ce qui distingue un redessin d'une réécriture complète
+  /// ([withEdgeGeometry]). Deux bornes voisines ne remplacent donc rien :
+  /// elles insèrent.
+  ///
+  /// [points] sont les sommets neufs, strictement entre `line[from]` et
+  /// `line[to]`, et [sources]/[mobilities] les indexent comme un tampon
+  /// d'édition : leur indice 0 est le premier point neuf. La portion qui part
+  /// de [from] prend donc la valeur du trait neuf — c'est son premier
+  /// segment.
+  ///
+  /// Sans aucun point neuf, le début est recousu à la fin : c'est ainsi
+  /// qu'une portion s'efface, et le segment qui en résulte garde la valeur
+  /// qui le couvrait.
+  ///
+  /// [edge] est l'arête telle qu'elle était quand le redessin a commencé :
+  /// deux appels avec la même portion donnent le même résultat, donc un
+  /// redessin peut s'écrire à chaque geste sans se recouper lui-même.
+  StoredSketch withSplicedEdge(
+    StoredEdge edge, {
+    required int from,
+    required int to,
+    required List<LatLng> points,
+    required List<StoredSpan<GeometrySource>> sources,
+    required List<StoredSpan<MobilityType>> mobilities,
+  }) {
+    if (from < 0 || to > edge.pointCount - 1) {
+      _refuse('portion hors de l\'arête');
+    }
+    if (from >= to) _refuse('une portion va d\'un sommet à un suivant');
+
+    // Les nœuds portent les deux bouts : l'arête ne garde que l'intérieur, où
+    // le sommet i de la ligne est le point i - 1.
+    final interior = [
+      ...edge.points.sublist(0, from),
+      ...points,
+      ...edge.points.sublist(to - 1),
+    ];
+    final pointCount = interior.length + 2;
+    // Là où le sommet [to] se retrouve.
+    final after = from + 1 + points.length;
+
+    List<StoredSpan<T>> spliced<T extends Object>(
+      List<StoredSpan<T>> spans,
+      List<StoredSpan<T>> drawn,
+    ) => _sewn([
+      for (final span in spans)
+        if (span.startIndex < from) span,
+      if (points.isEmpty)
+        // Plus de trait neuf pour couvrir le segment qui part de [from] : il
+        // garde la valeur qui le couvrait.
+        StoredSpan(from, _valueAt(spans, from))
+      else
+        for (final span in drawn)
+          StoredSpan(span.startIndex + from, span.value),
+      for (final span in spansAfterCut(spans, to))
+        StoredSpan(span.startIndex + after, span.value),
+    ], pointCount);
+
+    return _validated(
+      StoredSketch(
+        id: id,
+        title: title,
+        nodes: nodes,
+        edges: [
+          for (final e in edges)
+            if (e.id != edge.id)
+              e
+            else
+              StoredEdge(
+                id: edge.id,
+                title: edge.title,
+                from: edge.from,
+                to: edge.to,
+                points: interior,
+                sources: spliced(edge.sources, sources),
+                mobilities: spliced(edge.mobilities, mobilities),
+                opensAtAnchor: edge.opensAtAnchor,
+              ),
+        ],
+        updatedAt: DateTime.now(),
+      ),
+    );
+  }
+
   /// Le plan avec une branche partant du sommet [vertex] de [edge].
   ///
   /// C'est l'embranchement : « à partir d'ici, je peux aussi aller là ». Si le
@@ -882,6 +970,28 @@ List<StoredSpan<T>> _shifted<T extends Object>(
           StoredSpan(s.startIndex == 0 ? 0 : s.startIndex + 1, s.value),
       ]
     : spans;
+
+/// Les portions de plusieurs morceaux mises bout à bout.
+///
+/// Trois règles, dans cet ordre : deux morceaux qui commencent au même sommet,
+/// c'est le dernier qui couvre le segment ; deux voisines de même valeur n'en
+/// font qu'une ; et une portion qui commencerait au dernier sommet ne couvre
+/// aucun segment, donc elle n'existe pas.
+List<StoredSpan<T>> _sewn<T extends Object>(
+  List<StoredSpan<T>> spans,
+  int pointCount,
+) {
+  final out = <StoredSpan<T>>[];
+  for (final span in spans) {
+    if (span.startIndex >= pointCount - 1) continue;
+    if (out.isNotEmpty && out.last.startIndex == span.startIndex) {
+      out.removeLast();
+    }
+    if (out.isNotEmpty && out.last.value == span.value) continue;
+    out.add(span);
+  }
+  return out;
+}
 
 /// Les portions réindexées après une coupe au sommet [upTo] : ce qui est avant
 /// disparaît, ce qui est après recule d'autant.
