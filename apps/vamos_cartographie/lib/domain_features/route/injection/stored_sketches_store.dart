@@ -3,8 +3,11 @@ import 'dart:convert';
 import 'package:domain_core/domain_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod/riverpod.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:trip_application/trip_application.dart';
+
+part 'stored_sketches_store.g.dart';
 
 /// Les tracés non validés d'un voyage, gardés **sur l'appareil**.
 ///
@@ -90,9 +93,9 @@ final class StoredSketchesStore {
   }
 }
 
-final storedSketchesStoreProvider = Provider<StoredSketchesStore>(
-  (ref) => const StoredSketchesStore(),
-);
+@Riverpod(keepAlive: true)
+StoredSketchesStore storedSketchesStore(Ref ref) =>
+    const StoredSketchesStore();
 
 /// Sous quel plan le tracé en cours d'édition est gardé.
 ///
@@ -100,15 +103,26 @@ final storedSketchesStoreProvider = Provider<StoredSketchesStore>(
 /// quand le tracé est abandonné ou validé. Un nouveau tracé prend donc un
 /// nouveau plan au lieu d'écraser celui d'avant — c'est ce qui permet d'en
 /// garder plusieurs sans que l'outil ne sache rien du disque.
-final draftPlanIdProvider = StateProvider.family<Id<StoredSketch>?, TripId>(
-  (ref, _) => null,
-);
+///
+/// Gardé en vie : il traverse l'édition entière du tracé, et le perdre
+/// reviendrait à repartir sur un nouveau plan au prochain geste.
+@Riverpod(keepAlive: true)
+class DraftPlanIdNotifier extends _$DraftPlanIdNotifier {
+  @override
+  Id<StoredSketch>? build(TripId tripId) => null;
+
+  /// Le tracé est gardé sous [id] : ses prochains enregistrements doivent le
+  /// retrouver.
+  void keep(Id<StoredSketch> id) => state = id;
+
+  /// Plus de tracé en cours : le suivant fera son propre plan.
+  void forget() => state = null;
+}
 
 /// Les tracés gardés pour ce voyage, relus depuis l'appareil.
 ///
 /// Invalidé par les écritures du tracé (voir `_TripScope`), pour que la carte
 /// montre ce que le disque contient sans qu'on ait à le lui dire deux fois.
-final storedSketchesProvider =
-    FutureProvider.family<List<StoredSketch>, TripId>(
-      (ref, tripId) => ref.watch(storedSketchesStoreProvider).load(tripId),
-    );
+@Riverpod(keepAlive: true)
+Future<List<StoredSketch>> storedSketches(Ref ref, TripId tripId) =>
+    ref.watch(storedSketchesStoreProvider).load(tripId);

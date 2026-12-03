@@ -92,11 +92,11 @@ final class _TripScope implements TripScope {
   @override
   Future<void> saveSketch(SketchDraft draft) async {
     final camera = _ref.read(mapCameraProvider);
-    final at = _ref.read(draftPlanIdProvider(tripId).notifier);
     try {
       // Le tracé reste dans le plan où il a commencé : sans cette mémoire, le
       // deuxième tracé d'un voyage remplacerait le premier.
-      final id = at.state ?? await _freePlanId();
+      final id =
+          _ref.read(draftPlanIdProvider(tripId)) ?? await _freePlanId();
       await _ref.read(storedSketchesStoreProvider).save(
         tripId,
         StoredSketch.singleEdge(
@@ -117,7 +117,7 @@ final class _TripScope implements TripScope {
           updatedAt: DateTime.now(),
         ),
       );
-      at.state = id;
+      _ref.read(draftPlanIdProvider(tripId).notifier).keep(id);
     } on Object catch (e, stack) {
       // Garder un tracé est une commodité : l'échouer ne doit pas interrompre
       // l'édition. Sans ce log, l'erreur serait invisible.
@@ -344,7 +344,7 @@ final class _TripScope implements TripScope {
         // Reprendre un plan, c'est continuer celui-là : ses prochains
         // enregistrements doivent le retrouver, pas en créer un autre.
         if (draft != null) {
-          _ref.read(draftPlanIdProvider(tripId).notifier).state = planId;
+          _ref.read(draftPlanIdProvider(tripId).notifier).keep(planId);
         }
         return draft;
       }
@@ -354,13 +354,12 @@ final class _TripScope implements TripScope {
 
   @override
   Future<void> dropSketch() async {
-    final at = _ref.read(draftPlanIdProvider(tripId).notifier);
-    final id = at.state;
+    final id = _ref.read(draftPlanIdProvider(tripId));
     // Rien n'a encore été gardé : il n'y a pas de plan à oublier, et surtout
     // pas celui d'un autre tracé.
     if (id == null) return;
     await _ref.read(storedSketchesStoreProvider).remove(tripId, id);
-    at.state = null;
+    _ref.read(draftPlanIdProvider(tripId).notifier).forget();
     _ref.invalidate(storedSketchesProvider(tripId));
   }
 }
