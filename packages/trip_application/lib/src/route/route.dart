@@ -8,6 +8,7 @@ export 'domain/routing_failure.dart';
 export "sketch/sketch_action.dart";
 export "sketch/sketch_anchor.dart";
 export "sketch/sketch_draft.dart";
+export "sketch/sketch_engine.dart";
 export "sketch/sketch_history.dart";
 export 'sketch/sketch_write.dart';
 export 'sketch/stored_sketch.dart';
