@@ -143,6 +143,57 @@ final class ModeOverlayProvider
 
 String _$modeOverlayHash() => r'2a663e7e939836bf24171872c0bf2e75ea7fb808';
 
+/// Le moteur attend une réponse : les gestes n'y peuvent rien, et l'interface
+/// le montre — c'est la même attente pour tout le monde, quel que soit le
+/// mode.
+
+@ProviderFor(modeBusy)
+final modeBusyProvider = ModeBusyProvider._();
+
+/// Le moteur attend une réponse : les gestes n'y peuvent rien, et l'interface
+/// le montre — c'est la même attente pour tout le monde, quel que soit le
+/// mode.
+
+final class ModeBusyProvider extends $FunctionalProvider<bool, bool, bool>
+    with $Provider<bool> {
+  /// Le moteur attend une réponse : les gestes n'y peuvent rien, et l'interface
+  /// le montre — c'est la même attente pour tout le monde, quel que soit le
+  /// mode.
+  ModeBusyProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'modeBusyProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$modeBusyHash();
+
+  @$internal
+  @override
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    return modeBusy(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$modeBusyHash() => r'7d8ae1483c85ee633dba9e4c7e1118612ff04fb3';
+
 @ProviderFor(modeSelection)
 final modeSelectionProvider = ModeSelectionProvider._();
 

@@ -15,7 +15,15 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ModeState {
 
- Mode get mode; Overlay? get overlay; Slots get slots; bool get overlayVisible;
+ Mode get mode; Overlay? get overlay; Slots get slots; bool get overlayVisible;/// Le jeton de l'effet qu'on attend, null quand on n'attend rien.
+///
+/// Un jeton plutôt qu'un booléen : celui qui a lancé l'effet le reconnaît
+/// au retour, et sait si sa réponse est encore attendue ou si elle a été
+/// remplacée entre-temps. Deux attentes successives sont deux jetons.
+///
+/// Posé par `Transition.waiting`, effacé par le moteur quand l'effet qui
+/// l'a posé se termine — réussi, échoué ou jeté.
+ Object? get busy;
 /// Create a copy of ModeState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +35,20 @@ $ModeStateCopyWith<ModeState> get copyWith => _$ModeStateCopyWithImpl<ModeState>
 @override
 bool operator ==(Object other) {
   final _this = this as ModeState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ModeState&&(identical(other.mode, _this.mode) || other.mode == _this.mode)&&(identical(other.overlay, _this.overlay) || other.overlay == _this.overlay)&&(identical(other.slots, _this.slots) || other.slots == _this.slots)&&(identical(other.overlayVisible, _this.overlayVisible) || other.overlayVisible == _this.overlayVisible));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ModeState&&(identical(other.mode, _this.mode) || other.mode == _this.mode)&&(identical(other.overlay, _this.overlay) || other.overlay == _this.overlay)&&(identical(other.slots, _this.slots) || other.slots == _this.slots)&&(identical(other.overlayVisible, _this.overlayVisible) || other.overlayVisible == _this.overlayVisible)&&const DeepCollectionEquality().equals(other.busy, _this.busy));
 }
 
 
 @override
 int get hashCode {
   final _this = this as ModeState;
-  return Object.hash(runtimeType,_this.mode,_this.overlay,_this.slots,_this.overlayVisible);
+  return Object.hash(runtimeType,_this.mode,_this.overlay,_this.slots,_this.overlayVisible,const DeepCollectionEquality().hash(_this.busy));
 }
 
 @override
 String toString() {
   final _this = this as ModeState;
-  return 'ModeState(mode: ${_this.mode}, overlay: ${_this.overlay}, slots: ${_this.slots}, overlayVisible: ${_this.overlayVisible})';
+  return 'ModeState(mode: ${_this.mode}, overlay: ${_this.overlay}, slots: ${_this.slots}, overlayVisible: ${_this.overlayVisible}, busy: ${_this.busy})';
 }
 
 
@@ -51,7 +59,7 @@ abstract mixin class $ModeStateCopyWith<$Res>  {
   factory $ModeStateCopyWith(ModeState value, $Res Function(ModeState) _then) = _$ModeStateCopyWithImpl;
 @useResult
 $Res call({
- Mode mode, Overlay? overlay, Slots slots, bool overlayVisible
+ Mode mode, Overlay? overlay, Slots slots, bool overlayVisible, Object? busy
 });
 
 
@@ -68,13 +76,13 @@ class _$ModeStateCopyWithImpl<$Res>
 
 /// Create a copy of ModeState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? mode = null,Object? overlay = freezed,Object? slots = null,Object? overlayVisible = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? mode = null,Object? overlay = freezed,Object? slots = null,Object? overlayVisible = null,Object? busy = freezed,}) {
   return _then(ModeState(
 mode: null == mode ? _self.mode : mode // ignore: cast_nullable_to_non_nullable
 as Mode,overlay: freezed == overlay ? _self.overlay : overlay // ignore: cast_nullable_to_non_nullable
 as Overlay?,slots: null == slots ? _self.slots : slots // ignore: cast_nullable_to_non_nullable
 as Slots,overlayVisible: null == overlayVisible ? _self.overlayVisible : overlayVisible // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,busy: freezed == busy ? _self.busy : busy ,
   ));
 }
 
@@ -159,10 +167,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Mode mode,  Overlay? overlay,  Slots slots,  bool overlayVisible)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Mode mode,  Overlay? overlay,  Slots slots,  bool overlayVisible,  Object? busy)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ModeState() when $default != null:
-return $default(_that.mode,_that.overlay,_that.slots,_that.overlayVisible);case _:
+return $default(_that.mode,_that.overlay,_that.slots,_that.overlayVisible,_that.busy);case _:
   return orElse();
 
 }
@@ -180,10 +188,10 @@ return $default(_that.mode,_that.overlay,_that.slots,_that.overlayVisible);case 
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Mode mode,  Overlay? overlay,  Slots slots,  bool overlayVisible)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Mode mode,  Overlay? overlay,  Slots slots,  bool overlayVisible,  Object? busy)  $default,) {final _that = this;
 switch (_that) {
 case _ModeState():
-return $default(_that.mode,_that.overlay,_that.slots,_that.overlayVisible);case _:
+return $default(_that.mode,_that.overlay,_that.slots,_that.overlayVisible,_that.busy);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -200,10 +208,10 @@ return $default(_that.mode,_that.overlay,_that.slots,_that.overlayVisible);case 
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Mode mode,  Overlay? overlay,  Slots slots,  bool overlayVisible)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Mode mode,  Overlay? overlay,  Slots slots,  bool overlayVisible,  Object? busy)?  $default,) {final _that = this;
 switch (_that) {
 case _ModeState() when $default != null:
-return $default(_that.mode,_that.overlay,_that.slots,_that.overlayVisible);case _:
+return $default(_that.mode,_that.overlay,_that.slots,_that.overlayVisible,_that.busy);case _:
   return null;
 
 }
@@ -215,13 +223,22 @@ return $default(_that.mode,_that.overlay,_that.slots,_that.overlayVisible);case 
 
 
 class _ModeState extends ModeState {
-  const _ModeState({required this.mode, this.overlay, this.slots = Slots.empty, this.overlayVisible = true}): super._();
+  const _ModeState({required this.mode, this.overlay, this.slots = Slots.empty, this.overlayVisible = true, this.busy}): super._();
   
 
 @override final  Mode mode;
 @override final  Overlay? overlay;
 @override@JsonKey() final  Slots slots;
 @override@JsonKey() final  bool overlayVisible;
+/// Le jeton de l'effet qu'on attend, null quand on n'attend rien.
+///
+/// Un jeton plutôt qu'un booléen : celui qui a lancé l'effet le reconnaît
+/// au retour, et sait si sa réponse est encore attendue ou si elle a été
+/// remplacée entre-temps. Deux attentes successives sont deux jetons.
+///
+/// Posé par `Transition.waiting`, effacé par le moteur quand l'effet qui
+/// l'a posé se termine — réussi, échoué ou jeté.
+@override final  Object? busy;
 
 /// Create a copy of ModeState
 /// with the given fields replaced by the non-null parameter values.
@@ -233,18 +250,18 @@ _$ModeStateCopyWith<_ModeState> get copyWith => __$ModeStateCopyWithImpl<_ModeSt
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ModeState&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.overlay, overlay) || other.overlay == overlay)&&(identical(other.slots, slots) || other.slots == slots)&&(identical(other.overlayVisible, overlayVisible) || other.overlayVisible == overlayVisible));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ModeState&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.overlay, overlay) || other.overlay == overlay)&&(identical(other.slots, slots) || other.slots == slots)&&(identical(other.overlayVisible, overlayVisible) || other.overlayVisible == overlayVisible)&&const DeepCollectionEquality().equals(other.busy, busy));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,mode,overlay,slots,overlayVisible);
+    return Object.hash(runtimeType,mode,overlay,slots,overlayVisible,const DeepCollectionEquality().hash(busy));
 }
 
 @override
 String toString() {
-    return 'ModeState(mode: $mode, overlay: $overlay, slots: $slots, overlayVisible: $overlayVisible)';
+    return 'ModeState(mode: $mode, overlay: $overlay, slots: $slots, overlayVisible: $overlayVisible, busy: $busy)';
 }
 
 
@@ -255,7 +272,7 @@ abstract mixin class _$ModeStateCopyWith<$Res> implements $ModeStateCopyWith<$Re
   factory _$ModeStateCopyWith(_ModeState value, $Res Function(_ModeState) _then) = __$ModeStateCopyWithImpl;
 @override @useResult
 $Res call({
- Mode mode, Overlay? overlay, Slots slots, bool overlayVisible
+ Mode mode, Overlay? overlay, Slots slots, bool overlayVisible, Object? busy
 });
 
 
@@ -272,13 +289,13 @@ class __$ModeStateCopyWithImpl<$Res>
 
 /// Create a copy of ModeState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? mode = null,Object? overlay = freezed,Object? slots = null,Object? overlayVisible = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? mode = null,Object? overlay = freezed,Object? slots = null,Object? overlayVisible = null,Object? busy = freezed,}) {
   return _then(_ModeState(
 mode: null == mode ? _self.mode : mode // ignore: cast_nullable_to_non_nullable
 as Mode,overlay: freezed == overlay ? _self.overlay : overlay // ignore: cast_nullable_to_non_nullable
 as Overlay?,slots: null == slots ? _self.slots : slots // ignore: cast_nullable_to_non_nullable
 as Slots,overlayVisible: null == overlayVisible ? _self.overlayVisible : overlayVisible // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,busy: freezed == busy ? _self.busy : busy ,
   ));
 }
 
