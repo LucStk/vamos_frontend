@@ -117,20 +117,35 @@ final class SketchHistory {
   SketchHistory redo() =>
       canRedo ? SketchHistory._(actions: actions, cursor: cursor + 1) : this;
 
-  /// Rejoue les actions actives.
+  /// Rejoue les actions actives, par-dessus [base].
+  ///
+  /// [base] est le tracé dont on part et que l'historique ne raconte pas :
+  /// celui qui a été rechargé du disque. Sans elle, un tracé repris
+  /// disparaîtrait au premier geste achevé, puisque son historique est vide.
+  /// Les actions mordent dedans comme sur le reste : effacer y revient,
+  /// annuler la rend telle quelle.
   ///
   /// [startPoint] est le point qui ouvre le tracé, quand l'ancre de départ en
   /// fait partie (l'origine d'un voyage sans route). Il survit à un recalage :
-  /// le tracé doit continuer de partir exactement de l'origine.
-  ResolvedSketch resolve({WorldOffset? startPoint}) {
-    var points = <WorldOffset>[?startPoint];
-    var sources = <SketchSpan<GeometrySource>>[
-      if (startPoint != null) const SketchSpan(0, GeometrySource.drawn),
-    ];
+  /// le tracé doit continuer de partir exactement de l'origine. La base, quand
+  /// il y en a une, le contient déjà.
+  ResolvedSketch resolve({
+    WorldOffset? startPoint,
+    ResolvedSketch base = ResolvedSketch.empty,
+  }) {
+    final fromBase = base.points.isNotEmpty;
+    var points = fromBase ? [...base.points] : <WorldOffset>[?startPoint];
+    var sources = fromBase
+        ? [...base.sources]
+        : <SketchSpan<GeometrySource>>[
+            if (startPoint != null) const SketchSpan(0, GeometrySource.drawn),
+          ];
     // Pas de mobilité amorcée : le point d'ouverture appartient au premier
     // geste, c'est donc la mobilité de ce geste qui couvre l'indice 0. En
     // amorcer une ici créerait une portion fantôme d'un seul segment.
-    var mobilities = <SketchSpan<MobilityType>>[];
+    var mobilities = fromBase
+        ? [...base.mobilities]
+        : <SketchSpan<MobilityType>>[];
 
     for (var i = 0; i < cursor; i++) {
       switch (actions[i]) {

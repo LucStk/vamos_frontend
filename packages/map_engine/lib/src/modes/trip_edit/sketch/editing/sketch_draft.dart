@@ -30,12 +30,14 @@ final class SketchDraft {
     required this.endAnchor,
     required this.opensAtAnchor,
     required this.history,
+    required ResolvedSketch base,
     required ResolvedSketch resolved,
     required this.stroke,
     required this.strokeMobility,
     required this.grabOffset,
     required this.lastFailure,
-  }) : _resolved = resolved;
+  }) : _base = base,
+       _resolved = resolved;
 
   /// Nouveau tracé ancré à [startAnchor], rien de dessiné.
   ///
@@ -45,22 +47,32 @@ final class SketchDraft {
   factory SketchDraft({
     required SketchAnchor startAnchor,
     bool opensAtAnchor = false,
-  }) => SketchDraft._(
-    startAnchor: startAnchor,
-    endAnchor: null,
-    opensAtAnchor: opensAtAnchor,
-    history: SketchHistory.empty,
-    resolved: SketchHistory.empty.resolve(
+  }) {
+    // Le point d'ouverture fait la base : l'historique ne le raconte pas, donc
+    // tout effacer ne doit pas le perdre.
+    final base = SketchHistory.empty.resolve(
       startPoint: opensAtAnchor ? startAnchor.point : null,
-    ),
-    stroke: const [],
-    strokeMobility: null,
-    grabOffset: Offset.zero,
-    lastFailure: null,
-  );
+    );
+    return SketchDraft._(
+      startAnchor: startAnchor,
+      endAnchor: null,
+      opensAtAnchor: opensAtAnchor,
+      history: SketchHistory.empty,
+      base: base,
+      resolved: base,
+      stroke: const [],
+      strokeMobility: null,
+      grabOffset: Offset.zero,
+      lastFailure: null,
+    );
+  }
 
   /// Tracé rechargé depuis le disque : ses points et ses deux calques sont
   /// donnés, pas rejoués.
+  ///
+  /// Ils deviennent la base du tracé — ce dont l'historique part sans le
+  /// raconter. Les gestes suivants s'ajoutent par-dessus, et peuvent mordre
+  /// dedans : effacer y revient, annuler la rend telle quelle.
   ///
   /// L'historique repart vide, donc on n'annule pas au-delà d'un rechargement.
   /// C'est voulu : personne n'attend que son undo survive à une fermeture de
@@ -73,21 +85,25 @@ final class SketchDraft {
     required List<SketchSpan<MobilityType>> mobilities,
     SketchAnchor? endAnchor,
     bool opensAtAnchor = false,
-  }) => SketchDraft._(
-    startAnchor: startAnchor,
-    endAnchor: endAnchor,
-    opensAtAnchor: opensAtAnchor,
-    history: SketchHistory.empty,
-    resolved: ResolvedSketch(
+  }) {
+    final base = ResolvedSketch(
       points: points,
       sources: sources,
       mobilities: mobilities,
-    ),
-    stroke: const [],
-    strokeMobility: null,
-    grabOffset: Offset.zero,
-    lastFailure: null,
-  );
+    );
+    return SketchDraft._(
+      startAnchor: startAnchor,
+      endAnchor: endAnchor,
+      opensAtAnchor: opensAtAnchor,
+      history: SketchHistory.empty,
+      base: base,
+      resolved: base,
+      stroke: const [],
+      strokeMobility: null,
+      grabOffset: Offset.zero,
+      lastFailure: null,
+    );
+  }
 
   /// Ancre de départ : d'où le tracé part sur la route existante.
   final SketchAnchor startAnchor;
@@ -118,7 +134,12 @@ final class SketchDraft {
   /// tracé l'efface : l'échec parlait du tracé tel qu'il était.
   final Failure? lastFailure;
 
-  /// L'historique rejoué. Le geste en cours n'y est pas.
+  /// Le tracé dont l'historique part sans le raconter : ce qui a été rechargé
+  /// du disque, ou le seul point d'ouverture pour un tracé neuf. Vide le plus
+  /// souvent.
+  final ResolvedSketch _base;
+
+  /// L'historique rejoué par-dessus [_base]. Le geste en cours n'y est pas.
   final ResolvedSketch _resolved;
 
   /// Points du tracé, dans l'ordre : l'historique rejoué, puis le geste en
@@ -237,7 +258,7 @@ final class SketchDraft {
   SketchDraft _replaying(SketchHistory next, {List<WorldOffset>? stroke}) =>
       _copy(
         history: next,
-        resolved: next.resolve(startPoint: _startPoint),
+        resolved: next.resolve(startPoint: _startPoint, base: _base),
         stroke: stroke,
       );
 
@@ -256,6 +277,7 @@ final class SketchDraft {
     endAnchor: detach ? null : (endAnchor ?? this.endAnchor),
     opensAtAnchor: opensAtAnchor,
     history: history ?? this.history,
+    base: _base,
     resolved: resolved ?? _resolved,
     stroke: stroke ?? this.stroke,
     // Sans objet une fois le geste clos : inutile de la remettre à null,
@@ -265,10 +287,12 @@ final class SketchDraft {
     lastFailure: failure,
   );
 
-  // Comparé sur ce qui est stocké : [points] et [sources] en découlent.
+  // Comparé sur ce qui est stocké : [points] et [sources] en découlent — mais
+  // seulement à base égale, puisque l'historique ne la raconte pas.
   @override
   bool operator ==(Object other) =>
       other is SketchDraft &&
+      const ListEquality<WorldOffset>().equals(other._base.points, _base.points) &&
       other.startAnchor == startAnchor &&
       other.endAnchor == endAnchor &&
       other.opensAtAnchor == opensAtAnchor &&
@@ -286,5 +310,6 @@ final class SketchDraft {
     lastFailure,
     history,
     Object.hashAll(stroke),
+    Object.hashAll(_base.points),
   );
 }
