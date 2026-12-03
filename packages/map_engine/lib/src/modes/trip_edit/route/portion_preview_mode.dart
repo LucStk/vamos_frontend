@@ -8,17 +8,19 @@ import 'package:map_engine/src/modes/trip_edit/route/slots/route_selection_slot.
 import 'package:trip_application/trip_application.dart';
 
 /// Re-routage de la portion sélectionnée, affiché sans avoir été écrit dans la
-/// route. Ouvert depuis [SelectRouteMode].
+/// route. Ouvert depuis [SelectRouteMode] par [start].
 ///
-/// Tant que [preview] est null, le calcul est en cours. Trois issues :
-/// revenir à la sélection ([backToSelection]), demander un autre calcul
-/// ([recalculate]), ou intégrer celui-ci à la route ([commit]).
+/// Le mode n'existe qu'avec une proposition à montrer : pendant le calcul, on
+/// reste là d'où il part (la sélection, ou l'aperçu qu'on recalcule) et c'est
+/// l'attente du moteur qui le dit. Trois issues ensuite : revenir à la
+/// sélection ([backToSelection]), demander un autre calcul ([recalculate]),
+/// ou intégrer celui-ci à la route ([commit]).
 final class PortionPreviewMode extends RouteToolMode {
   PortionPreviewMode(
     super.tripId, {
     required this.selection,
     required this.mobilityType,
-    this.preview,
+    required this.preview,
     this.failure,
   });
 
@@ -26,17 +28,15 @@ final class PortionPreviewMode extends RouteToolMode {
   final RouteSelection selection;
   final MobilityType mobilityType;
 
-  /// Null : calcul en cours.
-  final PreviewRoutePayload? preview;
+  /// La proposition affichée.
+  final PreviewRoutePayload preview;
 
   /// Échec de la dernière validation : la proposition reste affichée.
   final Failure? failure;
 
-  bool get isLoading => preview == null;
-
   /// À afficher dans le panneau : l'échec de la validation, sinon celui du
   /// routeur (la prévisualisation reprend alors une ligne droite).
-  Failure? get error => failure ?? preview?.routingFailure;
+  Failure? get error => failure ?? preview.routingFailure;
 
   /// Retour, croix et retour système ferment l'outil (retour à la lecture) ;
   /// la proposition est abandonnée. Pour revenir à la sélection : [backToSelection].
@@ -52,17 +52,17 @@ final class PortionPreviewMode extends RouteToolMode {
 
   /// Calcule le re-routage de [selection] avec [mobilityType], sans toucher à
   /// la route, puis ouvre l'aperçu. En cas d'échec, retour à la sélection.
+  ///
+  /// On ne bouge pas pendant le calcul : le panneau de l'attente s'affiche
+  /// par-dessus celui du mode courant, et les gestes ne l'atteignent plus.
   static Transition start(
     TripId tripId,
     RouteSelection selection,
     MobilityType mobilityType,
   ) {
-    final loading = PortionPreviewMode(
-      tripId,
-      selection: selection,
-      mobilityType: mobilityType,
-    );
-    return Transition.to(loading).running(
+    final asked = Object();
+
+    return Transition.stay().waiting(asked).running(
       PreviewPortion(
         tripId: tripId,
         from: selection.start,
@@ -71,7 +71,7 @@ final class PortionPreviewMode extends RouteToolMode {
       ),
       then: (current, result) {
         // Annulé ou remplacé entre-temps : on ignore cette réponse.
-        if (!identical(current.mode, loading)) return null;
+        if (current.busy != asked) return null;
         return result.fold(
           (failure) => Transition.to(
             SelectRouteMode.restoring(tripId, selection, failure: failure),
@@ -89,25 +89,33 @@ final class PortionPreviewMode extends RouteToolMode {
     );
   }
 
-  /// Revient à la sélection, intacte. La proposition est abandonnée (aussi
-  /// pendant le calcul : l'abandon passe après lui dans la file du trip).
+  /// Annuler pendant un calcul : l'attente est levée, donc sa réponse sera
+  /// ignorée, et la proposition qu'il crée est abandonnée (l'abandon passe
+  /// après lui dans la file du voyage). On reste où l'on est.
+  static Transition cancel(TripId tripId) => Transition
+      .stay()
+      .cancelling()
+      .running(DiscardPortionPreview(tripId: tripId));
+
+  /// Revient à la sélection, intacte. La proposition est abandonnée.
   Transition backToSelection() => Transition.to(
     SelectRouteMode.restoring(tripId, selection),
   ).running(DiscardPortionPreview(tripId: tripId));
 
   /// Autre calcul sur la même portion, par exemple avec une autre mobilité.
+  /// L'aperçu courant reste affiché pendant ce temps.
   Transition recalculate(MobilityType mobilityType) =>
       start(tripId, selection, mobilityType);
 
   /// Intègre l'aperçu à la route, puis revient à la lecture.
   Transition commit() {
-    final proposal = preview;
-    if (proposal == null) return Transition.stay();
-    return Transition.run(
-      CommitPortionPreview(tripId: tripId, proposalId: proposal.proposalId),
+    final asked = Object();
+
+    return Transition.stay().waiting(asked).running(
+      CommitPortionPreview(tripId: tripId, proposalId: preview.proposalId),
       then: (current, result) {
-        // Quitté entre-temps (retour, nouveau calcul) : on ignore.
-        if (!identical(current.mode, this)) return null;
+        // Annulé ou remplacé entre-temps : on ignore cette réponse.
+        if (current.busy != asked) return null;
         return result.fold(
           // La proposition reste affichée, avec la raison de l'échec.
           (failure) => Transition.to(
@@ -115,7 +123,7 @@ final class PortionPreviewMode extends RouteToolMode {
               tripId,
               selection: selection,
               mobilityType: mobilityType,
-              preview: proposal,
+              preview: preview,
               failure: failure,
             ),
           ),

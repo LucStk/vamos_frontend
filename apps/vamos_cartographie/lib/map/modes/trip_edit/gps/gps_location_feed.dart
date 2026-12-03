@@ -31,7 +31,9 @@ void gpsLocationFeed(Ref ref) {
 
     final machine = ref.read(appModeMachineProvider.notifier);
     final mode = machine.state.mode;
-    if (mode is GpsRecordingMode) {
+    // Pas pendant un envoi : la trace qui part ne doit pas bouger sous la
+    // main. Les points de ces quelques secondes sont perdus, comme avant.
+    if (mode is GpsRecordingMode && !machine.state.isBusy) {
       machine.apply(mode.addPoint(next.position));
     }
   });

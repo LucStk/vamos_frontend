@@ -31,15 +31,12 @@ SceneSpec selectRouteScene(TripId tripId) => SceneSpec(
 );
 
 /// Route actuelle (dessous) et portion que produirait le re-routage (dessus) :
-/// rien n'est encore écrit dans la route. Pendant le calcul, la route seule.
+/// rien n'est encore écrit dans la route.
 SceneSpec portionPreviewScene(PortionPreviewMode m) => SceneSpec(
   layers: [
     (ref, cam) => [?ref.watch(tripEndItemProvider(m.tripId, cam))],
     (ref, cam) => [?ref.watch(tripOriginItemProvider(m.tripId, cam))],
-    (ref, cam) {
-      final preview = m.preview;
-      return preview == null ? const [] : sketchPreviewItems(preview, cam);
-    },
+    (ref, cam) => sketchPreviewItems(m.preview, cam),
     (ref, cam) => ref.watch(allSegmentItemProvider(m.tripId, cam)),
   ],
 );

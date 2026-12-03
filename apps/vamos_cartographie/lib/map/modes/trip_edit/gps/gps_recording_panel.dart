@@ -31,6 +31,13 @@ class GpsRecordingPanel extends ConsumerWidget {
     // Active le flux GPS → chaque position est ajoutée à la trace.
     ref.watch(gpsLocationFeedProvider);
 
+    // La trace est en route vers le serveur : plus rien à toucher d'ici sa
+    // réponse. Le flux reste branché au-dessus : la localisation n'a pas à
+    // s'arrêter et repartir pour un envoi.
+    if (ref.watch(modeBusyProvider)) {
+      return const WaitingPanel('Enregistrement de la trace…');
+    }
+
     final pointCount = trace?.length ?? 0;
     final canCommit = trace != null && trace.hasSegment;
 
@@ -157,26 +164,4 @@ double _continuousPosition(
     by: b.latitude,
   );
   return proj.segmentIndex + t;
-}
-
-/// Panneau pendant l'envoi de la trace au serveur.
-class GpsCommittingPanel extends StatelessWidget {
-  const GpsCommittingPanel({super.key});
-
-  @override
-  Widget build(BuildContext context) => Row(
-        children: [
-          const SizedBox.square(
-            dimension: 20,
-            child: CircularProgressIndicator(strokeWidth: 2),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              'Enregistrement de la trace…',
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-          ),
-        ],
-      );
 }

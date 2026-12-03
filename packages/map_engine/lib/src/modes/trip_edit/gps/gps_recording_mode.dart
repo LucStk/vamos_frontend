@@ -34,14 +34,15 @@ class GpsRecordingMode extends TripMode {
       .clearSlot(gpsTraceSlot);
 
   /// Valide la trace enregistrée : envoie au serveur avec
-  /// source = GPS_RECORDED.
+  /// source = GPS_RECORDED. On reste sur l'enregistrement pendant l'envoi :
+  /// l'attente du moteur suffit à le dire, et à rendre le panneau inerte.
   Transition commit(MobilityType mobilityType) =>
       Transition.withSlot<GpsTrace>(gpsTraceSlot, (trace) {
         if (!trace.hasSegment) return Transition.stay();
 
-        final committing = GpsCommittingMode(tripId, this);
+        final asked = Object();
 
-        return Transition.to(committing).running(
+        return Transition.stay().waiting(asked).running(
           RecordGpsTrace(
             tripId: tripId,
             mobilityType: mobilityType,
@@ -49,10 +50,8 @@ class GpsRecordingMode extends TripMode {
             startAnchor: EndRouteAnchor(),
           ),
           then: (current, result) {
-            final m = current.mode;
-            if (m is! GpsCommittingMode || m.token != committing.token) {
-              return null;
-            }
+            // Annulé ou remplacé entre-temps : on ignore cette réponse.
+            if (current.busy != asked) return null;
             return result.fold(
               (failure) => Transition.to(
                 GpsRecordingMode(tripId, failure: failure),
@@ -69,25 +68,6 @@ class GpsRecordingMode extends TripMode {
           .and(gpsTraceSlot, const GpsTrace());
 
   // Pendant l'enregistrement, les gestes sont inertes.
-  @override
-  Transition onTap(TapGesture g) => Transition.stay();
-}
-
-/// Mode transient pendant l'envoi de la trace au serveur.
-///
-/// Utilisé à la fois par [GpsRecordingMode] (envoi direct) et par
-/// [GpsReconciliationMode] (remplacement d'une portion).
-final class GpsCommittingMode extends TripMode {
-  GpsCommittingMode(super.tripId, this.origin) : token = Object();
-
-  /// Le mode qui a lancé l'envoi : [GpsRecordingMode] ou
-  /// [GpsReconciliationMode].
-  final TripMode origin;
-  final Object token;
-
-  @override
-  Set<Slot> get retainedSlots => {gpsTraceSlot, searchResultMarkerSlot};
-
   @override
   Transition onTap(TapGesture g) => Transition.stay();
 }

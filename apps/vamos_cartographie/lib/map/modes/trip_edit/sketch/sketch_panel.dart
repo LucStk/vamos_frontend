@@ -28,7 +28,7 @@ class SketchEditionPanel extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // Un calcul est en route : rien d'autre à proposer que de l'annuler.
-    if (ref.watch(modeBusyProvider)) return const SketchWaitingPanel();
+    if (ref.watch(modeBusyProvider)) return _waiting(ref);
 
     final plan = ref.watch(currentPlanProvider);
     final draft = plan.draft;
@@ -150,7 +150,7 @@ class SketchPreviewPanel extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (ref.watch(modeBusyProvider)) return const SketchWaitingPanel();
+    if (ref.watch(modeBusyProvider)) return _waiting(ref);
 
     final mobilityType = ref.watch(sketchMobilityTypeProvider);
     final cursor = ref.watch(modeSlotProvider(searchResultMarkerSlot));
@@ -226,28 +226,7 @@ class SketchPreviewPanel extends ConsumerWidget {
 ///
 /// Annuler lève l'attente : celui qui a lancé le calcul ne reconnaîtra plus
 /// son jeton et ignorera sa réponse. On reste où l'on est, avec son tracé.
-@Dependencies([modeSelection, ModeMachine])
-class SketchWaitingPanel extends ConsumerWidget {
-  const SketchWaitingPanel({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) => Row(
-    children: [
-      const SizedBox.square(
-        dimension: 20,
-        child: CircularProgressIndicator(strokeWidth: 2),
-      ),
-      const SizedBox(width: 12),
-      Expanded(
-        child: Text(
-          'Calcul de l’itinéraire…',
-          style: Theme.of(context).textTheme.bodyMedium,
-        ),
-      ),
-      TextButton(
-        onPressed: () => ref.applyTransition(Transition.stay().cancelling()),
-        child: const Text('Annuler'),
-      ),
-    ],
-  );
-}
+Widget _waiting(WidgetRef ref) => WaitingPanel(
+  'Calcul de l’itinéraire…',
+  onCancel: () => ref.applyTransition(Transition.stay().cancelling()),
+);
