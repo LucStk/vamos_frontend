@@ -40,6 +40,15 @@ final class SketchEngine {
   /// Il y a de quoi écrire : un tracé, et au moins un segment dedans.
   bool get hasSegment => draft?.hasSegment ?? false;
 
+  /// La mobilité que suit le recalage : celle de la portion en cours, ou celle
+  /// du crayon tant que rien n'est dessiné.
+  MobilityType get matchMobility {
+    final current = draft;
+    return current == null || current.points.isEmpty
+        ? mobility
+        : current.lastRun.mobility;
+  }
+
   /// Où ce tracé est gardé, null tant qu'il ne l'est pas.
   SketchTarget? get target => draft?.target;
 
@@ -105,10 +114,9 @@ final class SketchEngine {
 
   SketchEngine redone() => _changing((d) => d.redo());
 
-  /// Remplace le dessin par le tracé recalé sur les voies, portion par
-  /// portion.
+  /// Remplace la portion en cours par le tracé recalé sur les voies.
   SketchEngine snapped(List<SketchSection> sections) =>
-      _changing((d) => d.snapped(sections, mobility));
+      _changing((d) => d.snapped(sections));
 
   /// Détache l'arrivée du tracé de la route.
   SketchEngine detached() => _changing((d) => d.detached());

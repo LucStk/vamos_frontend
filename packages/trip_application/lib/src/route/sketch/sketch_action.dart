@@ -48,15 +48,19 @@ final class EraseAction extends SketchAction {
   final int count;
 }
 
-/// Remplace tout le tracé par un chemin recalé (`sketch_matching`), découpé
-/// selon ce que le recalage a trouvé.
+/// Remplace la dernière portion du tracé par un chemin recalé
+/// (`sketch_matching`), découpé selon ce que le recalage a trouvé.
+///
+/// La dernière portion seulement : un recalage suit un seul réseau, et c'est
+/// celui de la mobilité dans laquelle cette portion a été dessinée. Ce qui
+/// précède garde sa mobilité et sa géométrie.
+///
+/// Aucune mobilité portée ici, contrairement à [AppendAction] : celle de la
+/// portion remplacée est déterminée par les actions qui précèdent, donc le
+/// rejeu la retrouve.
 final class SnapAction extends SketchAction {
-  const SnapAction(this.sections, this.mobility);
+  const SnapAction(this.sections);
 
   /// Les portions du chemin recalé, dans l'ordre.
   final List<SketchSection> sections;
-
-  /// Le recalage suit un seul réseau : il ne s'applique qu'à un tracé de
-  /// mobilité uniforme, et c'est celle-là.
-  final MobilityType mobility;
 }

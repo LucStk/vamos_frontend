@@ -2,11 +2,11 @@ import 'dart:ui';
 
 import 'package:domain_core/domain_core.dart';
 import 'package:trip_application/src/route/domain/mobility_types.dart';
-import 'package:trip_application/src/route/sketch/sketch_write.dart';
 import 'package:trip_application/src/route/domain/spans/edit_span.dart';
 import 'package:trip_application/src/route/sketch/sketch_action.dart';
 import 'package:trip_application/src/route/sketch/sketch_anchor.dart';
 import 'package:trip_application/src/route/sketch/sketch_history.dart';
+import 'package:trip_application/src/route/sketch/sketch_write.dart';
 
 /// Tracé en cours de saisie, destiné à `editRoute`.
 ///
@@ -46,9 +46,19 @@ final class SketchDraft {
   }) {
     // Le point d'ouverture fait la base : l'historique ne le raconte pas, donc
     // tout effacer ne doit pas le perdre.
-    final base = SketchHistory.empty.resolve(
-      startPoint: opensAtAnchor ? startAnchor.point : null,
-    );
+    //
+    // Sans calque de mobilité, et c'est voulu : ce point appartient au premier
+    // geste, donc c'est la mobilité de ce geste qui couvre l'indice 0. Lui en
+    // semer une ici ouvrirait une portion fantôme d'un seul segment, qui se
+    // verrait — l'origine d'un voyage serait reliée à pied à un tracé fait à
+    // vélo.
+    final base = opensAtAnchor
+        ? ResolvedSketch(
+            points: [startAnchor.point],
+            sources: const [SketchSpan(0, GeometrySource.drawn)],
+            mobilities: const [],
+          )
+        : ResolvedSketch.empty;
     return SketchDraft._(
       startAnchor: startAnchor,
       endAnchor: null,
@@ -172,9 +182,32 @@ final class SketchDraft {
   /// Dans quelle mobilité chaque portion de [points] a été dessinée.
   List<SketchSpan<MobilityType>> get mobilities => _live.mobilities;
 
-  /// Tout le tracé dans la même mobilité : un recalage suit un seul réseau, il
-  /// n'a donc de sens que là.
-  bool get hasUniformMobility => mobilities.length <= 1;
+  /// Où commence la dernière portion : le premier point dessiné dans sa
+  /// mobilité.
+  int get _lastRunStart => mobilities.isEmpty ? 0 : mobilities.last.startIndex;
+
+  /// La dernière portion du tracé : celle qu'un recalage peut suivre.
+  ///
+  /// Un recalage suit un seul réseau — routes, voies ferrées, lignes de ferry
+  /// — donc il ne peut porter que sur une portion dessinée dans une seule
+  /// mobilité. C'est la dernière, celle qu'on vient de dessiner.
+  ///
+  /// [from] est le point d'où elle part : la fin de la portion précédente, ou
+  /// l'ancre de départ pour la première. Le recalage en a besoin pour ne pas
+  /// décoller de ce qui précède. Null quand l'ancre ouvre le tracé : elle est
+  /// déjà le premier des [points] rendus ici.
+  ({WorldOffset? from, List<WorldOffset> points, MobilityType mobility})
+  get lastRun {
+    final all = points;
+    final at = _lastRunStart;
+    return (
+      from: at > 0
+          ? all[at - 1]
+          : (opensAtAnchor ? null : startAnchor.point),
+      points: at == 0 ? all : all.sublist(at),
+      mobility: mobilities.isEmpty ? kDefaultMobility : mobilities.last.value,
+    );
+  }
 
   /// Le point qui ouvre le tracé, s'il y en a un.
   WorldOffset? get _startPoint => opensAtAnchor ? startAnchor.point : null;
@@ -234,15 +267,15 @@ final class SketchDraft {
       ? this
       : _replaying(history.push(EraseAction(count)));
 
-  /// Remplace le dessin par le tracé recalé sur les voies, portion par
-  /// portion. Le point d'ouverture est conservé.
+  /// Remplace la dernière portion ([lastRun]) par le tracé recalé sur les
+  /// voies, découpé selon ce que le recalage a trouvé. Ce qui précède ne
+  /// change pas, et le point d'ouverture est conservé.
   ///
-  /// Sans effet sur un tracé à plusieurs mobilités : le recalage suit un seul
-  /// réseau, et aplatirait les portions sans le dire.
-  SketchDraft snapped(List<SketchSection> sections, MobilityType mobility) =>
-      hasUniformMobility
-      ? _replaying(history.push(SnapAction(sections, mobility)))
-      : this;
+  /// Rien à recaler, rien à faire : sans quoi accepter un recalage vide
+  /// effacerait la portion.
+  SketchDraft snapped(List<SketchSection> sections) => sections.isEmpty
+      ? this
+      : _replaying(history.push(SnapAction(sections)));
 
   /// Annule la dernière action.
   SketchDraft undo() => canUndo ? _replaying(history.undo()) : this;

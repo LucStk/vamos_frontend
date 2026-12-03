@@ -85,12 +85,9 @@ class SketchEditionPanel extends ConsumerWidget {
           ToolAction(
             icon: Icons.auto_fix_high,
             label: 'Recaler sur les voies',
-            // Le recalage suit un seul réseau : sans objet sur un tracé
-            // qui mêle plusieurs mobilités.
-            onPressed:
-                snap != null &&
-                    snap.stats.matchedLength > 0 &&
-                    (draft?.hasUniformMobility ?? false)
+            // Ne porte que sur la portion en cours : un tracé qui mêle
+            // plusieurs mobilités garde les précédentes.
+            onPressed: snap != null && snap.stats.matchedLength > 0
                 ? () => ref.applyTransition(
                     mode.snap(sketchSectionsOf(snap, camera)),
                   )

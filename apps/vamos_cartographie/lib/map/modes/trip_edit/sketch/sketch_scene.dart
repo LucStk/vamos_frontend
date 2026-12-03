@@ -8,7 +8,6 @@ import 'package:vamos_cartographie/map/modes/trip_edit/sketch/local_match/local_
 import 'package:vamos_cartographie/map/modes/trip_edit/sketch/local_match/local_sketch_match.dart';
 import 'package:vamos_cartographie/map/objects/annotations/providers/localization_item_provider.dart';
 import 'package:vamos_cartographie/map/objects/annotations/providers/search_result_item_provider.dart';
-import 'package:vamos_cartographie/map/modes/trip_edit/sketch/providers/sketch_mobility_type_provider.dart';
 import 'package:vamos_cartographie/map/objects/pencil/providers/pencil_item_provider.dart';
 import 'package:vamos_cartographie/map/objects/route/segment/appearance/mobility_appearance.dart';
 import 'package:vamos_cartographie/map/objects/sketch_trace/sketch_trace.dart';
@@ -29,7 +28,11 @@ SceneSpec sketchScene(TripId tripId) => SceneSpec(
     (ref, cam) => localMatchItems(
       ref.watch(localSketchMatchProvider(cam)).value,
       cam,
-      tint: MobilityAppearances.of(ref.watch(sketchMobilityTypeProvider)).color,
+      // La mobilité de la portion recalée, et non celle du crayon : on peut
+      // en changer sans avoir encore dessiné.
+      tint: MobilityAppearances.of(
+        ref.watch(currentSketchProvider.select((e) => e.matchMobility)),
+      ).color,
     ),
     (ref, cam) => ref.watch(sketchTraceItemsProvider(false, cam)),
     // Les autres plans gardés restent visibles : on dessine à côté d'eux.

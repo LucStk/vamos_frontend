@@ -153,33 +153,110 @@ void main() {
     });
   });
 
+  group('la portion en cours', () {
+    test("d'un tracé neuf : tout, parti de l'ancre", () {
+      final drawn = _stroke(_fresh(), [_w(1, 0), _w(2, 0)], _bike);
+      final run = drawn.lastRun;
+      expect(run.from?.value, Offset.zero);
+      expect(_offsets(run.points), equals(_offsets([_w(1, 0), _w(2, 0)])));
+      expect(run.mobility, _bike);
+    });
+
+    test("d'un tracé ouvert par son ancre : elle est déjà dedans", () {
+      final opened = _stroke(
+        SketchDraft(startAnchor: _anchor, opensAtAnchor: true),
+        [_w(1, 0)],
+        _bike,
+      );
+      expect(opened.lastRun.from, isNull);
+      expect(
+        _offsets(opened.lastRun.points),
+        equals(_offsets([_w(0, 0), _w(1, 0)])),
+      );
+    });
+
+    test('le dernier trait seulement, parti du précédent', () {
+      final mixed = _stroke(
+        _stroke(_fresh(), [_w(1, 0), _w(2, 0)], _bike),
+        [_w(3, 0), _w(4, 0)],
+        _train,
+      );
+      final run = mixed.lastRun;
+      expect(run.mobility, _train);
+      expect(run.from?.value, const Offset(2, 0));
+      expect(_offsets(run.points), equals(_offsets([_w(3, 0), _w(4, 0)])));
+    });
+  });
+
   group('le recalage', () {
-    test('remplace le tracé par les portions recalées', () {
+    test('remplace la portion en cours par les portions recalées', () {
       final drawn = _stroke(_fresh(), [_w(1, 0), _w(2, 0)], _bike);
       final snapped = drawn.snapped(const [
         SketchSection(
           points: [WorldOffset(Offset(10, 0)), WorldOffset(Offset(11, 0))],
           source: GeometrySource.matched,
         ),
-      ], _bike);
+      ]);
 
       expect(_at(snapped), equals(_offsets([_w(10, 0), _w(11, 0)])));
       expect(
         snapped.sources,
         equals(const [SketchSpan(0, GeometrySource.matched)]),
       );
+      expect(snapped.mobilities, equals(const [SketchSpan(0, _bike)]));
     });
 
-    test('refuse un tracé qui change de mobilité', () {
-      // Le recalage suit un seul réseau : il n'a pas de sens sur un tracé
-      // moitié vélo, moitié train.
+    test('laisse les portions précédentes intactes', () {
+      // Le bug : recaler le trait en train repeignait tout le tracé en train,
+      // et le collait aux rails jusqu'au premier point à vélo.
+      final mixed = _stroke(
+        _stroke(_fresh(), [_w(1, 0), _w(2, 0)], _bike),
+        [_w(3, 0), _w(4, 0)],
+        _train,
+      );
+      final snapped = mixed.snapped(const [
+        SketchSection(
+          points: [WorldOffset(Offset(30, 0))],
+          source: GeometrySource.matched,
+        ),
+      ]);
+
+      expect(
+        _at(snapped),
+        equals(_offsets([_w(1, 0), _w(2, 0), _w(30, 0)])),
+      );
+      expect(
+        snapped.mobilities,
+        equals(const [SketchSpan(0, _bike), SketchSpan(2, _train)]),
+      );
+      expect(
+        snapped.sources,
+        equals(const [
+          SketchSpan(0, GeometrySource.drawn),
+          SketchSpan(2, GeometrySource.matched),
+        ]),
+      );
+    });
+
+    test("un recalage vide n'efface pas la portion", () {
+      final drawn = _stroke(_fresh(), [_w(1, 0), _w(2, 0)], _bike);
+      expect(drawn.snapped(const []), same(drawn));
+    });
+
+    test('annuler rend la portion telle qu\'elle était dessinée', () {
       final mixed = _stroke(
         _stroke(_fresh(), [_w(1, 0), _w(2, 0)], _bike),
         [_w(3, 0)],
         _train,
       );
-      expect(mixed.hasUniformMobility, isFalse);
-      expect(mixed.snapped(const [], _bike), same(mixed));
+      final snapped = mixed.snapped(const [
+        SketchSection(
+          points: [WorldOffset(Offset(30, 0))],
+          source: GeometrySource.matched,
+        ),
+      ]);
+      expect(_at(snapped.undo()), equals(_at(mixed)));
+      expect(snapped.undo().mobilities, equals(mixed.mobilities));
     });
   });
 }

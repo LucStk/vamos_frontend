@@ -7,7 +7,6 @@ import 'package:sketch_matching/sketch_matching.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/map/engine/sketch_engine.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/sketch/local_match/match_tile_loader.dart';
-import 'package:vamos_cartographie/map/modes/trip_edit/sketch/providers/sketch_mobility_type_provider.dart';
 
 /// Prototype : recale le tracé en cours côté client, et l'affiche par-dessus
 /// le trait (voir `localMatchItems`). Le passer à false le coupe entièrement
@@ -29,8 +28,12 @@ MatchMobility matchMobilityOf(MobilityType type) => switch (type) {
   MobilityType.boat => MatchMobility.boat,
 };
 
-/// Le tracé en cours, recalé localement sur les tuiles vectorielles. Null :
-/// rien à recaler (pas de tracé, prototype coupé).
+/// La portion en cours du tracé, recalée localement sur les tuiles
+/// vectorielles. Null : rien à recaler (pas de tracé, prototype coupé).
+///
+/// La portion seulement, et sur le réseau de SA mobilité : recaler tout le
+/// tracé le collerait aux rails parce que le dernier trait est en train, et
+/// aplatirait les portions d'avant.
 ///
 /// Le calcul tourne dans un isolate (`compute`) ; sur le web, `compute`
 /// s'exécute sur le fil principal, l'interface peut alors marquer un temps.
@@ -38,8 +41,9 @@ final localSketchMatchProvider = FutureProvider.autoDispose
     .family<MatchResult?, MapCameraReader>((ref, camera) async {
       if (!kLocalSketchMatchPreview) return null;
       final draft = ref.watch(currentSketchProvider).draft;
-      final mobility = matchMobilityOf(ref.watch(sketchMobilityTypeProvider));
       if (draft == null || !draft.hasSegment) return null;
+      final run = draft.lastRun;
+      final mobility = matchMobilityOf(run.mobility);
 
       // Un nouveau point avant la fin du délai : ce calcul est abandonné.
       var cancelled = false;
@@ -47,17 +51,17 @@ final localSketchMatchProvider = FutureProvider.autoDispose
       await Future<void>.delayed(_debounce);
       if (cancelled) return null;
 
-      final sketch = <LatLng>[
-        // Un tracé ouvert par son ancre la porte déjà dans ses points : la
-        // mettre deux fois donnerait un point en double au matcher.
-        if (!draft.opensAtAnchor)
-          camera.worldOffsetToLatLng(draft.startAnchor.point),
-        for (final p in draft.points) camera.worldOffsetToLatLng(p),
+      final line = <LatLng>[
+        // Le point d'où la portion repart, s'il n'est pas déjà le premier des
+        // siens : le mettre deux fois donnerait un point en double au matcher.
+        if (run.from case final from?) camera.worldOffsetToLatLng(from),
+        for (final p in run.points) camera.worldOffsetToLatLng(p),
       ];
+      if (line.length < 2) return null;
       // Le zoom du moment : celui auquel on dessine.
       final drawZoom = camera.pose.zoom;
 
-      final wanted = tilesFor(sketch, drawZoom, mobility: mobility);
+      final wanted = tilesFor(line, drawZoom, mobility: mobility);
       debugPrint(
         'Recalage local : ${wanted.length} tuiles à charger '
         '(zoom du dessin ${drawZoom.toStringAsFixed(1)})',
@@ -78,7 +82,7 @@ final localSketchMatchProvider = FutureProvider.autoDispose
         result = await compute(
           runMatchJob,
           MatchJob(
-            sketch: sketch,
+            sketch: line,
             drawZoom: drawZoom,
             mobility: mobility,
             tiles: tiles,

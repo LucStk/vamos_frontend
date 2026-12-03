@@ -164,17 +164,37 @@ final class SketchHistory {
             for (final span in mobilities)
               if (span.startIndex < keep) span,
           ];
-        case SnapAction(sections: final sections, mobility: final mobility):
-          points = <WorldOffset>[?startPoint];
-          sources = <SketchSpan<GeometrySource>>[];
-          mobilities = <SketchSpan<MobilityType>>[];
+        case SnapAction(sections: final sections):
+          // Le recalage ne porte que sur la dernière portion : les précédentes
+          // ont été dessinées dans une autre mobilité, donc sur un autre
+          // réseau, et elles gardent leur géométrie.
+          final at = mobilities.isEmpty ? 0 : mobilities.last.startIndex;
+          final mobility = mobilities.isEmpty
+              ? kDefaultMobility
+              : mobilities.last.value;
+          if (at == 0) {
+            // Le point d'ouverture survit : le tracé doit continuer de partir
+            // exactement de l'origine du voyage.
+            points = <WorldOffset>[?startPoint];
+            sources = <SketchSpan<GeometrySource>>[];
+            mobilities = <SketchSpan<MobilityType>>[];
+          } else {
+            // La portion recalée repart du dernier point de la précédente.
+            points = points.sublist(0, at);
+            sources = [
+              for (final span in sources)
+                if (span.startIndex < at) span,
+            ];
+            mobilities = [
+              for (final span in mobilities)
+                if (span.startIndex < at) span,
+            ];
+          }
           for (final section in sections) {
             if (section.points.isEmpty) continue;
-            // Le point d'ouverture rejoint la première portion : la provenance
-            // d'une portion vaut pour les segments qu'elle couvre, et le
-            // premier part du point d'ouverture.
+            // La provenance d'une portion vaut pour les segments qu'elle
+            // couvre, et le premier part du point d'où elle repart.
             sources = _opened(sources, points.length, section.source);
-            // Un recalage suit un seul réseau : une seule mobilité.
             mobilities = _opened(mobilities, points.length, mobility);
             points = [...points, ...section.points];
           }
