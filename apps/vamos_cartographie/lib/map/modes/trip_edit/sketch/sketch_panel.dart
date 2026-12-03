@@ -27,6 +27,9 @@ class SketchEditionPanel extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Un calcul est en route : rien d'autre à proposer que de l'annuler.
+    if (ref.watch(modeBusyProvider)) return const SketchWaitingPanel();
+
     final plan = ref.watch(currentPlanProvider);
     final draft = plan.draft;
     final mobilityType = ref.watch(sketchMobilityTypeProvider);
@@ -147,6 +150,8 @@ class SketchPreviewPanel extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(modeBusyProvider)) return const SketchWaitingPanel();
+
     final mobilityType = ref.watch(sketchMobilityTypeProvider);
     final cursor = ref.watch(modeSlotProvider(searchResultMarkerSlot));
 
@@ -219,13 +224,11 @@ class SketchPreviewPanel extends ConsumerWidget {
 
 /// Panneau du calcul en cours : rien à faire, sinon annuler.
 ///
-/// Annuler : la réponse du calcul sera ignorée (le jeton ne correspondra
-/// plus), et [SketchEdition] retrouve le tracé (slot conservé).
+/// Annuler lève l'attente : celui qui a lancé le calcul ne reconnaîtra plus
+/// son jeton et ignorera sa réponse. On reste où l'on est, avec son tracé.
 @Dependencies([modeSelection, ModeMachine])
-class SketchGeneratingPanel extends ConsumerWidget {
-  const SketchGeneratingPanel(this.mode, {super.key});
-
-  final SketchGenerating mode;
+class SketchWaitingPanel extends ConsumerWidget {
+  const SketchWaitingPanel({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Row(
@@ -242,8 +245,7 @@ class SketchGeneratingPanel extends ConsumerWidget {
         ),
       ),
       TextButton(
-        onPressed: () =>
-            ref.applyTransition(Transition.to(SketchEdition(mode.tripId))),
+        onPressed: () => ref.applyTransition(Transition.stay().cancelling()),
         child: const Text('Annuler'),
       ),
     ],

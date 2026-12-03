@@ -288,8 +288,14 @@ final class TripReadyMode extends TripMode {
         final cleared = Transition.set(routeFrontierSlot, null);
         // Un échec ne se voit pas : la lecture du voyage n'a pas de panneau
         // pour le dire, et rien n'a bougé entre-temps — la carte reste juste.
+        //
+        // L'attente, elle, se voit : la route est réécrite puis ses portions
+        // reposées une par une, ce qui fait plusieurs allers-retours. Sans
+        // elle, on relâchait la poignée et la carte sautait sans prévenir.
         return drag.moved
-            ? cleared.running(MoveRouteFrontier(tripId: tripId, to: drag.at))
+            ? cleared
+                  .waiting(Object())
+                  .running(MoveRouteFrontier(tripId: tripId, to: drag.at))
             : cleared;
       });
     }

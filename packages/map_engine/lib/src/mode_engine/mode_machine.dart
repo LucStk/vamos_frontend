@@ -15,7 +15,7 @@ mixin ModeMachine implements GestureSink {
   HandlerRegistry get registry;
   EffectQueue get effectQueue;
 
-  void schedule(PendingRun run) {
+  void schedule(PendingRun run, {Object? waiting}) {
     final reg = registry; // lu ici, donc après le _commit de apply()
     effectQueue.add(() async {
       try {
@@ -23,6 +23,13 @@ mixin ModeMachine implements GestureSink {
       } catch (e, st) {
         print('effet en échec : $e\n$st');
         rethrow;
+      } finally {
+        // L'attente que cette transition avait posée est finie, quoi qu'il
+        // soit arrivé. Si une autre a été posée entre-temps — le `then` a
+        // relancé un calcul —, ce n'est pas la nôtre et on la laisse.
+        if (waiting != null && identical(state.busy, waiting)) {
+          _commit(state.idle());
+        }
       }
     });
   }
@@ -38,7 +45,7 @@ mixin ModeMachine implements GestureSink {
     // ce qui s'ensuit n'a pas à attendre derrière un appel réseau en cours.
     t.dispatch?.run(reg);
     final pending = t.pending;
-    if (pending != null) schedule(pending);
+    if (pending != null) schedule(pending, waiting: t.busy);
   }
 
   @override
@@ -54,6 +61,10 @@ mixin ModeMachine implements GestureSink {
     }
 
     if (interception.consumes) return;
+    // Le moteur attend une réponse : le geste n'a rien à changer d'ici là,
+    // et ce qui est en train d'être écrit ne doit pas bouger sous la main.
+    // La caméra, elle, n'est pas concernée : elle ne passe pas par ici.
+    if (state.isBusy) return;
     apply(mode.dispatchGesture(event));
   }
 

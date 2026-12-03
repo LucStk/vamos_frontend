@@ -8,8 +8,9 @@ import 'package:vamos_cartographie/map/rendering/visual_transitions.dart';
 import 'package:vamos_cartographie/map/scene/map_scene.dart';
 import 'package:vamos_cartographie/map/ui/shared/camera/camera_transform_widget.dart';
 
-bool _isGenerating(Mode m) =>
-    m is SketchGenerating || (m is TripLoadingMode && !m.failed);
+/// Le voyage qui se charge n'est pas une attente du moteur : il n'y a pas
+/// encore d'état à figer, et c'est le mode lui-même qui le dit.
+bool _loadingTrip(Mode m) => m is TripLoadingMode && !m.failed;
 
 class MapScenePaint extends ConsumerStatefulWidget {
   const MapScenePaint({super.key});
@@ -35,7 +36,8 @@ class _MapScenePaintState extends ConsumerState<MapScenePaint>
     _transitions = VisualTransitions(this)
       // Premier rendu : sans animation.
       ..setTargets(ref.read(mapSceneProvider).traits, animate: false);
-    _generating = _isGenerating(ref.read(mapModeProvider));
+    _generating =
+        _loadingTrip(ref.read(mapModeProvider)) || ref.read(modeBusyProvider);
     _sync();
   }
 
@@ -59,8 +61,12 @@ class _MapScenePaintState extends ConsumerState<MapScenePaint>
       mapSceneProvider.select((s) => s.traits),
       (_, next) => _transitions.setTargets(next),
     );
-    ref.listen(mapModeProvider.select(_isGenerating), (_, on) {
-      _generating = on;
+    ref.listen(mapModeProvider.select(_loadingTrip), (_, on) {
+      _generating = on || ref.read(modeBusyProvider);
+      _sync();
+    });
+    ref.listen(modeBusyProvider, (_, on) {
+      _generating = on || _loadingTrip(ref.read(mapModeProvider));
       _sync();
     });
 

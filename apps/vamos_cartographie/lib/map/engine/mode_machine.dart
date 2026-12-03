@@ -42,6 +42,13 @@ AppMode mapMode(Ref ref) =>
 Overlay? modeOverlay(Ref ref) =>
     ref.watch(appModeMachineProvider.select((s) => s.overlay));
 
+/// Le moteur attend une réponse : les gestes n'y peuvent rien, et l'interface
+/// le montre — c'est la même attente pour tout le monde, quel que soit le
+/// mode.
+@Riverpod(keepAlive: true)
+bool modeBusy(Ref ref) =>
+    ref.watch(appModeMachineProvider.select((s) => s.isBusy));
+
 @Riverpod(keepAlive: true)
 MapObject? modeSelection(Ref ref) => ref.watch(modeSlotProvider(selectionSlot));
 

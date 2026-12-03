@@ -7,7 +7,6 @@ import 'package:map_engine/src/modes/shared/trip_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/commands/sketch_command.dart';
 import 'package:map_engine/src/plan_editing/plan_dispatch.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/sketch_edition_mode.dart';
-import 'package:map_engine/src/modes/trip_edit/sketch/sketch_generating_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/sketch_tool_mode.dart';
 import 'package:trip_application/trip_application.dart';
 
@@ -70,14 +69,15 @@ final class SketchPreviewing extends SketchToolMode {
       .running(DiscardSketchPreview(tripId: tripId));
 
   /// Autre prévisualisation du même tracé, par exemple avec une autre mobilité.
-  Transition recalculate(MobilityType mobilityType) => SketchGenerating.preview(
-    tripId,
-    mobilityType,
-    directRoute: directRoute,
-  );
+  Transition recalculate(MobilityType mobilityType) =>
+      SketchEdition.previewing(
+        tripId,
+        mobilityType,
+        directRoute: directRoute,
+      );
 
   /// Intègre la prévisualisation à la route, puis quitte le tracé.
-  Transition commit() => Transition.run(
+  Transition commit() => Transition.stay().waiting(Object()).running(
     CommitSketchPreview(tripId: tripId, proposalId: preview.proposalId),
     then: (current, result) {
       // Quitté entre-temps (retour, nouvelle prévisualisation) : on ignore.

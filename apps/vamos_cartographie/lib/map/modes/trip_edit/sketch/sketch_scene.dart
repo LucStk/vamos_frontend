@@ -3,6 +3,7 @@ import 'package:map_engine/map_engine.dart';
 import 'package:riverpod/riverpod.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/proposal_ways_provider.dart';
+import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/engine/plan_store.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/sketch/local_match/local_match_item.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/sketch/local_match/local_sketch_match.dart';
@@ -34,7 +35,9 @@ SceneSpec sketchScene(TripId tripId) => SceneSpec(
         ref.watch(currentPlanProvider.select((e) => e.matchMobility)),
       ).color,
     ),
-    (ref, cam) => ref.watch(sketchTraceItemsProvider(false, cam)),
+    // Hachuré pendant un calcul : ce qui est dessiné n'est pas encore acquis.
+    (ref, cam) =>
+        ref.watch(sketchTraceItemsProvider(ref.watch(modeBusyProvider), cam)),
     // Les autres plans gardés restent visibles : on dessine à côté d'eux.
     (ref, cam) => storedPlanItems(
       ref,
@@ -51,7 +54,7 @@ SceneSpec sketchScene(TripId tripId) => SceneSpec(
   ],
 );
 
-SceneSpec sketchGeneratingScene(TripId tripId) => SceneSpec(
+SceneSpec(
   layers: [
     (ref, cam) => [?ref.watch(tripEndItemProvider(tripId, cam))],
     (ref, cam) => [?ref.watch(tripOriginItemProvider(tripId, cam))],

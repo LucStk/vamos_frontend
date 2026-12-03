@@ -8,7 +8,7 @@ import 'package:map_engine/src/modes/shared/cursor_actions.dart';
 import 'package:map_engine/src/modes/shared/overlays/context_menu.dart';
 import 'package:map_engine/src/modes/shared/trip_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/commands/sketch_command.dart';
-import 'package:map_engine/src/modes/trip_edit/sketch/sketch_generating_mode.dart';
+import 'package:map_engine/src/modes/trip_edit/sketch/sketch_preview_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/sketch_tool_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/trip_edit_mode.dart';
 import 'package:map_engine/src/plan_editing/plan_dispatch.dart';
@@ -25,6 +25,19 @@ class SketchEdition extends SketchToolMode {
 
   @override
   Set<Slot> get retainedSlots => {searchResultMarkerSlot};
+
+  /// Quitter pendant un calcul : la proposition qu'il crée est abandonnée
+  /// (l'abandon passe après lui dans la file du voyage), et sa réponse sera
+  /// ignorée puisque l'attente est levée.
+  @override
+  Transition get closeTool {
+    final leave = super.closeTool;
+    return Transition.withState(
+      (st) => st.isBusy
+          ? leave.cancelling().running(DiscardSketchPreview(tripId: tripId))
+          : leave,
+    );
+  }
 
   /// Efface le tracé et son historique. L'engine en tire les conséquences :
   /// ce qui était gardé est oublié.
@@ -137,9 +150,9 @@ class SketchEdition extends SketchToolMode {
     MobilityType mobilityType, {
     bool consumesCursor = false,
   }) {
-    final generating = SketchGenerating(tripId);
+    final asked = Object();
 
-    return Transition.to(generating).running(
+    return Transition.stay().waiting(asked).running(
       EditRoute(
         mobilityType: mobilityType,
         tripId: tripId,
@@ -148,7 +161,7 @@ class SketchEdition extends SketchToolMode {
       ),
       then: (current, result) {
         // Annulé ou remplacé entre-temps : on ignore cette réponse.
-        if (!identical(current.mode, generating)) return null;
+        if (current.busy != asked) return null;
         return result.fold(
           // Retour au tracé, avec la raison de l'échec.
           (failure) => Transition.to(
@@ -186,7 +199,7 @@ class SketchEdition extends SketchToolMode {
     HitObject<RouteElements> from,
     WorldOffset cursor,
     MobilityType mobilityType,
-  ) => SketchGenerating.previewTrace(
+  ) => previewingTrace(
     tripId,
     _draftToCursor(from, cursor, mobilityType),
     mobilityType,
@@ -201,7 +214,7 @@ class SketchEdition extends SketchToolMode {
     SketchDraft draft,
     WorldOffset cursor,
     MobilityType mobilityType,
-  ) => SketchGenerating.previewTrace(
+  ) => previewingTrace(
     tripId,
     draft.detached().appending([cursor], mobilityType),
     mobilityType,
@@ -291,7 +304,70 @@ class SketchEdition extends SketchToolMode {
 
   /// Demande l'itinéraire du tracé, sans l'ajouter à la route.
   Transition preview(MobilityType mobilityType) =>
-      SketchGenerating.preview(tripId, mobilityType);
+      previewing(tripId, mobilityType);
+
+  /// Calcule l'itinéraire du tracé en cours, sans toucher à la route, puis
+  /// ouvre [SketchPreviewing]. En cas d'échec, retour au tracé.
+  ///
+  /// [directRoute] : voir [previewingTrace].
+  static Transition previewing(
+    TripId tripId,
+    MobilityType mobilityType, {
+    bool directRoute = false,
+  }) => withPlan(tripId, (plan) {
+    final draft = plan.draft;
+    if (draft == null || !draft.hasSegment) return Transition.stay();
+    return previewingTrace(
+      tripId,
+      draft,
+      mobilityType,
+      directRoute: directRoute,
+    );
+  });
+
+  /// Idem pour un tracé donné, que l'engine adopte : on y revient si l'on
+  /// abandonne l'aperçu.
+  ///
+  /// [directRoute] : les points du tracé sont les passages d'un vrai calcul
+  /// d'itinéraire (route générée vers un point), et non un tracé dessiné à
+  /// coller au réseau. [SketchPreviewing] s'en souvient pour recalculer.
+  static Transition previewingTrace(
+    TripId tripId,
+    SketchDraft draft,
+    MobilityType mobilityType, {
+    bool directRoute = false,
+  }) {
+    final asked = Object();
+
+    return Transition.stay()
+        .waiting(asked)
+        .dispatching(PlanDispatch(tripId, (plan) => plan.adopt(draft)))
+        .running(
+          PreviewSketch(
+            tripId: tripId,
+            mobilityType: mobilityType,
+            sketch: draft,
+            directRoute: directRoute,
+          ),
+          then: (current, result) {
+            // Annulé ou remplacé entre-temps : on ignore cette réponse.
+            if (current.busy != asked) return null;
+            return result.fold(
+              // Retour au tracé, avec la raison de l'échec.
+              (failure) => Transition.to(SketchEdition(tripId)).dispatching(
+                PlanDispatch(tripId, (plan) => plan.fail(failure)),
+              ),
+              (preview) => Transition.to(
+                SketchPreviewing(
+                  tripId,
+                  preview: preview,
+                  directRoute: directRoute,
+                ),
+              ),
+            );
+          },
+        );
+  }
 
   static Transition stop() =>
       Transition.withMode<SketchEdition>((s) => TripMode.open((s.tripId)));

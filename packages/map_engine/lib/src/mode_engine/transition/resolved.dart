@@ -8,6 +8,8 @@ final class ResolvedTransition extends Transition {
     this.closesOverlay = false,
     this.slots = const [],
     this.dispatch,
+    this.busy,
+    this.cancels = false,
   });
 
   final Mode? mode;
@@ -18,6 +20,12 @@ final class ResolvedTransition extends Transition {
 
   /// Ce que l'application doit faire dans ce tour-ci, une fois l'état posé.
   final Dispatch? dispatch;
+
+  /// Le jeton de l'attente que cette transition pose. Voir `waiting`.
+  final Object? busy;
+
+  /// Lève l'attente en cours sans attendre sa réponse. Voir `cancelling`.
+  final bool cancels;
 
   /// Règle unique : une transition qui change de mode ferme l'overlay ;
   /// sinon elle le laisse tel quel, sauf demande explicite.
@@ -31,6 +39,8 @@ final class ResolvedTransition extends Transition {
     Overlay? overlay,
     bool? closesOverlay,
     Dispatch? dispatch,
+    Object? busy,
+    bool? cancels,
   }) => ResolvedTransition(
     mode: mode ?? this.mode,
     pending: pending ?? this.pending,
@@ -38,6 +48,8 @@ final class ResolvedTransition extends Transition {
     closesOverlay: closesOverlay ?? this.closesOverlay,
     slots: slots ?? this.slots,
     dispatch: dispatch ?? this.dispatch,
+    busy: busy ?? this.busy,
+    cancels: cancels ?? this.cancels,
   );
 
   // Les combinateurs restent, avec un type de retour plus précis.
@@ -56,6 +68,15 @@ final class ResolvedTransition extends Transition {
   ResolvedTransition closingOverlay() => _copy(closesOverlay: true);
 
   @override
+  @override
+  ResolvedTransition cancelling() => _copy(cancels: true);
+
+  @override
+  ResolvedTransition waiting(Object token) {
+    assert(busy == null, 'Une transition ne pose qu\'une seule attente');
+    return _copy(busy: token);
+  }
+
   ResolvedTransition dispatching(Dispatch d) {
     assert(dispatch == null, 'Une transition ne porte qu\'un seul dispatch');
     return _copy(dispatch: d);

@@ -54,6 +54,20 @@ sealed class Transition {
   /// Appelle [d] dans le tour du geste, juste après que l'état est posé.
   Transition dispatching(Dispatch d) => _map((r) => r.dispatching(d));
 
+  /// Dit que le moteur attend l'effet de cette transition : les gestes ne
+  /// l'atteignent plus, et l'interface peut le montrer.
+  ///
+  /// [token] revient dans `ModeState.busy` : celui qui lance l'effet le
+  /// reconnaît dans son `then` et sait si sa réponse est encore attendue. Le
+  /// moteur efface l'attente quand cet effet-là se termine, quoi qu'il
+  /// advienne — rien ne reste figé parce qu'on a oublié de la lever.
+  Transition waiting(Object token) => _map((r) => r.waiting(token));
+
+  /// Lève l'attente en cours sans attendre sa réponse : celui qui l'a lancée
+  /// ne reconnaîtra plus son jeton et ignorera ce qui lui reviendra. C'est ce
+  /// que veut dire « Annuler » sur un calcul en cours.
+  Transition cancelling() => _map((r) => r.cancelling());
+
   /// Change de mode. Dernier appel gagnant.
   Transition switchingTo(Mode mode) => _map((r) => r.switchingTo(mode));
 

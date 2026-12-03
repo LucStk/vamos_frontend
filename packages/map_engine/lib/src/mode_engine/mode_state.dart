@@ -16,7 +16,24 @@ abstract class ModeState with _$ModeState {
     Overlay? overlay,
     @Default(Slots.empty) Slots slots,
     @Default(true) bool overlayVisible,
+
+    /// Le jeton de l'effet qu'on attend, null quand on n'attend rien.
+    ///
+    /// Un jeton plutôt qu'un booléen : celui qui a lancé l'effet le reconnaît
+    /// au retour, et sait si sa réponse est encore attendue ou si elle a été
+    /// remplacée entre-temps. Deux attentes successives sont deux jetons.
+    ///
+    /// Posé par `Transition.waiting`, effacé par le moteur quand l'effet qui
+    /// l'a posé se termine — réussi, échoué ou jeté.
+    Object? busy,
   }) = _ModeState;
+
+  /// Le moteur attend une réponse : les gestes n'y peuvent rien, et
+  /// l'interface le montre.
+  bool get isBusy => busy != null;
+
+  /// L'attente est finie.
+  ModeState idle() => busy == null ? this : copyWith(busy: null);
 
   ModeState withOverlayVisible(bool v) =>
       v == overlayVisible ? this : copyWith(overlayVisible: v);
@@ -36,7 +53,9 @@ abstract class ModeState with _$ModeState {
 
     if (identical(nextMode, mode) &&
         identical(nextOverlay, overlay) &&
-        nextSlots == slots) {
+        nextSlots == slots &&
+        t.busy == null &&
+        !(t.cancels && busy != null)) {
       return this;
     }
     return copyWith(
@@ -45,6 +64,10 @@ abstract class ModeState with _$ModeState {
       slots: nextSlots,
       // Un nouvel overlay (ou son retrait) repart visible.
       overlayVisible: identical(nextOverlay, overlay) ? overlayVisible : true,
+      // Une transition qui n'attend rien ne met pas fin à l'attente en
+      // cours : c'est l'effet qui l'a posée qui l'efface en finissant, ou
+      // l'utilisateur qui l'annule.
+      busy: t.cancels ? null : (t.busy ?? busy),
     );
   }
 

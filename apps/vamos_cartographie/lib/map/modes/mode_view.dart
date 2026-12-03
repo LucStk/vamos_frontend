@@ -71,11 +71,6 @@ ModeView viewFor(AppMode mode) => switch (mode) {
     panel: (_) => (key: 'sketch', panel: SketchEditionPanel(m)),
     onSearchPicked: CursorActions.place,
   ),
-  SketchGenerating m => tripEditView(
-    m,
-    sketchGeneratingScene(m.tripId),
-    panel: (_) => (key: 'sketch', panel: SketchGeneratingPanel(m)),
-  ),
   SketchPreviewing m => tripEditView(
     m,
     sketchPreviewScene(m),
