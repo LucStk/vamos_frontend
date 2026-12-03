@@ -2,13 +2,11 @@ import 'package:map_engine/map_engine.dart';
 import 'package:riverpod/riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:trip_application/trip_application.dart';
-import 'package:vamos_cartographie/domain_features/route/injection/geometry_source_queries.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/route_polyline_provider.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/route_store.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/span_queries.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/span_ranges_provider.dart';
 import 'package:vamos_cartographie/map/modes/shared/helpers/section_slice.dart';
-import 'package:vamos_cartographie/map/objects/route/segment/appearance/geometry_source_appearance.dart';
 import 'package:vamos_cartographie/map/objects/route/segment/appearance/mobility_appearance.dart';
 import 'package:vamos_cartographie/map/objects/route/segment/segment_item.dart';
 
@@ -45,14 +43,13 @@ SegmentItem? segmentItem(
   );
   if (slice == null) return null;
 
-  final geometrySource = ref.watch(
-    mobilitySpanGeometrySourceProvider(tripId, id),
-  );
-
   return SegmentItem(
     polyline: polyline,
-    appearance: MobilityAppearances.of(mobilityType)
-        .withGeometrySource(geometrySource),
+    // Trait plein, quelle que soit la façon dont la portion a été tracée : le
+    // pointillé ne dit plus la provenance mais « pas encore de la route », et
+    // c'est au tracé non validé qu'il appartient (voir `SketchSegmentStyle`).
+    // `withGeometrySource` n'a donc plus d'appelant.
+    appearance: MobilityAppearances.of(mobilityType),
     worldSegments: projectLine(slice, cameraReader.latLngToWorldOffset),
     object: MapMobilitySpan(tripId: tripId, id: id),
   );

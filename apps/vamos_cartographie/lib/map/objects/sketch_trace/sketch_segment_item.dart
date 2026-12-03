@@ -8,6 +8,13 @@ import 'package:vamos_cartographie/map/objects/route/segment/appearance/mobility
 
 import 'dart:math' as math;
 
+/// Ce qui n'est pas encore de la route : pointillé, à la couleur de la
+/// mobilité prévue.
+///
+/// Le pointillé est le seul signe de « pas acquis » — la route, elle, est
+/// pleine, quelle que soit la façon dont elle a été tracée. Pendant que le
+/// serveur calcule, le papier hachuré animé reprend la main : cet état-là est
+/// passager et doit se voir comme tel.
 abstract final class SketchSegmentStyle {
   static const _fill = Color(0xFFF2F2F2); // papier
   static const _fillBusy = Color(0xFFDDE8F5); // bleu pâle : en cours
@@ -17,12 +24,21 @@ abstract final class SketchSegmentStyle {
   static const _pulsePeriod = 1.4; // secondes
   static const _hatchSpeed = 28.0; // px / s
 
-  /// L'épaisseur vient de l'item : `radius * 2`.
+  /// Tirets courts, en pixels écran : assez serrés pour se lire sur un trait
+  /// court, assez espacés pour ne pas passer pour un trait plein.
+  static const _dash = [6.0, 6.0];
+
+  /// Liseré blanc, pour que le trait se détache du fond de carte.
+  static const _casing = Color(0xD9FFFFFF); // blanc ~85 %
+
+  /// Sans mobilité connue : gris, comme les barres du papier.
+  static const _plain = _hatch;
+
+  /// L'épaisseur vient de l'item : `radius`.
   ///
   /// [time] : horloge continue (0 = arrêtée). Si [pending] et que l'horloge
   /// est arrêtée (animations réduites), le fond « occupé » reste fixe.
-  /// [tint] : la couleur de la mobilité de la portion, mêlée au papier. Sans
-  /// elle, l'allure ne change pas — c'est celle du tracé en cours.
+  /// [tint] : la couleur de la mobilité de la portion.
   static DrawCommand build(
     Path path, {
     required ScreenLength radius,
@@ -30,9 +46,33 @@ abstract final class SketchSegmentStyle {
     double time = 0,
     Color? tint,
   }) {
-    final pulse = !pending
-        ? 0.0
-        : time == 0
+    if (pending) return _busy(path, radius: radius, time: time, tint: tint);
+
+    final width = radius.value;
+    Stroke stroke(Color c, double w) => Stroke(
+      c,
+      width: w.px,
+      dash: [for (final d in _dash) d.px],
+      // Cap rond sur un pointillé : il « bave », comme sur la route.
+      cap: StrokeCap.butt,
+      join: StrokeJoin.round,
+    );
+
+    return DrawGroup([
+      // Le liseré est pointillé aussi, sinon il comblerait les vides.
+      DrawPath(path: path, style: stroke(_casing, width + 3)),
+      DrawPath(path: path, style: stroke(tint ?? _plain, width)),
+    ]);
+  }
+
+  /// Le papier hachuré qui s'anime : la route est en train d'être calculée.
+  static DrawCommand _busy(
+    Path path, {
+    required ScreenLength radius,
+    required double time,
+    Color? tint,
+  }) {
+    final pulse = time == 0
         ? 1.0
         : 0.5 - 0.5 * math.cos(2 * math.pi * time / _pulsePeriod);
 
@@ -46,7 +86,7 @@ abstract final class SketchSegmentStyle {
       fillColor: Color.lerp(paper, _fillBusy, pulse)!,
       edgeColor: _edge,
       hatchColor: _hatch,
-      hatchPhasePx: pending ? time * _hatchSpeed : 0,
+      hatchPhasePx: time * _hatchSpeed,
     );
   }
 }
