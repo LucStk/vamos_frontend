@@ -54,7 +54,7 @@ class SelectedPlanEdgePanel extends ConsumerWidget {
           icon: Icons.delete_outline,
           label: 'Supprimer le tracé',
           destructive: true,
-          confirmation: const ToolConfirmation(
+          confirmation: ToolConfirmation(
             title: 'Supprimer ce tracé ?',
             message: branched
                 ? 'Il n’a pas été ajouté au voyage : la route ne change '
