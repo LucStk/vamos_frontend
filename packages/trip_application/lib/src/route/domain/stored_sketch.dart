@@ -382,7 +382,11 @@ final class StoredSketch {
   /// L'arête coupée garde son id pour sa première moitié : ce qui la désignait
   /// — une sélection, le tracé en cours d'édition — continue de parler de son
   /// début.
-  StoredSketch forkedAt(
+  ///
+  /// Rend aussi l'id de la branche : celui qui l'a dessinée continue de
+  /// l'écrire, et lui seul peut savoir laquelle des arêtes neuves est la
+  /// sienne.
+  ({StoredSketch plan, Id<StoredEdge> branch}) forkedAt(
     StoredEdge edge,
     int vertex, {
     required List<LatLng> points,
@@ -423,7 +427,7 @@ final class StoredSketch {
       mobilities: mobilities,
     );
 
-    return _validated(
+    final forked = _validated(
       StoredSketch(
         id: id,
         title: this.title,
@@ -462,6 +466,7 @@ final class StoredSketch {
         updatedAt: DateTime.now(),
       ),
     );
+    return (plan: forked, branch: branch.id);
   }
 
   /// Un id de nœud que ce plan n'occupe pas.

@@ -459,14 +459,16 @@ void main() {
 
       StoredSketch forked(int vertex, {StoredSketch? of}) {
         final plan = of ?? _single();
-        return plan.forkedAt(
+        return plan
+            .forkedAt(
           plan.edges.first,
           vertex,
           points: branch(),
           sources: const [StoredSpan(0, GeometrySource.drawn)],
           mobilities: const [StoredSpan(0, MobilityType.walk)],
-          title: 'Par la côte',
-        );
+              title: 'Par la côte',
+            )
+            .plan;
       }
 
       test('au milieu, l\'arête est coupée et le sommet devient un nœud', () {
@@ -527,7 +529,7 @@ void main() {
 
       test('une branche peut se rattacher à la route', () {
         final plan = _single();
-        final forkedToRoute = plan.forkedAt(
+        final result = plan.forkedAt(
           plan.edges.first,
           2,
           points: branch(),
@@ -535,7 +537,11 @@ void main() {
           mobilities: const [StoredSpan(0, MobilityType.walk)],
           end: const EndRouteAnchor(),
         );
-        final fork = forkedToRoute.edges.last;
+        final forkedToRoute = result.plan;
+        // L'arête rendue est bien la branche, pas une moitié de la coupe.
+        final fork = forkedToRoute.edges.firstWhere(
+          (e) => e.id == result.branch,
+        );
         // Le bout est sur la route, donc sans position propre.
         expect(forkedToRoute.node(fork.to).anchor, const EndRouteAnchor());
         expect(forkedToRoute.node(fork.to).point, isNull);
