@@ -2,7 +2,7 @@ import 'package:map_engine/src/gesture_engine/map_gesture.dart';
 import 'package:map_engine/src/mode_engine/mode_engine.dart';
 import 'package:map_engine/src/modes/shared/slots/search_result_marker_slot.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/commands/sketch_command.dart';
-import 'package:map_engine/src/sketch_engine/sketch_dispatch.dart';
+import 'package:map_engine/src/plan_editing/plan_dispatch.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/sketch_edition_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/sketch_preview_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/sketch_tool_mode.dart';
@@ -37,7 +37,7 @@ final class SketchGenerating extends SketchToolMode {
     TripId tripId,
     MobilityType mobilityType, {
     bool directRoute = false,
-  }) => withSketch(tripId, (sketch) {
+  }) => withPlan(tripId, (sketch) {
     final draft = sketch.draft;
     if (draft == null || !draft.hasSegment) return Transition.stay();
     return previewTrace(tripId, draft, mobilityType, directRoute: directRoute);
@@ -58,7 +58,7 @@ final class SketchGenerating extends SketchToolMode {
     final generating = SketchGenerating(tripId);
 
     return Transition.to(generating)
-        .dispatching(SketchDispatch(tripId, (s) => s.adopt(draft)))
+        .dispatching(PlanDispatch(tripId, (s) => s.adopt(draft)))
         .running(
           PreviewSketch(
             tripId: tripId,
@@ -76,7 +76,7 @@ final class SketchGenerating extends SketchToolMode {
               // Retour au tracé, avec la raison de l'échec.
               (failure) => Transition.to(
                 SketchEdition(tripId),
-              ).dispatching(SketchDispatch(tripId, (s) => s.fail(failure))),
+              ).dispatching(PlanDispatch(tripId, (s) => s.fail(failure))),
               (preview) => Transition.to(
                 SketchPreviewing(
                   tripId,

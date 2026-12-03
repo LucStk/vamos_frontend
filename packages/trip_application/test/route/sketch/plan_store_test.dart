@@ -7,11 +7,11 @@ import 'package:trip_application/trip_application.dart';
 WorldOffset _w(double x, double y) => WorldOffset(Offset(x, y));
 
 /// `WorldOffset` n'a pas d'égalité de valeur ; l'`Offset` qu'il porte en a une.
-List<Offset> _at(SketchEngine e) => [
+List<Offset> _at(PlanStore e) => [
   for (final p in e.draft!.points) p.value,
 ];
 
-List<MobilityType> _mobilities(SketchEngine e) => [
+List<MobilityType> _mobilities(PlanStore e) => [
   for (final s in e.draft!.mobilities) s.value,
 ];
 
@@ -29,7 +29,7 @@ const _bike = MobilityType.bike;
 const _train = MobilityType.train;
 
 /// Un engine avec un tracé neuf parti de l'arrivée de la route.
-SketchEngine _started() => SketchEngine.idle.startedAt(_anchor);
+PlanStore _started() => PlanStore.idle.startedAt(_anchor);
 
 /// Un tracé gardé sur le disque : quatre points, vélo puis train.
 SketchDraft _kept() => SketchDraft.restored(
@@ -43,7 +43,7 @@ SketchDraft _kept() => SketchDraft.restored(
 void main() {
   group('au repos', () {
     test('rien en cours, mobilité par défaut', () {
-      const e = SketchEngine.idle;
+      const e = PlanStore.idle;
       expect(e.draft, isNull);
       expect(e.mobility, kDefaultMobility);
       expect(e.hasSegment, isFalse);
@@ -51,7 +51,7 @@ void main() {
     });
 
     test('les gestes qui demandent un tracé ne fabriquent rien', () {
-      const e = SketchEngine.idle;
+      const e = PlanStore.idle;
       final failure = NotFoundFailure(resourceType: 'x', resourceId: 'y');
       final target = (planId: Id<StoredSketch>('p'), edgeId: Id<StoredEdge>('e'));
 
@@ -79,7 +79,7 @@ void main() {
     });
 
     test('startedAt abandonne le tracé précédent', () {
-      final first = SketchEngine.idle.adopted(_kept());
+      final first = PlanStore.idle.adopted(_kept());
       final second = first.startedAt(_elsewhere);
       expect(second.draft!.startAnchor, _elsewhere);
       // Le nouveau ne reprend pas l'arête de l'ancien : sinon il la
@@ -88,7 +88,7 @@ void main() {
     });
 
     test("l'ancre qui ouvre le tracé ne fait pas un segment à elle seule", () {
-      final e = SketchEngine.idle.startedAt(_anchor, opensAtAnchor: true);
+      final e = PlanStore.idle.startedAt(_anchor, opensAtAnchor: true);
       expect(_at(e), [Offset.zero]);
       expect(e.hasSegment, isFalse);
       expect(e.appended([_w(1, 0)]).hasSegment, isTrue);
@@ -171,7 +171,7 @@ void main() {
     });
 
     test('semer pose la mobilité à défaut de choix', () {
-      final seeded = SketchEngine.idle.seeded(_train);
+      final seeded = PlanStore.idle.seeded(_train);
       expect(seeded.mobility, _train);
       // L'ouverture du voyage repasse à chaque retour à la lecture : elle ne
       // doit pas effacer un choix fait entre-temps.
@@ -179,13 +179,13 @@ void main() {
     });
 
     test('semer rien ne change rien', () {
-      const e = SketchEngine.idle;
+      const e = PlanStore.idle;
       expect(e.seeded(null), same(e));
       expect(e.mobility, kDefaultMobility);
     });
 
     test('adopter un tracé reprend la mobilité de sa dernière portion', () {
-      final e = SketchEngine.idle.choosing(_bike).adopted(_kept());
+      final e = PlanStore.idle.choosing(_bike).adopted(_kept());
       expect(e.mobility, _train);
       expect(e.target, isNotNull);
     });
@@ -199,7 +199,7 @@ void main() {
     });
 
     test('reposer la même cible ne change rien', () {
-      final e = SketchEngine.idle.adopted(_kept());
+      final e = PlanStore.idle.adopted(_kept());
       expect(e.targetedAt(e.target!), same(e));
     });
   });

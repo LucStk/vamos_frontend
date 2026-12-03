@@ -21,7 +21,7 @@ part 'stored_sketches_store.g.dart';
 /// un blob unique, relu et réécrit en entier à chaque fois. Le jour où l'on en
 /// gardera beaucoup, ou de très longs, il faudra un fichier par tracé
 /// (`path_provider`) — le format JSON, lui, ne changera pas.
-final class StoredSketchesStore {
+final class StoredSketchesStore implements StoredSketchesRepository {
   const StoredSketchesStore();
 
   static String _key(TripId tripId) => 'sketches_${tripId.value}';
@@ -31,6 +31,7 @@ final class StoredSketchesStore {
   ///
   /// Un enregistrement illisible est jeté et signalé, jamais deviné : un tracé
   /// faux placerait l'utilisateur devant une route qu'il n'a pas dessinée.
+  @override
   Future<List<StoredSketch>> load(TripId tripId) async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_key(tripId));
@@ -55,12 +56,14 @@ final class StoredSketchesStore {
   }
 
   /// Ajoute le tracé, ou remplace celui qui a le même id.
+  @override
   Future<void> save(TripId tripId, StoredSketch sketch) async {
     final prefs = await SharedPreferences.getInstance();
     final others = (await load(tripId)).where((s) => s.id != sketch.id);
     await _write(prefs, tripId, [sketch, ...others]);
   }
 
+  @override
   Future<void> remove(TripId tripId, Id<StoredSketch> id) async {
     final prefs = await SharedPreferences.getInstance();
     final kept = (await load(tripId)).where((s) => s.id != id).toList();
@@ -99,7 +102,7 @@ StoredSketchesStore storedSketchesStore(Ref ref) =>
 
 /// Les tracés gardés pour ce voyage, relus depuis l'appareil.
 ///
-/// Invalidé par les écritures du tracé (voir `_TripScope`), pour que la carte
+/// Invalidé par les écritures du tracé (voir `PlanEditor`), pour que la carte
 /// montre ce que le disque contient sans qu'on ait à le lui dire deux fois.
 @Riverpod(keepAlive: true)
 Future<List<StoredSketch>> storedSketches(Ref ref, TripId tripId) =>

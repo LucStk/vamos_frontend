@@ -50,7 +50,7 @@ class GpsRecordingPanel extends ConsumerWidget {
         MobilityTypeMenu(
           selected: mobilityType,
           onChanged: (type) => ref.applyTransition(
-            sketching(mode.tripId, (s) => s.chooseMobility(type)),
+            editingPlan(mode.tripId, (s) => s.chooseMobility(type)),
           ),
         ),
       ],

@@ -11,7 +11,7 @@ import 'package:map_engine/src/modes/trip_edit/sketch/commands/sketch_command.da
 import 'package:map_engine/src/modes/trip_edit/sketch/sketch_generating_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/sketch_tool_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/trip_edit_mode.dart';
-import 'package:map_engine/src/sketch_engine/sketch_dispatch.dart';
+import 'package:map_engine/src/plan_editing/plan_dispatch.dart';
 import 'package:trip_application/trip_application.dart';
 
 /// Saisie du tracé : on dessine depuis la route, on efface, on annule, puis on
@@ -28,32 +28,32 @@ class SketchEdition extends SketchToolMode {
 
   /// Efface le tracé et son historique. L'engine en tire les conséquences :
   /// ce qui était gardé est oublié.
-  Transition clearTrace() => sketching(tripId, (s) => s.clear());
+  Transition clearTrace() => editingPlan(tripId, (s) => s.clear());
 
   /// Remplace le dessin par le tracé recalé sur les voies : « Ajouter »
   /// l'écrit tel quel, « Calculer » le confie au routeur.
   Transition snap(List<SketchSection> sections) =>
-      sketching(tripId, (s) => s.snap(sections));
+      editingPlan(tripId, (s) => s.snap(sections));
 
   /// Choisit la mobilité des gestes à venir. Ce qui est déjà tracé garde la
   /// sienne : changer de mobilité ouvre une portion, elle ne repeint pas le
   /// tracé.
   Transition setMobility(MobilityType type) =>
-      sketching(tripId, (s) => s.chooseMobility(type));
+      editingPlan(tripId, (s) => s.chooseMobility(type));
 
   /// Efface les [count] derniers points du tracé.
-  Transition erase(int count) => sketching(tripId, (s) => s.erase(count));
+  Transition erase(int count) => editingPlan(tripId, (s) => s.erase(count));
 
   /// Annule la dernière action du tracé.
-  Transition undo() => sketching(tripId, (s) => s.undo());
+  Transition undo() => editingPlan(tripId, (s) => s.undo());
 
   /// Rétablit la dernière action annulée.
-  Transition redo() => sketching(tripId, (s) => s.redo());
+  Transition redo() => editingPlan(tripId, (s) => s.redo());
 
   /// On saisit le crayon : on retient où, par rapport à sa pointe.
   @override
   Transition onPointerDown(PressGesture g) => switch (g.element) {
-    MapSketchPencil() => sketching(tripId, (s) => s.grab(g.position.world)),
+    MapSketchPencil() => editingPlan(tripId, (s) => s.grab(g.position.world)),
     _ => Transition.stay(),
   };
 
@@ -63,7 +63,7 @@ class SketchEdition extends SketchToolMode {
   @override
   Transition onTap(TapGesture g) =>
       CursorActions.onTap(g) ??
-      withSketch(
+      withPlan(
         tripId,
         (sketch) => sketch.draft == null
             ? TripEditMode.leavingToTap(tripId, g)
@@ -80,7 +80,7 @@ class SketchEdition extends SketchToolMode {
       // mémoire : sans cible, il fera son propre plan. Repartir de la route
       // laisse donc le précédent où il est — c'est du crayon qu'on prolonge un
       // tracé.
-      return sketching(tripId, (s) => s.start(hit.toSketchAnchor()));
+      return editingPlan(tripId, (s) => s.start(hit.toSketchAnchor()));
     }
     return Transition.stay();
   }
@@ -98,7 +98,7 @@ class SketchEdition extends SketchToolMode {
         : g.target?.narrow<RouteElements>();
     final end = target?.toSketchAnchor();
 
-    return sketching(
+    return editingPlan(
       tripId,
       (s) => s.extend(g.position.world, endingAt: end),
     );
@@ -109,7 +109,7 @@ class SketchEdition extends SketchToolMode {
   @override
   Transition onDragEnd(DragEndGesture g) => Transition.overlay(
     TapMenu(HitObject(object: MapSketchPencil(), point: g.world)),
-  ).dispatching(SketchDispatch(tripId, (s) => s.release()));
+  ).dispatching(PlanDispatch(tripId, (s) => s.release()));
 
   /// Le système a repris le pointeur après le spawn : on retire le tracé
   /// orphelin. Si le drag partait du crayon, le tracé existait avant, on le
@@ -117,13 +117,13 @@ class SketchEdition extends SketchToolMode {
   @override
   Transition onDragCancel(DragCancelGesture g) =>
       g.source.narrow<RouteElements>() != null
-      ? sketching(tripId, (s) => s.clear())
+      ? editingPlan(tripId, (s) => s.clear())
       : Transition.stay();
 
   /// Valide le tracé tel qu'il a été dessiné, sans routeur (sections DRAWN).
   /// Le tracé est effacé et on reste ici pour en enchaîner un autre.
   Transition validateFreehand(MobilityType mobilityType) =>
-      withSketch(tripId, (sketch) {
+      withPlan(tripId, (sketch) {
         final draft = sketch.draft;
         if (draft == null || !draft.hasSegment) return Transition.stay();
         return _freehand(tripId, draft, mobilityType);
@@ -156,12 +156,12 @@ class SketchEdition extends SketchToolMode {
           // Retour au tracé, avec la raison de l'échec.
           (failure) => Transition.to(
             SketchEdition(tripId),
-          ).dispatching(SketchDispatch(tripId, (s) => s.fail(failure))),
+          ).dispatching(PlanDispatch(tripId, (s) => s.fail(failure))),
           (_) {
             // Le tracé est devenu de la route : plus rien à garder.
             final done = Transition.to(
               SketchEdition(tripId),
-            ).dispatching(SketchDispatch(tripId, (s) => s.clear()));
+            ).dispatching(PlanDispatch(tripId, (s) => s.clear()));
             return consumesCursor
                 ? done.clearSlot(searchResultMarkerSlot)
                 : done;
@@ -233,7 +233,7 @@ class SketchEdition extends SketchToolMode {
     bool originOnly = false,
   }) => Transition.to(SketchEdition(tripId))
       .dispatching(
-        SketchDispatch(
+        PlanDispatch(
           tripId,
           (s) => s.start(
             from.toSketchAnchor(),
@@ -250,7 +250,7 @@ class SketchEdition extends SketchToolMode {
   /// hôte et lui donnera la sienne.
   static Transition startFromPlan(TripId tripId, PlanSketchAnchor anchor) =>
       Transition.to(SketchEdition(tripId))
-          .dispatching(SketchDispatch(tripId, (s) => s.start(anchor)))
+          .dispatching(PlanDispatch(tripId, (s) => s.start(anchor)))
           .clearSlot(searchResultMarkerSlot);
 
   /// Reprend un tracé gardé : il revient dans l'outil, tel qu'il a été
@@ -262,7 +262,7 @@ class SketchEdition extends SketchToolMode {
   static Transition resume(MapPlanEdge edge) => Transition.run(
     ResumeSketch(tripId: edge.tripId, planId: edge.planId, edgeId: edge.edgeId),
     then: (_, draft) => Transition.to(SketchEdition(edge.tripId))
-        .dispatching(SketchDispatch(edge.tripId, (s) => s.adopt(draft)))
+        .dispatching(PlanDispatch(edge.tripId, (s) => s.adopt(draft)))
         .and<MapObject>(selectionSlot, null),
   );
 
@@ -277,7 +277,7 @@ class SketchEdition extends SketchToolMode {
   /// tracé, ancré au départ de la route.
   static Transition startFromOrigin(HitObject<MapTripStart> hit) =>
       Transition.to(SketchEdition(hit.object.tripId)).dispatching(
-        SketchDispatch(
+        PlanDispatch(
           hit.object.tripId,
           (s) => s.start(hit.toSketchAnchor(), opensAtAnchor: true),
         ),

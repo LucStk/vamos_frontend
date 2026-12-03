@@ -4,7 +4,7 @@ import 'package:map_engine/map_engine.dart';
 import 'package:riverpod/riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:trip_application/trip_application.dart';
-import 'package:vamos_cartographie/map/engine/sketch_engine.dart';
+import 'package:vamos_cartographie/map/engine/plan_store.dart';
 import 'package:vamos_cartographie/map/objects/route/route.dart';
 
 part 'sketch_endpoint_items_provider.g.dart';
@@ -46,7 +46,7 @@ TripStartItem? sketchOriginItem(
   // On sélectionne un bool : le provider ne se recalcule qu'à la bascule,
   // pas à chaque point dessiné.
   final hidden = ref.watch(
-    sketchEngineProvider(tripId).select(
+    planStoreProvider(tripId).select(
       (e) => _pencilStillOn(e.draft, item, zoom, const RouteStartSpot()),
     ),
   );
@@ -61,7 +61,7 @@ TripEndItem? sketchEndItem(Ref ref, TripId tripId, MapCameraReader camera) {
 
   final zoom = camera.zoomScale;
   final hidden = ref.watch(
-    sketchEngineProvider(tripId).select(
+    planStoreProvider(tripId).select(
       (e) => _pencilStillOn(e.draft, item, zoom, const RouteEndSpot()),
     ),
   );

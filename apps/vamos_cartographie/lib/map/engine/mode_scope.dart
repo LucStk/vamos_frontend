@@ -8,17 +8,14 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:user_profile_application/domain/user_profile_model.dart';
 import 'package:vamos_cartographie/domain_features/domain_features.dart';
-import 'package:vamos_cartographie/domain_features/route/data/mappers/stored_sketch_mapper.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/route_frontier_provider.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/route_store.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/span_queries.dart';
-import 'package:vamos_cartographie/domain_features/route/injection/stored_sketches_store.dart';
 import 'package:vamos_cartographie/domain_features/trip/injection/trip_data_loader.dart';
 import 'package:vamos_cartographie/domain_features/trip/injection/trip_store.dart';
 import 'package:vamos_cartographie/map/camera/camera_director_provider.dart';
 import 'package:vamos_cartographie/map/camera/map_camera_provider.dart';
-import 'package:vamos_cartographie/map/engine/sketch_engine.dart';
-import 'package:vamos_cartographie/map/objects/plan/stored_plan_items.dart';
+import 'package:vamos_cartographie/map/engine/plan_store.dart';
 
 part "mode_scope.g.dart";
 
@@ -75,50 +72,9 @@ final class _TripScope implements TripScope {
       _ref.read(lastRouteMobilityProvider(tripId));
 
   @override
-  SketchScope get sketch =>
-      _ref.read(sketchEngineProvider(tripId).notifier);
+  PlanEditor get planEditor =>
+      _ref.read(planStoreProvider(tripId).notifier);
 
-  @override
-  PlanSketchAnchor? planAnchorAt({
-    required Id<StoredSketch> planId,
-    required Id<StoredEdge> edgeId,
-    required double position,
-  }) {
-    final camera = _ref.read(mapCameraProvider);
-    final polyline = planEdgePolyline(
-      _ref,
-      MapPlanEdge(tripId: tripId, planId: planId, edgeId: edgeId),
-      camera,
-    );
-    if (polyline == null) return null;
-
-    // Au sommet le plus proche : la fourche s'y pose exactement, donc les
-    // calques de l'arête se coupent sans se ré-interpoler.
-    final vertex = position.round().clamp(0, polyline.points.length - 1);
-    return PlanSketchAnchor(
-      planId: planId,
-      edgeId: edgeId,
-      vertex: vertex,
-      point: polyline.points[vertex],
-    );
-  }
-
-  /// Un id qu'aucun plan gardé n'occupe.
-  ///
-  /// Le premier tracé d'un voyage prend le nom simple ; les suivants se
-  /// distinguent par l'instant de leur création, sans compteur à tenir.
-  Future<Id<StoredSketch>> _freePlanId() async {
-    final base = 'sketch-${tripId.value}';
-    final taken = {
-      for (final p in await _ref.read(storedSketchesProvider(tripId).future))
-        p.id.value,
-    };
-    return Id<StoredSketch>(
-      taken.contains(base)
-          ? '$base-${DateTime.now().microsecondsSinceEpoch}'
-          : base,
-    );
-  }
 
   @override
   Future<Either<Failure, EditRoutePayload>> moveRouteFrontier(double to) async {
@@ -204,7 +160,7 @@ final class _TripScope implements TripScope {
       }
     }
 
-    await _cutPlan(plan, edge, upTo);
+    await planEditor.cutPlan((planId: plan.id, edgeId: edge.id), upTo);
     return result;
   }
 
@@ -251,34 +207,12 @@ final class _TripScope implements TripScope {
     );
     if (result.isLeft()) return result;
 
-    final store = _ref.read(storedSketchesStoreProvider);
-    try {
-      final (plan, edge) = await _planEdge(frontier.sketch);
-      await store.save(
-        tripId,
-        plan == null || edge == null
-            // Rien ne prolongeait la route : la portion rendue fait le plan.
-            ? StoredSketch.fromRoutePortion(
-                id: await _freePlanId(),
-                points: returned,
-                sources: sources,
-                mobilities: mobilities,
-                updatedAt: DateTime.now(),
-              )
-            : plan.withPrefix(
-                edge,
-                points: returned,
-                sources: sources,
-                mobilities: mobilities,
-              ),
-      );
-    } on Object catch (e, stack) {
-      // La route a bien reculé : échouer ici perd la portion rendue, alors
-      // qu'elle n'est plus de la route. C'est le seul endroit où la frontière
-      // peut faire disparaître quelque chose.
-      debugPrint('Portion rendue non gardée : $e\n$stack');
-    }
-    _ref.invalidate(storedSketchesProvider(tripId));
+    await planEditor.keepReturned(
+      at: frontier.sketch,
+      points: returned,
+      sources: sources,
+      mobilities: mobilities,
+    );
     return result;
   }
 
@@ -297,100 +231,4 @@ final class _TripScope implements TripScope {
     List<StoredSpan<T>> spans,
     T fallback,
   ) => spans.isEmpty ? [StoredSpan(0, fallback)] : spans;
-
-  /// Retire du plan ce que la route vient d'absorber. Le plan qui n'a plus
-  /// rien à garder est oublié.
-  Future<void> _cutPlan(StoredSketch plan, StoredEdge edge, int upTo) async {
-    final store = _ref.read(storedSketchesStoreProvider);
-    try {
-      final rest = plan.withoutPrefix(edge, upTo);
-      await (rest == null
-          ? store.remove(tripId, plan.id)
-          : store.save(tripId, rest));
-    } on Object catch (e, stack) {
-      // La route a bien avancé : échouer ici laisse le plan tel quel, donc
-      // dessiné par-dessus elle. Mieux que de perdre ce que l'utilisateur
-      // avait prévu après la coupe.
-      debugPrint('Plan non recoupé : $e\n$stack');
-    }
-    _ref.invalidate(storedSketchesProvider(tripId));
-  }
-
-  @override
-  Future<void> dropPlan(Id<StoredSketch> planId) async {
-    await _ref.read(storedSketchesStoreProvider).remove(tripId, planId);
-    // C'était celui qu'on éditait : son prochain enregistrement ne doit pas le
-    // faire revenir sous le même nom.
-    _ref.invalidate(storedSketchesProvider(tripId));
-  }
-
-  @override
-  Future<void> renamePlan(Id<StoredSketch> planId, String? title) async {
-    final store = _ref.read(storedSketchesStoreProvider);
-    try {
-      final plans = await _ref.read(storedSketchesProvider(tripId).future);
-      final plan = plans.where((p) => p.id == planId).firstOrNull;
-      if (plan == null) return;
-      await store.save(
-        tripId,
-        plan.renamed(title == null || title.isEmpty ? null : title),
-      );
-    } on Object catch (e, stack) {
-      debugPrint('Plan non renommé : $e\n$stack');
-    }
-    _ref.invalidate(storedSketchesProvider(tripId));
-  }
-
-  @override
-  Future<void> setPlanMobility({
-    required Id<StoredSketch> planId,
-    required Id<StoredEdge> edgeId,
-    required double from,
-    required double to,
-    required MobilityType mobilityType,
-  }) async {
-    final store = _ref.read(storedSketchesStoreProvider);
-    try {
-      final (plan, edge) = await _planEdge((planId: planId, edgeId: edgeId));
-      if (plan == null || edge == null) return;
-
-      // Du continu aux sommets : la portion visée s'élargit jusqu'à ceux qui
-      // l'encadrent, plutôt que de laisser un bout de segment sans mobilité.
-      final a = from.floor().clamp(0, edge.pointCount - 1);
-      final b = to.ceil().clamp(0, edge.pointCount - 1);
-      if (a >= b) return;
-
-      await store.save(
-        tripId,
-        plan.withMobility(edge, from: a, to: b, mobility: mobilityType),
-      );
-    } on Object catch (e, stack) {
-      debugPrint('Mobilité du tracé non posée : $e\n$stack');
-    }
-    _ref.invalidate(storedSketchesProvider(tripId));
-  }
-
-  @override
-  Future<SketchDraft?> loadSketch(
-    Id<StoredSketch> planId,
-    Id<StoredEdge> edgeId,
-  ) async {
-    final route = _ref.read(routeStoreProvider(tripId)).route?.current;
-    if (route == null) return null;
-
-    final plans = await _ref.read(storedSketchesProvider(tripId).future);
-    for (final plan in plans) {
-      if (plan.id != planId) continue;
-      for (final edge in plan.edges) {
-        if (edge.id != edgeId) continue;
-        final draft = plan.draftOf(
-          edge,
-          camera: _ref.read(mapCameraProvider),
-          route: route,
-        );
-        return draft;
-      }
-    }
-    return null;
-  }
 }

@@ -75,9 +75,11 @@ class SelectPlanMode extends RouteToolMode {
       Transition.withSlot<RouteSelection>(planSelectionSlot, (s) {
         if (!s.isCollapsed) return Transition.stay();
         return Transition.withScope((scope) {
-          final anchor = scope
-              .forTrip(tripId)
-              .planAnchorAt(planId: planId, edgeId: edgeId, position: s.start);
+          final anchor = scope.forTrip(tripId).planEditor.planAnchorAt(
+            planId: planId,
+            edgeId: edgeId,
+            position: s.start,
+          );
           // L'arête a disparu entre le geste et le geste suivant : on reste
           // où l'on est plutôt que d'ouvrir le crayon dans le vide.
           return anchor == null

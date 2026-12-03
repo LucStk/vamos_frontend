@@ -1,36 +1,27 @@
-import 'package:latlong2/latlong.dart';
-import 'package:map_engine/map_engine.dart';
-import 'package:trip_application/trip_application.dart';
-
-/// Où se trouve un nœud ancré à la route, maintenant.
-///
-/// Une ancre d'extrémité ne garde pas de position : le départ et l'arrivée
-/// sont là où la route est au moment où l'on lit le plan. Une ancre de section
-/// garde la sienne, donc le plan reste au bon endroit même si la route a
-/// changé — et c'est le serveur qui refusera la section disparue à la
-/// validation (`INVALID_ANCHOR`).
-LatLng routePointOf(RouteAnchor anchor, RouteFields route) => switch (anchor) {
-  StartRouteAnchor() => route.startPoint,
-  // Une route sans point : son arrivée est son origine.
-  EndRouteAnchor() =>
-    route.geometry.isEmpty ? route.startPoint : route.geometry.last,
-  SectionAnchor(:final position) => position,
-};
+import 'package:trip_application/src/route/application/sketch_projector.dart';
+import 'package:trip_application/src/route/domain/route.dart';
+import 'package:trip_application/src/route/domain/route_anchor.dart';
+import 'package:trip_application/src/route/domain/route_points.dart';
+import 'package:trip_application/src/route/domain/spans/mobility_span.dart';
+import 'package:trip_application/src/route/sketch/sketch_anchor.dart';
+import 'package:trip_application/src/route/sketch/sketch_draft.dart';
+import 'package:trip_application/src/route/sketch/sketch_history.dart';
+import 'package:trip_application/src/route/sketch/stored_sketch.dart';
 
 /// Du plan gardé vers le tampon d'édition.
 ///
 /// C'est ici que l'on revient du monde des données vers celui de l'écran :
-/// [LatLng] vers coordonnées monde. Ce qu'une ancre désigne, en revanche, se
-/// traduit sans caméra — c'est tout l'intérêt de la garder séparée de sa
-/// position.
+/// des latitudes vers les coordonnées monde, par le pont du projecteur. Ce qu'une ancre
+/// désigne, en revanche, se traduit sans lui — c'est tout l'intérêt de la
+/// garder séparée de sa position.
 extension StoredSketchRestore on StoredSketch {
-  /// Le tracé de [edge], prêt à être adopté par l'engine du tracé.
+  /// Le tracé de [edge], prêt à être adopté par l'éditeur.
   ///
   /// Null si l'arête part d'un nœud libre : il faudra lire ce nœud comme une
   /// ancre de plan pour reprendre une branche.
   SketchDraft? draftOf(
     StoredEdge edge, {
-    required MapCameraReader camera,
+    required SketchProjector projector,
     required RouteFields route,
   }) {
     final start = node(edge.from).anchor;
@@ -41,15 +32,15 @@ extension StoredSketchRestore on StoredSketch {
       // Le tracé repris sait d'où il vient : ses prochains enregistrements
       // réécriront cette arête au lieu d'en créer une autre.
       target: (planId: id, edgeId: edge.id),
-      startAnchor: _anchorHit(start, camera, route),
-      endAnchor: end == null ? null : _anchorHit(end, camera, route),
+      startAnchor: _anchorHit(start, projector, route),
+      endAnchor: end == null ? null : _anchorHit(end, projector, route),
       opensAtAnchor: edge.opensAtAnchor,
       points: [
         for (final p in draftPointsOf(
           edge,
           onRoute: (a) => routePointOf(a, route),
         ))
-          camera.latLngToWorldOffset(p),
+          projector.toWorld(p),
       ],
       sources: [
         for (final s in edge.draftSources) SketchSpan(s.startIndex, s.value),
@@ -64,7 +55,7 @@ extension StoredSketchRestore on StoredSketch {
 /// L'ancre de scène correspondant à une ancre de domaine, avec son point.
 RouteSketchAnchor _anchorHit(
   RouteAnchor anchor,
-  MapCameraReader camera,
+  SketchProjector projector,
   RouteFields route,
 ) => RouteSketchAnchor(
   spot: switch (anchor) {
@@ -76,5 +67,5 @@ RouteSketchAnchor _anchorHit(
       MobilitySpanId(sectionId.value),
     ),
   },
-  point: camera.latLngToWorldOffset(routePointOf(anchor, route)),
+  point: projector.toWorld(routePointOf(anchor, route)),
 );

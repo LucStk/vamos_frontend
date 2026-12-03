@@ -5,7 +5,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:map_engine/map_engine.dart';
 import 'package:sketch_matching/sketch_matching.dart';
 import 'package:trip_application/trip_application.dart';
-import 'package:vamos_cartographie/map/engine/sketch_engine.dart';
+import 'package:vamos_cartographie/map/engine/plan_store.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/sketch/local_match/match_tile_loader.dart';
 
 /// Prototype : recale le tracé en cours côté client, et l'affiche par-dessus
@@ -40,7 +40,7 @@ MatchMobility matchMobilityOf(MobilityType type) => switch (type) {
 final localSketchMatchProvider = FutureProvider.autoDispose
     .family<MatchResult?, MapCameraReader>((ref, camera) async {
       if (!kLocalSketchMatchPreview) return null;
-      final draft = ref.watch(currentSketchProvider).draft;
+      final draft = ref.watch(currentPlanProvider).draft;
       if (draft == null || !draft.hasSegment) return null;
       final run = draft.lastRun;
       final mobility = matchMobilityOf(run.mobility);

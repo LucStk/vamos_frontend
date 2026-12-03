@@ -43,49 +43,8 @@ abstract class TripScope {
   /// deux obligerait à les ré-interpoler.
   Future<Either<Failure, EditRoutePayload>> moveRouteFrontier(double to);
 
-  /// Oublie le plan [planId] : celui qu'on a désigné sur la carte, qui n'est
-  /// pas forcément celui du tracé en cours.
-  Future<void> dropPlan(Id<StoredSketch> planId);
-
-  /// Renomme le plan [planId]. Un titre vide lui retire son nom.
-  Future<void> renamePlan(Id<StoredSketch> planId, String? title);
-
-  /// Donne [mobilityType] à la portion de l'arête [edgeId] comprise entre les
-  /// positions continues [from] et [to] de sa polyligne.
-  ///
-  /// L'application les ramène aux sommets, qui sont le repère des calques : la
-  /// portion visée s'élargit donc jusqu'aux sommets qui l'encadrent.
-  Future<void> setPlanMobility({
-    required Id<StoredSketch> planId,
-    required Id<StoredEdge> edgeId,
-    required double from,
-    required double to,
-    required MobilityType mobilityType,
-  });
-
-  /// L'engine du tracé de ce voyage.
-  SketchScope get sketch;
-
-  /// Le sommet de l'arête [edgeId] le plus proche de [position] sur sa
-  /// polyligne, prêt à ancrer une branche. Null si l'arête n'est plus là.
-  ///
-  /// Un sommet, et non le point exact du doigt : les deux calques d'une arête
-  /// sont indexés par sommet, et fourcher entre deux obligerait à les
-  /// ré-interpoler. C'est la même règle que la frontière route / tracé.
-  PlanSketchAnchor? planAnchorAt({
-    required Id<StoredSketch> planId,
-    required Id<StoredEdge> edgeId,
-    required double position,
-  });
-
-  /// Rend le tracé d'une arête gardée, prêt à être adopté.
-  ///
-  /// Null si cette arête ne peut pas être éditée telle quelle : c'est le cas
-  /// d'une arête qui part d'une fourche, tant que l'ancre d'un tracé doit être
-  /// un élément de la route.
-  Future<SketchDraft?> loadSketch(
-    Id<StoredSketch> planId,
-    Id<StoredEdge> edgeId,
-  );
+  /// Les plans de ce voyage : le tracé en cours, et ceux qui sont gardés sur
+  /// l'appareil. Tout ce qui les regarde est là-bas.
+  PlanEditor get planEditor;
   // RouteSpanFields? section(SpanId id);
 }

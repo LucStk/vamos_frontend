@@ -3,7 +3,7 @@ import 'package:map_engine/map_engine.dart';
 import 'package:riverpod/riverpod.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/proposal_ways_provider.dart';
-import 'package:vamos_cartographie/map/engine/sketch_engine.dart';
+import 'package:vamos_cartographie/map/engine/plan_store.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/sketch/local_match/local_match_item.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/sketch/local_match/local_sketch_match.dart';
 import 'package:vamos_cartographie/map/objects/annotations/providers/localization_item_provider.dart';
@@ -31,7 +31,7 @@ SceneSpec sketchScene(TripId tripId) => SceneSpec(
       // La mobilité de la portion recalée, et non celle du crayon : on peut
       // en changer sans avoir encore dessiné.
       tint: MobilityAppearances.of(
-        ref.watch(currentSketchProvider.select((e) => e.matchMobility)),
+        ref.watch(currentPlanProvider.select((e) => e.matchMobility)),
       ).color,
     ),
     (ref, cam) => ref.watch(sketchTraceItemsProvider(false, cam)),
@@ -44,7 +44,7 @@ SceneSpec sketchScene(TripId tripId) => SceneSpec(
       // vivante, pas le disque. Son plan, lui, reste affiché : une branche se
       // dessine à côté de son hôte.
       except: ref.watch(
-        currentSketchProvider.select((e) => e.draft?.target),
+        currentPlanProvider.select((e) => e.draft?.target),
       ),
     ),
     (ref, cam) => ref.watch(allSegmentItemProvider(tripId, cam)),

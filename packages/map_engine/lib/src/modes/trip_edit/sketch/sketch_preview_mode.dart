@@ -5,7 +5,7 @@ import 'package:map_engine/src/modes/shared/cursor_actions.dart';
 import 'package:map_engine/src/modes/shared/slots/search_result_marker_slot.dart';
 import 'package:map_engine/src/modes/shared/trip_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/commands/sketch_command.dart';
-import 'package:map_engine/src/sketch_engine/sketch_dispatch.dart';
+import 'package:map_engine/src/plan_editing/plan_dispatch.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/sketch_edition_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/sketch_generating_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/sketch_tool_mode.dart';
@@ -66,7 +66,7 @@ final class SketchPreviewing extends SketchToolMode {
   /// de dessiné. La proposition est abandonnée.
   Transition delete() => Transition.to(SketchEdition(tripId))
       // L'engine oublie ce qui était gardé ; l'aperçu, lui, est un effet.
-      .dispatching(SketchDispatch(tripId, (s) => s.clear()))
+      .dispatching(PlanDispatch(tripId, (s) => s.clear()))
       .running(DiscardSketchPreview(tripId: tripId));
 
   /// Autre prévisualisation du même tracé, par exemple avec une autre mobilité.
@@ -90,7 +90,7 @@ final class SketchPreviewing extends SketchToolMode {
         // Le tracé est devenu de la route : plus rien à garder.
         (_) => TripMode.open(
           tripId,
-        ).dispatching(SketchDispatch(tripId, (s) => s.clear())),
+        ).dispatching(PlanDispatch(tripId, (s) => s.clear())),
       );
     },
   );

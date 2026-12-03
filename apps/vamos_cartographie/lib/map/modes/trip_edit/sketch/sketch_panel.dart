@@ -5,7 +5,7 @@ import 'package:map_engine/map_engine.dart';
 import 'package:riverpod_annotation/experimental/scope.dart';
 import 'package:vamos_cartographie/map/camera/map_camera_provider.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
-import 'package:vamos_cartographie/map/engine/sketch_engine.dart';
+import 'package:vamos_cartographie/map/engine/plan_store.dart';
 import 'package:vamos_cartographie/map/modes/shared/cursor_panel.dart';
 import 'package:vamos_cartographie/map/modes/shared/mobility_type_menu.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/sketch/local_match/local_sketch_match.dart';
@@ -27,7 +27,7 @@ class SketchEditionPanel extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final draft = ref.watch(currentSketchProvider).draft;
+    final draft = ref.watch(currentPlanProvider).draft;
     final mobilityType = ref.watch(sketchMobilityTypeProvider);
     final cursor = ref.watch(modeSlotProvider(searchResultMarkerSlot));
 
@@ -70,7 +70,7 @@ class SketchEditionPanel extends ConsumerWidget {
         MobilityTypeMenu(
           selected: mobilityType,
           onChanged: (type) => ref.applyTransition(
-            sketching(mode.tripId, (s) => s.chooseMobility(type)),
+            editingPlan(mode.tripId, (s) => s.chooseMobility(type)),
           ),
         ),
       ],
@@ -147,7 +147,7 @@ class SketchPreviewPanel extends ConsumerWidget {
         tripId: mode.tripId,
         cursor: cursor,
         canTrace: true,
-        pencil: ref.watch(currentSketchProvider).draft,
+        pencil: ref.watch(currentPlanProvider).draft,
         error: mode.error?.message,
       );
     }
@@ -158,7 +158,7 @@ class SketchPreviewPanel extends ConsumerWidget {
         MobilityTypeMenu(
           selected: mobilityType,
           onChanged: (type) => ref.applyTransition(
-            sketching(mode.tripId, (s) => s.chooseMobility(type)),
+            editingPlan(mode.tripId, (s) => s.chooseMobility(type)),
           ),
         ),
       ],

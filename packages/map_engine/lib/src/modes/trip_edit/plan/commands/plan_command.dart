@@ -12,7 +12,7 @@ final class DropPlan extends Command<Done> {
 
   @override
   Future<Done?> handle(AppCommandScope h) async {
-    await h.forTrip(tripId).dropPlan(planId);
+    await h.forTrip(tripId).planEditor.dropPlan(planId);
     return const Done();
   }
 }
@@ -30,7 +30,7 @@ final class RenamePlan extends Command<Done> {
 
   @override
   Future<Done?> handle(AppCommandScope h) async {
-    await h.forTrip(tripId).renamePlan(planId, title);
+    await h.forTrip(tripId).planEditor.renamePlan(planId, title);
     return const Done();
   }
 }
@@ -62,7 +62,7 @@ final class SetPlanMobility extends Command<Done> {
 
   @override
   Future<Done?> handle(AppCommandScope h) async {
-    await h.forTrip(tripId).setPlanMobility(
+    await h.forTrip(tripId).planEditor.setPlanMobility(
       planId: planId,
       edgeId: edgeId,
       from: from,

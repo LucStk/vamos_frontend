@@ -191,7 +191,7 @@ final class ResumeSketch extends SketchCommand<SketchDraft> {
 
   @override
   Future<SketchDraft?> handle(AppCommandScope h) =>
-      h.forTrip(tripId).loadSketch(planId, edgeId);
+      h.forTrip(tripId).planEditor.loadSketch(planId, edgeId);
 }
 
 /// Abandonne la proposition affichée (retour au tracé).
