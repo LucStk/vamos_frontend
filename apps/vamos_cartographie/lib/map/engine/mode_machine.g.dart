@@ -41,7 +41,7 @@ final class AppModeMachineProvider
   }
 }
 
-String _$appModeMachineHash() => r'9dc07b64ba4f61872464161b76fcfdd9018fc287';
+String _$appModeMachineHash() => r'53cdb833623495b420ac22eef7f95255762b4878';
 
 abstract class _$AppModeMachine extends $Notifier<ModeState> {
   ModeState build();

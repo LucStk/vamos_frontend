@@ -295,7 +295,7 @@ final class MobilitySpansFamily extends $Family
 /// Modalité du dernier tracé de la route, `null` tant qu'elle n'a pas de span.
 ///
 /// Deux usages la partagent, et c'est voulu : l'arrivée d'un voyage en cours
-/// la montre, et un nouveau tracé en part (`sketchMobilitySlot`, semé à
+/// la montre, et un nouveau tracé en part (l'engine du tracé la sème à
 /// l'ouverture du voyage).
 
 @ProviderFor(lastRouteMobility)
@@ -304,7 +304,7 @@ final lastRouteMobilityProvider = LastRouteMobilityFamily._();
 /// Modalité du dernier tracé de la route, `null` tant qu'elle n'a pas de span.
 ///
 /// Deux usages la partagent, et c'est voulu : l'arrivée d'un voyage en cours
-/// la montre, et un nouveau tracé en part (`sketchMobilitySlot`, semé à
+/// la montre, et un nouveau tracé en part (l'engine du tracé la sème à
 /// l'ouverture du voyage).
 
 final class LastRouteMobilityProvider
@@ -313,7 +313,7 @@ final class LastRouteMobilityProvider
   /// Modalité du dernier tracé de la route, `null` tant qu'elle n'a pas de span.
   ///
   /// Deux usages la partagent, et c'est voulu : l'arrivée d'un voyage en cours
-  /// la montre, et un nouveau tracé en part (`sketchMobilitySlot`, semé à
+  /// la montre, et un nouveau tracé en part (l'engine du tracé la sème à
   /// l'ouverture du voyage).
   LastRouteMobilityProvider._({
     required LastRouteMobilityFamily super.from,
@@ -371,7 +371,7 @@ String _$lastRouteMobilityHash() => r'39280a463e00d4449f02e899fbcb8ef898f57747';
 /// Modalité du dernier tracé de la route, `null` tant qu'elle n'a pas de span.
 ///
 /// Deux usages la partagent, et c'est voulu : l'arrivée d'un voyage en cours
-/// la montre, et un nouveau tracé en part (`sketchMobilitySlot`, semé à
+/// la montre, et un nouveau tracé en part (l'engine du tracé la sème à
 /// l'ouverture du voyage).
 
 final class LastRouteMobilityFamily extends $Family
@@ -388,7 +388,7 @@ final class LastRouteMobilityFamily extends $Family
   /// Modalité du dernier tracé de la route, `null` tant qu'elle n'a pas de span.
   ///
   /// Deux usages la partagent, et c'est voulu : l'arrivée d'un voyage en cours
-  /// la montre, et un nouveau tracé en part (`sketchMobilitySlot`, semé à
+  /// la montre, et un nouveau tracé en part (l'engine du tracé la sème à
   /// l'ouverture du voyage).
 
   LastRouteMobilityProvider call(TripId tripId) =>

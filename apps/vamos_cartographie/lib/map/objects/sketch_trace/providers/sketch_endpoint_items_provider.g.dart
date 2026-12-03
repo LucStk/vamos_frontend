@@ -81,7 +81,7 @@ final class SketchOriginItemProvider
   }
 }
 
-String _$sketchOriginItemHash() => r'322268ec9b5183c13dfd3c407ce930a5ff7e7ea2';
+String _$sketchOriginItemHash() => r'd30771daf0abb9f61a56d8235c484002bfdc07cc';
 
 /// Icône de départ de la route, absente tant que le crayon parti d'elle ne
 /// l'a pas quittée.
@@ -173,7 +173,7 @@ final class SketchEndItemProvider
   }
 }
 
-String _$sketchEndItemHash() => r'3268d05fa1a02165b2649e6e020e3f40b4e1bf78';
+String _$sketchEndItemHash() => r'6aac7f509d88824ad91c0926523371d8b5d31e91';
 
 /// Icône d'arrivée de la route, même règle.
 
