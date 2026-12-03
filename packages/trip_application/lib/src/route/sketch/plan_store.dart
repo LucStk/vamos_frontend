@@ -4,6 +4,7 @@ import 'package:trip_application/src/route/sketch/sketch_action.dart';
 import 'package:trip_application/src/route/sketch/sketch_anchor.dart';
 import 'package:trip_application/src/route/sketch/sketch_draft.dart';
 import 'package:trip_application/src/route/sketch/sketch_write.dart';
+import 'package:trip_application/src/route/sketch/stored_sketch.dart';
 
 /// L'état de l'édition d'un plan : le tracé en cours et la mobilité dans
 /// laquelle on dessine, avec ce que les gestes veulent dire sur eux.
@@ -23,7 +24,7 @@ import 'package:trip_application/src/route/sketch/sketch_write.dart';
 /// et chaque comparaison parcourrait toute sa liste de points ; l'identité
 /// suffit, puisqu'une intention qui ne change rien rend déjà `this`.
 final class PlanStore {
-  const PlanStore({this.draft, this.chosen});
+  const PlanStore({this.draft, this.chosen, this.redraw});
 
   /// Rien en cours, aucune mobilité choisie.
   static const idle = PlanStore();
@@ -55,6 +56,12 @@ final class PlanStore {
   /// Où ce tracé est gardé, null tant qu'il ne l'est pas.
   SketchTarget? get target => draft?.target;
 
+  /// Le redessin en cours, null si l'on dessine un tracé neuf.
+  ///
+  /// Un redessin ne fait pas de tracé à lui : il remplace une portion d'une
+  /// arête gardée, et c'est [Redraw] qui dit laquelle.
+  final Redraw? redraw;
+
   // --- Ce que veulent dire les gestes --------------------------------------
 
   /// Ouvre un tracé à [anchor], et abandonne celui d'avant s'il y en avait un.
@@ -62,7 +69,28 @@ final class PlanStore {
   /// Sans cible : il fera son propre plan, donc repartir de la route laisse le
   /// précédent là où il est gardé.
   PlanStore startedAt(SketchAnchor anchor, {bool opensAtAnchor = false}) =>
-      _with(SketchDraft(startAnchor: anchor, opensAtAnchor: opensAtAnchor));
+      PlanStore(
+        draft: SketchDraft(startAnchor: anchor, opensAtAnchor: opensAtAnchor),
+        chosen: chosen,
+      );
+
+  /// Ouvre un redessin : le crayon se pose en [at], sur le premier sommet de
+  /// la portion, et ce qu'on dessinera remplacera ce qui est entre les deux
+  /// bornes.
+  ///
+  /// Le tracé qui s'ouvre n'a pas de cible : ses enregistrements passent par
+  /// le redessin, qui connaît l'arête d'avant et recoud dedans.
+  PlanStore redrawing(Redraw splice, {required WorldOffset at}) => PlanStore(
+    draft: SketchDraft(
+      startAnchor: PlanSketchAnchor(
+        planId: splice.planId,
+        spot: PlanVertexSpot(edgeId: splice.edge.id, vertex: splice.from),
+        point: at,
+      ),
+    ),
+    chosen: chosen,
+    redraw: splice,
+  );
 
   /// Le tracé devient [taken] : un tracé repris du disque, ou celui qu'un
   /// aperçu vient de construire.
@@ -80,15 +108,14 @@ final class PlanStore {
   /// dans la mobilité où la route s'est arrêtée. Cette branche repasse à
   /// chaque retour à la lecture, sortie d'outil comprise, donc elle ne doit
   /// pas effacer un choix fait entre-temps.
-  PlanStore seeded(MobilityType? type) =>
-      chosen != null || type == null ? this : PlanStore(
-        draft: draft,
-        chosen: type,
-      );
+  PlanStore seeded(MobilityType? type) => chosen != null || type == null
+      ? this
+      : PlanStore(draft: draft, chosen: type, redraw: redraw);
 
   /// Oublie le tracé. La mobilité choisie reste : elle appartient au crayon,
   /// pas au tracé.
-  PlanStore cleared() => draft == null ? this : _with(null);
+  PlanStore cleared() =>
+      draft == null && redraw == null ? this : PlanStore(chosen: chosen);
 
   /// Retient où le pointeur a saisi le crayon, par rapport à sa pointe.
   PlanStore grabbedAt(WorldOffset pointer) =>
@@ -133,13 +160,14 @@ final class PlanStore {
   PlanStore failing(Failure failure) => _changing((d) => d.failing(failure));
 
   /// Choisit la mobilité des gestes à venir.
-  PlanStore choosing(MobilityType type) =>
-      type == chosen ? this : PlanStore(draft: draft, chosen: type);
+  PlanStore choosing(MobilityType type) => type == chosen
+      ? this
+      : PlanStore(draft: draft, chosen: type, redraw: redraw);
 
   // --- Copies --------------------------------------------------------------
 
   PlanStore _with(SketchDraft? next) =>
-      PlanStore(draft: next, chosen: chosen);
+      PlanStore(draft: next, chosen: chosen, redraw: redraw);
 
   /// Applique [change] au tracé en cours. Sans tracé, ou si l'action ne change
   /// rien — un undo sans rien à annuler —, rend `this` : l'appelant y lit qu'il
@@ -150,4 +178,25 @@ final class PlanStore {
     final next = change(current);
     return next == current ? this : _with(next);
   }
+}
+
+/// Ce qu'un redessin remplace : la portion qui va du sommet [from] au sommet
+/// [to] de [edge], dans le plan [planId].
+///
+/// [edge] est l'arête telle qu'elle était quand le redessin a commencé, et
+/// c'est là tout l'intérêt : chaque geste recoud dedans plutôt que dans le
+/// résultat du geste précédent, donc le redessin peut s'écrire au fur et à
+/// mesure sans se recouper (voir `StoredSketch.withSplicedEdge`).
+final class Redraw {
+  const Redraw({
+    required this.planId,
+    required this.edge,
+    required this.from,
+    required this.to,
+  });
+
+  final Id<StoredSketch> planId;
+  final StoredEdge edge;
+  final int from;
+  final int to;
 }

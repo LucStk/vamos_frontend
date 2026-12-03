@@ -59,10 +59,53 @@ mixin PlanEditor implements StateWriter<PlanStore> {
   /// aperçu vient de construire.
   void adopt(SketchDraft draft) => _apply(state.adopted(draft));
 
+  /// Ouvre le redessin de la portion qui va de [from] à [to] sur la polyligne
+  /// de l'arête : le crayon se pose sur la première borne, et ce qu'on
+  /// dessinera remplacera ce qui est entre les deux.
+  ///
+  /// Les bornes sont ramenées aux sommets, comme pour une fourche : les
+  /// calques de l'arête y sont indexés. Rien ne se passe si l'arête n'est
+  /// plus là, ou si les deux bornes tombent sur le même sommet.
+  void startRedraw({
+    required Id<StoredSketch> planId,
+    required Id<StoredEdge> edgeId,
+    required double from,
+    required double to,
+  }) {
+    final current = route;
+    if (current == null) return;
+
+    final (plan, edge) = _edgeOf(keptPlans, (planId: planId, edgeId: edgeId));
+    if (plan == null || edge == null) return;
+
+    final last = edge.pointCount - 1;
+    final a = from.round().clamp(0, last);
+    final b = to.round().clamp(0, last);
+    if (a >= b) return;
+
+    final line = plan.lineOf(edge, onRoute: (x) => routePointOf(x, current));
+    _apply(
+      state.redrawing(
+        Redraw(planId: planId, edge: edge, from: a, to: b),
+        at: projector.toWorld(line[a]),
+      ),
+    );
+  }
+
   /// Oublie le tracé, sur l'appareil comme en mémoire.
+  ///
+  /// Pendant un redessin, c'est lui qu'on oublie : l'arête redevient ce
+  /// qu'elle était avant qu'il commence, y compris ce qu'il avait déjà écrit.
+  /// Quitter l'outil, au contraire, garde ce qui l'est — c'est ce que le
+  /// panneau annonce.
   void clear() {
+    final splice = state.redraw;
     final at = state.target;
     _apply(state.cleared());
+    if (splice != null) {
+      _after(() => _restoring(splice));
+      return;
+    }
     // Le seul moment où l'on peut encore oublier ce qui était gardé : après,
     // plus personne ne sait où il était.
     if (at != null) _forget(at);
@@ -327,6 +370,9 @@ mixin PlanEditor implements StateWriter<PlanStore> {
   }
 
   Future<void> _write() async {
+    final splice = state.redraw;
+    if (splice != null) return _writeRedraw(splice);
+
     final draft = state.draft;
     // Un tracé sans segment n'est pas un plan : ce qui était gardé est oublié.
     if (draft == null || !draft.hasSegment) {
@@ -365,6 +411,43 @@ mixin PlanEditor implements StateWriter<PlanStore> {
     // Le tracé retient l'arête que l'écriture a choisie : le geste suivant la
     // retrouve au lieu d'en créer une autre.
     _apply(state.targetedAt(written.at));
+  }
+
+  /// Recoud le trait neuf dans l'arête telle qu'elle était.
+  ///
+  /// Rien de dessiné, rien d'écrit : l'arête reste comme elle est. Effacer
+  /// une portion est un autre geste, même si le modèle saurait le faire.
+  Future<void> _writeRedraw(Redraw splice) async {
+    final draft = state.draft;
+    if (draft == null || !draft.hasSegment) return;
+
+    final plan = _planOf(await plansRepo.load(tripId), splice.planId);
+    if (plan == null) return;
+
+    await plansRepo.save(
+      tripId,
+      plan.withSplicedEdge(
+        splice.edge,
+        from: splice.from,
+        to: splice.to,
+        points: [for (final p in draft.points) projector.toLatLng(p)],
+        sources: [
+          for (final s in draft.sources) StoredSpan(s.startIndex, s.value),
+        ],
+        mobilities: [
+          for (final s in draft.mobilities) StoredSpan(s.startIndex, s.value),
+        ],
+      ),
+    );
+    plansChanged();
+  }
+
+  /// Rend à l'arête la géométrie qu'elle avait avant le redessin.
+  Future<void> _restoring(Redraw splice) async {
+    final plan = _planOf(await plansRepo.load(tripId), splice.planId);
+    if (plan == null) return;
+    await plansRepo.save(tripId, plan.withEdge(splice.edge));
+    plansChanged();
   }
 
   /// L'ancre du tracé telle que le modèle la comprend.

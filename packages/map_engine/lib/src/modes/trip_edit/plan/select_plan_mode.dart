@@ -13,10 +13,10 @@ import 'package:trip_application/trip_application.dart';
 /// depuis l'édition du voyage : [TripEditMode.onDragStart]. Le glissement qui
 /// l'a ouverte continue ici : la poignée `b` suit le doigt.
 ///
-/// Le même geste dit deux choses : une portion reçoit une mobilité
-/// ([setMobility]), un point donne une branche ([branchHere]). Relâcher sans
-/// étendre la sélection la laisse fermée sur un point — c'est de là qu'on
-/// part.
+/// Le même geste dit trois choses, selon ce qu'il désigne. Une portion reçoit
+/// une mobilité ([setMobility]) ou se redessine ([redrawPortion]) ; relâcher
+/// sans étendre la sélection la laisse fermée sur un point, et c'est de là
+/// qu'une branche part ([branchHere]).
 ///
 /// Le tracé n'est pas de la route — rien à re-router, rien à supprimer côté
 /// serveur. C'est pourquoi, contrairement à `SelectRouteMode`, ce mode n'a pas
@@ -63,6 +63,24 @@ class SelectPlanMode extends RouteToolMode {
             to: s.end,
             mobilityType: mobilityType,
           ),
+        );
+      });
+
+  /// Ouvre l'outil de tracé sur la portion visée : ce qu'on y dessinera
+  /// remplacera ce qui est entre ses deux bornes, et le reste de l'arête se
+  /// recoudra autour.
+  ///
+  /// Rien à faire si la sélection est fermée : c'est une portion qu'un
+  /// redessin demande.
+  Transition redrawPortion() =>
+      Transition.withSlot<RouteSelection>(planSelectionSlot, (s) {
+        if (s.isCollapsed) return Transition.stay();
+        return SketchEdition.startRedraw(
+          tripId,
+          planId: planId,
+          edgeId: edgeId,
+          from: s.start,
+          to: s.end,
         );
       });
 

@@ -253,6 +253,32 @@ class SketchEdition extends SketchToolMode {
           .dispatching(PlanDispatch(tripId, (s) => s.start(anchor)))
           .clearSlot(searchResultMarkerSlot);
 
+  /// Ouvre l'outil sur une portion d'un tracé gardé : le crayon se pose sur
+  /// sa première borne, et ce qu'on dessine remplacera ce qui est entre les
+  /// deux.
+  ///
+  /// L'arête gardée reste affichée pendant ce temps : on voit ce qu'on
+  /// remplace, et à quoi le trait neuf va se recoudre.
+  static Transition startRedraw(
+    TripId tripId, {
+    required Id<StoredSketch> planId,
+    required Id<StoredEdge> edgeId,
+    required double from,
+    required double to,
+  }) => Transition.to(SketchEdition(tripId))
+      .dispatching(
+        PlanDispatch(
+          tripId,
+          (plan) => plan.startRedraw(
+            planId: planId,
+            edgeId: edgeId,
+            from: from,
+            to: to,
+          ),
+        ),
+      )
+      .clearSlot(searchResultMarkerSlot);
+
   /// Reprend un tracé gardé : il revient dans l'outil, tel qu'il a été
   /// dessiné, et cesse d'être désigné sur la carte.
   ///

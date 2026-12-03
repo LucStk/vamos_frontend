@@ -27,7 +27,8 @@ class SketchEditionPanel extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final draft = ref.watch(currentPlanProvider).draft;
+    final plan = ref.watch(currentPlanProvider);
+    final draft = plan.draft;
     final mobilityType = ref.watch(sketchMobilityTypeProvider);
     final cursor = ref.watch(modeSlotProvider(searchResultMarkerSlot));
 
@@ -49,8 +50,13 @@ class SketchEditionPanel extends ConsumerWidget {
     // plutôt que de laisser le refus arriver après le calcul.
     final isBranch = draft?.isBranch ?? false;
 
+    // Un redessin ne s'ajoute pas non plus : il remplace une portion d'un
+    // tracé gardé, et c'est l'éditeur qui l'écrit à chaque geste.
+    final isRedraw = plan.redraw != null;
+
     // `validate` ignore un tracé sans segment : on désactive.
-    final canValidate = draft != null && draft.hasSegment && !isBranch;
+    final canValidate =
+        draft != null && draft.hasSegment && !isBranch && !isRedraw;
 
     // Prototype : le recalage local du tracé, une fois calculé pour le tracé
     // tel qu'il est (pas pendant un recalcul).
@@ -62,6 +68,9 @@ class SketchEditionPanel extends ConsumerWidget {
       error: draft?.lastFailure?.message,
       hint: switch (draft) {
         null => 'Faites glisser depuis la route pour tracer la suite.',
+        _ when isRedraw =>
+          'Portion redessinée, gardée à chaque geste. « Effacer » la rend '
+              'telle qu\'elle était.',
         _ when isBranch =>
           'Cette branche part d\'un tracé : ajoutez-le au voyage avant elle.',
         _ => null,

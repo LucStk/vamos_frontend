@@ -422,6 +422,24 @@ final class StoredSketch {
     );
   }
 
+  /// Le plan où [edge] remplace celle de même id, telle quelle.
+  ///
+  /// Sert à défaire : un redessin abandonné rend l'arête telle qu'elle était
+  /// avant qu'il commence. Les nœuds ne bougent pas — une arête rendue a les
+  /// mêmes bouts que celle qu'elle remplace.
+  StoredSketch withEdge(StoredEdge edge) => _validated(
+    StoredSketch(
+      id: id,
+      title: title,
+      nodes: nodes,
+      edges: [
+        for (final e in edges)
+          if (e.id == edge.id) edge else e,
+      ],
+      updatedAt: DateTime.now(),
+    ),
+  );
+
   /// Le plan où [edge] a reçu [points] entre ses sommets [from] et [to].
   ///
   /// Les deux bornes restent, et avec elles tout ce qui est avant la première
