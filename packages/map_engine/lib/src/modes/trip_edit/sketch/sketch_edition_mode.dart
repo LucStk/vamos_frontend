@@ -10,8 +10,7 @@ import 'package:map_engine/src/modes/shared/overlays/context_menu.dart';
 import 'package:map_engine/src/modes/shared/trip_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/commands/sketch_command.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/sketch_generating_mode.dart';
-import 'package:map_engine/src/modes/trip_edit/sketch/editing/sketch_action.dart';
-import 'package:map_engine/src/modes/trip_edit/sketch/editing/sketch_draft.dart';
+import 'package:map_engine/src/modes/trip_edit/sketch/editing/sketch_draft_slot.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/editing/sketch_mobility_slot.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/sketch_tool_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/trip_edit_mode.dart';
@@ -125,7 +124,7 @@ class SketchEdition extends SketchToolMode {
       // tracé.
       return Transition.set(
         sketchDraftSlot,
-        SketchDraft(startAnchor: RouteSketchAnchor(hit)),
+        SketchDraft(startAnchor: hit.toSketchAnchor()),
       );
     }
     return Transition.stay();
@@ -142,7 +141,7 @@ class SketchEdition extends SketchToolMode {
     final target = g.travelPx < _minAnchorTravelPx
         ? null
         : g.target?.narrow<RouteElements>();
-    final end = target == null ? null : RouteSketchAnchor(target);
+    final end = target?.toSketchAnchor();
 
     return Transition.withState(
       (st) => Transition.update(
@@ -240,7 +239,7 @@ class SketchEdition extends SketchToolMode {
     WorldOffset cursor,
     MobilityType mobility,
   ) => SketchDraft(
-    startAnchor: RouteSketchAnchor(from),
+    startAnchor: from.toSketchAnchor(),
     opensAtAnchor: from.object is MapTripStart,
   ).appending([cursor], mobility);
 
@@ -297,7 +296,7 @@ class SketchEdition extends SketchToolMode {
       .and(
         sketchDraftSlot,
         SketchDraft(
-          startAnchor: RouteSketchAnchor(from),
+          startAnchor: from.toSketchAnchor(),
           opensAtAnchor: originOnly && from.object is MapTripStart,
         ),
       )
@@ -333,7 +332,7 @@ class SketchEdition extends SketchToolMode {
           .and(
             sketchDraftSlot,
             SketchDraft(
-              startAnchor: RouteSketchAnchor(hit),
+              startAnchor: hit.toSketchAnchor(),
               opensAtAnchor: true,
             ),
           );

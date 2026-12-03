@@ -5,7 +5,7 @@ import 'package:map_engine/src/modes/shared/cursor_actions.dart';
 import 'package:map_engine/src/modes/shared/slots/search_result_marker_slot.dart';
 import 'package:map_engine/src/modes/shared/trip_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/commands/sketch_command.dart';
-import 'package:map_engine/src/modes/trip_edit/sketch/editing/sketch_draft.dart';
+import 'package:map_engine/src/modes/trip_edit/sketch/editing/sketch_draft_slot.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/sketch_edition_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/sketch_generating_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/sketch_tool_mode.dart';

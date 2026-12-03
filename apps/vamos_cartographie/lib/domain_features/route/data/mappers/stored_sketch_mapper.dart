@@ -20,17 +20,16 @@ LatLng routePointOf(RouteAnchor anchor, RouteFields route) => switch (anchor) {
 /// Du plan gardé vers le tampon d'édition.
 ///
 /// C'est ici que l'on revient du monde des données vers celui de l'écran :
-/// [LatLng] vers coordonnées monde, et ancres de domaine vers ancres de scène
-/// (un [HitObject], c'est-à-dire le résultat qu'aurait donné un hit-test).
-/// Les deux ont besoin de la caméra, d'où leur place dans l'application.
+/// [LatLng] vers coordonnées monde. Ce qu'une ancre désigne, en revanche, se
+/// traduit sans caméra — c'est tout l'intérêt de la garder séparée de sa
+/// position.
 extension StoredSketchRestore on StoredSketch {
   /// Le tracé de [edge], prêt pour `sketchDraftSlot`.
   ///
-  /// Null si l'arête part d'un nœud libre — une fourche : l'ancre d'un tracé
-  /// est forcément un élément de la route, tant que le type ne s'élargit pas.
+  /// Null si l'arête part d'un nœud libre : il faudra lire ce nœud comme une
+  /// ancre de plan pour reprendre une branche.
   SketchDraft? draftOf(
     StoredEdge edge, {
-    required TripId tripId,
     required MapCameraReader camera,
     required RouteFields route,
   }) {
@@ -42,8 +41,8 @@ extension StoredSketchRestore on StoredSketch {
       // Le tracé repris sait d'où il vient : ses prochains enregistrements
       // réécriront cette arête au lieu d'en créer une autre.
       target: (planId: id, edgeId: edge.id),
-      startAnchor: _anchorHit(start, tripId, camera, route),
-      endAnchor: end == null ? null : _anchorHit(end, tripId, camera, route),
+      startAnchor: _anchorHit(start, camera, route),
+      endAnchor: end == null ? null : _anchorHit(end, camera, route),
       opensAtAnchor: edge.opensAtAnchor,
       points: [
         for (final p in draftPointsOf(
@@ -65,21 +64,17 @@ extension StoredSketchRestore on StoredSketch {
 /// L'ancre de scène correspondant à une ancre de domaine, avec son point.
 RouteSketchAnchor _anchorHit(
   RouteAnchor anchor,
-  TripId tripId,
   MapCameraReader camera,
   RouteFields route,
 ) => RouteSketchAnchor(
-  HitObject<RouteElements>(
-    object: switch (anchor) {
-      StartRouteAnchor() => MapTripStart(tripId),
-      EndRouteAnchor() => MapTripEnd(tripId),
-      // `SpanId` est plus large que la clé du calque de modalité : on la
-      // resserre, la section visée étant une section de modalité.
-      SectionAnchor(:final sectionId) => MapMobilitySpan(
-        id: MobilitySpanId(sectionId.value),
-        tripId: tripId,
-      ),
-    },
-    point: camera.latLngToWorldOffset(routePointOf(anchor, route)),
-  ),
+  spot: switch (anchor) {
+    StartRouteAnchor() => const RouteStartSpot(),
+    EndRouteAnchor() => const RouteEndSpot(),
+    // `SpanId` est plus large que la clé du calque de modalité : on la
+    // resserre, la section visée étant une section de modalité.
+    SectionAnchor(:final sectionId) => RouteSectionSpot(
+      MobilitySpanId(sectionId.value),
+    ),
+  },
+  point: camera.latLngToWorldOffset(routePointOf(anchor, route)),
 );

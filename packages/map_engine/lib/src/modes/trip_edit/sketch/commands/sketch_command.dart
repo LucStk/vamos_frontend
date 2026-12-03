@@ -5,7 +5,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:map_engine/src/domain/domain.dart';
 import 'package:map_engine/src/mode_engine/mode_engine.dart';
 import 'package:map_engine/src/modes/trip_edit/route/commands/route_command.dart';
-import 'package:map_engine/src/modes/trip_edit/sketch/editing/sketch_draft.dart';
+import 'package:map_engine/src/modes/trip_edit/sketch/editing/sketch_draft_slot.dart';
 import 'package:trip_application/trip_application.dart';
 
 sealed class SketchCommand<R extends Object> extends Command<R> {

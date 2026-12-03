@@ -1,15 +1,12 @@
 import 'dart:ui';
 
-import 'package:collection/collection.dart';
 import 'package:domain_core/domain_core.dart';
-import 'package:map_engine/src/domain/domain.dart';
-import 'package:map_engine/src/mode_engine/slots.dart';
-import 'package:map_engine/src/modes/trip_edit/sketch/editing/sketch_action.dart';
-import 'package:map_engine/src/modes/trip_edit/sketch/editing/sketch_anchor.dart';
-import 'package:map_engine/src/modes/trip_edit/sketch/editing/sketch_history.dart';
-import 'package:trip_application/trip_application.dart';
-
-const sketchDraftSlot = Slot<SketchDraft>('sketchDraft');
+import 'package:trip_application/src/route/domain/mobility_types.dart';
+import 'package:trip_application/src/route/domain/sketch_write.dart';
+import 'package:trip_application/src/route/domain/spans/edit_span.dart';
+import 'package:trip_application/src/route/editing/sketch_action.dart';
+import 'package:trip_application/src/route/editing/sketch_anchor.dart';
+import 'package:trip_application/src/route/editing/sketch_history.dart';
 
 /// Tracé en cours de saisie, destiné à `editRoute`.
 ///
@@ -311,7 +308,7 @@ final class SketchDraft {
   @override
   bool operator ==(Object other) =>
       other is SketchDraft &&
-      const ListEquality<WorldOffset>().equals(other._base.points, _base.points) &&
+      sameItems(other._base.points, _base.points) &&
       other.startAnchor == startAnchor &&
       other.endAnchor == endAnchor &&
       other.target == target &&
@@ -319,7 +316,7 @@ final class SketchDraft {
       other.grabOffset == grabOffset &&
       other.lastFailure == lastFailure &&
       other.history == history &&
-      const ListEquality<WorldOffset>().equals(other.stroke, stroke);
+      sameItems(other.stroke, stroke);
 
   @override
   int get hashCode => Object.hash(

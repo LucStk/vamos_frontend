@@ -76,20 +76,24 @@ final class _TripScope implements TripScope {
   ///
   /// C'est le seul endroit où la caméra sert à ça : la scène parle en hits et
   /// en offsets, le disque en ancres de route et en latitudes.
-  SketchOrigin _originOf(SketchAnchor anchor, MapCameraReader camera) =>
-      switch (anchor) {
-        RouteSketchAnchor() => RouteOrigin(
-          anchor.toRouteAnchor(camera),
-          point: camera.worldOffsetToLatLng(anchor.point),
+  SketchOrigin _originOf(SketchAnchor anchor, MapCameraReader camera) {
+    final point = camera.worldOffsetToLatLng(anchor.point);
+    return switch (anchor) {
+      // Une ancre de route en a toujours une : c'est la branche qui n'en a
+      // pas, et elle passe par l'autre branche de ce switch.
+      RouteSketchAnchor() => RouteOrigin(
+        anchor.toRouteAnchor(camera)!,
+        point: point,
+      ),
+      PlanSketchAnchor(:final planId, :final edgeId, :final vertex) =>
+        ForkOrigin(
+          planId: planId,
+          edgeId: edgeId,
+          vertex: vertex,
+          point: point,
         ),
-        PlanSketchAnchor(:final planId, :final edgeId, :final vertex) =>
-          ForkOrigin(
-            planId: planId,
-            edgeId: edgeId,
-            vertex: vertex,
-            point: camera.worldOffsetToLatLng(anchor.point),
-          ),
-      };
+    };
+  }
 
   /// Un id qu'aucun plan gardé n'occupe.
   ///
@@ -410,7 +414,6 @@ final class _TripScope implements TripScope {
         if (edge.id != edgeId) continue;
         final draft = plan.draftOf(
           edge,
-          tripId: tripId,
           camera: _ref.read(mapCameraProvider),
           route: route,
         );

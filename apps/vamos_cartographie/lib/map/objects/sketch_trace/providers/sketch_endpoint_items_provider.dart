@@ -9,23 +9,24 @@ import 'package:vamos_cartographie/map/objects/route/route.dart';
 
 part 'sketch_endpoint_items_provider.g.dart';
 
-/// Vrai tant que le tracé en cours, parti de l'extrémité de type [T], n'a
-/// aucun point hors du rayon de [item].
+/// Vrai tant que le tracé en cours, parti de [spot], n'a aucun point hors du
+/// rayon de [item].
 ///
 /// Dérivé des points du tracé, donc sans état à garder : dès qu'un point est
 /// sorti du rayon, c'est faux, et le reste même si le crayon revient (boucle).
 /// `every` s'arrête au premier point hors rayon ; sans point, c'est vrai :
 /// l'icône est cachée dès la saisie, le crayon prend sa place.
-bool _pencilStillOn<T extends RouteElements>(
+bool _pencilStillOn(
   SketchDraft? draft,
   SceneItem item,
   double zoomScale,
+  RouteSpot spot,
 ) {
-  if (draft == null) return false;
   // Un tracé parti d'un autre tracé ne cache aucune extrémité de route : il
   // n'en vient pas.
-  if (draft.startAnchor case RouteSketchAnchor(hit: HitObject(object: T _))) {
-    return draft.points.every((p) => item.isHitAt(p, zoomScale));
+  if (draft?.startAnchor case RouteSketchAnchor(spot: final from)
+      when from == spot) {
+    return draft!.points.every((p) => item.isHitAt(p, zoomScale));
   }
   return false;
 }
@@ -47,7 +48,9 @@ TripStartItem? sketchOriginItem(
   final hidden = ref.watch(
     modeSlotProvider(
       sketchDraftSlot,
-    ).select((m) => _pencilStillOn<MapTripStart>(m, item, zoom)),
+    ).select(
+      (m) => _pencilStillOn(m, item, zoom, const RouteStartSpot()),
+    ),
   );
   return hidden ? null : item;
 }
@@ -62,7 +65,7 @@ TripEndItem? sketchEndItem(Ref ref, TripId tripId, MapCameraReader camera) {
   final hidden = ref.watch(
     modeSlotProvider(
       sketchDraftSlot,
-    ).select((m) => _pencilStillOn<MapTripEnd>(m, item, zoom)),
+    ).select((m) => _pencilStillOn(m, item, zoom, const RouteEndSpot())),
   );
   return hidden ? null : item;
 }

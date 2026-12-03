@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 
-import 'package:collection/collection.dart';
 import 'package:domain_core/domain_core.dart';
-import 'package:map_engine/src/modes/trip_edit/sketch/editing/sketch_action.dart';
-import 'package:trip_application/trip_application.dart';
+import 'package:trip_application/src/route/domain/mobility_types.dart';
+import 'package:trip_application/src/route/domain/spans/edit_span.dart';
+import 'package:trip_application/src/route/editing/sketch_action.dart';
 
 /// Début d'une portion homogène dans une liste de points.
 ///
@@ -200,8 +200,20 @@ final class SketchHistory {
   bool operator ==(Object other) =>
       other is SketchHistory &&
       other.cursor == cursor &&
-      const ListEquality<SketchAction>().equals(other.actions, actions);
+      sameItems(other.actions, actions);
 
   @override
   int get hashCode => Object.hash(cursor, Object.hashAll(actions));
+}
+
+/// Deux listes qui disent la même chose, élément par élément.
+///
+/// À la main : `package:collection` n'est pas une dépendance de ce paquet, et
+/// une égalité de liste ne justifie pas de l'ajouter.
+bool sameItems<T>(List<T> a, List<T> b) {
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
 }
