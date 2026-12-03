@@ -5,6 +5,7 @@ import 'package:map_engine/src/mode_engine/mode_engine.dart';
 import 'package:map_engine/src/modes/trip_edit/plan/commands/plan_command.dart';
 import 'package:map_engine/src/modes/trip_edit/plan/slots/plan_selection_slot.dart';
 import 'package:map_engine/src/modes/trip_edit/route/route_tool_mode.dart';
+import 'package:map_engine/src/modes/trip_edit/sketch/sketch_edition_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/route/slots/route_selection_slot.dart';
 import 'package:trip_application/trip_application.dart';
 
@@ -12,8 +13,12 @@ import 'package:trip_application/trip_application.dart';
 /// depuis l'édition du voyage : [TripEditMode.onDragStart]. Le glissement qui
 /// l'a ouverte continue ici : la poignée `b` suit le doigt.
 ///
-/// Sur la portion sélectionnée : lui donner une mobilité ([setMobility]). Le
-/// tracé n'est pas de la route — rien à re-router, rien à supprimer côté
+/// Le même geste dit deux choses : une portion reçoit une mobilité
+/// ([setMobility]), un point donne une branche ([branchHere]). Relâcher sans
+/// étendre la sélection la laisse fermée sur un point — c'est de là qu'on
+/// part.
+///
+/// Le tracé n'est pas de la route — rien à re-router, rien à supprimer côté
 /// serveur. C'est pourquoi, contrairement à `SelectRouteMode`, ce mode n'a pas
 /// à retenir une sélection pour la rendre après un refus.
 class SelectPlanMode extends RouteToolMode {
@@ -59,6 +64,26 @@ class SelectPlanMode extends RouteToolMode {
             mobilityType: mobilityType,
           ),
         );
+      });
+
+  /// Ouvre l'outil de tracé sur le sommet visé : ce qu'on y dessinera fera
+  /// une branche de ce tracé.
+  ///
+  /// Rien à faire si la sélection tient une portion : c'est un point qu'une
+  /// branche demande, et l'utilisateur en vise un autre.
+  Transition branchHere() =>
+      Transition.withSlot<RouteSelection>(planSelectionSlot, (s) {
+        if (!s.isCollapsed) return Transition.stay();
+        return Transition.withScope((scope) {
+          final anchor = scope
+              .forTrip(tripId)
+              .planAnchorAt(planId: planId, edgeId: edgeId, position: s.start);
+          // L'arête a disparu entre le geste et le geste suivant : on reste
+          // où l'on est plutôt que d'ouvrir le crayon dans le vide.
+          return anchor == null
+              ? null
+              : SketchEdition.startFromPlan(tripId, anchor);
+        });
       });
 
   @override

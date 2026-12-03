@@ -10,7 +10,10 @@ import 'package:vamos_cartographie/map/objects/shared/mobility_runs.dart';
 import 'package:vamos_cartographie/map/ui/chrome/toolbox/tool_panel.dart';
 
 /// Panneau contextuel de [SelectPlanMode] : donner une mobilité à la portion
-/// de tracé visée.
+/// de tracé visée, ou partir du point visé pour en faire une branche.
+///
+/// Les deux ne sont jamais proposés ensemble : une sélection ouverte tient une
+/// portion, une sélection fermée tient un point.
 ///
 /// Rien d'autre à proposer qu'ici : le tracé n'est pas de la route, donc il
 /// n'y a pas de re-routage, et le supprimer se fait sur l'arête entière depuis
@@ -41,7 +44,9 @@ class _SelectPlanPanelState extends ConsumerState<SelectPlanPanel> {
     return ToolPanel(
       // Toujours une ligne de texte, courte : le panneau garde sa hauteur
       // quand la portion apparaît.
-      hint: hasPortion ? 'Portion sélectionnée.' : 'Ajustez les poignées.',
+      hint: hasPortion
+          ? 'Portion sélectionnée.'
+          : 'Ajustez les poignées, ou partez d\'ici.',
       settings: [
         MobilityTypeMenu(
           selected: mobility,
@@ -54,6 +59,13 @@ class _SelectPlanPanelState extends ConsumerState<SelectPlanPanel> {
         onPressed: hasPortion
             ? () => ref.applyTransition(mode.setMobility(mobility))
             : null,
+      ),
+      secondary: ToolAction(
+        icon: Icons.call_split,
+        label: "Partir d'ici",
+        onPressed: hasPortion
+            ? null
+            : () => ref.applyTransition(mode.branchHere()),
       ),
     );
   }

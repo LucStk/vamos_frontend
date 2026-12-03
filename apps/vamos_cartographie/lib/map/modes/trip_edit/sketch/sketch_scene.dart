@@ -40,10 +40,11 @@ SceneSpec sketchScene(TripId tripId) => SceneSpec(
       ref,
       tripId,
       cam,
-      // Le plan du tracé en cours : c'est l'engine qui en montre la version
-      // vivante, pas le disque.
+      // L'arête du tracé en cours : c'est l'engine qui en montre la version
+      // vivante, pas le disque. Son plan, lui, reste affiché : une branche se
+      // dessine à côté de son hôte.
       except: ref.watch(
-        currentSketchProvider.select((e) => e.draft?.target?.planId),
+        currentSketchProvider.select((e) => e.draft?.target),
       ),
     ),
     (ref, cam) => ref.watch(allSegmentItemProvider(tripId, cam)),

@@ -153,6 +153,22 @@ void main() {
     });
   });
 
+  group('une branche', () {
+    test("part d'un autre tracé, et le dit", () {
+      const onPlan = PlanSketchAnchor(
+        planId: Id<StoredSketch>('p'),
+        edgeId: Id<StoredEdge>('e'),
+        vertex: 2,
+        point: WorldOffset(Offset(5, 0)),
+      );
+      final branch = SketchDraft(startAnchor: onPlan);
+      expect(branch.isBranch, isTrue);
+      // Le crayon est posé sur la fourche tant que rien n'est dessiné.
+      expect(branch.tip.value, const Offset(5, 0));
+      expect(_fresh().isBranch, isFalse);
+    });
+  });
+
   group('la portion en cours', () {
     test("d'un tracé neuf : tout, parti de l'ancre", () {
       final drawn = _stroke(_fresh(), [_w(1, 0), _w(2, 0)], _bike);

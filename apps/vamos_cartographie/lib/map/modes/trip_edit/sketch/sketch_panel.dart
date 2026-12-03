@@ -44,8 +44,13 @@ class SketchEditionPanel extends ConsumerWidget {
       );
     }
 
+    // Une branche part d'un tracé qui n'est pas encore de la route : le
+    // serveur n'a rien où l'accrocher (`EditRoute` le refuse). On le dit ici
+    // plutôt que de laisser le refus arriver après le calcul.
+    final isBranch = draft?.isBranch ?? false;
+
     // `validate` ignore un tracé sans segment : on désactive.
-    final canValidate = draft != null && draft.hasSegment;
+    final canValidate = draft != null && draft.hasSegment && !isBranch;
 
     // Prototype : le recalage local du tracé, une fois calculé pour le tracé
     // tel qu'il est (pas pendant un recalcul).
@@ -55,9 +60,12 @@ class SketchEditionPanel extends ConsumerWidget {
 
     return ToolPanel(
       error: draft?.lastFailure?.message,
-      hint: draft == null
-          ? 'Faites glisser depuis la route pour tracer la suite.'
-          : null,
+      hint: switch (draft) {
+        null => 'Faites glisser depuis la route pour tracer la suite.',
+        _ when isBranch =>
+          'Cette branche part d\'un tracé : ajoutez-le au voyage avant elle.',
+        _ => null,
+      },
       settings: [
         MobilityTypeMenu(
           selected: mobilityType,

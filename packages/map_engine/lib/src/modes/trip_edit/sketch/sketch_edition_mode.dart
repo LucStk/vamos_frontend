@@ -243,6 +243,16 @@ class SketchEdition extends SketchToolMode {
       )
       .clearSlot(searchResultMarkerSlot);
 
+  /// Ouvre l'outil sur un sommet d'un tracé gardé : le crayon y est posé, et
+  /// ce qu'on dessine en partira comme une branche.
+  ///
+  /// Le tracé n'a pas de cible : son premier enregistrement fourchera l'arête
+  /// hôte et lui donnera la sienne.
+  static Transition startFromPlan(TripId tripId, PlanSketchAnchor anchor) =>
+      Transition.to(SketchEdition(tripId))
+          .dispatching(SketchDispatch(tripId, (s) => s.start(anchor)))
+          .clearSlot(searchResultMarkerSlot);
+
   /// Reprend un tracé gardé : il revient dans l'outil, tel qu'il a été
   /// dessiné, et cesse d'être désigné sur la carte.
   ///

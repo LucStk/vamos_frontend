@@ -227,6 +227,12 @@ final class SketchDraft {
     _ => true,
   };
 
+  /// Le tracé part d'un autre tracé : c'est une branche.
+  ///
+  /// Le voyage n'a rien où l'accrocher tant que son hôte n'est pas devenu de
+  /// la route : elle se garde sur l'appareil, mais ne s'ajoute pas.
+  bool get isBranch => startAnchor is PlanSketchAnchor;
+
   bool get canUndo => history.canUndo;
   bool get canRedo => history.canRedo;
 

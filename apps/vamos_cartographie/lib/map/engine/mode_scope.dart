@@ -18,6 +18,7 @@ import 'package:vamos_cartographie/domain_features/trip/injection/trip_store.dar
 import 'package:vamos_cartographie/map/camera/camera_director_provider.dart';
 import 'package:vamos_cartographie/map/camera/map_camera_provider.dart';
 import 'package:vamos_cartographie/map/engine/sketch_engine.dart';
+import 'package:vamos_cartographie/map/objects/plan/stored_plan_items.dart';
 
 part "mode_scope.g.dart";
 
@@ -76,6 +77,31 @@ final class _TripScope implements TripScope {
   @override
   SketchScope get sketch =>
       _ref.read(sketchEngineProvider(tripId).notifier);
+
+  @override
+  PlanSketchAnchor? planAnchorAt({
+    required Id<StoredSketch> planId,
+    required Id<StoredEdge> edgeId,
+    required double position,
+  }) {
+    final camera = _ref.read(mapCameraProvider);
+    final polyline = planEdgePolyline(
+      _ref,
+      MapPlanEdge(tripId: tripId, planId: planId, edgeId: edgeId),
+      camera,
+    );
+    if (polyline == null) return null;
+
+    // Au sommet le plus proche : la fourche s'y pose exactement, donc les
+    // calques de l'arête se coupent sans se ré-interpoler.
+    final vertex = position.round().clamp(0, polyline.points.length - 1);
+    return PlanSketchAnchor(
+      planId: planId,
+      edgeId: edgeId,
+      vertex: vertex,
+      point: polyline.points[vertex],
+    );
+  }
 
   /// Un id qu'aucun plan gardé n'occupe.
   ///
