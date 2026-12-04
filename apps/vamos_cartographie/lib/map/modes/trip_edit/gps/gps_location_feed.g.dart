@@ -61,4 +61,4 @@ final class GpsLocationFeedProvider
   }
 }
 
-String _$gpsLocationFeedHash() => r'5937bceb9e1e916646dbea6ef538b9618f36303c';
+String _$gpsLocationFeedHash() => r'c0211a12c46690923c5264c729ab634dae50003b';
