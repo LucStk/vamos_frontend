@@ -109,7 +109,9 @@ MAPTILER_KEY=...
 `BACKEND_URL` pointe le endpoint GraphQL du backend (`vamos_backend`).
 Depuis un émulateur Android, `localhost` désigne l'émulateur : utiliser
 `10.0.2.2`. Depuis un téléphone physique, l'IP de la machine sur le réseau
-local.
+local — mais plutôt que d'éditer le `.env` à chaque bascule,
+`--dart-define=BACKEND_URL=...` au lancement prend le dessus sur lui (voir
+`Lancement`). Côté backend, la bascule symétrique est `just django-run-lan`.
 
 Il n'y a **pas** de mode mock : l'application a besoin du backend, de
 Supabase pour l'authentification et de MapTiler pour les tuiles.
@@ -123,6 +125,9 @@ cd apps/vamos_cartographie
 
 flutter run                                   # téléphone ou émulateur
 flutter run -d linux -t lib/main_preview.dart  # PC, aperçu smartphone (F2)
+
+# Téléphone physique : backend joint par l'IP locale, sans toucher au .env
+flutter run --dart-define=BACKEND_URL=http://192.168.1.25:8000/graphql/
 ```
 
 ---
