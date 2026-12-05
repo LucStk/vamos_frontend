@@ -1,6 +1,7 @@
 import 'package:ferry/ferry.dart';
 import 'package:gql_tristate_value/gql_tristate_value.dart';
 import 'package:trip_application/trip_application.dart';
+import 'package:vamos_cartographie/core/network/network.dart';
 import 'package:vamos_cartographie/domain_features/atlas/data/graphql/graphql.dart';
 import 'package:vamos_cartographie/domain_features/trip/data/trip_mappers.dart';
 
