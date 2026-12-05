@@ -12,7 +12,6 @@ fragment Territory on TerritoryType {
     outline {
         ...LatLng
     }
-    colorIndex
 }
 
 query AtlasPlate($frame: UUID) {
@@ -24,9 +23,6 @@ query AtlasPlate($frame: UUID) {
             ...Territory
         }
         children {
-            ...Territory
-        }
-        surroundings {
             ...Territory
         }
     }
@@ -58,14 +54,5 @@ query TripsInTerritories(
                 ...TripSummary
             }
         }
-    }
-}
-
-query SearchTerritories($prefix: String!, $limit: Int! = 20) {
-    searchTerritories(prefix: $prefix, limit: $limit) {
-        id
-        name
-        level
-        parentName
     }
 }

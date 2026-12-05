@@ -24,7 +24,6 @@ extension GTerritoryMapper on GTerritoryData {
         : [
             for (final ring in outline!) [for (final p in ring) p.toLatLng()],
           ],
-    colorIndex: colorIndex,
   );
 }
 
@@ -33,7 +32,6 @@ extension GAtlasPlateMapper on GAtlasPlateData_atlasPlate {
     frame: frame.toDomain(),
     ancestors: [for (final t in ancestors) t.toDomain()],
     children: [for (final t in children) t.toDomain()],
-    surroundings: [for (final t in surroundings) t.toDomain()],
   );
 }
 
@@ -55,15 +53,6 @@ extension GAtlasPageMapper on GTripsInTerritoriesData_tripsInTerritories {
     ],
     totalCount: totalCount,
     hasMore: hasMore,
-  );
-}
-
-extension GTerritoryHitMapper on GSearchTerritoriesData_searchTerritories {
-  TerritoryHit toDomain() => TerritoryHit(
-    id: TerritoryId(id),
-    name: name,
-    level: level.toTerritoryLevelDomain(),
-    parentName: parentName,
   );
 }
 

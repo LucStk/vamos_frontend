@@ -30,7 +30,6 @@ final class Territory {
     required this.parentId,
     required this.bounds,
     required this.outline,
-    this.colorIndex,
   });
 
   final TerritoryId id;
@@ -39,14 +38,6 @@ final class Territory {
   final TerritoryId? parentId;
   final MapLatLngBounds bounds;
   final List<List<LatLng>>? outline;
-
-  /// La teinte de ce territoire sur la planche, de 0 à 2 — et au-delà dans un
-  /// découpage qui demande plus de trois couleurs. Deux voisins n'ont jamais
-  /// la même.
-  ///
-  /// `null` pour tout ce qui n'est pas un enfant du cadre : le cadre est un
-  /// aplat, un ancêtre ne se dessine pas, un voisin est en transparence.
-  final int? colorIndex;
 
   @override
   bool operator ==(Object other) => other is Territory && other.id == id;
@@ -58,41 +49,13 @@ final class Territory {
   String toString() => 'Territory($name, ${level.name})';
 }
 
-/// Un résultat de la barre de recherche.
-///
-/// Sans contour : la recherche renvoie vingt lignes, et le contour n'arrive
-/// qu'avec la planche, quand le territoire devient le cadre.
-final class TerritoryHit {
-  const TerritoryHit({
-    required this.id,
-    required this.name,
-    required this.level,
-    required this.parentName,
-  });
-
-  final TerritoryId id;
-  final String name;
-  final TerritoryLevel level;
-
-  /// « Ille-et-Vilaine » sous « Rennes » : de quoi distinguer deux homonymes.
-  /// `null` pour le monde.
-  final String? parentName;
-
-  @override
-  bool operator ==(Object other) => other is TerritoryHit && other.id == id;
-
-  @override
-  int get hashCode => id.hashCode;
-}
-
 /// Ce qu'il faut pour dessiner une planche : son cadre, de quoi affiner, de
-/// quoi remonter, de quoi se situer.
+/// quoi remonter.
 final class AtlasPlate {
   const AtlasPlate({
     required this.frame,
     required this.ancestors,
     required this.children,
-    this.surroundings = const [],
   });
 
   final Territory frame;
@@ -102,10 +65,6 @@ final class AtlasPlate {
 
   /// Les territoires qu'on peut toucher pour affiner. Vide au dernier niveau.
   final List<Territory> children;
-
-  /// Les territoires du même niveau autour du cadre, du plus grand au plus
-  /// petit. Ils ne sont pas à toucher : ils situent le cadre, en transparence.
-  final List<Territory> surroundings;
 
   /// Le cadre d'un niveau au-dessus, ou `null` si on est au monde.
   Territory? get parent => ancestors.isEmpty ? null : ancestors.last;

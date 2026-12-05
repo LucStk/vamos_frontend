@@ -1,7 +1,6 @@
 import 'package:ferry/ferry.dart';
 import 'package:gql_tristate_value/gql_tristate_value.dart';
 import 'package:trip_application/trip_application.dart';
-import 'package:vamos_cartographie/core/network/network.dart';
 import 'package:vamos_cartographie/domain_features/atlas/data/graphql/graphql.dart';
 import 'package:vamos_cartographie/domain_features/trip/data/trip_mappers.dart';
 
@@ -21,22 +20,6 @@ class AtlasRemoteDatasource {
       GAtlasPlateReq(vars: GAtlasPlateVars(frame: Value.present(frame?.value))),
     );
     return data.atlasPlate;
-  }
-
-  /// Territoires dont le nom commence par [prefix].
-  ///
-  /// Mise en cache par Ferry : retaper un préfixe déjà vu ne repart pas en
-  /// requête, et les contours ne changent qu'à un réimport.
-  Future<List<GSearchTerritoriesData_searchTerritories>> searchTerritories({
-    required String prefix,
-    required int limit,
-  }) async {
-    final data = await ferryClient.execute(
-      GSearchTerritoriesReq(
-        vars: GSearchTerritoriesVars(prefix: prefix, limit: limit),
-      ),
-    );
-    return data.searchTerritories.toList();
   }
 
   /// Une page de la bibliothèque. Toujours réseau : le classement dépend des

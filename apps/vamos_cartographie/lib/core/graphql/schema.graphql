@@ -38,7 +38,6 @@ type AtlasPlateType {
   frame: TerritoryType!
   ancestors: [TerritoryType!]!
   children: [TerritoryType!]!
-  surroundings: [TerritoryType!]!
 }
 
 type BoundsType {
@@ -370,7 +369,6 @@ type Query {
   discoverTrips(tiles: [TileInput!]!, filters: TripDiscoveryFilters = null, perTile: Int! = 12): [DiscoveryTileType!]!
   tripsInTerritories(territories: [UUID!]!, filters: TripDiscoveryFilters = null, offset: Int! = 0, limit: Int! = 20): AtlasPageType!
   atlasPlate(frame: UUID = null): AtlasPlateType
-  searchTerritories(prefix: String!, offset: Int! = 0, limit: Int! = 20): [TerritoryHitType!]!
   contentBlocks(container: ContentContainerInput!): [ContentBlockType!]!
   mapAnnotations(minLat: Float = null, minLng: Float = null, maxLat: Float = null, maxLng: Float = null, tripId: UUID = null, mine: Boolean! = false): [MapAnnotationType!]!
 }
@@ -491,13 +489,6 @@ type StoredFileType {
   url: String!
 }
 
-type TerritoryHitType {
-  id: UUID!
-  name: String!
-  level: TerritoryLevel!
-  parentName: String
-}
-
 enum TerritoryLevel {
   WORLD
   CONTINENT
@@ -514,7 +505,6 @@ type TerritoryType {
   parentId: UUID
   bounds: BoundsType!
   outline: [[LatLngType!]!]
-  colorIndex: Int
 }
 
 input TileInput {
