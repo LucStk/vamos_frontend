@@ -6,7 +6,7 @@ part of 'app_router.dart';
 // GoRouterGenerator
 // **************************************************************************
 
-List<RouteBase> get $appRoutes => [$exploreRoute];
+List<RouteBase> get $appRoutes => [$exploreRoute, $atlasRoute];
 
 RouteBase get $exploreRoute => GoRouteData.$route(
   path: '/',
@@ -19,6 +19,32 @@ mixin $ExploreRoute on GoRouteData {
 
   @override
   String get location => GoRouteData.$location('/');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $atlasRoute => GoRouteData.$route(
+  path: '/atlas',
+  hasOverriddenOnExit: false,
+  factory: $AtlasRoute._fromState,
+);
+
+mixin $AtlasRoute on GoRouteData {
+  static AtlasRoute _fromState(GoRouterState state) => const AtlasRoute();
+
+  @override
+  String get location => GoRouteData.$location('/atlas');
 
   @override
   void go(BuildContext context) => context.go(location);

@@ -1355,6 +1355,54 @@ class GSectionPointInput {
   }
 }
 
+enum GTerritoryLevel {
+  WORLD,
+  CONTINENT,
+  COUNTRY,
+  REGION,
+  SUBREGION,
+  LOCALITY,
+  gUnknownEnumValue;
+
+  static GTerritoryLevel fromJson(String value) {
+    switch (value) {
+      case r'WORLD':
+        return GTerritoryLevel.WORLD;
+      case r'CONTINENT':
+        return GTerritoryLevel.CONTINENT;
+      case r'COUNTRY':
+        return GTerritoryLevel.COUNTRY;
+      case r'REGION':
+        return GTerritoryLevel.REGION;
+      case r'SUBREGION':
+        return GTerritoryLevel.SUBREGION;
+      case r'LOCALITY':
+        return GTerritoryLevel.LOCALITY;
+      default:
+        return GTerritoryLevel.gUnknownEnumValue;
+    }
+  }
+
+  String toJson() {
+    switch (this) {
+      case GTerritoryLevel.WORLD:
+        return r'WORLD';
+      case GTerritoryLevel.CONTINENT:
+        return r'CONTINENT';
+      case GTerritoryLevel.COUNTRY:
+        return r'COUNTRY';
+      case GTerritoryLevel.REGION:
+        return r'REGION';
+      case GTerritoryLevel.SUBREGION:
+        return r'SUBREGION';
+      case GTerritoryLevel.LOCALITY:
+        return r'LOCALITY';
+      case GTerritoryLevel.gUnknownEnumValue:
+        return r'gUnknownEnumValue';
+    }
+  }
+}
+
 class GTileInput {
   const GTileInput({
     required this.z,
