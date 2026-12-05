@@ -56,3 +56,12 @@ query TripsInTerritories(
         }
     }
 }
+
+query SearchTerritories($prefix: String!, $limit: Int! = 20) {
+    searchTerritories(prefix: $prefix, limit: $limit) {
+        id
+        name
+        level
+        parentName
+    }
+}

@@ -19,6 +19,21 @@ class AtlasRepositoryImpl extends AtlasRepository {
   }
 
   @override
+  Future<Either<Failure, List<TerritoryHit>>> searchTerritories(
+    String prefix, {
+    int limit = 20,
+  }) {
+    if (prefix.trim().isEmpty) return Future.value(const Right([]));
+    return guard(() async {
+      final data = await remote.searchTerritories(
+        prefix: prefix.trim(),
+        limit: limit,
+      );
+      return [for (final hit in data) hit.toDomain()];
+    });
+  }
+
+  @override
   Future<Either<Failure, AtlasTripPage>> tripsInTerritories(
     Iterable<TerritoryId> territories,
     TripDiscoveryFilters filters, {
