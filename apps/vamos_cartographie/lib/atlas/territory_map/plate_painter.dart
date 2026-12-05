@@ -1,5 +1,12 @@
+// `Path` nommément et non tout `dart:ui` : celui-ci a un `TextStyle` distinct
+// de celui de Flutter, et les importer tous les deux rendrait le nom ambigu.
+import 'dart:ui' show Path;
+
 import 'package:flutter/foundation.dart';
-import 'package:latlong2/latlong.dart';
+// `Path` est masqué : latlong2 en a un (générique, pour lisser une trace), et
+// Dart donne la priorité à un paquet sur `dart:ui`, donc sans ça c'est le sien
+// qui gagne — en silence, d'où un `Path<LatLng>` qui ne sait rien dessiner.
+import 'package:latlong2/latlong.dart' hide Path;
 import 'package:material_ui/material_ui.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/atlas/providers/atlas_providers.dart';
@@ -26,8 +33,10 @@ final class PlateGeometry {
       projection,
       _outline(plate.frame.outline, at),
       {
+        // Un territoire sans contour (le monde) n'entre pas dans la table :
+        // le `?` écarte l'entrée au lieu d'y mettre un chemin vide.
         for (final child in plate.children)
-          if (_outline(child.outline, at) case final path?) child.id: path,
+          child.id: ?_outline(child.outline, at),
       },
     );
   }
