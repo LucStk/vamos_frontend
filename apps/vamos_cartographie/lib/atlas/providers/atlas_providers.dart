@@ -1,7 +1,4 @@
-import 'dart:ui' show PlatformDispatcher;
-
 import 'package:flutter/foundation.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/domain_features/atlas/providers/atlas_repository_provider.dart';
@@ -26,13 +23,8 @@ class AtlasFrame extends _$AtlasFrame {
   @override
   TerritoryId? build() => null;
 
-  /// Le territoire visé devient le cadre.
-  ///
-  /// Trois gestes y mènent, et l'effet est le même : toucher un enfant de la
-  /// planche (on descend d'une échelle), toucher un voisin (on se déplace
-  /// latéralement), ou choisir un résultat de recherche (on vise d'où qu'il
-  /// soit).
-  void enter(TerritoryId territory) => state = territory;
+  /// Affiner : l'enfant touché devient le cadre.
+  void enter(TerritoryId child) => state = child;
 
   /// Remonter d'une échelle.
   ///
@@ -46,39 +38,11 @@ class AtlasFrame extends _$AtlasFrame {
 ///
 /// `null` quand le territoire n'existe pas, ou qu'aucun territoire n'a été
 /// importé : l'Atlas s'affiche vide plutôt qu'en erreur.
-///
-/// Cadre `null` — la première ouverture, et elle seule — descend aussitôt sur
-/// le continent de l'utilisateur : le monde en Mercator ne dit rien à
-/// personne. Ça coûte une requête de plus, et il n'y a pas moyen de l'éviter
-/// depuis le client : les identifiants des continents arrivent justement avec
-/// la planche du monde. Le bouton « remonter » passe l'identifiant du monde,
-/// donc y revenir à la main n'est pas une première ouverture et n'y redescend
-/// pas.
 @Riverpod(keepAlive: true)
 Future<AtlasPlate?> atlasPlate(Ref ref) async {
   final frame = ref.watch(atlasFrameProvider);
-  final repository = ref.read(atlasRepositoryProvider);
-  final result = await repository.plate(frame);
-  final plate = result.fold((failure) => throw failure, (found) => found);
-
-  if (frame != null || plate == null) return plate;
-  final home = homeContinent(plate, _deviceCountryCode());
-  if (home == null) return plate;
-
-  final below = await repository.plate(home.id);
-  // Un continent introuvable entre les deux requêtes : le monde fait l'affaire.
-  return below.fold((failure) => throw failure, (deeper) => deeper ?? plate);
-}
-
-/// Le pays de l'appareil, ou `null` si aucune de ses locales n'en porte.
-///
-/// Les locales sont parcourues dans l'ordre des préférences du système :
-/// « fr » seul n'a pas de pays, « fr_FR » oui.
-String? _deviceCountryCode() {
-  for (final locale in PlatformDispatcher.instance.locales) {
-    if (locale.countryCode case final code? when code.isNotEmpty) return code;
-  }
-  return null;
+  final result = await ref.read(atlasRepositoryProvider).plate(frame);
+  return result.fold((failure) => throw failure, (plate) => plate);
 }
 
 /// Les territoires choisis dans le cadre, par le lasso. Vide : tout le cadre.
@@ -147,24 +111,16 @@ class AtlasLibrary extends _$AtlasLibrary {
 
   @override
   AtlasLibraryState build() {
-    // Le CADRE et non la planche : `atlasPlateProvider` émet aussi quand il
-    // repart en chargement, en gardant sa valeur précédente. S'abonner à lui
-    // entier relançait donc la page des mêmes territoires à chaque clic —
-    // une requête pour rien, et un aller-retour de l'état de chargement.
-    // `Territory` s'égale par identifiant, donc ce `select` ne réveille la
-    // bibliothèque que quand on change vraiment de territoire.
-    final frame = ref.watch(
-      atlasPlateProvider.select((plate) => plate.value?.frame),
-    );
+    final plate = ref.watch(atlasPlateProvider).value;
     final selection = ref.watch(atlasSelectionProvider);
     // Les mêmes filtres que l'Explorer : ce que l'utilisateur veut voir ne
     // dépend pas de la vue par laquelle il le cherche.
     final filters = ref.watch(tripDiscoveryFiltersProvider);
     _generation++;
-    if (frame == null) return const AtlasLibraryState();
+    if (plate == null) return const AtlasLibraryState();
 
     // Rien de sélectionné : c'est tout le cadre qu'on regarde.
-    final targets = selection.isEmpty ? {frame.id} : selection;
+    final targets = selection.isEmpty ? {plate.frame.id} : selection;
     Future.microtask(() => _load(targets, filters, from: 0));
     return const AtlasLibraryState(loading: true);
   }

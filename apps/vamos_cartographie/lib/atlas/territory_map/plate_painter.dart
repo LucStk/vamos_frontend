@@ -1,56 +1,60 @@
-// `Path` nommément et non tout `dart:ui` : celui-ci a un `TextStyle` distinct
-// de celui de Flutter, et les importer tous les deux rendrait le nom ambigu.
-import 'dart:ui' show Path;
-
-import 'package:domain_core/domain_core.dart' show WorldOffset;
 import 'package:flutter/foundation.dart';
-// `Path` est masqué : latlong2 en a un (générique, pour lisser une trace), et
-// Dart donne la priorité à un paquet sur `dart:ui`, donc sans ça c'est le sien
-// qui gagne — en silence, d'où un `Path<LatLng>` qui ne sait rien dessiner.
-import 'package:latlong2/latlong.dart' hide Path;
+import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/atlas/providers/atlas_providers.dart';
-import 'package:vamos_cartographie/map/camera/flutter_map_camera.dart';
 import 'package:vamos_cartographie/map/objects/trip/style/trip_palette.dart';
 
-/// Un enfant du cadre, projeté : sa forme et sa teinte.
+/// La planche projetée : où elle tombe dans la boîte, et le chemin de chaque
+/// territoire.
 ///
-/// La teinte vient du serveur, seul à savoir qui touche qui — voir
-/// `territory/coloring.py`. `null` quand il n'en a pas reçu.
-typedef PlateChild = ({Path shape, int? color});
-
-/// La planche projetée dans le repère **monde** de la caméra.
-///
-/// C'est la projection fixe de flutter_map, prise à son zoom de référence :
-/// elle ne dépend donc ni du centre ni du zoom courants, et les contours ne se
-/// reprojettent pas quand on déplace ou qu'on pince. C'est le `Transform` de
-/// la caméra qui les suit, comme pour la scène de l'Explorer — sans quoi il
-/// faudrait refaire neuf cents communes à chaque image.
-///
-/// Une seule construction par planche, donc. Le test au doigt se fait sur ces
-/// mêmes chemins, par `Path.contains`, après avoir ramené le point de l'écran
-/// au monde.
+/// Calculée une fois par (planche, taille), pas à chaque image : la projection
+/// est fixe — la carte de l'Atlas n'a pas de caméra — donc rien ne bouge entre
+/// deux changements de cadre. C'est aussi elle qui répond au doigt : le
+/// test est fait sur les chemins déjà projetés, par `Path.contains`, sans
+/// repasser par la géométrie.
 final class PlateGeometry {
-  PlateGeometry._(this._camera, this.frame, this.children, this.surroundings);
+  PlateGeometry._(this.rect, this._projection, this.frame, this.children);
 
-  factory PlateGeometry.of(AtlasPlate plate, FlutterMapCamera camera) {
-    Offset at(LatLng point) => camera.latLngToWorldOffset(point).value;
+  factory PlateGeometry.of(AtlasPlate plate, Size box) {
+    final projection = PlateProjection.fit(plate.frame.bounds);
+    final rect = _fit(box, projection.aspect);
+    Offset at(LatLng point) => _project(rect, projection, point);
 
     return PlateGeometry._(
-      camera,
+      rect,
+      projection,
       _outline(plate.frame.outline, at),
       {
-        // Un territoire sans contour (le monde) n'entre pas dans la table :
-        // le `?` écarte l'entrée au lieu d'y mettre un chemin vide.
         for (final child in plate.children)
-          if (_outline(child.outline, at) case final shape?)
-            child.id: (shape: shape, color: child.colorIndex),
+          if (_outline(child.outline, at) case final path?) child.id: path,
       },
-      {
-        for (final near in plate.surroundings)
-          near.id: ?_outline(near.outline, at),
-      },
+    );
+  }
+
+  static Offset _project(
+    Rect rect,
+    PlateProjection projection,
+    LatLng point,
+  ) {
+    final (:fx, :fy) = projection.project(point);
+    return Offset(rect.left + fx * rect.width, rect.top + fy * rect.height);
+  }
+
+  /// La plus grande boîte de cet allongement, centrée : la planche remplit sa
+  /// place sans déformer les formes.
+  static Rect _fit(Size box, double aspect) {
+    var width = box.width;
+    var height = width / aspect;
+    if (height > box.height) {
+      height = box.height;
+      width = height * aspect;
+    }
+    return Rect.fromLTWH(
+      (box.width - width) / 2,
+      (box.height - height) / 2,
+      width,
+      height,
     );
   }
 
@@ -67,31 +71,20 @@ final class PlateGeometry {
     return path;
   }
 
-  final FlutterMapCamera _camera;
+  final Rect rect;
+  final PlateProjection _projection;
 
   /// L'aplat de fond : le cadre lui-même. `null` pour le monde, dont les
   /// continents couvrent déjà la planche.
   final Path? frame;
 
   /// Les territoires qu'on peut toucher, par identifiant.
-  final Map<TerritoryId, PlateChild> children;
+  final Map<TerritoryId, Path> children;
 
-  /// Les territoires du même niveau autour du cadre, du plus grand au plus
-  /// petit.
-  final Map<TerritoryId, Path> surroundings;
-
-  /// Le territoire sous le doigt, ou `null` si c'est la mer.
-  ///
-  /// Les enfants d'abord : ils sont dans le cadre, donc par-dessus les
-  /// voisins, et un voisin qui mord sur le cadre ne doit pas leur voler
-  /// l'appui. Un voisin touché devient le cadre à son tour — un déplacement
-  /// latéral, là où un enfant descend d'une échelle.
-  TerritoryId? hit(Offset world) {
+  /// Le territoire sous le doigt, ou `null` (la mer, ou hors de la planche).
+  TerritoryId? hit(Offset point) {
     for (final entry in children.entries) {
-      if (entry.value.shape.contains(world)) return entry.key;
-    }
-    for (final entry in surroundings.entries) {
-      if (entry.value.contains(world)) return entry.key;
+      if (entry.value.contains(point)) return entry.key;
     }
     return null;
   }
@@ -102,7 +95,7 @@ final class PlateGeometry {
     final path = Path();
     for (final part in preview) {
       if (part.length < 2) continue;
-      final points = [for (final point in part) world(point)];
+      final points = [for (final point in part) _at(point)];
       path.moveTo(points.first.dx, points.first.dy);
       for (final point in points.skip(1)) {
         path.lineTo(point.dx, point.dy);
@@ -112,24 +105,20 @@ final class PlateGeometry {
   }
 
   /// Où poser le numéro d'un voyage : au milieu de son plus long morceau.
-  LatLng? label(List<List<LatLng>> preview) {
+  Offset? label(List<List<LatLng>> preview) {
     var longest = const <LatLng>[];
     for (final part in preview) {
       if (part.length > longest.length) longest = part;
     }
     if (longest.isEmpty) return null;
-    return longest[longest.length ~/ 2];
+    return _at(longest[longest.length ~/ 2]);
   }
 
-  Offset world(LatLng point) => _camera.latLngToWorldOffset(point).value;
+  Offset _at(LatLng point) => _project(rect, _projection, point);
 }
 
-/// Dessine la planche par-dessus le fond de carte : les voisins en
-/// transparence, l'aplat du cadre, les contours de ses territoires, les tracés
-/// des voyages visibles en bas.
-///
-/// Les voisins restent en transparence bien qu'ils soient touchables : ils ne
-/// sont pas le sujet de la planche, et c'est le cadre qui doit se lire.
+/// Dessine la planche : l'aplat du cadre, les contours de ses territoires, les
+/// tracés des voyages visibles en bas.
 ///
 /// **Le cadre est peint en aplat et ses enfants seulement au trait.** Chaque
 /// contour est simplifié pour lui-même côté serveur, ce qui désaligne les
@@ -137,12 +126,6 @@ final class PlateGeometry {
 /// craquelures entre voisins. Avec un aplat dessous, il n'y a rien à voir au
 /// travers. Seul un territoire sélectionné est rempli, et sa teinte couvre
 /// l'écart.
-///
-/// Le canvas est dessiné **dans le repère monde**, donc à l'échelle de la
-/// caméra : toute épaisseur voulue en pixels d'écran est divisée par
-/// [scale] avant d'être posée. Les numéros de légende, eux, ne peuvent pas
-/// suivre — un texte agrandi par un `Transform` est flou — et sont peints à
-/// part par [PlateLabelsPainter], en pixels d'écran.
 class PlatePainter extends CustomPainter {
   PlatePainter({
     required this.geometry,
@@ -150,8 +133,7 @@ class PlatePainter extends CustomPainter {
     required this.pending,
     required this.trips,
     required this.colors,
-    required this.scale,
-  }) : super(repaint: scale);
+  });
 
   final PlateGeometry geometry;
 
@@ -164,59 +146,44 @@ class PlatePainter extends CustomPainter {
   final List<AtlasTripRow> trips;
   final PlateColors colors;
 
-  /// Pixels d'écran par unité du repère monde.
-  final ValueListenable<double> scale;
-
   @override
   void paint(Canvas canvas, Size size) {
-    final zoom = scale.value;
-    if (zoom <= 0) return;
-    double px(double screen) => screen / zoom;
-
-    // Les voisins d'abord, sous tout le reste : ils situent le cadre sans
-    // jamais lui disputer la lecture.
-    final around = Paint()..color = colors.surrounding;
-    final aroundBorder = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = px(1)
-      ..color = colors.surroundingBorder;
-    for (final path in geometry.surroundings.values) {
-      canvas.drawPath(path, around);
-      canvas.drawPath(path, aroundBorder);
-    }
-
     if (geometry.frame case final frame?) {
       canvas.drawPath(frame, Paint()..color = colors.land);
     }
 
     final border = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = px(1)
+      ..strokeWidth = 1
       ..color = colors.border;
     final chosen = Paint()..color = colors.chosen;
     final marked = Paint()..color = colors.pending;
 
+    // Le monde n'a pas d'aplat de cadre : ce sont ses continents qui se
+    // peignent eux-mêmes, sinon la planche serait vide.
+    final fillChildren = geometry.frame == null
+        ? (Paint()..color = colors.land)
+        : null;
+
     for (final entry in geometry.children.entries) {
-      final child = entry.value;
-      // Chaque enfant a son aplat pastel, et deux voisins n'ont jamais le
-      // même : c'est le serveur qui l'a décidé, seul à savoir qui touche qui.
-      // Faute de teinte, l'aplat du cadre — le monde, dont les continents se
-      // peignent eux-mêmes, serait sinon vide.
-      canvas.drawPath(child.shape, Paint()..color = colors.region(child.color));
-      if (pending.contains(entry.key)) {
-        canvas.drawPath(child.shape, marked);
-      } else if (selected.contains(entry.key)) {
-        canvas.drawPath(child.shape, chosen);
+      if (fillChildren != null) {
+        canvas.drawPath(entry.value, fillChildren);
       }
-      canvas.drawPath(child.shape, border);
+      if (pending.contains(entry.key)) {
+        canvas.drawPath(entry.value, marked);
+      } else if (selected.contains(entry.key)) {
+        canvas.drawPath(entry.value, chosen);
+      }
+      canvas.drawPath(entry.value, border);
     }
 
     for (final row in trips) {
-      _trace(canvas, row, px);
+      _trace(canvas, row);
     }
   }
 
-  void _trace(Canvas canvas, AtlasTripRow row, double Function(double) px) {
+  void _trace(Canvas canvas, AtlasTripRow row) {
+    final color = tripColor(row.trip.id);
     final path = geometry.trace(row.trip.preview);
     // Un liseré clair sous le tracé : il reste lisible sur un aplat comme sur
     // une sélection teintée.
@@ -224,7 +191,7 @@ class PlatePainter extends CustomPainter {
       path,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = px(5)
+        ..strokeWidth = 5
         ..strokeCap = StrokeCap.round
         ..color = colors.halo,
     );
@@ -232,55 +199,18 @@ class PlatePainter extends CustomPainter {
       path,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = px(2.5)
+        ..strokeWidth = 2.5
         ..strokeCap = StrokeCap.round
-        ..color = tripColor(row.trip.id),
+        ..color = color,
     );
-  }
 
-  @override
-  bool shouldRepaint(PlatePainter old) =>
-      old.geometry != geometry ||
-      old.colors != colors ||
-      !setEquals(old.selected, selected) ||
-      !setEquals(old.pending, pending) ||
-      !listEquals(old.trips, trips);
-}
-
-/// Les numéros de légende, en pixels d'écran et non dans le repère monde.
-///
-/// Les mêmes que sur la carte résumé : dix couleurs ne distinguent pas huit
-/// tracés à coup sûr, c'est le numéro qui tranche. Ils ne peuvent pas vivre
-/// dans le canvas transformé — un texte et un disque agrandis par la caméra
-/// seraient flous et démesurés — donc ils se reprojettent à chaque
-/// mouvement. Ils sont au plus une poignée : c'est sans conséquence.
-class PlateLabelsPainter extends CustomPainter {
-  // `repaint` sur les mouvements de caméra : les numéros sont en pixels
-  // d'écran, donc contrairement aux contours ils ne sont pas emportés par le
-  // `Transform` — sans ça, ils resteraient collés où ils ont été peints.
-  PlateLabelsPainter({
-    required this.geometry,
-    required this.camera,
-    required this.trips,
-    required this.colors,
-  }) : super(repaint: camera.changes);
-
-  final PlateGeometry geometry;
-  final FlutterMapCamera camera;
-  final List<AtlasTripRow> trips;
-  final PlateColors colors;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    for (final row in trips) {
-      final at = geometry.label(row.trip.preview);
-      if (at == null) continue;
-      final screen = camera.worldToScreen(WorldOffset(geometry.world(at)));
-      if (!size.contains(screen.value)) continue;
-      _number(canvas, screen.value, row.index + 1, tripColor(row.trip.id));
+    if (geometry.label(row.trip.preview) case final at?) {
+      _number(canvas, at, row.index + 1, color);
     }
   }
 
+  /// Le numéro de légende, le même que sur la carte résumé : dix couleurs ne
+  /// distinguent pas huit tracés à coup sûr.
   void _number(Canvas canvas, Offset at, int number, Color color) {
     final text = TextPainter(
       text: TextSpan(
@@ -299,9 +229,11 @@ class PlateLabelsPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(PlateLabelsPainter old) =>
+  bool shouldRepaint(PlatePainter old) =>
       old.geometry != geometry ||
       old.colors != colors ||
+      !setEquals(old.selected, selected) ||
+      !setEquals(old.pending, pending) ||
       !listEquals(old.trips, trips);
 }
 
@@ -313,69 +245,21 @@ final class PlateColors {
     required this.chosen,
     required this.pending,
     required this.halo,
-    required this.veil,
-    required this.surrounding,
-    required this.surroundingBorder,
-    required this.regions,
   });
 
   factory PlateColors.of(ColorScheme scheme) => PlateColors(
-    land: scheme.surfaceContainerHighest.withValues(alpha: 0.88),
+    land: scheme.surfaceContainerHighest,
     border: scheme.outlineVariant,
-    // Franchement différent des pastels des enfants, sinon une sélection
-    // passerait pour une teinte de plus. D'où `primary` et non un conteneur.
-    chosen: scheme.primary.withValues(alpha: 0.55),
-    pending: scheme.primary.withValues(alpha: 0.3),
+    chosen: scheme.primaryContainer,
+    pending: scheme.primary.withValues(alpha: 0.35),
     halo: scheme.surface,
-    // Le voile posé sur les tuiles : le fond sert à se situer, pas à se lire.
-    // Un aplat de surface à demi opaque suffit à faire reculer routes et
-    // libellés derrière les contours de territoires.
-    veil: scheme.surface.withValues(alpha: 0.55),
-    surrounding: scheme.surfaceContainerHighest.withValues(alpha: 0.30),
-    surroundingBorder: scheme.outlineVariant.withValues(alpha: 0.45),
-    regions: _regions(scheme),
   );
-
-  /// Quatre pastels, autant que le théorème des quatre couleurs en demande
-  /// pour qu'aucun voisin ne partage la sienne.
-  ///
-  /// Les trois premières sont les conteneurs du thème — déjà désaturés, déjà
-  /// accordés entre eux, et ils suivent le mode sombre. Material n'en offre
-  /// pas de quatrième : celle-ci est la primaire tournée d'un demi-tour de
-  /// roue, ce qui garde sa clarté et sa saturation et donne une teinte à part
-  /// entière plutôt qu'un gris qui passerait pour un territoire sans couleur.
-  static List<Color> _regions(ColorScheme scheme) {
-    final primary = HSLColor.fromColor(scheme.primaryContainer);
-    final opposite = primary.withHue((primary.hue + 180) % 360).toColor();
-    return [
-      scheme.primaryContainer.withValues(alpha: 0.80),
-      scheme.secondaryContainer.withValues(alpha: 0.80),
-      scheme.tertiaryContainer.withValues(alpha: 0.80),
-      opposite.withValues(alpha: 0.80),
-    ];
-  }
 
   final Color land;
   final Color border;
   final Color chosen;
   final Color pending;
   final Color halo;
-  final Color veil;
-  final Color surrounding;
-  final Color surroundingBorder;
-
-  /// Les teintes des enfants, dans l'ordre des indices du serveur.
-  final List<Color> regions;
-
-  /// La teinte de l'indice donné, ou l'aplat du cadre si l'enfant n'en a pas.
-  ///
-  /// Le modulo n'est là que pour ne jamais sortir de la liste. Quatre teintes
-  /// suffisent à toute carte, mais le théorème ne donne pas de quoi les
-  /// trouver : un coloriage glouton pourrait en principe en réclamer une
-  /// cinquième, et deux voisins partageraient alors la leur. Le cas ne s'est
-  /// pas présenté sur un découpage administratif.
-  Color region(int? index) =>
-      index == null ? land : regions[index % regions.length];
 
   @override
   bool operator ==(Object other) =>
@@ -384,22 +268,8 @@ final class PlateColors {
       other.border == border &&
       other.chosen == chosen &&
       other.pending == pending &&
-      other.halo == halo &&
-      other.veil == veil &&
-      other.surrounding == surrounding &&
-      other.surroundingBorder == surroundingBorder &&
-      listEquals(other.regions, regions);
+      other.halo == halo;
 
   @override
-  int get hashCode => Object.hash(
-    land,
-    border,
-    chosen,
-    pending,
-    halo,
-    veil,
-    surrounding,
-    surroundingBorder,
-    Object.hashAll(regions),
-  );
+  int get hashCode => Object.hash(land, border, chosen, pending, halo);
 }
