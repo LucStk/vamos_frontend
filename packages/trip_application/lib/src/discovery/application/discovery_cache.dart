@@ -7,7 +7,8 @@ import 'package:trip_application/src/discovery/domain/discovery_tile.dart';
 import 'package:trip_application/src/route/domain/mobility_types.dart';
 import 'package:trip_application/src/trip/domain/trip.dart';
 
-/// Un voyage à dessiner : son tracé à l'échelle de la tuile qui l'a choisi.
+/// Un voyage à dessiner : son tracé à l'échelle du cadre qui l'a choisi (une
+/// tuile de la carte, ou un territoire de l'Atlas).
 final class VisibleTrip {
   const VisibleTrip({
     required this.id,

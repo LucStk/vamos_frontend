@@ -1,0 +1,58 @@
+#import "/core/graphql/geo_fields.graphql"
+#import "/domain_features/trip/data/graphql/trip_fields.graphql"
+
+fragment Territory on TerritoryType {
+    id
+    name
+    level
+    parentId
+    bounds {
+        ...Bounds
+    }
+    outline {
+        ...LatLng
+    }
+}
+
+query AtlasPlate($frame: UUID) {
+    atlasPlate(frame: $frame) {
+        frame {
+            ...Territory
+        }
+        ancestors {
+            ...Territory
+        }
+        children {
+            ...Territory
+        }
+    }
+}
+
+query TripsInTerritories(
+    $territories: [UUID!]!
+    $filters: TripDiscoveryFilters
+    $offset: Int! = 0
+    $limit: Int! = 20
+) {
+    tripsInTerritories(
+        territories: $territories
+        filters: $filters
+        offset: $offset
+        limit: $limit
+    ) {
+        totalCount
+        hasMore
+        trips {
+            score
+            daysCount
+            lengthM
+            mainMobility
+            preview {
+                ...LatLng
+            }
+            trip {
+                ...TripSummary
+            }
+        }
+    }
+}

@@ -5,7 +5,8 @@ import 'package:trip_application/src/trip/domain/trip.dart';
 import 'package:trip_application/src/trip_bundle.dart';
 import 'package:user_profile_application/domain/user_profile_model.dart';
 
-/// Un voyage choisi par le serveur pour une tuile.
+/// Un voyage choisi par le serveur à une échelle : une tuile de la carte, ou
+/// un territoire de l'Atlas.
 final class DiscoveredTrip {
   const DiscoveredTrip({
     required this.summary,
