@@ -1,4 +1,3 @@
-import 'package:domain_core/domain_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:map_engine/map_engine.dart';
@@ -433,6 +432,54 @@ class _CardListState extends State<_CardList> {
       itemBuilder: (context, row) => Padding(
         padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
         child: widget.cardBuilder(row),
+      ),
+    );
+  }
+}
+
+/// La carte après la dernière : de quoi en demander plus dans la zone.
+class _MoreCard extends StatelessWidget {
+  const _MoreCard({
+    required this.loading,
+    required this.canShowMore,
+    required this.onShowMore,
+  });
+
+  final bool loading;
+  final bool canShowMore;
+  final VoidCallback onShowMore;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Card(
+      margin: EdgeInsets.zero,
+      color: Colors.transparent,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: theme.colorScheme.outlineVariant),
+      ),
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: switch ((loading, canShowMore)) {
+            (true, _) => const CircularProgressIndicator(),
+            (false, true) => FilledButton.tonalIcon(
+              onPressed: onShowMore,
+              icon: const Icon(Icons.expand_more),
+              label: const Text('Plus de voyages ici'),
+            ),
+            (false, false) => Text(
+              'Tous les voyages de la zone sont là.',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          },
+        ),
       ),
     );
   }
