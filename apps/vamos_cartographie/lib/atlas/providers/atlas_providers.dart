@@ -23,7 +23,8 @@ class AtlasFrame extends _$AtlasFrame {
   @override
   TerritoryId? build() => null;
 
-  /// Affiner : l'enfant touché devient le cadre.
+  /// Affiner : le territoire visé devient le cadre — celui qu'on touche sur
+  /// la planche, ou celui qu'on choisit dans la recherche.
   void enter(TerritoryId child) => state = child;
 
   /// Remonter d'une échelle.

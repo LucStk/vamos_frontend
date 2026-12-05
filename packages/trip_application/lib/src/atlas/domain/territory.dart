@@ -49,6 +49,33 @@ final class Territory {
   String toString() => 'Territory($name, ${level.name})';
 }
 
+/// Un résultat de la barre de recherche.
+///
+/// Sans contour : la recherche renvoie vingt lignes, et le contour n'arrive
+/// qu'avec la planche, quand le territoire devient le cadre.
+final class TerritoryHit {
+  const TerritoryHit({
+    required this.id,
+    required this.name,
+    required this.level,
+    required this.parentName,
+  });
+
+  final TerritoryId id;
+  final String name;
+  final TerritoryLevel level;
+
+  /// « Ille-et-Vilaine » sous « Rennes » : de quoi distinguer deux homonymes.
+  /// `null` pour le monde.
+  final String? parentName;
+
+  @override
+  bool operator ==(Object other) => other is TerritoryHit && other.id == id;
+
+  @override
+  int get hashCode => id.hashCode;
+}
+
 /// Ce qu'il faut pour dessiner une planche : son cadre, de quoi affiner, de
 /// quoi remonter.
 final class AtlasPlate {

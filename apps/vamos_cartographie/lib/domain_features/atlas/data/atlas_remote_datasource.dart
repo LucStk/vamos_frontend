@@ -22,6 +22,22 @@ class AtlasRemoteDatasource {
     return data.atlasPlate;
   }
 
+  /// Territoires dont le nom commence par [prefix].
+  ///
+  /// Mise en cache par Ferry : retaper un préfixe déjà vu ne repart pas en
+  /// requête, et les contours ne changent qu'à un réimport.
+  Future<List<GSearchTerritoriesData_searchTerritories>> searchTerritories({
+    required String prefix,
+    required int limit,
+  }) async {
+    final data = await ferryClient.execute(
+      GSearchTerritoriesReq(
+        vars: GSearchTerritoriesVars(prefix: prefix, limit: limit),
+      ),
+    );
+    return data.searchTerritories.toList();
+  }
+
   /// Une page de la bibliothèque. Toujours réseau : le classement dépend des
   /// voyages publiés, pas des contours.
   Future<GTripsInTerritoriesData_tripsInTerritories> tripsInTerritories({

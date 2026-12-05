@@ -56,6 +56,15 @@ extension GAtlasPageMapper on GTripsInTerritoriesData_tripsInTerritories {
   );
 }
 
+extension GTerritoryHitMapper on GSearchTerritoriesData_searchTerritories {
+  TerritoryHit toDomain() => TerritoryHit(
+    id: TerritoryId(id),
+    name: name,
+    level: level.toTerritoryLevelDomain(),
+    parentName: parentName,
+  );
+}
+
 extension GTerritoryLevelMapper on GTerritoryLevel {
   TerritoryLevel toTerritoryLevelDomain() => switch (this) {
     GTerritoryLevel.WORLD => TerritoryLevel.world,
