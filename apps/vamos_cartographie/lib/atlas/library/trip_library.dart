@@ -61,7 +61,7 @@ class _TripLibraryState extends ConsumerState<TripLibrary> {
   @override
   Widget build(BuildContext context) {
     final library = ref.watch(atlasLibraryProvider);
-    final frame = ref.watch(atlasPlateProvider).valueOrNull?.frame;
+    final frame = ref.watch(atlasPlateProvider).value?.frame;
     final selection = ref.watch(atlasSelectionProvider);
 
     if (_reported != library.trips.length) {
