@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vamos_cartographie/atlas/atlas_screen.dart';
 import 'package:vamos_cartographie/routing/map_shell.dart';
 
 import 'package:vamos_cartographie/routing/routes/auth_routes.dart' as auth;
@@ -15,6 +16,18 @@ class ExploreRoute extends GoRouteData with $ExploreRoute {
   @override
   Page<void> buildPage(BuildContext context, GoRouterState state) =>
       NoTransitionPage(key: state.pageKey, child: const SizedBox.shrink());
+}
+
+/// L'Atlas : parcourir les voyages par territoire. Une page posée par-dessus
+/// la carte, qu'elle recouvre entièrement — la carte reste montée dessous
+/// (voir [MapShell]), donc revenir à l'Explorer ne la reconstruit pas.
+@TypedGoRoute<AtlasRoute>(path: '/atlas', routes: [])
+class AtlasRoute extends GoRouteData with $AtlasRoute {
+  const AtlasRoute();
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) =>
+      NoTransitionPage(key: state.pageKey, child: const AtlasScreen());
 }
 
 /// Routes qui nécessitent d'être connecté.
