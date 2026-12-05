@@ -505,3 +505,144 @@ class GTripsInTerritoriesData_tripsInTerritories_trips {
     return 'GTripsInTerritoriesData_tripsInTerritories_trips(score: $score, daysCount: $daysCount, lengthM: $lengthM, mainMobility: $mainMobility, preview: $preview, trip: $trip, G__typename: $G__typename)';
   }
 }
+
+class GSearchTerritoriesData {
+  const GSearchTerritoriesData({
+    required this.searchTerritories,
+    this.G__typename = 'Query',
+  });
+
+  factory GSearchTerritoriesData.fromJson(Map<String, dynamic> json) {
+    return GSearchTerritoriesData(
+      searchTerritories: (json['searchTerritories'] as List<dynamic>)
+          .map((_$e) => GSearchTerritoriesData_searchTerritories.fromJson(
+              (_$e as Map<String, dynamic>)))
+          .toList(),
+      G__typename: (json['__typename'] as String),
+    );
+  }
+
+  final List<GSearchTerritoriesData_searchTerritories> searchTerritories;
+
+  final String G__typename;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    _$result['searchTerritories'] =
+        this.searchTerritories.map((_$e) => _$e.toJson()).toList();
+    _$result['__typename'] = this.G__typename;
+    return _$result;
+  }
+
+  GSearchTerritoriesData copyWith({
+    List<GSearchTerritoriesData_searchTerritories>? searchTerritories,
+    String? G__typename,
+  }) {
+    return GSearchTerritoriesData(
+      searchTerritories: searchTerritories ?? this.searchTerritories,
+      G__typename: G__typename ?? this.G__typename,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GSearchTerritoriesData &&
+            _gqlUtils.listEquals(searchTerritories, other.searchTerritories) &&
+            G__typename == other.G__typename);
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(
+        runtimeType, _gqlUtils.listHash(searchTerritories), G__typename);
+  }
+
+  @override
+  String toString() {
+    return 'GSearchTerritoriesData(searchTerritories: $searchTerritories, G__typename: $G__typename)';
+  }
+}
+
+class GSearchTerritoriesData_searchTerritories {
+  const GSearchTerritoriesData_searchTerritories({
+    required this.id,
+    required this.name,
+    required this.level,
+    this.parentName,
+    this.G__typename = 'TerritoryHitType',
+  });
+
+  factory GSearchTerritoriesData_searchTerritories.fromJson(
+      Map<String, dynamic> json) {
+    return GSearchTerritoriesData_searchTerritories(
+      id: (json['id'] as String),
+      name: (json['name'] as String),
+      level: _i1.GTerritoryLevel.fromJson((json['level'] as String)),
+      parentName:
+          json['parentName'] == null ? null : (json['parentName'] as String),
+      G__typename: (json['__typename'] as String),
+    );
+  }
+
+  final String id;
+
+  final String name;
+
+  final _i1.GTerritoryLevel level;
+
+  final String? parentName;
+
+  final String G__typename;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    _$result['id'] = this.id;
+    _$result['name'] = this.name;
+    _$result['level'] = this.level.toJson();
+    final _$parentNameValue = this.parentName;
+    _$result['parentName'] =
+        _$parentNameValue == null ? null : _$parentNameValue;
+    _$result['__typename'] = this.G__typename;
+    return _$result;
+  }
+
+  GSearchTerritoriesData_searchTerritories copyWith({
+    String? id,
+    String? name,
+    _i1.GTerritoryLevel? level,
+    String? parentName,
+    bool parentNameIsSet = false,
+    String? G__typename,
+  }) {
+    return GSearchTerritoriesData_searchTerritories(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      level: level ?? this.level,
+      parentName:
+          parentName != null || parentNameIsSet ? parentName : this.parentName,
+      G__typename: G__typename ?? this.G__typename,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GSearchTerritoriesData_searchTerritories &&
+            id == other.id &&
+            name == other.name &&
+            level == other.level &&
+            parentName == other.parentName &&
+            G__typename == other.G__typename);
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(runtimeType, id, name, level, parentName, G__typename);
+  }
+
+  @override
+  String toString() {
+    return 'GSearchTerritoriesData_searchTerritories(id: $id, name: $name, level: $level, parentName: $parentName, G__typename: $G__typename)';
+  }
+}
