@@ -88,7 +88,7 @@ class _PlateViewState extends ConsumerState<PlateView> {
     List<AtlasTripRow> trips,
   ) {
     if (plate.hasError) return const _Empty(message: 'Atlas indisponible');
-    final found = plate.value;
+    final found = plate.valueOrNull ;
     if (found == null) {
       return plate.isLoading
           ? const Center(child: CircularProgressIndicator())
