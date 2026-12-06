@@ -118,6 +118,14 @@ class TripSummaryCard extends ConsumerWidget {
                       tripId: trip.id,
                       images: images,
                       count: summary?.imageCount ?? images.length,
+                      // Un voyage peut n'avoir que son instantané : l'image
+                      // est alors du serveur, pas de l'auteur, et il n'y a
+                      // aucun bloc à faire défiler. La description vient du
+                      // premier bloc de note : l'une ou l'autre suffit à dire
+                      // qu'il y a quelque chose à ouvrir.
+                      hasStory:
+                          (summary?.imageCount ?? 0) > 0 ||
+                          (summary?.description.isNotEmpty ?? false),
                     ),
                     const SizedBox(width: 12),
                     Expanded(child: _Numbers(trip: trip)),
@@ -140,6 +148,7 @@ class _PhotoStack extends StatelessWidget {
     required this.tripId,
     required this.images,
     required this.count,
+    required this.hasStory,
   });
 
   final TripId tripId;
@@ -151,6 +160,11 @@ class _PhotoStack extends StatelessWidget {
   /// Toutes les photos du voyage, couverture comprise : c'est elle qu'on
   /// montre, mais la pile et le compte parlent des autres.
   final int count;
+
+  /// Si le voyage a du contenu à faire défiler. Faux quand la vignette est
+  /// l'instantané fabriqué par le serveur et rien d'autre : la story
+  /// s'ouvrirait sur zéro bloc et se refermerait aussitôt.
+  final bool hasStory;
 
   /// Décalage d'une feuille à la suivante.
   static const _offset = 5.0;
@@ -189,8 +203,12 @@ class _PhotoStack extends StatelessWidget {
           width: side,
           height: side,
           child: GestureDetector(
-            onTap: () =>
-                showContentStory(context, container: tripContainer(tripId)),
+            onTap: hasStory
+                ? () => showContentStory(
+                    context,
+                    container: tripContainer(tripId),
+                  )
+                : null,
             child: Stack(
               children: [
                 // Les feuilles du dessous, de la plus lointaine à la plus
