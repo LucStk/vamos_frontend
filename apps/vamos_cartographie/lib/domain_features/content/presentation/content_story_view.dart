@@ -50,13 +50,23 @@ class _StoryState extends ConsumerState<_Story> {
 
   @override
   Widget build(BuildContext context) {
-    final blocks =
-        ref.watch(contentBlocksProvider(widget.container)).value ??
-        const <ContentBlock>[];
+    final asyncBlocks = ref.watch(contentBlocksProvider(widget.container));
+
+    // Le contenu se demande à l'ouverture : au premier cadre il n'est pas
+    // encore là. Confondre « pas encore chargé » et « vide » refermait la
+    // story aussitôt ouverte, et l'appui semblait sans effet.
+    if (asyncBlocks.isLoading && !asyncBlocks.hasValue) {
+      return const Dialog.fullscreen(
+        backgroundColor: Colors.black,
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    final blocks = asyncBlocks.value ?? const <ContentBlock>[];
 
     if (blocks.isEmpty) {
-      // Le contenu a disparu pendant la lecture (ou n'était pas encore
-      // chargé) : rien à faire défiler.
+      // Là, c'est vraiment vide : le contenu a disparu pendant la lecture, ou
+      // le voyage n'en a pas. Rien à faire défiler.
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) Navigator.of(context).pop();
       });
