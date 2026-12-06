@@ -94,6 +94,12 @@ class _PlateViewState extends ConsumerState<PlateView> {
           ? const Center(child: CircularProgressIndicator())
           : const _Empty(message: 'Aucun territoire importé');
     }
+    // Rien à dessiner : un cadre sans contour (le monde) dont aucun enfant ne
+    // se pose. Sans ce cas, la planche serait vide et muette — et c'est
+    // exactement ce qu'on voit quand seule la racine a été importée.
+    if (found.frame.outline == null && found.children.isEmpty) {
+      return _Empty(message: 'Aucun territoire sous « ${found.frame.name} »');
+    }
     return _Plate(
       plate: found,
       selected: selected,
