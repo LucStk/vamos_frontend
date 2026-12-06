@@ -170,4 +170,77 @@ void main() {
       expect(plate.parent, isNull);
     });
   });
+
+  group('homeContinent', () {
+    Territory continent(String name) => Territory(
+      id: TerritoryId(name),
+      name: name,
+      level: TerritoryLevel.continent,
+      parentId: null,
+      bounds: _france,
+      outline: null,
+    );
+
+    // La planche du monde, telle que le serveur la renvoie : sans contour,
+    // ses continents pour enfants.
+    final monde = AtlasPlate(
+      frame: Territory(
+        id: const TerritoryId('monde'),
+        name: 'World',
+        level: TerritoryLevel.world,
+        parentId: null,
+        bounds: _france,
+        outline: null,
+      ),
+      ancestors: const [],
+      children: [continent('Europe'), continent('Asia')],
+    );
+
+    test('un pays d’Europe vise l’Europe', () {
+      expect(homeContinent(monde, 'FR')?.name, 'Europe');
+    });
+
+    test('le code est lu sans tenir compte de la casse', () {
+      expect(homeContinent(monde, 'jp')?.name, 'Asia');
+    });
+
+    test('la Russie est en Europe, comme chez Natural Earth', () {
+      expect(homeContinent(monde, 'RU')?.name, 'Europe');
+    });
+
+    test('la Turquie est en Asie, comme chez Natural Earth', () {
+      expect(homeContinent(monde, 'TR')?.name, 'Asia');
+    });
+
+    test('un appareil sans pays reste au monde', () {
+      expect(homeContinent(monde, null), isNull);
+    });
+
+    test('un code inconnu reste au monde', () {
+      expect(homeContinent(monde, 'ZZ'), isNull);
+    });
+
+    test('un continent absent de la planche reste au monde', () {
+      expect(homeContinent(monde, 'BR'), isNull);
+    });
+
+    test('un import sans continents reste au monde', () {
+      final sansContinents = AtlasPlate(
+        frame: monde.frame,
+        ancestors: const [],
+        children: [
+          Territory(
+            id: const TerritoryId('france'),
+            name: 'Europe', // même nom, mais ce n’est pas un continent
+            level: TerritoryLevel.country,
+            parentId: null,
+            bounds: _france,
+            outline: null,
+          ),
+        ],
+      );
+
+      expect(homeContinent(sansContinents, 'FR'), isNull);
+    });
+  });
 }
