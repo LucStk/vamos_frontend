@@ -186,14 +186,18 @@ void main() {
     final monde = AtlasPlate(
       frame: Territory(
         id: const TerritoryId('monde'),
-        name: 'World',
+        name: 'Monde',
         level: TerritoryLevel.world,
         parentId: null,
         bounds: _france,
         outline: null,
       ),
       ancestors: const [],
-      children: [continent('Europe'), continent('Asia')],
+      children: [
+        continent('Europe'),
+        continent('Asie'),
+        continent('Amérique du Nord'),
+      ],
     );
 
     test('un pays d’Europe vise l’Europe', () {
@@ -201,7 +205,11 @@ void main() {
     });
 
     test('le code est lu sans tenir compte de la casse', () {
-      expect(homeContinent(monde, 'jp')?.name, 'Asia');
+      expect(homeContinent(monde, 'jp')?.name, 'Asie');
+    });
+
+    test('un nom accentué se rapproche quand même', () {
+      expect(homeContinent(monde, 'US')?.name, 'Amérique du Nord');
     });
 
     test('la Russie est en Europe, comme chez Natural Earth', () {
@@ -209,7 +217,7 @@ void main() {
     });
 
     test('la Turquie est en Asie, comme chez Natural Earth', () {
-      expect(homeContinent(monde, 'TR')?.name, 'Asia');
+      expect(homeContinent(monde, 'TR')?.name, 'Asie');
     });
 
     test('un appareil sans pays reste au monde', () {

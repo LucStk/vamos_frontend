@@ -1,6 +1,6 @@
 import 'package:trip_application/src/atlas/domain/territory.dart';
 
-/// Les codes ISO 3166-1 alpha-2 par continent, nommés comme Natural Earth.
+/// Les codes ISO 3166-1 alpha-2 par continent, nommés comme le serveur.
 ///
 /// Le découpage est celui de Natural Earth et non le découpage usuel : la
 /// Russie est en Europe, la Turquie, Chypre et le Caucase en Asie,
@@ -18,7 +18,7 @@ const _codesByContinent = <String, List<String>>{
     'PT', 'RO', 'RS', 'RU', 'SE', 'SI', 'SJ', 'SK', 'SM', 'UA', //
     'VA', 'XK',
   ],
-  'Asia': [
+  'Asie': [
     'AE', 'AF', 'AM', 'AZ', 'BD', 'BH', 'BN', 'BT', 'CN', 'CY', //
     'GE', 'HK', 'ID', 'IL', 'IN', 'IQ', 'IR', 'JO', 'JP', 'KG', //
     'KH', 'KP', 'KR', 'KW', 'KZ', 'LA', 'LB', 'LK', 'MM', 'MN', //
@@ -26,7 +26,7 @@ const _codesByContinent = <String, List<String>>{
     'SG', 'SY', 'TH', 'TJ', 'TL', 'TM', 'TR', 'TW', 'UZ', 'VN', //
     'YE',
   ],
-  'Africa': [
+  'Afrique': [
     'AO', 'BF', 'BI', 'BJ', 'BW', 'CD', 'CF', 'CG', 'CI', 'CM', //
     'CV', 'DJ', 'DZ', 'EG', 'EH', 'ER', 'ET', 'GA', 'GH', 'GM', //
     'GN', 'GQ', 'GW', 'KE', 'KM', 'LR', 'LS', 'LY', 'MA', 'MG', //
@@ -34,18 +34,18 @@ const _codesByContinent = <String, List<String>>{
     'SC', 'SD', 'SH', 'SL', 'SN', 'SO', 'SS', 'ST', 'SZ', 'TD', //
     'TG', 'TN', 'TZ', 'UG', 'YT', 'ZA', 'ZM', 'ZW',
   ],
-  'North America': [
+  'Amérique du Nord': [
     'AG', 'AI', 'AW', 'BB', 'BL', 'BM', 'BQ', 'BS', 'BZ', 'CA', //
     'CR', 'CU', 'CW', 'DM', 'DO', 'GD', 'GL', 'GP', 'GT', 'HN', //
     'HT', 'JM', 'KN', 'KY', 'LC', 'MF', 'MQ', 'MS', 'MX', 'NI', //
     'PA', 'PM', 'PR', 'SV', 'SX', 'TC', 'TT', 'US', 'VC', 'VG', //
     'VI',
   ],
-  'South America': [
+  'Amérique du Sud': [
     'AR', 'BO', 'BR', 'CL', 'CO', 'EC', 'FK', 'GF', 'GY', 'PE', //
     'PY', 'SR', 'UY', 'VE',
   ],
-  'Oceania': [
+  'Océanie': [
     'AS', 'AU', 'CK', 'FJ', 'FM', 'GU', 'KI', 'MH', 'MP', 'NC', //
     'NF', 'NR', 'NU', 'NZ', 'PF', 'PG', 'PN', 'PW', 'SB', 'TK', //
     'TO', 'TV', 'VU', 'WF', 'WS',
@@ -72,9 +72,9 @@ String? continentNameOfCountry(String? countryCode) =>
 /// gratuit, instantané, hors ligne, et sans demander la position.
 ///
 /// **Le rapprochement se fait par le nom**, et c'est le point fragile : les
-/// continents sont fabriqués à l'import par `--group-field CONTINENT`, donc
-/// ils portent les noms anglais de Natural Earth. Si l'import change de
-/// source, c'est [_codesByContinent] qu'il faut suivre.
+/// continents sont fabriqués à l'import, qui les nomme en français par sa
+/// table `CONTINENT_NAMES_FR`. C'est elle que suit [_codesByContinent], et
+/// elle qu'il faudra suivre si l'import change de source ou de langue.
 ///
 /// `null` quand le code est inconnu, ou quand l'import n'a pas fabriqué de
 /// continents : l'Atlas s'ouvre alors sur le monde, comme avant. Une table
