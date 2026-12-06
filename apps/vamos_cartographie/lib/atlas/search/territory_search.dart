@@ -49,7 +49,7 @@ class _TerritorySearchFieldState extends ConsumerState<TerritorySearchField> {
         onChanged: ref.read(territorySearchProvider.notifier).onQueryChanged,
         decoration: InputDecoration(
           isDense: true,
-          hintText: 'Un pays, une région, une commune…',
+          hintText: 'Un continent, un pays, une région…',
           prefixIcon: const Icon(Icons.search),
           suffixIcon: searching
               ? IconButton(
