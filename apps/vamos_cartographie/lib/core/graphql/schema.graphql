@@ -41,12 +41,21 @@ type AtlasTerritoryType {
   level: TerritoryLevel!
   bounds: BoundsType!
   colorIndex: Int!
-  shape: [[[Float!]!]!]!
 }
 
 type TerritoryAtlasType {
   version: String!
   territories: [AtlasTerritoryType!]!
+}
+
+type TerritoryShapeType {
+  id: UUID!
+  shape: [[[Float!]!]!]!
+}
+
+type TerritoryShapesType {
+  version: String!
+  shapes: [TerritoryShapeType!]!
 }
 
 type AtlasPlateType {
@@ -386,6 +395,7 @@ type Query {
   tripsInTerritories(territories: [UUID!]!, filters: TripDiscoveryFilters = null, offset: Int! = 0, limit: Int! = 20): AtlasPageType!
   atlasPlate(frame: UUID = null): AtlasPlateType
   territoryAtlas(version: String = null): TerritoryAtlasType!
+  territoryShapes: TerritoryShapesType!
   searchTerritories(prefix: String!, offset: Int! = 0, limit: Int! = 20): [TerritoryHitType!]!
   contentBlocks(container: ContentContainerInput!): [ContentBlockType!]!
   mapAnnotations(minLat: Float = null, minLng: Float = null, maxLat: Float = null, maxLng: Float = null, tripId: UUID = null, mine: Boolean! = false): [MapAnnotationType!]!

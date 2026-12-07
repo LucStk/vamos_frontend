@@ -25,6 +25,15 @@ query TerritoryAtlas($version: String) {
                 ...Bounds
             }
             colorIndex
+        }
+    }
+}
+
+query TerritoryShapes {
+    territoryShapes {
+        version
+        shapes {
+            id
             shape
         }
     }

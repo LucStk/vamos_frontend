@@ -12,11 +12,11 @@ class AtlasRemoteDatasource {
 
   final Client ferryClient;
 
-  /// L'arbre entier des territoires.
+  /// L'ossature de l'arbre : sans contour, donc courte.
   ///
   /// Réseau seulement : le conditionnel se fait sur [version], et une réponse
   /// vide veut dire « rien n'a changé ». Passer par le cache de Ferry serait
-  /// garder quelques mégaoctets en double de l'arbre déjà en mémoire.
+  /// garder l'arbre en double de celui qui est déjà en mémoire.
   Future<GTerritoryAtlasData_territoryAtlas> territoryAtlas({
     String? version,
   }) async {
@@ -25,11 +25,20 @@ class AtlasRemoteDatasource {
         vars: GTerritoryAtlasVars(version: Value.present(version)),
         fetchPolicy: FetchPolicy.NetworkOnly,
       ),
-      // Quinze secondes suffisent à une requête d'écran, pas à quelques
-      // mégaoctets de contours. Elle ne part qu'une fois par lancement.
-      timeout: const Duration(seconds: 60),
     );
     return data.territoryAtlas;
+  }
+
+  /// Les contours de tout l'arbre.
+  Future<GTerritoryShapesData_territoryShapes> territoryShapes() async {
+    final data = await ferryClient.execute(
+      GTerritoryShapesReq(fetchPolicy: FetchPolicy.NetworkOnly),
+      // Quinze secondes suffisent à une requête d'écran, pas à quelques
+      // mégaoctets de contours. Elle ne part qu'une fois par lancement, et
+      // rien n'attend dessus — la planche se repeint à son arrivée.
+      timeout: const Duration(seconds: 60),
+    );
+    return data.territoryShapes;
   }
 
   /// La planche d'un territoire, ou celle du monde si [frame] est `null`.

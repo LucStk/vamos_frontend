@@ -38,7 +38,19 @@ final class StoredTerritory {
   /// même. C'est une classe et non une couleur ; la palette est à l'affichage.
   final int colorIndex;
 
+  /// Les morceaux, vides tant que les contours n'ont pas rejoint l'ossature.
   final List<TerritoryPart> parts;
+
+  /// Le même territoire, avec ses contours.
+  StoredTerritory withParts(List<TerritoryPart> parts) => StoredTerritory(
+    id: id,
+    parentId: parentId,
+    name: name,
+    level: level,
+    bounds: bounds,
+    colorIndex: colorIndex,
+    parts: parts,
+  );
 
   /// Le territoire tel qu'une planche le dessine : les contours seulement.
   ///
@@ -65,6 +77,12 @@ final class StoredTerritory {
       // Un morceau écarté du cadrage peut en sortir, et c'est assumé — on ne
       // vise pas la Guyane sur une planche de France.
       return false;
+    }
+    if (parts.isEmpty) {
+      // L'ossature arrive avant les contours : la boîte fait alors seule le
+      // test. C'est plus large que le territoire, mais un appui répond tout
+      // de suite au lieu de ne rien faire pendant le téléchargement.
+      return true;
     }
     for (final part in parts) {
       if (!_encloses(part.outline, point)) continue;

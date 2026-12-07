@@ -42,6 +42,8 @@ extension GTerritoryMapper on GTerritoryData {
 
 extension GAtlasTerritoryMapper
     on GTerritoryAtlasData_territoryAtlas_territories {
+  /// Sans contour : il arrive par `territoryShapes` et rejoint l'arbre
+  /// ensuite (voir [TerritoryAtlas.withShapes]).
   StoredTerritory toDomain() => StoredTerritory(
     id: TerritoryId(id),
     parentId: parentId == null ? null : TerritoryId(parentId!),
@@ -49,15 +51,7 @@ extension GAtlasTerritoryMapper
     level: level.toTerritoryLevelDomain(),
     bounds: bounds.toMapBounds(),
     colorIndex: colorIndex,
-    // Le premier anneau est le contour, les suivants sont ses trous.
-    parts: [
-      for (final polygon in shape)
-        if (polygon.isNotEmpty)
-          (
-            outline: _ring(polygon.first),
-            holes: [for (final hole in polygon.skip(1)) _ring(hole)],
-          ),
-    ],
+    parts: const [],
   );
 }
 
@@ -65,6 +59,24 @@ extension GTerritoryAtlasMapper on GTerritoryAtlasData_territoryAtlas {
   TerritoryAtlas toDomain() => TerritoryAtlas.of(version, [
     for (final t in territories) t.toDomain(),
   ]);
+}
+
+extension GTerritoryShapesMapper on GTerritoryShapesData_territoryShapes {
+  TerritoryShapes toDomain() => (
+    version: version,
+    parts: {
+      for (final territory in shapes)
+        TerritoryId(territory.id): [
+          for (final polygon in territory.shape)
+            if (polygon.isNotEmpty)
+              // Le premier anneau est le contour, les suivants ses trous.
+              (
+                outline: _ring(polygon.first),
+                holes: [for (final hole in polygon.skip(1)) _ring(hole)],
+              ),
+        ],
+    },
+  );
 }
 
 extension GAtlasPlateMapper on GAtlasPlateData_atlasPlate {
