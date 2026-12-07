@@ -1,5 +1,5 @@
 import 'package:domain_core/domain_core.dart'
-    show MapEdgeInsets, MapLatLngBounds, ScreenOffset;
+    show MapEdgeInsets, ScreenOffset;
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_vector_tiles/flutter_map_vector_tiles.dart' as vt;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -135,10 +135,11 @@ class _PlateViewState extends ConsumerState<PlateView>
   void _onTap(LatLng point) {
     final geometry = _geometry;
     if (geometry == null) return;
-    // Un enfant par son contour, un voisin par sa boîte : les enfants sont
-    // dans le cadre, donc par-dessus, et un voisin qui mord sur le cadre ne
-    // doit pas leur voler l'appui.
-    final touched = geometry.hit(geometry.world(point)) ?? _neighbourAt(point);
+    // Les enfants d'abord : ils sont dans le cadre, donc par-dessus, et un
+    // voisin qui mord sur le cadre ne doit pas leur voler l'appui.
+    final touched =
+        geometry.hit(geometry.world(point)) ??
+        _neighbourAt(point, geometry.level);
     if (touched == null) {
       // À côté des territoires : on abandonne la sélection plutôt que de ne
       // rien faire — c'est le seul geste pour revenir à « tout le cadre ».
@@ -148,39 +149,17 @@ class _PlateViewState extends ConsumerState<PlateView>
     ref.read(atlasFrameProvider.notifier).enter(touched);
   }
 
-  /// Le voisin sous le doigt, trouvé à sa **boîte**.
+  /// Le territoire de même échelle sous le doigt, hors du cadre.
   ///
-  /// Le serveur n'envoie plus les contours des voisins : le fond de carte les
-  /// montre déjà, et ils pesaient les trois quarts d'une planche. Reste leur
-  /// boîte, et la **plus petite** qui contient le point gagne — deux boîtes se
-  /// recouvrent souvent, et la plus serrée est presque toujours la bonne.
-  ///
-  /// C'est donc approximatif : viser le coin d'un grand territoire peut
-  /// atteindre un petit voisin dont la boîte passe par là. Le remède n'est pas
-  /// de renvoyer les contours mais de les avoir tous en local, ce qui tient en
-  /// un mégaoctet pour le monde entier.
-  TerritoryId? _neighbourAt(LatLng point) {
-    final plate = ref.read(atlasPlateProvider).value;
-    if (plate == null) return null;
-
-    Territory? best;
-    for (final near in plate.surroundings) {
-      if (!_holds(near.bounds, point)) continue;
-      if (best == null || _spread(near.bounds) < _spread(best.bounds)) {
-        best = near;
-      }
-    }
-    return best?.id;
+  /// Résolu dans l'arbre en mémoire, sur les contours **avec leurs trous** :
+  /// viser une enclave répond l'enclave et non le territoire qui l'entoure.
+  /// Exact, instantané, et sans requête — c'est ce que le passage en local a
+  /// remplacé, là où le serveur renvoyait soixante contours de voisins pour
+  /// que le client puisse tester le doigt dessus.
+  TerritoryId? _neighbourAt(LatLng point, TerritoryLevel level) {
+    final atlas = ref.read(territoryAtlasProvider).valueOrNull;
+    return atlas?.at(point, level)?.id;
   }
-
-  static bool _holds(MapLatLngBounds box, LatLng point) =>
-      point.latitude >= box.south &&
-      point.latitude <= box.north &&
-      point.longitude >= box.west &&
-      point.longitude <= box.east;
-
-  static double _spread(MapLatLngBounds box) =>
-      (box.north - box.south) * (box.east - box.west);
 
   void _sweep(Offset screen) {
     final geometry = _geometry;

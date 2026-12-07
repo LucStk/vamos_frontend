@@ -13,6 +13,23 @@ fragment Territory on TerritoryType {
     colorIndex
 }
 
+query TerritoryAtlas($version: String) {
+    territoryAtlas(version: $version) {
+        version
+        territories {
+            id
+            parentId
+            name
+            level
+            bounds {
+                ...Bounds
+            }
+            colorIndex
+            shape
+        }
+    }
+}
+
 query AtlasPlate($frame: UUID) {
     atlasPlate(frame: $frame) {
         frame {

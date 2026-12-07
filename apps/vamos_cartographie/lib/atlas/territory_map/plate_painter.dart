@@ -32,13 +32,14 @@ typedef PlateChild = ({Path shape, int? color});
 /// mêmes chemins, par `Path.contains`, après avoir ramené le point de l'écran
 /// au monde.
 final class PlateGeometry {
-  PlateGeometry._(this._camera, this.frame, this.children);
+  PlateGeometry._(this._camera, this.level, this.frame, this.children);
 
   factory PlateGeometry.of(AtlasPlate plate, FlutterMapCamera camera) {
     Offset at(LatLng point) => camera.latLngToWorldOffset(point).value;
 
     return PlateGeometry._(
       camera,
+      plate.frame.level,
       _outline(plate.frame.outline, at),
       {
         // Un territoire sans contour n'entre pas dans la table plutôt que d'y
@@ -64,6 +65,10 @@ final class PlateGeometry {
   }
 
   final FlutterMapCamera _camera;
+
+  /// L'échelle du cadre : c'est à cette échelle qu'on cherche ce qu'il y a
+  /// autour quand le doigt tombe à côté de ses enfants.
+  final TerritoryLevel level;
 
   /// L'aplat de fond : le cadre lui-même. Le monde a le sien depuis que
   /// l'import lui pose son planisphère ; `null` seulement si un territoire

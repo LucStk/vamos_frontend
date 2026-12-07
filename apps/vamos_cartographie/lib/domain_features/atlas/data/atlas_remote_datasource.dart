@@ -12,6 +12,23 @@ class AtlasRemoteDatasource {
 
   final Client ferryClient;
 
+  /// L'arbre entier des territoires.
+  ///
+  /// Réseau seulement : le conditionnel se fait sur [version], et une réponse
+  /// vide veut dire « rien n'a changé ». Passer par le cache de Ferry serait
+  /// garder quelques mégaoctets en double de l'arbre déjà en mémoire.
+  Future<GTerritoryAtlasData_territoryAtlas> territoryAtlas({
+    String? version,
+  }) async {
+    final data = await ferryClient.execute(
+      GTerritoryAtlasReq(
+        vars: GTerritoryAtlasVars(version: Value.present(version)),
+        fetchPolicy: FetchPolicy.NetworkOnly,
+      ),
+    );
+    return data.territoryAtlas;
+  }
+
   /// La planche d'un territoire, ou celle du monde si [frame] est `null`.
   ///
   /// **Cache d'abord**, et il faut le demander : la politique par défaut du

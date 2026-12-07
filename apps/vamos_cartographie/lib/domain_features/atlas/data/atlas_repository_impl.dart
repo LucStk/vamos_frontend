@@ -11,6 +11,14 @@ class AtlasRepositoryImpl extends AtlasRepository {
   final AtlasRemoteDatasource remote;
 
   @override
+  Future<Either<Failure, TerritoryAtlas>> territoryAtlas({String? version}) {
+    return guard(() async {
+      final data = await remote.territoryAtlas(version: version);
+      return data.toDomain();
+    });
+  }
+
+  @override
   Future<Either<Failure, AtlasPlate?>> plate(TerritoryId? frame) {
     return guard(() async {
       final data = await remote.plate(frame);
