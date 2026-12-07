@@ -8,30 +8,50 @@ part of 'atlas_camera_provider.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// La caméra de la planche, distincte de celle de l'Explorer.
-///
-/// Les deux vues sont des écrans frères qui ne partagent pas leur point de
-/// vue : revenir à l'Explorer doit le retrouver là où on l'a laissé, et la
-/// planche se recadre sur son territoire à chaque changement de cadre. Une
-/// seule caméra pour les deux, et chaque bascule détruirait la vue de l'autre.
-///
-/// `keepAlive` pour la raison symétrique : rouvrir l'Atlas doit le retrouver
-/// où on l'a laissé, comme la route `/atlas` qui se pose par-dessus la carte
-/// sans rien reconstruire.
+
+@ProviderFor(atlasLastPose)
+final atlasLastPoseProvider = AtlasLastPoseProvider._();
+
+final class AtlasLastPoseProvider
+    extends $FunctionalProvider<AtlasLastPose, AtlasLastPose, AtlasLastPose>
+    with $Provider<AtlasLastPose> {
+  AtlasLastPoseProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'atlasLastPoseProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$atlasLastPoseHash();
+
+  @$internal
+  @override
+  $ProviderElement<AtlasLastPose> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  AtlasLastPose create(Ref ref) {
+    return atlasLastPose(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AtlasLastPose value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AtlasLastPose>(value),
+    );
+  }
+}
+
+String _$atlasLastPoseHash() => r'ea443756d9881cbc0b77d4f50034d8374e09f6cb';
 
 @ProviderFor(atlasCamera)
 final atlasCameraProvider = AtlasCameraProvider._();
-
-/// La caméra de la planche, distincte de celle de l'Explorer.
-///
-/// Les deux vues sont des écrans frères qui ne partagent pas leur point de
-/// vue : revenir à l'Explorer doit le retrouver là où on l'a laissé, et la
-/// planche se recadre sur son territoire à chaque changement de cadre. Une
-/// seule caméra pour les deux, et chaque bascule détruirait la vue de l'autre.
-///
-/// `keepAlive` pour la raison symétrique : rouvrir l'Atlas doit le retrouver
-/// où on l'a laissé, comme la route `/atlas` qui se pose par-dessus la carte
-/// sans rien reconstruire.
 
 final class AtlasCameraProvider
     extends
@@ -41,16 +61,6 @@ final class AtlasCameraProvider
           FlutterMapCamera
         >
     with $Provider<FlutterMapCamera> {
-  /// La caméra de la planche, distincte de celle de l'Explorer.
-  ///
-  /// Les deux vues sont des écrans frères qui ne partagent pas leur point de
-  /// vue : revenir à l'Explorer doit le retrouver là où on l'a laissé, et la
-  /// planche se recadre sur son territoire à chaque changement de cadre. Une
-  /// seule caméra pour les deux, et chaque bascule détruirait la vue de l'autre.
-  ///
-  /// `keepAlive` pour la raison symétrique : rouvrir l'Atlas doit le retrouver
-  /// où on l'a laissé, comme la route `/atlas` qui se pose par-dessus la carte
-  /// sans rien reconstruire.
   AtlasCameraProvider._()
     : super(
         from: null,

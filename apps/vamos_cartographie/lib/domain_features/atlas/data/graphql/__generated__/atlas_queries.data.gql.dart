@@ -19,6 +19,7 @@ abstract class GTerritory {
   String? get parentId;
   _i2.GBounds get bounds;
   List<List<_i2.GLatLng>>? get outline;
+  int? get colorIndex;
   String get G__typename;
 }
 
@@ -30,6 +31,7 @@ class GTerritoryData implements GTerritory {
     this.parentId,
     required this.bounds,
     this.outline,
+    this.colorIndex,
     this.G__typename = 'TerritoryType',
   });
 
@@ -49,6 +51,8 @@ class GTerritoryData implements GTerritory {
                       _i2.GLatLngData.fromJson((_$e as Map<String, dynamic>)))
                   .toList())
               .toList(),
+      colorIndex:
+          json['colorIndex'] == null ? null : (json['colorIndex'] as int),
       G__typename: (json['__typename'] as String),
     );
   }
@@ -64,6 +68,8 @@ class GTerritoryData implements GTerritory {
   final _i2.GBoundsData bounds;
 
   final List<List<_i2.GLatLngData>>? outline;
+
+  final int? colorIndex;
 
   final String G__typename;
 
@@ -81,6 +87,9 @@ class GTerritoryData implements GTerritory {
         : _$outlineValue
             .map((_$e) => _$e.map((_$e) => _$e.toJson()).toList())
             .toList();
+    final _$colorIndexValue = this.colorIndex;
+    _$result['colorIndex'] =
+        _$colorIndexValue == null ? null : _$colorIndexValue;
     _$result['__typename'] = this.G__typename;
     return _$result;
   }
@@ -94,6 +103,8 @@ class GTerritoryData implements GTerritory {
     _i2.GBoundsData? bounds,
     List<List<_i2.GLatLngData>>? outline,
     bool outlineIsSet = false,
+    int? colorIndex,
+    bool colorIndexIsSet = false,
     String? G__typename,
   }) {
     return GTerritoryData(
@@ -103,6 +114,8 @@ class GTerritoryData implements GTerritory {
       parentId: parentId != null || parentIdIsSet ? parentId : this.parentId,
       bounds: bounds ?? this.bounds,
       outline: outline != null || outlineIsSet ? outline : this.outline,
+      colorIndex:
+          colorIndex != null || colorIndexIsSet ? colorIndex : this.colorIndex,
       G__typename: G__typename ?? this.G__typename,
     );
   }
@@ -117,18 +130,19 @@ class GTerritoryData implements GTerritory {
             parentId == other.parentId &&
             bounds == other.bounds &&
             _gqlUtils.listEqualsDeep(outline, other.outline) &&
+            colorIndex == other.colorIndex &&
             G__typename == other.G__typename);
   }
 
   @override
   int get hashCode {
     return Object.hash(runtimeType, id, name, level, parentId, bounds,
-        _gqlUtils.listHashDeep(outline), G__typename);
+        _gqlUtils.listHashDeep(outline), colorIndex, G__typename);
   }
 
   @override
   String toString() {
-    return 'GTerritoryData(id: $id, name: $name, level: $level, parentId: $parentId, bounds: $bounds, outline: $outline, G__typename: $G__typename)';
+    return 'GTerritoryData(id: $id, name: $name, level: $level, parentId: $parentId, bounds: $bounds, outline: $outline, colorIndex: $colorIndex, G__typename: $G__typename)';
   }
 }
 
