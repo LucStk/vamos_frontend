@@ -30,8 +30,16 @@ class ShapeThumbnail extends CustomPainter {
   /// Un anneau par morceau, en degrés.
   final List<List<LatLng>> rings;
 
-  /// La boîte à faire tenir dans le carré. L'appelant garantit
-  /// `east > west` : un cadre à cheval sur l'antiméridien n'a pas de vignette.
+  /// La boîte à faire tenir dans le carré.
+  ///
+  /// Elle n'est pas toujours utilisable : le monde entier a ses deux bords sur
+  /// l'antiméridien, et `+180°` peut revenir à `−180°` selon la normalisation
+  /// des longitudes. On se rabat alors sur l'étendue des anneaux eux-mêmes.
+  ///
+  /// Elle a la priorité quand elle est bonne, et ce n'est pas un détail : le
+  /// contour d'un territoire peut dépasser sa boîte de cadrage — la France
+  /// inclut la Guyane — et cadrer sur les anneaux rapetisserait la métropole
+  /// pour faire tenir un morceau lointain.
   final MapLatLngBounds bounds;
 
   final Color fill;
@@ -54,6 +62,30 @@ class ShapeThumbnail extends CustomPainter {
     return math.log(math.tan(math.pi / 4 + clamped * math.pi / 360));
   }
 
+  /// L'étendue à cadrer, en projection : celle de [bounds] si elle tient
+  /// debout, sinon celle des anneaux. `null` s'il n'y a rien à mesurer.
+  (double, double, double, double)? _frame() {
+    final west = _x(bounds.west);
+    final east = _x(bounds.east);
+    if (east > west) {
+      return (west, _y(bounds.south), east, _y(bounds.north));
+    }
+
+    double? x0, y0, x1, y1;
+    for (final ring in rings) {
+      for (final point in ring) {
+        final x = _x(point.longitude);
+        final y = _y(point.latitude);
+        x0 = x0 == null ? x : math.min(x0, x);
+        x1 = x1 == null ? x : math.max(x1, x);
+        y0 = y0 == null ? y : math.min(y0, y);
+        y1 = y1 == null ? y : math.max(y1, y);
+      }
+    }
+    if (x0 == null || y0 == null || x1 == null || y1 == null) return null;
+    return (x0, y0, x1, y1);
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
     final box = Rect.fromLTWH(
@@ -64,10 +96,9 @@ class ShapeThumbnail extends CustomPainter {
     );
     if (box.width <= 0 || box.height <= 0) return;
 
-    final west = _x(bounds.west);
-    final east = _x(bounds.east);
-    final south = _y(bounds.south);
-    final north = _y(bounds.north);
+    final extent = _frame();
+    if (extent == null) return;
+    final (west, south, east, north) = extent;
     final width = east - west;
     final height = north - south;
     if (width <= 0 || height <= 0) return;
