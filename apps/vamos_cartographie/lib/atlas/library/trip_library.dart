@@ -87,18 +87,29 @@ class _TripLibraryState extends ConsumerState<TripLibrary> {
                 _viewport = constraints.maxHeight;
                 WidgetsBinding.instance.addPostFrameCallback((_) => _report());
               }
-              if (library.trips.isEmpty) {
-                return _Empty(loading: library.loading);
-              }
-              return ListView.builder(
-                controller: _controller,
-                padding: const EdgeInsets.only(bottom: 12),
-                itemExtent: _rowHeight,
-                itemCount: library.trips.length,
-                itemBuilder: (context, index) => _Row(
-                  trip: library.trips[index],
-                  number: index + 1,
-                ),
+              // La liste reste montée, même vide. La démonter pour un
+              // sablier détache le contrôleur de défilement et la remonter
+              // reconstruit tout : c'est ce qui faisait sauter la vue à
+              // chaque clic sur la planche. Le sablier se pose par-dessus.
+              return Stack(
+                children: [
+                  ListView.builder(
+                    controller: _controller,
+                    padding: const EdgeInsets.only(bottom: 12),
+                    itemExtent: _rowHeight,
+                    itemCount: library.trips.length,
+                    itemBuilder: (context, index) => _Row(
+                      trip: library.trips[index],
+                      number: index + 1,
+                    ),
+                  ),
+                  if (library.trips.isEmpty)
+                    Positioned.fill(
+                      child: library.loading
+                          ? const Center(child: CircularProgressIndicator())
+                          : const _Empty(),
+                    ),
+                ],
               );
             },
           ),
@@ -182,13 +193,10 @@ class _Header extends StatelessWidget {
 }
 
 class _Empty extends StatelessWidget {
-  const _Empty({required this.loading});
-
-  final bool loading;
+  const _Empty();
 
   @override
   Widget build(BuildContext context) {
-    if (loading) return const Center(child: CircularProgressIndicator());
     final theme = Theme.of(context);
     return Center(
       child: Padding(

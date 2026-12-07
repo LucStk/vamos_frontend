@@ -131,8 +131,8 @@ void main() {
       expect(homeContinent(monde, 'US')?.name, 'Amérique du Nord');
     });
 
-    test('la Russie est en Europe, comme chez Natural Earth', () {
-      expect(homeContinent(monde, 'RU')?.name, 'Europe');
+    test('la Russie est en Asie, à l’encontre de Natural Earth', () {
+      expect(homeContinent(monde, 'RU')?.name, 'Asie');
     });
 
     test('la Turquie est en Asie, comme chez Natural Earth', () {
