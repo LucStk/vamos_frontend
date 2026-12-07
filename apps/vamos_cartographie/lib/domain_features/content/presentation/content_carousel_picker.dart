@@ -24,17 +24,9 @@ import 'package:vamos_cartographie/ui_kit/views/paper_lines.dart';
 /// `ReorderableDragStartListener`, poignée seule), dont il reprend les
 /// réglages pour que les deux se manipulent pareil.
 class ContentCarouselPicker extends ConsumerStatefulWidget {
-  const ContentCarouselPicker({
-    super.key,
-    required this.container,
-    this.showsPreview = true,
-  });
+  const ContentCarouselPicker({super.key, required this.container});
 
   final ContentContainer container;
-
-  /// Le bouton d'aperçu, sous la rangée. Faux quand la fiche le place
-  /// elle-même ailleurs (le voyage, sur la ligne de son statut).
-  final bool showsPreview;
 
   @override
   ConsumerState<ContentCarouselPicker> createState() =>
@@ -127,7 +119,7 @@ class _ContentCarouselPickerState
               onPressed: () => _explain(context),
             ),
             const Spacer(),
-            if (widget.showsPreview && blocks.isNotEmpty)
+            if (blocks.isNotEmpty)
               ContentPreviewButton(container: widget.container),
           ],
         ),

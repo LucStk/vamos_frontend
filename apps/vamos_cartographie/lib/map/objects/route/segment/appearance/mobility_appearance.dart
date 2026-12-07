@@ -21,6 +21,7 @@ abstract final class MobilityAppearances {
     for (final style in MobilityTypeStyle.values)
       style.type: SegmentAppearance(
         color: style.color,
+        ties: style.hasTies,
         // TODO: si SegmentAppearance supporte le pointillé :
         // dashed: style.isDashed,
       ),
