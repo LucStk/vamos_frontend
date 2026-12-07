@@ -25,6 +25,9 @@ query AtlasPlate($frame: UUID) {
         children {
             ...Territory
         }
+        surroundings {
+            ...Territory
+        }
     }
 }
 
