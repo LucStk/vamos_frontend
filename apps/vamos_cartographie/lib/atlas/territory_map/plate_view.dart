@@ -1,23 +1,44 @@
+import 'package:domain_core/domain_core.dart'
+    show MapEdgeInsets, ScreenOffset;
+import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_map_vector_tiles/flutter_map_vector_tiles.dart' as vt;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:trip_application/trip_application.dart';
+import 'package:vamos_cartographie/atlas/providers/atlas_camera_provider.dart';
 import 'package:vamos_cartographie/atlas/providers/atlas_providers.dart';
 import 'package:vamos_cartographie/atlas/territory_map/plate_painter.dart';
+import 'package:vamos_cartographie/map/camera/flutter_map_camera.dart';
+import 'package:vamos_cartographie/map/layers/map_style_provider.dart';
+
+/// Marge laissée autour du cadre quand la caméra se recale sur lui.
+const _fitPadding = MapEdgeInsets.all(24);
 
 /// La planche de l'Atlas : le tiers supérieur de l'écran.
 ///
-/// Une carte qui ne se promène pas et ne montre aucun détail — juste la forme
-/// des territoires du cadre. On y fait deux gestes :
+/// Un fond de carte, voilé pour qu'il situe sans se lire, et les territoires
+/// du cadre par-dessus. La caméra est **libre** — on peut se promener et
+/// pincer comme sur l'Explorer — mais chaque changement de cadre la recale sur
+/// le territoire visé, d'un mouvement animé.
+///
+/// Deux gestes sur les territoires, qui cohabitent avec ceux de la carte :
 ///
 /// - **appui** sur un territoire : il devient le cadre, et la planche descend
-///   d'une échelle. Appui à côté : la sélection est abandonnée ;
+///   d'une échelle. Appui à côté : la sélection est abandonnée. Il passe par
+///   `MapOptions.onTap`, donc il ne dispute rien à la carte et arrive déjà en
+///   degrés ;
 /// - **appui maintenu puis glissement** sur plusieurs territoires : ils sont
 ///   surlignés au passage du doigt, et le **levé du doigt** valide la
 ///   sélection. La continuité vient du geste lui-même : un doigt qui balaie ne
 ///   saute pas de territoire, il n'y a donc pas de voisinage à vérifier.
 ///
-/// Un bouton en haut à gauche remonte d'une échelle, et porte le nom du
-/// territoire où il mène.
+/// L'arbitrage du lasso contre le panoramique tient à la nature des deux
+/// gestes et non à un réglage : un appui maintenu n'est reconnu qu'après un
+/// temps sans mouvement, un panoramique l'est dès le premier déplacement. Qui
+/// glisse tout de suite promène la carte, qui s'arrête d'abord trace un lasso.
+/// Le détecteur est donc `translucent` : il entre dans l'arène sans voler le
+/// test au doigt à la carte en dessous.
 class PlateView extends ConsumerStatefulWidget {
   const PlateView({super.key});
 
@@ -25,29 +46,71 @@ class PlateView extends ConsumerStatefulWidget {
   ConsumerState<PlateView> createState() => _PlateViewState();
 }
 
-class _PlateViewState extends ConsumerState<PlateView> {
-  /// La planche projetée, gardée tant que ni le cadre ni la taille ne
-  /// changent : projeter neuf cents communes à chaque image serait absurde
-  /// pour une carte qui, par construction, ne bouge pas.
+class _PlateViewState extends ConsumerState<PlateView>
+    with TickerProviderStateMixin {
+  late final FlutterMapCamera _camera;
+  final _tiles = vt.VectorTileLayerController();
+
+  MapOptions? _options;
+
+  /// La planche projetée, gardée tant que le cadre ne change pas : les
+  /// contours sont dans le repère monde, donc ni le déplacement ni le zoom ne
+  /// les périment.
   PlateGeometry? _geometry;
   AtlasPlate? _of;
-  Size? _in;
 
   /// Les territoires traversés par le doigt, tant qu'il n'est pas levé.
   Set<TerritoryId> _pending = const {};
 
-  PlateGeometry _geometryFor(AtlasPlate plate, Size box) {
+  @override
+  void initState() {
+    super.initState();
+    // `MapCameraLifecycle` est lié à la caméra de l'Explorer ; la planche a la
+    // sienne, d'où ces deux lignes à la main.
+    _camera = ref.read(atlasCameraProvider)..attachAnimatedController(this);
+  }
+
+  @override
+  void dispose() {
+    _camera.markDetached(); // on garde la référence : pas de ref dans dispose
+    super.dispose();
+  }
+
+  MapOptions get _mapOptions =>
+      _options ??= MapOptions(
+        onMapReady: _camera.markReady,
+        initialCameraFit: _camera.initialCameraFit,
+        initialCenter: const LatLng(20, 0),
+        initialZoom: 2,
+        onTap: (_, point) => _onTap(point),
+        interactionOptions: const InteractionOptions(
+          flags:
+              InteractiveFlag.all &
+              ~InteractiveFlag.rotate &
+              ~InteractiveFlag.doubleTapZoom,
+        ),
+      );
+
+  PlateGeometry? _geometryFor(AtlasPlate plate) {
+    // `latLngToWorldOffset` lit `mapController.camera`, qui lève avant le
+    // montage de la carte : rien à projeter tant qu'elle n'est pas prête.
+    if (!_camera.ready.value) return null;
     final kept = _geometry;
-    if (kept != null && _of == plate && _in == box) return kept;
-    final built = PlateGeometry.of(plate, box);
+    if (kept != null && _of == plate) return kept;
+    final built = PlateGeometry.of(plate, _camera);
     _geometry = built;
     _of = plate;
-    _in = box;
     return built;
   }
 
-  void _onTap(PlateGeometry geometry, Offset at) {
-    final touched = geometry.hit(at);
+  /// Recale la caméra sur le cadre. Animé si la carte est montée.
+  void _frame(Territory frame) =>
+      _camera.fitBounds(frame.bounds, padding: _fitPadding);
+
+  void _onTap(LatLng point) {
+    final geometry = _geometry;
+    if (geometry == null) return;
+    final touched = geometry.hit(geometry.world(point));
     if (touched == null) {
       // À côté des territoires : on abandonne la sélection plutôt que de ne
       // rien faire — c'est le seul geste pour revenir à « tout le cadre ».
@@ -57,8 +120,11 @@ class _PlateViewState extends ConsumerState<PlateView> {
     ref.read(atlasFrameProvider.notifier).enter(touched);
   }
 
-  void _sweep(PlateGeometry geometry, Offset at) {
-    final touched = geometry.hit(at);
+  void _sweep(Offset screen) {
+    final geometry = _geometry;
+    if (geometry == null) return;
+    final world = _camera.screenToWorld(ScreenOffset(screen));
+    final touched = geometry.hit(world.value);
     if (touched == null || _pending.contains(touched)) return;
     setState(() => _pending = {..._pending, touched});
   }
@@ -71,22 +137,25 @@ class _PlateViewState extends ConsumerState<PlateView> {
 
   @override
   Widget build(BuildContext context) {
+    // Le cadre a changé : on recale la caméra dessus. `fitBounds` se protège
+    // elle-même d'un appel en pleine frame.
+    ref.listen(atlasPlateProvider, (previous, next) {
+      final frame = next.value?.frame;
+      if (frame == null) return;
+      if (previous?.value?.frame == frame) return;
+      _frame(frame);
+    });
+
     final plate = ref.watch(atlasPlateProvider);
-    final selected = ref.watch(atlasSelectionProvider);
-    final trips = ref.watch(atlasVisibleTripsProvider);
     final theme = Theme.of(context);
 
     return ColoredBox(
       color: theme.colorScheme.surfaceContainerLow,
-      child: _content(plate, selected, trips),
+      child: _content(plate, PlateColors.of(theme.colorScheme)),
     );
   }
 
-  Widget _content(
-    AsyncValue<AtlasPlate?> plate,
-    Set<TerritoryId> selected,
-    List<AtlasTripRow> trips,
-  ) {
+  Widget _content(AsyncValue<AtlasPlate?> plate, PlateColors colors) {
     if (plate.hasError) return const _Empty(message: 'Atlas indisponible');
     final found = plate.value;
     if (found == null) {
@@ -102,75 +171,160 @@ class _PlateViewState extends ConsumerState<PlateView> {
     }
     return _Plate(
       plate: found,
-      selected: selected,
+      colors: colors,
+      camera: _camera,
+      options: _mapOptions,
+      tiles: _tiles,
       pending: _pending,
-      trips: trips,
       geometryFor: _geometryFor,
-      onTap: _onTap,
       onSweep: _sweep,
       onCommit: _commit,
     );
   }
 }
 
-class _Plate extends StatelessWidget {
+class _Plate extends ConsumerWidget {
   const _Plate({
     required this.plate,
-    required this.selected,
+    required this.colors,
+    required this.camera,
+    required this.options,
+    required this.tiles,
     required this.pending,
-    required this.trips,
     required this.geometryFor,
-    required this.onTap,
     required this.onSweep,
     required this.onCommit,
   });
 
   final AtlasPlate plate;
-  final Set<TerritoryId> selected;
+  final PlateColors colors;
+  final FlutterMapCamera camera;
+  final MapOptions options;
+  final vt.VectorTileLayerController tiles;
   final Set<TerritoryId> pending;
-  final List<AtlasTripRow> trips;
-  final PlateGeometry Function(AtlasPlate, Size) geometryFor;
-  final void Function(PlateGeometry, Offset) onTap;
-  final void Function(PlateGeometry, Offset) onSweep;
+  final PlateGeometry? Function(AtlasPlate) geometryFor;
+  final void Function(Offset) onSweep;
   final VoidCallback onCommit;
 
   @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final geometry = geometryFor(plate, constraints.biggest);
-        return Stack(
+  Widget build(BuildContext context, WidgetRef ref) {
+    final style = ref.watch(mapStyleProvider);
+    final selected = ref.watch(atlasSelectionProvider);
+    final trips = ref.watch(atlasVisibleTripsProvider);
+
+    return Stack(
+      children: [
+        FlutterMap(
+          mapController: camera.mapController,
+          options: options,
           children: [
-            Positioned.fill(
-              child: GestureDetector(
-                // Sans ça, le geste ne serait capté que là où un enfant se
-                // dessine : le `CustomPaint` ne compte pas comme tel sur
-                // toute sa surface.
-                behavior: HitTestBehavior.opaque,
-                onTapUp: (details) => onTap(geometry, details.localPosition),
-                onLongPressStart: (details) =>
-                    onSweep(geometry, details.localPosition),
-                onLongPressMoveUpdate: (details) =>
-                    onSweep(geometry, details.localPosition),
-                onLongPressEnd: (_) => onCommit(),
-                child: CustomPaint(
-                  painter: PlatePainter(
-                    geometry: geometry,
-                    selected: selected,
-                    pending: pending,
-                    trips: trips,
-                    colors: PlateColors.of(Theme.of(context).colorScheme),
+            if (style case AsyncData(:final value))
+              vt.VectorTileLayer(
+                key: ValueKey(value),
+                theme: value.theme,
+                tileProviders: value.providers,
+                rasterSources: value.rasterSources,
+                sprites: value.sprites,
+                glyphs: value.glyphs,
+                controller: tiles,
+                logger: const vt.Logger.console(),
+              ),
+            // Le voile : le fond de carte situe, il ne se lit pas.
+            // `expand` parce qu'un enfant non positionné de la pile de
+            // flutter_map reçoit des contraintes lâches : un `ColoredBox`
+            // sans enfant y serait de taille nulle.
+            IgnorePointer(
+              child: SizedBox.expand(child: ColoredBox(color: colors.veil)),
+            ),
+            _Territories(
+              plate: plate,
+              colors: colors,
+              camera: camera,
+              selected: selected,
+              pending: pending,
+              trips: trips,
+              geometryFor: geometryFor,
+            ),
+          ],
+        ),
+        // Le lasso, au-dessus de la carte mais `translucent` : il entre dans
+        // l'arène des gestes sans lui voler le test au doigt.
+        Positioned.fill(
+          child: GestureDetector(
+            behavior: HitTestBehavior.translucent,
+            onLongPressStart: (d) => onSweep(d.localPosition),
+            onLongPressMoveUpdate: (d) => onSweep(d.localPosition),
+            onLongPressEnd: (_) => onCommit(),
+          ),
+        ),
+        if (plate.parent case final parent?)
+          Positioned(top: 8, left: 8, child: _UpButton(parent: parent)),
+      ],
+    );
+  }
+}
+
+/// Les territoires, posés dans le repère monde et suivis par le `Transform` de
+/// la caméra, puis les numéros de légende par-dessus, en pixels d'écran.
+class _Territories extends StatelessWidget {
+  const _Territories({
+    required this.plate,
+    required this.colors,
+    required this.camera,
+    required this.selected,
+    required this.pending,
+    required this.trips,
+    required this.geometryFor,
+  });
+
+  final AtlasPlate plate;
+  final PlateColors colors;
+  final FlutterMapCamera camera;
+  final Set<TerritoryId> selected;
+  final Set<TerritoryId> pending;
+  final List<AtlasTripRow> trips;
+  final PlateGeometry? Function(AtlasPlate) geometryFor;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: Listenable.merge([camera.ready, camera.changes]),
+      builder: (context, _) {
+        final geometry = geometryFor(plate);
+        if (geometry == null) return const SizedBox.shrink();
+
+        return IgnorePointer(
+          child: SizedBox.expand(
+            // `expand` sur la pile aussi : sans contrainte serrée, un
+            // `CustomPaint` sans enfant se dessine sur une taille nulle.
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Transform(
+                  alignment: Alignment.topLeft,
+                  transform: camera.transformMatrix,
+                  child: CustomPaint(
+                    painter: PlatePainter(
+                      geometry: geometry,
+                      selected: selected,
+                      pending: pending,
+                      trips: trips,
+                      colors: colors,
+                      scale: camera.zoomScaleListenable,
+                    ),
                   ),
                 ),
-              ),
+                CustomPaint(
+                  painter: PlateLabelsPainter(
+                    geometry: geometry,
+                    camera: camera,
+                    trips: trips,
+                    colors: colors,
+                  ),
+                ),
+              ],
             ),
-            if (plate.parent case final parent?)
-              Positioned(
-                top: 8,
-                left: 8,
-                child: _UpButton(parent: parent),
-              ),
-          ],
+          ),
         );
       },
     );

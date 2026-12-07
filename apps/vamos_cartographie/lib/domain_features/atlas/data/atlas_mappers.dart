@@ -32,6 +32,7 @@ extension GAtlasPlateMapper on GAtlasPlateData_atlasPlate {
     frame: frame.toDomain(),
     ancestors: [for (final t in ancestors) t.toDomain()],
     children: [for (final t in children) t.toDomain()],
+    surroundings: [for (final t in surroundings) t.toDomain()],
   );
 }
 

@@ -1,5 +1,4 @@
 import 'package:domain_core/domain_core.dart';
-import 'package:latlong2/latlong.dart';
 import 'package:test/test.dart';
 import 'package:trip_application/trip_application.dart';
 
@@ -11,87 +10,7 @@ const _france = MapLatLngBounds(
   west: -5.2,
 );
 
-// Un cadre à cheval sur l'antiméridien : son est est à l'ouest de son ouest.
-const _fidji = MapLatLngBounds(
-  north: -16.0,
-  south: -19.0,
-  east: -178.0,
-  west: 177.0,
-);
-
 void main() {
-  group('PlateProjection', () {
-    test('les coins du cadre tombent sur les coins de la planche', () {
-      final projection = PlateProjection.fit(_france);
-
-      final nw = projection.project(const LatLng(51.1, -5.2));
-      final se = projection.project(const LatLng(41.3, 9.6));
-
-      expect(nw.fx, closeTo(0, 1e-9));
-      expect(nw.fy, closeTo(0, 1e-9));
-      expect(se.fx, closeTo(1, 1e-9));
-      expect(se.fy, closeTo(1, 1e-9));
-    });
-
-    test('le nord est en haut', () {
-      final projection = PlateProjection.fit(_france);
-
-      final nord = projection.project(const LatLng(50.0, 2.0));
-      final sud = projection.project(const LatLng(43.0, 2.0));
-
-      expect(nord.fy, lessThan(sud.fy));
-    });
-
-    test("l'allongement est celui de Mercator, pas celui des degrés", () {
-      // 14,8° de longitude pour 9,8° de latitude : en degrés le cadre serait
-      // 1,51 fois plus large que haut. Mercator étire la latitude d'environ
-      // 1,45 à cette hauteur, et le rapport tombe à 1,04 — la France est
-      // presque carrée sur une planche, ce qu'une projection en degrés
-      // n'aurait pas montré.
-      final projection = PlateProjection.fit(_france);
-
-      expect(projection.aspect, closeTo(1.04, 0.01));
-    });
-
-    test('un cadre à cheval sur l’antiméridien se déroule', () {
-      final projection = PlateProjection.fit(_fidji);
-
-      final ouest = projection.project(const LatLng(-17.5, 177.0));
-      final milieu = projection.project(const LatLng(-17.5, 179.5));
-      final est = projection.project(const LatLng(-17.5, -178.0));
-
-      expect(ouest.fx, closeTo(0, 1e-9));
-      expect(est.fx, closeTo(1, 1e-9));
-      expect(milieu.fx, inExclusiveRange(0, 1));
-    });
-
-    test('un point hors du cadre sort de la planche', () {
-      final projection = PlateProjection.fit(_france);
-
-      // Madrid, au sud-ouest de la France.
-      final madrid = projection.project(const LatLng(40.4, -3.7));
-
-      expect(madrid.fy, greaterThan(1));
-      expect(madrid.fx, inExclusiveRange(0, 1));
-    });
-
-    test('une emprise dégénérée ne divise pas par zéro', () {
-      const point = MapLatLngBounds(
-        north: 48.11,
-        south: 48.11,
-        east: -1.68,
-        west: -1.68,
-      );
-
-      final projection = PlateProjection.fit(point);
-
-      final here = projection.project(const LatLng(48.11, -1.68));
-
-      expect(here.fx.isFinite, isTrue);
-      expect(projection.aspect.isFinite, isTrue);
-    });
-  });
-
   group('visibleRows', () {
     ({int first, int last}) rows({
       required double offset,
