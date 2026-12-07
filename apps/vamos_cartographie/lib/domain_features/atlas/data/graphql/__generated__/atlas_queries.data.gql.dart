@@ -18,7 +18,7 @@ abstract class GTerritory {
   _i1.GTerritoryLevel get level;
   String? get parentId;
   _i2.GBounds get bounds;
-  List<List<_i2.GLatLng>>? get outline;
+  List<List<double>>? get outline;
   int? get colorIndex;
   String get G__typename;
 }
@@ -47,8 +47,7 @@ class GTerritoryData implements GTerritory {
           ? null
           : (json['outline'] as List<dynamic>)
               .map((_$e) => (_$e as List<dynamic>)
-                  .map((_$e) =>
-                      _i2.GLatLngData.fromJson((_$e as Map<String, dynamic>)))
+                  .map((_$e) => (_$e as num).toDouble())
                   .toList())
               .toList(),
       colorIndex:
@@ -67,7 +66,7 @@ class GTerritoryData implements GTerritory {
 
   final _i2.GBoundsData bounds;
 
-  final List<List<_i2.GLatLngData>>? outline;
+  final List<List<double>>? outline;
 
   final int? colorIndex;
 
@@ -84,9 +83,7 @@ class GTerritoryData implements GTerritory {
     final _$outlineValue = this.outline;
     _$result['outline'] = _$outlineValue == null
         ? null
-        : _$outlineValue
-            .map((_$e) => _$e.map((_$e) => _$e.toJson()).toList())
-            .toList();
+        : _$outlineValue.map((_$e) => _$e.map((_$e) => _$e).toList()).toList();
     final _$colorIndexValue = this.colorIndex;
     _$result['colorIndex'] =
         _$colorIndexValue == null ? null : _$colorIndexValue;
@@ -101,7 +98,7 @@ class GTerritoryData implements GTerritory {
     String? parentId,
     bool parentIdIsSet = false,
     _i2.GBoundsData? bounds,
-    List<List<_i2.GLatLngData>>? outline,
+    List<List<double>>? outline,
     bool outlineIsSet = false,
     int? colorIndex,
     bool colorIndexIsSet = false,
@@ -143,6 +140,242 @@ class GTerritoryData implements GTerritory {
   @override
   String toString() {
     return 'GTerritoryData(id: $id, name: $name, level: $level, parentId: $parentId, bounds: $bounds, outline: $outline, colorIndex: $colorIndex, G__typename: $G__typename)';
+  }
+}
+
+class GTerritoryAtlasData {
+  const GTerritoryAtlasData({
+    required this.territoryAtlas,
+    this.G__typename = 'Query',
+  });
+
+  factory GTerritoryAtlasData.fromJson(Map<String, dynamic> json) {
+    return GTerritoryAtlasData(
+      territoryAtlas: GTerritoryAtlasData_territoryAtlas.fromJson(
+          (json['territoryAtlas'] as Map<String, dynamic>)),
+      G__typename: (json['__typename'] as String),
+    );
+  }
+
+  final GTerritoryAtlasData_territoryAtlas territoryAtlas;
+
+  final String G__typename;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    _$result['territoryAtlas'] = this.territoryAtlas.toJson();
+    _$result['__typename'] = this.G__typename;
+    return _$result;
+  }
+
+  GTerritoryAtlasData copyWith({
+    GTerritoryAtlasData_territoryAtlas? territoryAtlas,
+    String? G__typename,
+  }) {
+    return GTerritoryAtlasData(
+      territoryAtlas: territoryAtlas ?? this.territoryAtlas,
+      G__typename: G__typename ?? this.G__typename,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GTerritoryAtlasData &&
+            territoryAtlas == other.territoryAtlas &&
+            G__typename == other.G__typename);
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(runtimeType, territoryAtlas, G__typename);
+  }
+
+  @override
+  String toString() {
+    return 'GTerritoryAtlasData(territoryAtlas: $territoryAtlas, G__typename: $G__typename)';
+  }
+}
+
+class GTerritoryAtlasData_territoryAtlas {
+  const GTerritoryAtlasData_territoryAtlas({
+    required this.version,
+    required this.territories,
+    this.G__typename = 'TerritoryAtlasType',
+  });
+
+  factory GTerritoryAtlasData_territoryAtlas.fromJson(
+      Map<String, dynamic> json) {
+    return GTerritoryAtlasData_territoryAtlas(
+      version: (json['version'] as String),
+      territories: (json['territories'] as List<dynamic>)
+          .map((_$e) => GTerritoryAtlasData_territoryAtlas_territories.fromJson(
+              (_$e as Map<String, dynamic>)))
+          .toList(),
+      G__typename: (json['__typename'] as String),
+    );
+  }
+
+  final String version;
+
+  final List<GTerritoryAtlasData_territoryAtlas_territories> territories;
+
+  final String G__typename;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    _$result['version'] = this.version;
+    _$result['territories'] =
+        this.territories.map((_$e) => _$e.toJson()).toList();
+    _$result['__typename'] = this.G__typename;
+    return _$result;
+  }
+
+  GTerritoryAtlasData_territoryAtlas copyWith({
+    String? version,
+    List<GTerritoryAtlasData_territoryAtlas_territories>? territories,
+    String? G__typename,
+  }) {
+    return GTerritoryAtlasData_territoryAtlas(
+      version: version ?? this.version,
+      territories: territories ?? this.territories,
+      G__typename: G__typename ?? this.G__typename,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GTerritoryAtlasData_territoryAtlas &&
+            version == other.version &&
+            _gqlUtils.listEquals(territories, other.territories) &&
+            G__typename == other.G__typename);
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(
+        runtimeType, version, _gqlUtils.listHash(territories), G__typename);
+  }
+
+  @override
+  String toString() {
+    return 'GTerritoryAtlasData_territoryAtlas(version: $version, territories: $territories, G__typename: $G__typename)';
+  }
+}
+
+class GTerritoryAtlasData_territoryAtlas_territories {
+  const GTerritoryAtlasData_territoryAtlas_territories({
+    required this.id,
+    this.parentId,
+    required this.name,
+    required this.level,
+    required this.bounds,
+    required this.colorIndex,
+    required this.shape,
+    this.G__typename = 'AtlasTerritoryType',
+  });
+
+  factory GTerritoryAtlasData_territoryAtlas_territories.fromJson(
+      Map<String, dynamic> json) {
+    return GTerritoryAtlasData_territoryAtlas_territories(
+      id: (json['id'] as String),
+      parentId: json['parentId'] == null ? null : (json['parentId'] as String),
+      name: (json['name'] as String),
+      level: _i1.GTerritoryLevel.fromJson((json['level'] as String)),
+      bounds:
+          _i2.GBoundsData.fromJson((json['bounds'] as Map<String, dynamic>)),
+      colorIndex: (json['colorIndex'] as int),
+      shape: (json['shape'] as List<dynamic>)
+          .map((_$e) => (_$e as List<dynamic>)
+              .map((_$e) => (_$e as List<dynamic>)
+                  .map((_$e) => (_$e as num).toDouble())
+                  .toList())
+              .toList())
+          .toList(),
+      G__typename: (json['__typename'] as String),
+    );
+  }
+
+  final String id;
+
+  final String? parentId;
+
+  final String name;
+
+  final _i1.GTerritoryLevel level;
+
+  final _i2.GBoundsData bounds;
+
+  final int colorIndex;
+
+  final List<List<List<double>>> shape;
+
+  final String G__typename;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    _$result['id'] = this.id;
+    final _$parentIdValue = this.parentId;
+    _$result['parentId'] = _$parentIdValue == null ? null : _$parentIdValue;
+    _$result['name'] = this.name;
+    _$result['level'] = this.level.toJson();
+    _$result['bounds'] = this.bounds.toJson();
+    _$result['colorIndex'] = this.colorIndex;
+    _$result['shape'] = this
+        .shape
+        .map((_$e) => _$e.map((_$e) => _$e.map((_$e) => _$e).toList()).toList())
+        .toList();
+    _$result['__typename'] = this.G__typename;
+    return _$result;
+  }
+
+  GTerritoryAtlasData_territoryAtlas_territories copyWith({
+    String? id,
+    String? parentId,
+    bool parentIdIsSet = false,
+    String? name,
+    _i1.GTerritoryLevel? level,
+    _i2.GBoundsData? bounds,
+    int? colorIndex,
+    List<List<List<double>>>? shape,
+    String? G__typename,
+  }) {
+    return GTerritoryAtlasData_territoryAtlas_territories(
+      id: id ?? this.id,
+      parentId: parentId != null || parentIdIsSet ? parentId : this.parentId,
+      name: name ?? this.name,
+      level: level ?? this.level,
+      bounds: bounds ?? this.bounds,
+      colorIndex: colorIndex ?? this.colorIndex,
+      shape: shape ?? this.shape,
+      G__typename: G__typename ?? this.G__typename,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GTerritoryAtlasData_territoryAtlas_territories &&
+            id == other.id &&
+            parentId == other.parentId &&
+            name == other.name &&
+            level == other.level &&
+            bounds == other.bounds &&
+            colorIndex == other.colorIndex &&
+            _gqlUtils.listEqualsDeep(shape, other.shape) &&
+            G__typename == other.G__typename);
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(runtimeType, id, parentId, name, level, bounds,
+        colorIndex, _gqlUtils.listHashDeep(shape), G__typename);
+  }
+
+  @override
+  String toString() {
+    return 'GTerritoryAtlasData_territoryAtlas_territories(id: $id, parentId: $parentId, name: $name, level: $level, bounds: $bounds, colorIndex: $colorIndex, shape: $shape, G__typename: $G__typename)';
   }
 }
 
