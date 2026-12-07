@@ -69,8 +69,9 @@ final class PlateGeometry {
 
   final FlutterMapCamera _camera;
 
-  /// L'aplat de fond : le cadre lui-même. `null` pour le monde, dont les
-  /// continents couvrent déjà la planche.
+  /// L'aplat de fond : le cadre lui-même. Le monde a le sien depuis que
+  /// l'import lui pose son planisphère ; `null` seulement si un territoire
+  /// est arrivé sans contour.
   final Path? frame;
 
   /// Les territoires qu'on peut toucher, par identifiant.
@@ -200,8 +201,7 @@ class PlatePainter extends CustomPainter {
       final child = entry.value;
       // Chaque enfant a son aplat pastel, et deux voisins n'ont jamais le
       // même : c'est le serveur qui l'a décidé, seul à savoir qui touche qui.
-      // Faute de teinte, l'aplat du cadre — le monde, dont les continents se
-      // peignent eux-mêmes, serait sinon vide.
+      // Faute de teinte, l'aplat du cadre.
       canvas.drawPath(child.shape, Paint()..color = colors.region(child.color));
       if (pending.contains(entry.key)) {
         canvas.drawPath(child.shape, marked);

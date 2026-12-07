@@ -364,9 +364,11 @@ class _Territories extends StatelessWidget {
 /// d'accessibilité et en infobulle.
 ///
 /// Le contour est celui que le serveur donne au parent immédiat, simplifié
-/// pour son propre parent. Il manque dans deux cas, où la vignette retombe
-/// sur une flèche : le monde, qui n'a pas de parent, et un cadre à cheval sur
-/// l'antiméridien, dont la boîte ferait le tour de la Terre.
+/// pour son propre parent — et pour le monde, son planisphère, la réunion des
+/// continents posée à l'import. La vignette ne retombe sur une flèche que
+/// faute de contour : un cadre à cheval sur l'antiméridien, dont la boîte
+/// ferait le tour de la Terre, ou un import qui n'a pas fabriqué de
+/// continents.
 class _UpButton extends ConsumerWidget {
   const _UpButton({required this.parent});
 
