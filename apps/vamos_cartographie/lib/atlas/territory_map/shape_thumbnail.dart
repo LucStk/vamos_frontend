@@ -38,6 +38,15 @@ class ShapeThumbnail extends CustomPainter {
   final Color stroke;
   final double margin;
 
+  /// L'abscisse Mercator d'une longitude, **en radians**.
+  ///
+  /// Le passage en radians n'est pas cosmétique : [_y] rend le logarithme
+  /// d'une tangente, donc une grandeur où l'unité vaut un radian de longitude
+  /// à l'équateur. Mélanger des degrés en x et cette grandeur en y écrase la
+  /// hauteur d'un facteur 180/π — la France y paraît soixante fois plus large
+  /// que haute au lieu de 1,04.
+  static double _x(double longitude) => longitude * math.pi / 180;
+
   /// L'ordonnée Mercator d'une latitude, au rayon près — seuls les rapports
   /// comptent ici, donc le rayon se simplifie.
   static double _y(double latitude) {
@@ -55,8 +64,8 @@ class ShapeThumbnail extends CustomPainter {
     );
     if (box.width <= 0 || box.height <= 0) return;
 
-    final west = bounds.west;
-    final east = bounds.east;
+    final west = _x(bounds.west);
+    final east = _x(bounds.east);
     final south = _y(bounds.south);
     final north = _y(bounds.north);
     final width = east - west;
@@ -68,7 +77,7 @@ class ShapeThumbnail extends CustomPainter {
     final midX = (west + east) / 2;
     final midY = (south + north) / 2;
     Offset at(LatLng point) => Offset(
-      box.center.dx + (point.longitude - midX) * scale,
+      box.center.dx + (_x(point.longitude) - midX) * scale,
       // L'écran descend quand la latitude monte.
       box.center.dy - (_y(point.latitude) - midY) * scale,
     );
