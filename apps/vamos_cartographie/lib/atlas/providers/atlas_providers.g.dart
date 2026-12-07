@@ -78,6 +78,17 @@ abstract class _$AtlasFrame extends $Notifier<TerritoryId?> {
 /// ancêtres et le territoire sous le doigt se calculent ici. Il ne reste à
 /// demander que les voyages.
 ///
+/// **Il arrive en deux temps**, et c'est pour ça que ce flux émet deux fois :
+/// l'ossature — identité, parent, nom, boîte, teinte — pèse quelques centaines
+/// de kio et suffit à composer une planche, à remonter les ancêtres et à
+/// chercher par nom ; les contours sont cent fois plus lourds et suivent
+/// derrière. Mesuré : tout attendre d'un bloc tenait l'Atlas bloqué dix
+/// secondes à la première ouverture, pour des formes dont il n'a besoin que
+/// pour peindre.
+///
+/// Un échec des contours laisse l'ossature en place : on navigue sans voir les
+/// aplats plutôt que de ne rien voir du tout.
+///
 /// **En mémoire et non sur disque** : un cache disque demanderait
 /// `path_provider` et un format à écrire, et ce qu'il économise — le
 /// téléchargement d'un démarrage à froid — se mesure avant de se construire.
@@ -94,6 +105,17 @@ final territoryAtlasProvider = TerritoryAtlasProvider._();
 /// ancêtres et le territoire sous le doigt se calculent ici. Il ne reste à
 /// demander que les voyages.
 ///
+/// **Il arrive en deux temps**, et c'est pour ça que ce flux émet deux fois :
+/// l'ossature — identité, parent, nom, boîte, teinte — pèse quelques centaines
+/// de kio et suffit à composer une planche, à remonter les ancêtres et à
+/// chercher par nom ; les contours sont cent fois plus lourds et suivent
+/// derrière. Mesuré : tout attendre d'un bloc tenait l'Atlas bloqué dix
+/// secondes à la première ouverture, pour des formes dont il n'a besoin que
+/// pour peindre.
+///
+/// Un échec des contours laisse l'ossature en place : on navigue sans voir les
+/// aplats plutôt que de ne rien voir du tout.
+///
 /// **En mémoire et non sur disque** : un cache disque demanderait
 /// `path_provider` et un format à écrire, et ce qu'il économise — le
 /// téléchargement d'un démarrage à froid — se mesure avant de se construire.
@@ -104,9 +126,9 @@ final class TerritoryAtlasProvider
         $FunctionalProvider<
           AsyncValue<TerritoryAtlas>,
           TerritoryAtlas,
-          FutureOr<TerritoryAtlas>
+          Stream<TerritoryAtlas>
         >
-    with $FutureModifier<TerritoryAtlas>, $FutureProvider<TerritoryAtlas> {
+    with $FutureModifier<TerritoryAtlas>, $StreamProvider<TerritoryAtlas> {
   /// L'arbre entier des territoires, téléchargé une fois par lancement.
   ///
   /// Mesuré sur les contours réellement stockés, une région pèse une quarantaine
@@ -114,6 +136,17 @@ final class TerritoryAtlasProvider
   /// garder fait disparaître une requête par navigation — la planche, les
   /// ancêtres et le territoire sous le doigt se calculent ici. Il ne reste à
   /// demander que les voyages.
+  ///
+  /// **Il arrive en deux temps**, et c'est pour ça que ce flux émet deux fois :
+  /// l'ossature — identité, parent, nom, boîte, teinte — pèse quelques centaines
+  /// de kio et suffit à composer une planche, à remonter les ancêtres et à
+  /// chercher par nom ; les contours sont cent fois plus lourds et suivent
+  /// derrière. Mesuré : tout attendre d'un bloc tenait l'Atlas bloqué dix
+  /// secondes à la première ouverture, pour des formes dont il n'a besoin que
+  /// pour peindre.
+  ///
+  /// Un échec des contours laisse l'ossature en place : on navigue sans voir les
+  /// aplats plutôt que de ne rien voir du tout.
   ///
   /// **En mémoire et non sur disque** : un cache disque demanderait
   /// `path_provider` et un format à écrire, et ce qu'il économise — le
@@ -135,17 +168,17 @@ final class TerritoryAtlasProvider
 
   @$internal
   @override
-  $FutureProviderElement<TerritoryAtlas> $createElement(
+  $StreamProviderElement<TerritoryAtlas> $createElement(
     $ProviderPointer pointer,
-  ) => $FutureProviderElement(pointer);
+  ) => $StreamProviderElement(pointer);
 
   @override
-  FutureOr<TerritoryAtlas> create(Ref ref) {
+  Stream<TerritoryAtlas> create(Ref ref) {
     return territoryAtlas(ref);
   }
 }
 
-String _$territoryAtlasHash() => r'375149446d7391cfeb132556e57ae9e16a7bd87b';
+String _$territoryAtlasHash() => r'eaac4ca2beccce3a182ea549838888a65482474d';
 
 /// La planche du cadre courant : son contour, ses enfants, ses ancêtres.
 ///
