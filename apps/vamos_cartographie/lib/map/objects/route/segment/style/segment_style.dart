@@ -57,6 +57,11 @@ abstract final class SegmentStyle {
   static const _casingColor = Color(0xD9FFFFFF); // blanc ~85 %
   static const _white = Color(0xFFFFFFFF);
 
+  /// Les traverses d'une voie ferrée : des barres claires en travers du rail,
+  /// et le vide entre deux. En pixels écran, comme les tirets.
+  static const _tie = 2.5;
+  static const _tieGap = 5.5;
+
   static Color _fade(Color c, double opacity) =>
       opacity >= 1 ? c : c.withValues(alpha: c.a * opacity);
 
@@ -68,8 +73,11 @@ abstract final class SegmentStyle {
     required ScreenLength radius,
   }) {
     final dash = a.dash == null ? null : [for (final d in a.dash!) d.px];
+    // Un rail se dessine plein : ce sont ses traverses qui le font
+    // reconnaître, et un pointillé sous un autre ne dirait plus rien.
+    final mainDash = a.ties ? null : dash;
     // Cap rond sur un pointillé : il "bave" quand l'épaisseur s'anime.
-    final cap = dash == null ? StrokeCap.round : StrokeCap.butt;
+    final cap = mainDash == null ? StrokeCap.round : StrokeCap.butt;
 
     Stroke stroke(Color c, double w, {List<Length>? dash}) =>
         Stroke(c, width: w.px, dash: dash, cap: cap, join: StrokeJoin.round);
@@ -78,6 +86,22 @@ abstract final class SegmentStyle {
     final mainColor = _fade(Color.lerp(a.color, _white, look.lift)!, o);
     final width = radius.value * 2 * look.widthScale;
     final outer = width + look.casing * 2;
+
+    // Le trait du rail, puis ses traverses par-dessus : de la largeur du
+    // rail, elles le barrent de part en part.
+    DrawCommand rail() => DrawGroup([
+      DrawPath(path: path, style: stroke(mainColor, width)),
+      DrawPath(
+        path: path,
+        style: Stroke(
+          _fade(_casingColor, o),
+          width: width.px,
+          dash: [_tie.px, _tieGap.px],
+          cap: StrokeCap.butt,
+          join: StrokeJoin.round,
+        ),
+      ),
+    ]);
 
     return (
       // Halo : toujours plein, même pour un segment pointillé.
@@ -93,12 +117,14 @@ abstract final class SegmentStyle {
       // Liseré : pointillé aussi, sinon il comblerait les vides.
       casing: DrawPath(
         path: path,
-        style: stroke(_fade(_casingColor, o), outer, dash: dash),
+        style: stroke(_fade(_casingColor, o), outer, dash: mainDash),
       ),
-      main: DrawPath(
-        path: path,
-        style: stroke(mainColor, width, dash: dash),
-      ),
+      main: a.ties
+          ? rail()
+          : DrawPath(
+              path: path,
+              style: stroke(mainColor, width, dash: mainDash),
+            ),
     );
   }
 

@@ -8,11 +8,12 @@ import 'package:vamos_cartographie/map/entities/day/sheet_pages/run_stats.dart'
 import 'package:vamos_cartographie/map/entities/trip/sheet_pages/trip_info_sections.dart';
 import 'package:vamos_cartographie/domain_features/trip/presentation/trip_header.dart';
 import 'package:vamos_cartographie/domain_features/trip/presentation/trip_menu.dart';
+import 'package:vamos_cartographie/domain_features/trip/presentation/trip_status_button.dart';
 import 'package:vamos_cartographie/map/ui/chrome/dialog/info_dialog.dart';
-import 'package:vamos_cartographie/map/ui/chrome/dialog/info_dialog_metrics.dart';
+import 'package:vamos_cartographie/map/ui/chrome/dialog/info_dialog_subtitle.dart';
 
-/// La fiche du voyage, en dialog : son en-tête (son titre, les chiffres du
-/// voyage et le menu du voyage) règle sa taille,
+/// La fiche du voyage, en dialog : son en-tête (son titre et ses chiffres,
+/// son statut et le menu du voyage) règle sa taille,
 /// de lui seul à toute la hauteur ; tirée vers le bas, elle quitte le voyage
 /// pour l'exploration ([onClose]).
 ///
@@ -51,36 +52,36 @@ class TripInfoDialog extends ConsumerWidget {
       backLabel: 'Quitter le voyage',
       onSettle: onSettle,
       contentKey: mode.tripId,
-      // À droite du titre : ce qu'on peut faire du voyage de quelqu'un
-      // d'autre. Rien pour le sien, le menu s'effaçant alors.
-      actions: [TripMenu(tripId: mode.tripId)],
-      // Le titre du voyage, modifiable par son propriétaire, et à sa droite
-      // les trois chiffres du voyage : sa durée, sa distance, sa mobilité
-      // principale.
-      header: Row(
+      // Au bout de la ligne du titre : où en est le voyage, puis ce qu'on
+      // peut en faire. Un lecteur ne voit ni l'un (statut non dit) ni l'autre
+      // (menu vide) s'il n'y a rien à montrer.
+      actions: [
+        TripStatusButton(trip: trip, editable: !mode.readOnly),
+        TripMenu(tripId: mode.tripId),
+      ],
+      // Le titre du voyage, modifiable par son propriétaire, et sous lui ses
+      // chiffres : sa durée, sa distance, sa mobilité principale.
+      header: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: TripHeader(
-              title: trip.title,
-              canEdit: !mode.readOnly,
-              onRename: (title) async {
-                ref
-                    .read(tripStoreProvider.notifier)
-                    .updateTrip(trip.copyWith(title: title));
-                return null;
-              },
-            ),
+          TripHeader(
+            title: trip.title,
+            canEdit: !mode.readOnly,
+            onRename: (title) async {
+              ref
+                  .read(tripStoreProvider.notifier)
+                  .updateTrip(trip.copyWith(title: title));
+              return null;
+            },
           ),
-          if (!stats.isEmpty) ...[
-            const SizedBox(width: 12),
-            InfoDialogMetrics(
+          if (!stats.isEmpty)
+            InfoDialogSubtitle(
               values: [
                 '${stats.totalDays} jour${stats.totalDays > 1 ? 's' : ''}',
                 formatDistance(stats.totalDistanceM),
               ],
               mobility: mainMobility,
             ),
-          ],
         ],
       ),
       sections: tripInfoSections(trip, editable: !mode.readOnly),

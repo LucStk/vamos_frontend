@@ -15,7 +15,7 @@ import 'package:vamos_cartographie/map/entities/day/dialog/day_stats.dart';
 import 'package:vamos_cartographie/map/entities/day/sheet_pages/run_stats.dart';
 import 'package:vamos_cartographie/map/ui/chrome/dialog/info_dialog.dart';
 import 'package:vamos_cartographie/map/ui/chrome/dialog/info_dialog_header.dart';
-import 'package:vamos_cartographie/map/ui/chrome/dialog/info_dialog_metrics.dart';
+import 'package:vamos_cartographie/map/ui/chrome/dialog/info_dialog_subtitle.dart';
 import 'package:vamos_cartographie/ui_kit/inputs/inline_editable_text.dart';
 import 'package:vamos_cartographie/ui_kit/theme/theme.dart';
 
@@ -141,38 +141,29 @@ class _DayInfoDialogState extends ConsumerState<DayInfoDialog> {
       backLabel: widget.backLabel,
       onSettle: widget.onSettle,
       contentKey: (widget.endsAt, null),
-      // À droite du titre : la distance de la journée et la mobilité qui y
-      // domine, comme la fiche d'un morceau les porte dans son en-tête.
-      header: Row(
+      // Sous le titre : le jour, sa distance et la mobilité qui y domine,
+      // comme la fiche d'un morceau porte la sienne.
+      header: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                InlineEditableText(
-                  text: title,
-                  placeholder: dayLabel,
-                  canEdit: _editable,
-                  onSave: _saveDayTitle,
-                  style: theme.textTheme.heading,
-                ),
-                if (title.isNotEmpty)
-                  Text(
-                    dayLabel,
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-              ],
-            ),
+          InlineEditableText(
+            text: title,
+            placeholder: dayLabel,
+            canEdit: _editable,
+            onSave: _saveDayTitle,
+            style: theme.textTheme.heading,
           ),
-          if (stats.distanceM > 0) ...[
-            const SizedBox(width: 12),
-            InfoDialogMetrics(
-              values: [formatDistance(stats.distanceM)],
-              mobility: stats.byMobility.first.mobility,
-            ),
-          ],
+          InfoDialogSubtitle(
+            values: [
+              // Quand la journée n'a pas de titre, son numéro en tient lieu :
+              // le répéter dessous ne dirait rien de plus.
+              if (title.isNotEmpty) dayLabel,
+              if (stats.distanceM > 0) formatDistance(stats.distanceM),
+            ],
+            mobility: stats.byMobility.isEmpty
+                ? null
+                : stats.byMobility.first.mobility,
+          ),
         ],
       ),
       sections: [

@@ -12,7 +12,7 @@ extension GeometrySourceAppearance on SegmentAppearance {
   SegmentAppearance withGeometrySource(GeometrySource source) {
     final dash = _dashFor(source);
     if (dash == this.dash) return this;
-    return SegmentAppearance(color: color, dash: dash);
+    return SegmentAppearance(color: color, dash: dash, ties: ties);
   }
 }
 
