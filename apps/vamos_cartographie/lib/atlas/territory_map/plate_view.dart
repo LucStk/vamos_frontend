@@ -50,6 +50,7 @@ class PlateView extends ConsumerStatefulWidget {
 class _PlateViewState extends ConsumerState<PlateView>
     with TickerProviderStateMixin {
   late final FlutterMapCamera _camera;
+  late final AtlasLastPose _lastPose;
   final _tiles = vt.VectorTileLayerController();
 
   MapOptions? _options;
@@ -67,36 +68,53 @@ class _PlateViewState extends ConsumerState<PlateView>
   void initState() {
     super.initState();
     // `MapCameraLifecycle` est lié à la caméra de l'Explorer ; la planche a la
-    // sienne, d'où ces deux lignes à la main.
+    // sienne, d'où ces lignes à la main.
     _camera = ref.read(atlasCameraProvider)..attachAnimatedController(this);
+    _lastPose = ref.read(atlasLastPoseProvider);
+    _camera.changes.addListener(_remember);
   }
 
   @override
   void dispose() {
+    _camera.changes.removeListener(_remember);
     _camera.markDetached(); // on garde la référence : pas de ref dans dispose
     super.dispose();
   }
 
-  MapOptions get _mapOptions =>
-      _options ??= MapOptions(
-        onMapReady: _camera.markReady,
-        initialCameraFit: _camera.initialCameraFit,
-        initialCenter: const LatLng(20, 0),
-        initialZoom: 2,
-        onTap: (_, point) => _onTap(point),
-        // Les gestes voulus sont énumérés plutôt que soustraits de `all` :
-        // il y a deux zooms au double appui (`doubleTapZoom` et
-        // `doubleTapDragZoom`), et partir de `all` c'est en reprendre un à
-        // chaque drapeau que flutter_map ajoutera.
-        interactionOptions: const InteractionOptions(
-          flags:
-              InteractiveFlag.drag |
-              InteractiveFlag.flingAnimation |
-              InteractiveFlag.pinchMove |
-              InteractiveFlag.pinchZoom |
-              InteractiveFlag.scrollWheelZoom,
-        ),
-      );
+  /// Retient le point de vue à chaque mouvement, pour le restituer au retour
+  /// de l'Explorer. Le lire dans `dispose` serait trop tard : la carte y est
+  /// déjà démontée et la caméra n'est plus lisible.
+  void _remember() {
+    if (_camera.ready.value) _lastPose.value = _camera.pose;
+  }
+
+  MapOptions get _mapOptions => _options ??= _buildOptions();
+
+  MapOptions _buildOptions() {
+    // Au retour de l'Explorer on reprend la pose quittée ; à la toute
+    // première ouverture, le monde, le temps que la planche arrive et que la
+    // caméra se recale sur son cadre.
+    final resumed = _lastPose.value;
+    return MapOptions(
+      onMapReady: _camera.markReady,
+      initialCameraFit: resumed == null ? _camera.initialCameraFit : null,
+      initialCenter: resumed?.center ?? const LatLng(20, 0),
+      initialZoom: resumed?.zoom ?? 2,
+      onTap: (_, point) => _onTap(point),
+      // Les gestes voulus sont énumérés plutôt que soustraits de `all` : il y
+      // a deux zooms au double appui (`doubleTapZoom` et
+      // `doubleTapDragZoom`), et partir de `all` c'est en reprendre un à
+      // chaque drapeau que flutter_map ajoutera.
+      interactionOptions: const InteractionOptions(
+        flags:
+            InteractiveFlag.drag |
+            InteractiveFlag.flingAnimation |
+            InteractiveFlag.pinchMove |
+            InteractiveFlag.pinchZoom |
+            InteractiveFlag.scrollWheelZoom,
+      ),
+    );
+  }
 
   PlateGeometry? _geometryFor(AtlasPlate plate) {
     // `latLngToWorldOffset` lit `mapController.camera`, qui lève avant le

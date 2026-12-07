@@ -12,6 +12,7 @@ fragment Territory on TerritoryType {
     outline {
         ...LatLng
     }
+    colorIndex
 }
 
 query AtlasPlate($frame: UUID) {

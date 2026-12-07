@@ -30,6 +30,7 @@ final class Territory {
     required this.parentId,
     required this.bounds,
     required this.outline,
+    this.colorIndex,
   });
 
   final TerritoryId id;
@@ -38,6 +39,14 @@ final class Territory {
   final TerritoryId? parentId;
   final MapLatLngBounds bounds;
   final List<List<LatLng>>? outline;
+
+  /// La teinte de ce territoire sur la planche, de 0 à 2 — et au-delà dans un
+  /// découpage qui demande plus de trois couleurs. Deux voisins n'ont jamais
+  /// la même.
+  ///
+  /// `null` pour tout ce qui n'est pas un enfant du cadre : le cadre est un
+  /// aplat, un ancêtre ne se dessine pas, un voisin est en transparence.
+  final int? colorIndex;
 
   @override
   bool operator ==(Object other) => other is Territory && other.id == id;

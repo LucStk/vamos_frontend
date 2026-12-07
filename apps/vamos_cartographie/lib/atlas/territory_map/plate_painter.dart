@@ -14,6 +14,12 @@ import 'package:vamos_cartographie/atlas/providers/atlas_providers.dart';
 import 'package:vamos_cartographie/map/camera/flutter_map_camera.dart';
 import 'package:vamos_cartographie/map/objects/trip/style/trip_palette.dart';
 
+/// Un enfant du cadre, projeté : sa forme et sa teinte.
+///
+/// La teinte vient du serveur, seul à savoir qui touche qui — voir
+/// `territory/coloring.py`. `null` quand il n'en a pas reçu.
+typedef PlateChild = ({Path shape, int? color});
+
 /// La planche projetée dans le repère **monde** de la caméra.
 ///
 /// C'est la projection fixe de flutter_map, prise à son zoom de référence :
@@ -38,7 +44,8 @@ final class PlateGeometry {
         // Un territoire sans contour (le monde) n'entre pas dans la table :
         // le `?` écarte l'entrée au lieu d'y mettre un chemin vide.
         for (final child in plate.children)
-          child.id: ?_outline(child.outline, at),
+          if (_outline(child.outline, at) case final shape?)
+            child.id: (shape: shape, color: child.colorIndex),
       },
       {
         for (final near in plate.surroundings)
@@ -67,7 +74,7 @@ final class PlateGeometry {
   final Path? frame;
 
   /// Les territoires qu'on peut toucher, par identifiant.
-  final Map<TerritoryId, Path> children;
+  final Map<TerritoryId, PlateChild> children;
 
   /// Les territoires du même niveau autour du cadre, du plus grand au plus
   /// petit.
@@ -81,7 +88,7 @@ final class PlateGeometry {
   /// latéral, là où un enfant descend d'une échelle.
   TerritoryId? hit(Offset world) {
     for (final entry in children.entries) {
-      if (entry.value.contains(world)) return entry.key;
+      if (entry.value.shape.contains(world)) return entry.key;
     }
     for (final entry in surroundings.entries) {
       if (entry.value.contains(world)) return entry.key;
@@ -189,22 +196,19 @@ class PlatePainter extends CustomPainter {
     final chosen = Paint()..color = colors.chosen;
     final marked = Paint()..color = colors.pending;
 
-    // Le monde n'a pas d'aplat de cadre : ce sont ses continents qui se
-    // peignent eux-mêmes, sinon la planche serait vide.
-    final fillChildren = geometry.frame == null
-        ? (Paint()..color = colors.land)
-        : null;
-
     for (final entry in geometry.children.entries) {
-      if (fillChildren != null) {
-        canvas.drawPath(entry.value, fillChildren);
-      }
+      final child = entry.value;
+      // Chaque enfant a son aplat pastel, et deux voisins n'ont jamais le
+      // même : c'est le serveur qui l'a décidé, seul à savoir qui touche qui.
+      // Faute de teinte, l'aplat du cadre — le monde, dont les continents se
+      // peignent eux-mêmes, serait sinon vide.
+      canvas.drawPath(child.shape, Paint()..color = colors.region(child.color));
       if (pending.contains(entry.key)) {
-        canvas.drawPath(entry.value, marked);
+        canvas.drawPath(child.shape, marked);
       } else if (selected.contains(entry.key)) {
-        canvas.drawPath(entry.value, chosen);
+        canvas.drawPath(child.shape, chosen);
       }
-      canvas.drawPath(entry.value, border);
+      canvas.drawPath(child.shape, border);
     }
 
     for (final row in trips) {
@@ -312,13 +316,16 @@ final class PlateColors {
     required this.veil,
     required this.surrounding,
     required this.surroundingBorder,
+    required this.regions,
   });
 
   factory PlateColors.of(ColorScheme scheme) => PlateColors(
     land: scheme.surfaceContainerHighest.withValues(alpha: 0.88),
     border: scheme.outlineVariant,
-    chosen: scheme.primaryContainer.withValues(alpha: 0.88),
-    pending: scheme.primary.withValues(alpha: 0.35),
+    // Franchement différent des pastels des enfants, sinon une sélection
+    // passerait pour une teinte de plus. D'où `primary` et non un conteneur.
+    chosen: scheme.primary.withValues(alpha: 0.55),
+    pending: scheme.primary.withValues(alpha: 0.3),
     halo: scheme.surface,
     // Le voile posé sur les tuiles : le fond sert à se situer, pas à se lire.
     // Un aplat de surface à demi opaque suffit à faire reculer routes et
@@ -326,6 +333,16 @@ final class PlateColors {
     veil: scheme.surface.withValues(alpha: 0.55),
     surrounding: scheme.surfaceContainerHighest.withValues(alpha: 0.30),
     surroundingBorder: scheme.outlineVariant.withValues(alpha: 0.45),
+    // Trois pastels, et un quatrième de secours : trois couleurs ne
+    // suffisent pas toujours à ce qu'aucun voisin ne partage la sienne (voir
+    // `territory/coloring.py`). Ce sont les conteneurs du thème, déjà
+    // désaturés et déjà accordés entre eux — rien de codé en dur ici.
+    regions: [
+      scheme.primaryContainer.withValues(alpha: 0.80),
+      scheme.secondaryContainer.withValues(alpha: 0.80),
+      scheme.tertiaryContainer.withValues(alpha: 0.80),
+      scheme.surfaceContainerHigh.withValues(alpha: 0.80),
+    ],
   );
 
   final Color land;
@@ -337,6 +354,18 @@ final class PlateColors {
   final Color surrounding;
   final Color surroundingBorder;
 
+  /// Les teintes des enfants, dans l'ordre des indices du serveur.
+  final List<Color> regions;
+
+  /// La teinte de l'indice donné, ou l'aplat du cadre si l'enfant n'en a pas.
+  ///
+  /// Le modulo n'est là que pour ne jamais sortir de la liste : un coloriage
+  /// glouton pourrait en théorie dépasser quatre teintes, et deux voisins
+  /// partageraient alors la leur. Ça ne s'est jamais vu sur un découpage
+  /// administratif.
+  Color region(int? index) =>
+      index == null ? land : regions[index % regions.length];
+
   @override
   bool operator ==(Object other) =>
       other is PlateColors &&
@@ -347,7 +376,8 @@ final class PlateColors {
       other.halo == halo &&
       other.veil == veil &&
       other.surrounding == surrounding &&
-      other.surroundingBorder == surroundingBorder;
+      other.surroundingBorder == surroundingBorder &&
+      listEquals(other.regions, regions);
 
   @override
   int get hashCode => Object.hash(
@@ -359,5 +389,6 @@ final class PlateColors {
     veil,
     surrounding,
     surroundingBorder,
+    Object.hashAll(regions),
   );
 }
