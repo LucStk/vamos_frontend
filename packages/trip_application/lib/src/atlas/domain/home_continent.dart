@@ -3,8 +3,10 @@ import 'package:trip_application/src/atlas/domain/territory.dart';
 /// Les codes ISO 3166-1 alpha-2 par continent, nommés comme le serveur.
 ///
 /// Le découpage est celui de Natural Earth et non le découpage usuel : la
-/// Russie est en Europe, la Turquie, Chypre et le Caucase en Asie,
-/// l'Amérique centrale et les Antilles en Amérique du Nord.
+/// Turquie, Chypre et le Caucase sont en Asie, l'Amérique centrale et les
+/// Antilles en Amérique du Nord. À une exception près, que l'import pose
+/// aussi : la **Russie est en Asie** et non en Europe comme chez Natural
+/// Earth, sans quoi la planche d'Europe irait jusqu'au Pacifique.
 ///
 /// Les territoires du grand large (Antarctique, îles de l'océan Indien) n'y
 /// sont pas : Natural Earth les range sous « Seven seas (open ocean) », et
@@ -15,10 +17,13 @@ const _codesByContinent = <String, List<String>>{
     'DE', 'DK', 'EE', 'ES', 'FI', 'FO', 'FR', 'GB', 'GG', 'GI', //
     'GR', 'HR', 'HU', 'IE', 'IM', 'IS', 'IT', 'JE', 'LI', 'LT', //
     'LU', 'LV', 'MC', 'MD', 'ME', 'MK', 'MT', 'NL', 'NO', 'PL', //
-    'PT', 'RO', 'RS', 'RU', 'SE', 'SI', 'SJ', 'SK', 'SM', 'UA', //
-    'VA', 'XK',
+    'PT', 'RO', 'RS', 'SE', 'SI', 'SJ', 'SK', 'SM', 'UA', 'VA', //
+    'XK',
   ],
   'Asie': [
+    // La Russie d'abord, parce qu'elle est l'exception : `CONTINENT_BY_KEY`,
+    // côté import, l'y range aussi.
+    'RU',
     'AE', 'AF', 'AM', 'AZ', 'BD', 'BH', 'BN', 'BT', 'CN', 'CY', //
     'GE', 'HK', 'ID', 'IL', 'IN', 'IQ', 'IR', 'JO', 'JP', 'KG', //
     'KH', 'KP', 'KR', 'KW', 'KZ', 'LA', 'LB', 'LK', 'MM', 'MN', //

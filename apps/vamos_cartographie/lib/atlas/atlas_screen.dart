@@ -19,8 +19,11 @@ const _maxShare = 0.75;
 /// voyages visibles dans la bibliothèque, et c'est la planche qui choisit
 /// l'échelle de la bibliothèque.
 ///
-/// Une barre de recherche au-dessus vise une planche par son nom, sans avoir
-/// à descendre la hiérarchie à la main.
+/// La planche va jusqu'au bord haut de l'écran, et la barre de recherche
+/// **flotte par-dessus** elle, dans la zone sûre. Elle vise une planche par
+/// son nom, sans avoir à descendre la hiérarchie à la main ; ses résultats
+/// flottent aussi, plutôt que de pousser la planche, qui sans quoi se
+/// recadrerait à chaque frappe.
 ///
 /// C'est un écran frère de la carte et non un `AppMode` : la machine à modes
 /// existe pour arbitrer les gestes sur la carte principale, et la planche a
@@ -49,44 +52,41 @@ class _AtlasScreenState extends State<AtlasScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            const TerritorySearchField(),
-            Expanded(
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final available = constraints.maxHeight - _PlateHandle.height;
-                  return Column(
-                    children: [
-                      SizedBox(
-                        height: available * _share,
-                        // Les résultats de la recherche flottent par-dessus la
-                        // planche plutôt que de la pousser : elle ne se
-                        // recadre pas à chaque frappe.
-                        child: const Stack(
+      // Pas de `SafeArea` ici : la planche monte jusqu'au bord de l'écran, et
+      // c'est la barre de recherche qui porte la sienne. En bas, la barre de
+      // navigation du `Scaffold` tient déjà la zone sûre.
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final available = constraints.maxHeight - _PlateHandle.height;
+          return Column(
+            children: [
+              SizedBox(
+                height: available * _share,
+                child: const Stack(
+                  children: [
+                    PlateView(),
+                    Positioned(
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      child: SafeArea(
+                        bottom: false,
+                        child: Column(
                           children: [
-                            PlateView(),
-                            Positioned(
-                              top: 0,
-                              left: 0,
-                              right: 0,
-                              child: TerritorySearchResults(),
-                            ),
+                            TerritorySearchField(),
+                            TerritorySearchResults(),
                           ],
                         ),
                       ),
-                      _PlateHandle(
-                        onDrag: (dy) => _resizeBy(dy, available),
-                      ),
-                      const Expanded(child: TripLibrary()),
-                    ],
-                  );
-                },
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
-        ),
+              _PlateHandle(onDrag: (dy) => _resizeBy(dy, available)),
+              const Expanded(child: TripLibrary()),
+            ],
+          );
+        },
       ),
       bottomNavigationBar: const MapSwitchBar(current: MapView.atlas),
     );
