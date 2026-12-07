@@ -366,9 +366,7 @@ class _Territories extends StatelessWidget {
 /// Le contour est celui que le serveur donne au parent immédiat, simplifié
 /// pour son propre parent — et pour le monde, son planisphère, la réunion des
 /// continents posée à l'import. La vignette ne retombe sur une flèche que
-/// faute de contour : un cadre à cheval sur l'antiméridien, dont la boîte
-/// ferait le tour de la Terre, ou un import qui n'a pas fabriqué de
-/// continents.
+/// faute de contour, donc après un import qui n'a pas fabriqué de continents.
 class _UpButton extends ConsumerWidget {
   const _UpButton({required this.parent});
 
@@ -376,12 +374,9 @@ class _UpButton extends ConsumerWidget {
 
   final Territory parent;
 
-  bool get _drawable {
-    final rings = parent.outline;
-    return rings != null &&
-        rings.isNotEmpty &&
-        parent.bounds.east > parent.bounds.west;
-  }
+  /// Un contour suffit : la vignette sait se cadrer sur les anneaux quand la
+  /// boîte du territoire est inutilisable, ce qui est le cas du monde entier.
+  bool get _drawable => parent.outline?.isNotEmpty ?? false;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
