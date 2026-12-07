@@ -61,6 +61,12 @@ final class MobilityBadgeItem extends PointItem {
   /// (`SegmentItem.visualRadius`) et de quoi les séparer à l'œil.
   static const _gap = 3.25 + 2;
 
+  /// En deçà, la perpendiculaire est horizontale à l'œil : le trait monte ou
+  /// descend, et aucun de ses côtés n'est le dessus. Une tolérance, et non
+  /// zéro : `cos(π/2)` ne vaut pas tout à fait zéro, et le côté choisi
+  /// sauterait d'un bord à l'autre d'un trait vertical au suivant.
+  static const _flat = 1e-3;
+
   @override
   HitDetail? hitDetail(WorldOffset p) => RouteHitDetail(routePosition);
 
@@ -87,13 +93,16 @@ final class MobilityBadgeItem extends PointItem {
     final look = BadgeStyle.resolver.resolve(context);
     final size = (_glyphPx * look.scale).roundToDouble();
     final color = appearance.color;
-    // Perpendiculaire au trait, toujours du même côté : dans ce repère, x et
-    // y suivent le monde, et y descend.
+    // Perpendiculaire au trait, du côté du dessus : sous le trait, l'icône
+    // se lit moins bien, et c'est là qu'un trait horizontal la mettait. Dans
+    // ce repère, x et y suivent le monde, et y descend. Sur un trait
+    // vertical, pas de dessus : elle va à droite.
     final away = _gap + size / 2;
-    final offset = Offset(
-      -math.sin(angle) * away,
-      math.cos(angle) * away,
-    );
+    final normal = Offset(-math.sin(angle), math.cos(angle));
+    final above = normal.dy.abs() < _flat
+        ? (normal.dx < 0 ? -normal : normal)
+        : (normal.dy > 0 ? -normal : normal);
+    final offset = above * away;
 
     return DrawAnchoredPath(
       anchor: worldPosition,
