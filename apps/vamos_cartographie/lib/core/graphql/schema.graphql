@@ -514,6 +514,7 @@ type TerritoryType {
   parentId: UUID
   bounds: BoundsType!
   outline: [[LatLngType!]!]
+  colorIndex: Int
 }
 
 input TileInput {
