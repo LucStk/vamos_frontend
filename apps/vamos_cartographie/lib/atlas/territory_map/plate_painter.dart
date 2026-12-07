@@ -32,7 +32,7 @@ typedef PlateChild = ({Path shape, int? color});
 /// mêmes chemins, par `Path.contains`, après avoir ramené le point de l'écran
 /// au monde.
 final class PlateGeometry {
-  PlateGeometry._(this._camera, this.frame, this.children, this.surroundings);
+  PlateGeometry._(this._camera, this.frame, this.children);
 
   factory PlateGeometry.of(AtlasPlate plate, FlutterMapCamera camera) {
     Offset at(LatLng point) => camera.latLngToWorldOffset(point).value;
@@ -41,15 +41,11 @@ final class PlateGeometry {
       camera,
       _outline(plate.frame.outline, at),
       {
-        // Un territoire sans contour (le monde) n'entre pas dans la table :
-        // le `?` écarte l'entrée au lieu d'y mettre un chemin vide.
+        // Un territoire sans contour n'entre pas dans la table plutôt que d'y
+        // mettre un chemin vide.
         for (final child in plate.children)
           if (_outline(child.outline, at) case final shape?)
             child.id: (shape: shape, color: child.colorIndex),
-      },
-      {
-        for (final near in plate.surroundings)
-          near.id: ?_outline(near.outline, at),
       },
     );
   }
@@ -77,22 +73,12 @@ final class PlateGeometry {
   /// Les territoires qu'on peut toucher, par identifiant.
   final Map<TerritoryId, PlateChild> children;
 
-  /// Les territoires du même niveau autour du cadre, du plus grand au plus
-  /// petit.
-  final Map<TerritoryId, Path> surroundings;
-
-  /// Le territoire sous le doigt, ou `null` si c'est la mer.
-  ///
-  /// Les enfants d'abord : ils sont dans le cadre, donc par-dessus les
-  /// voisins, et un voisin qui mord sur le cadre ne doit pas leur voler
-  /// l'appui. Un voisin touché devient le cadre à son tour — un déplacement
-  /// latéral, là où un enfant descend d'une échelle.
+  /// L'enfant sous le doigt, ou `null` : la mer, ou un voisin, dont le
+  /// serveur n'envoie plus le contour — c'est la planche qui le rattrape à sa
+  /// boîte.
   TerritoryId? hit(Offset world) {
     for (final entry in children.entries) {
       if (entry.value.shape.contains(world)) return entry.key;
-    }
-    for (final entry in surroundings.entries) {
-      if (entry.value.contains(world)) return entry.key;
     }
     return null;
   }
@@ -125,12 +111,11 @@ final class PlateGeometry {
   Offset world(LatLng point) => _camera.latLngToWorldOffset(point).value;
 }
 
-/// Dessine la planche par-dessus le fond de carte : les voisins en
-/// transparence, l'aplat du cadre, les contours de ses territoires, les tracés
-/// des voyages visibles en bas.
+/// Dessine la planche par-dessus le fond de carte : l'aplat du cadre, les
+/// aplats pastel de ses territoires, les tracés des voyages visibles en bas.
 ///
-/// Les voisins restent en transparence bien qu'ils soient touchables : ils ne
-/// sont pas le sujet de la planche, et c'est le cadre qui doit se lire.
+/// Les voisins ne sont pas dessinés : le fond de carte les montre déjà, et
+/// leurs contours pesaient les trois quarts d'une planche.
 ///
 /// **Le cadre est peint en aplat et ses enfants seulement au trait.** Chaque
 /// contour est simplifié pour lui-même côté serveur, ce qui désaligne les
@@ -173,18 +158,6 @@ class PlatePainter extends CustomPainter {
     final zoom = scale.value;
     if (zoom <= 0) return;
     double px(double screen) => screen / zoom;
-
-    // Les voisins d'abord, sous tout le reste : ils situent le cadre sans
-    // jamais lui disputer la lecture.
-    final around = Paint()..color = colors.surrounding;
-    final aroundBorder = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = px(1)
-      ..color = colors.surroundingBorder;
-    for (final path in geometry.surroundings.values) {
-      canvas.drawPath(path, around);
-      canvas.drawPath(path, aroundBorder);
-    }
 
     if (geometry.frame case final frame?) {
       canvas.drawPath(frame, Paint()..color = colors.land);
@@ -314,8 +287,6 @@ final class PlateColors {
     required this.pending,
     required this.halo,
     required this.veil,
-    required this.surrounding,
-    required this.surroundingBorder,
     required this.regions,
   });
 
@@ -331,8 +302,6 @@ final class PlateColors {
     // Un aplat de surface à demi opaque suffit à faire reculer routes et
     // libellés derrière les contours de territoires.
     veil: scheme.surface.withValues(alpha: 0.55),
-    surrounding: scheme.surfaceContainerHighest.withValues(alpha: 0.30),
-    surroundingBorder: scheme.outlineVariant.withValues(alpha: 0.45),
     regions: _regions(scheme),
   );
 
@@ -361,8 +330,6 @@ final class PlateColors {
   final Color pending;
   final Color halo;
   final Color veil;
-  final Color surrounding;
-  final Color surroundingBorder;
 
   /// Les teintes des enfants, dans l'ordre des indices du serveur.
   final List<Color> regions;
@@ -386,8 +353,6 @@ final class PlateColors {
       other.pending == pending &&
       other.halo == halo &&
       other.veil == veil &&
-      other.surrounding == surrounding &&
-      other.surroundingBorder == surroundingBorder &&
       listEquals(other.regions, regions);
 
   @override
@@ -398,8 +363,6 @@ final class PlateColors {
     pending,
     halo,
     veil,
-    surrounding,
-    surroundingBorder,
     Object.hashAll(regions),
   );
 }
