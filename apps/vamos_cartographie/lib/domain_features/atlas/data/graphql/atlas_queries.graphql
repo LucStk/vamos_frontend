@@ -9,9 +9,7 @@ fragment Territory on TerritoryType {
     bounds {
         ...Bounds
     }
-    outline {
-        ...LatLng
-    }
+    outline
     colorIndex
 }
 

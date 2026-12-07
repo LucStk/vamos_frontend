@@ -513,7 +513,7 @@ type TerritoryType {
   level: TerritoryLevel!
   parentId: UUID
   bounds: BoundsType!
-  outline: [[LatLngType!]!]
+  outline: [[Float!]!]
   colorIndex: Int
 }
 

@@ -1,4 +1,5 @@
 import 'package:domain_core/domain_core.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/core/graphql/__generated__/schema.schema.gql.dart';
 import 'package:vamos_cartographie/core/mappers/geometry_mappers/bounds_mapper.dart';
@@ -12,6 +13,19 @@ import 'package:vamos_cartographie/domain_features/user_profile/data/user_profil
 /// GraphQL -> Domain
 /// ---------------------------------------------------------------------------
 
+/// Un anneau reçu **à plat** — latitude, longitude, latitude… — réassemblé.
+///
+/// Le serveur ne renvoie plus un objet par point : trois fois moins de JSON,
+/// et autant d'objets en moins à construire ici, pour des planches qui en
+/// comptent des milliers.
+List<LatLng> _ring(Iterable<double> flat) {
+  final values = flat.toList(growable: false);
+  return [
+    for (var i = 0; i + 1 < values.length; i += 2)
+      LatLng(values[i], values[i + 1]),
+  ];
+}
+
 extension GTerritoryMapper on GTerritoryData {
   Territory toDomain() => Territory(
     id: TerritoryId(id),
@@ -21,9 +35,7 @@ extension GTerritoryMapper on GTerritoryData {
     bounds: bounds.toMapBounds(),
     outline: outline == null
         ? null
-        : [
-            for (final ring in outline!) [for (final p in ring) p.toLatLng()],
-          ],
+        : [for (final ring in outline!) _ring(ring)],
     colorIndex: colorIndex,
   );
 }
