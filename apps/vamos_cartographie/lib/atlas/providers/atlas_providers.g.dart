@@ -47,7 +47,7 @@ final class AtlasFrameProvider
   }
 }
 
-String _$atlasFrameHash() => r'b093e841a0f5c229ff3b7e1a3b264b2ec1ee38dd';
+String _$atlasFrameHash() => r'7c62e886f3d56f22ca28c16cec7dbad58ffebe03';
 
 /// Le territoire dont on regarde la planche. `null` : le monde, dont on ne
 /// connaît pas encore l'identifiant (il arrive avec la première planche).
