@@ -157,7 +157,9 @@ class _PlateViewState extends ConsumerState<PlateView>
   /// remplacé, là où le serveur renvoyait soixante contours de voisins pour
   /// que le client puisse tester le doigt dessus.
   TerritoryId? _neighbourAt(LatLng point, TerritoryLevel level) {
-    final atlas = ref.read(territoryAtlasProvider).valueOrNull;
+    // `value` et non `requireValue` : il est nullable et ne lève pas, donc il
+    // rend `null` tant que l'arbre descend, ou s'il a échoué.
+    final atlas = ref.read(territoryAtlasProvider).value;
     return atlas?.at(point, level)?.id;
   }
 
