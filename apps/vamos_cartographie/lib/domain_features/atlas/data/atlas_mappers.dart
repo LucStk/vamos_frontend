@@ -24,6 +24,7 @@ extension GTerritoryMapper on GTerritoryData {
         : [
             for (final ring in outline!) [for (final p in ring) p.toLatLng()],
           ],
+    colorIndex: colorIndex,
   );
 }
 

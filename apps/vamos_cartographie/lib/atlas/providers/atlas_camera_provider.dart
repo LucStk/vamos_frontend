@@ -1,5 +1,6 @@
 import 'package:domain_core/domain_core.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:map_engine/map_engine.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vamos_cartographie/map/camera/camera_vision.dart';
 import 'package:vamos_cartographie/map/camera/flutter_map_camera.dart';
@@ -21,6 +22,23 @@ const _world = CameraVision(
 /// `keepAlive` pour la raison symétrique : rouvrir l'Atlas doit le retrouver
 /// où on l'a laissé, comme la route `/atlas` qui se pose par-dessus la carte
 /// sans rien reconstruire.
+/// La dernière pose de la planche, retenue entre deux visites.
+///
+/// La caméra survit au départ vers l'Explorer, mais pas le `FlutterMap` : au
+/// retour, un nouveau se monte et repart de `MapOptions`, donc du monde.
+/// `initialCameraFit` est figé à la création de la caméra et ne peut pas
+/// servir à ça.
+///
+/// Un porteur mutable plutôt qu'un `Notifier` : la pose change à chaque image
+/// d'un panoramique et personne n'a à être réveillé pour ça. Elle n'est lue
+/// qu'au montage de la carte.
+final class AtlasLastPose {
+  CameraPose? value;
+}
+
+@Riverpod(keepAlive: true)
+AtlasLastPose atlasLastPose(Ref ref) => AtlasLastPose();
+
 @Riverpod(keepAlive: true)
 FlutterMapCamera atlasCamera(Ref ref) {
   final camera = FlutterMapCamera(MapController(), initialVision: _world);
