@@ -333,17 +333,27 @@ final class PlateColors {
     veil: scheme.surface.withValues(alpha: 0.55),
     surrounding: scheme.surfaceContainerHighest.withValues(alpha: 0.30),
     surroundingBorder: scheme.outlineVariant.withValues(alpha: 0.45),
-    // Trois pastels, et un quatrième de secours : trois couleurs ne
-    // suffisent pas toujours à ce qu'aucun voisin ne partage la sienne (voir
-    // `territory/coloring.py`). Ce sont les conteneurs du thème, déjà
-    // désaturés et déjà accordés entre eux — rien de codé en dur ici.
-    regions: [
+    regions: _regions(scheme),
+  );
+
+  /// Quatre pastels, autant que le théorème des quatre couleurs en demande
+  /// pour qu'aucun voisin ne partage la sienne.
+  ///
+  /// Les trois premières sont les conteneurs du thème — déjà désaturés, déjà
+  /// accordés entre eux, et ils suivent le mode sombre. Material n'en offre
+  /// pas de quatrième : celle-ci est la primaire tournée d'un demi-tour de
+  /// roue, ce qui garde sa clarté et sa saturation et donne une teinte à part
+  /// entière plutôt qu'un gris qui passerait pour un territoire sans couleur.
+  static List<Color> _regions(ColorScheme scheme) {
+    final primary = HSLColor.fromColor(scheme.primaryContainer);
+    final opposite = primary.withHue((primary.hue + 180) % 360).toColor();
+    return [
       scheme.primaryContainer.withValues(alpha: 0.80),
       scheme.secondaryContainer.withValues(alpha: 0.80),
       scheme.tertiaryContainer.withValues(alpha: 0.80),
-      scheme.surfaceContainerHigh.withValues(alpha: 0.80),
-    ],
-  );
+      opposite.withValues(alpha: 0.80),
+    ];
+  }
 
   final Color land;
   final Color border;
@@ -359,10 +369,11 @@ final class PlateColors {
 
   /// La teinte de l'indice donné, ou l'aplat du cadre si l'enfant n'en a pas.
   ///
-  /// Le modulo n'est là que pour ne jamais sortir de la liste : un coloriage
-  /// glouton pourrait en théorie dépasser quatre teintes, et deux voisins
-  /// partageraient alors la leur. Ça ne s'est jamais vu sur un découpage
-  /// administratif.
+  /// Le modulo n'est là que pour ne jamais sortir de la liste. Quatre teintes
+  /// suffisent à toute carte, mais le théorème ne donne pas de quoi les
+  /// trouver : un coloriage glouton pourrait en principe en réclamer une
+  /// cinquième, et deux voisins partageraient alors la leur. Le cas ne s'est
+  /// pas présenté sur un découpage administratif.
   Color region(int? index) =>
       index == null ? land : regions[index % regions.length];
 
