@@ -2,6 +2,15 @@ import 'package:latlong2/latlong.dart';
 import 'package:trip_application/src/atlas/domain/stored_territory.dart';
 import 'package:trip_application/src/atlas/domain/territory.dart';
 
+/// Les contours de tout l'arbre, et la version qu'ils décrivent.
+///
+/// Ils arrivent séparément de l'ossature, parce qu'ils sont cent fois plus
+/// lourds qu'elle : voir [TerritoryAtlas.withShapes].
+typedef TerritoryShapes = ({
+  String version,
+  Map<TerritoryId, List<TerritoryPart>> parts,
+});
+
 /// L'arbre des territoires en entier, en mémoire.
 ///
 /// Mesuré sur les contours réellement stockés, une région pèse une quarantaine
@@ -78,6 +87,27 @@ final class TerritoryAtlas {
       ancestors: [for (final a in ancestorsOf(found.id)) a.asTerritory()],
       children: [for (final c in childrenOf(found.id)) c.asTerritory()],
     );
+  }
+
+  /// Le même arbre, ses contours posés dessus.
+  ///
+  /// L'ossature — identité, parent, nom, boîte, teinte — arrive seule et tout
+  /// de suite : elle suffit à composer une planche, à remonter les ancêtres et
+  /// à chercher par nom. Les contours sont cent fois plus lourds et suivent
+  /// derrière ; la planche se repeint à leur arrivée.
+  ///
+  /// L'arbre est rendu **inchangé** si les versions divergent : un réimport
+  /// tombé entre les deux requêtes a changé les identifiants, et les contours
+  /// iraient se coller sur les mauvais territoires.
+  TerritoryAtlas withShapes(TerritoryShapes shapes) {
+    if (shapes.version != version) return this;
+    return TerritoryAtlas.of(version, [
+      for (final territory in _byId.values)
+        if (shapes.parts[territory.id] case final parts?)
+          territory.withParts(parts)
+        else
+          territory,
+    ]);
   }
 
   /// Le territoire de ce niveau sous [point], ou `null`.

@@ -6,12 +6,18 @@ import 'package:trip_application/src/atlas/domain/territory_atlas.dart';
 import 'package:trip_application/src/discovery/domain/discovery_filters.dart';
 
 abstract class AtlasRepository {
-  /// L'arbre entier des territoires, pour que le client s'en passe ensuite.
+  /// L'**ossature** de l'arbre : identité, parent, nom, échelle, boîte,
+  /// teinte. De quoi composer une planche et chercher par nom, sans contour.
   ///
   /// [version] est celle déjà détenue : si rien n'a changé, le serveur renvoie
   /// une liste vide et c'est l'arbre en main qui reste valable. L'appelant
   /// reconnaît ce cas à un arbre vide dont la version est la sienne.
   Future<Either<Failure, TerritoryAtlas>> territoryAtlas({String? version});
+
+  /// Les contours de tout l'arbre, à apparier par
+  /// [TerritoryAtlas.withShapes]. C'est la requête longue : cent fois le poids
+  /// de l'ossature, et l'Atlas s'ouvre sans l'attendre.
+  Future<Either<Failure, TerritoryShapes>> territoryShapes();
 
   /// La planche de [frame], ou celle du monde si `null`.
   ///

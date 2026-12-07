@@ -228,18 +228,73 @@ void main() {
     });
 
     test('un territoire sans morceau n’a pas de contour à dessiner', () {
-      const bare = StoredTerritory(
-        id: TerritoryId('Nu'),
-        parentId: null,
-        name: 'Nu',
-        level: TerritoryLevel.world,
-        bounds: MapLatLngBounds(west: -1, south: -1, east: 1, north: 1),
-        colorIndex: 0,
-        parts: [],
-      );
+      expect(bare().asTerritory().outline, isNull);
+    });
 
-      expect(bare.asTerritory().outline, isNull);
-      expect(bare.holds(LatLng(0, 0)), isFalse);
+    test('sans morceau, c’est la boîte qui répond au doigt', () {
+      // L'ossature arrive avant les contours : un appui doit répondre tout de
+      // suite, plus largement, au lieu de ne rien faire.
+      expect(bare().holds(LatLng(0, 0)), isTrue);
+      expect(bare().holds(LatLng(5, 5)), isFalse);
+    });
+
+    group('withShapes', () {
+      test('les contours rejoignent l’ossature', () {
+        final ossature = TerritoryAtlas.of('v1', [bare()]);
+
+        final complet = ossature.withShapes((
+          version: 'v1',
+          parts: {
+            const TerritoryId('Nu'): [
+              (outline: ringOf(-1, -1, 0, 0), holes: const <List<LatLng>>[]),
+            ],
+          },
+        ));
+
+        expect(complet.find(const TerritoryId('Nu'))!.parts, hasLength(1));
+        // Le contour sert désormais le test au doigt, plus large que la boîte.
+        expect(
+          complet.find(const TerritoryId('Nu'))!.holds(LatLng(0.5, 0.5)),
+          isFalse,
+        );
+      });
+
+      test('une version qui diverge laisse l’arbre intact', () {
+        // Un réimport tombé entre les deux requêtes : les identifiants ont
+        // changé, et les contours iraient se coller sur les mauvais.
+        final ossature = TerritoryAtlas.of('v1', [bare()]);
+
+        final apres = ossature.withShapes((
+          version: 'v2',
+          parts: {
+            const TerritoryId('Nu'): [
+              (outline: ringOf(-1, -1, 0, 0), holes: const <List<LatLng>>[]),
+            ],
+          },
+        ));
+
+        expect(apres.find(const TerritoryId('Nu'))!.parts, isEmpty);
+      });
+
+      test('un territoire absent des contours garde son ossature', () {
+        final ossature = TerritoryAtlas.of('v1', [bare()]);
+
+        final apres = ossature.withShapes((version: 'v1', parts: const {}));
+
+        expect(apres.find(const TerritoryId('Nu')), isNotNull);
+        expect(apres.find(const TerritoryId('Nu'))!.parts, isEmpty);
+      });
     });
   });
 }
+
+/// Un territoire d'ossature : connu, mais sans contour encore.
+StoredTerritory bare() => const StoredTerritory(
+  id: TerritoryId('Nu'),
+  parentId: null,
+  name: 'Nu',
+  level: TerritoryLevel.world,
+  bounds: MapLatLngBounds(west: -1, south: -1, east: 1, north: 1),
+  colorIndex: 0,
+  parts: [],
+);
