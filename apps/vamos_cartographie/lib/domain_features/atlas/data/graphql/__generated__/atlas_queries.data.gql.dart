@@ -197,6 +197,7 @@ class GAtlasPlateData_atlasPlate {
     required this.frame,
     required this.ancestors,
     required this.children,
+    required this.surroundings,
     this.G__typename = 'AtlasPlateType',
   });
 
@@ -209,6 +210,9 @@ class GAtlasPlateData_atlasPlate {
       children: (json['children'] as List<dynamic>)
           .map((_$e) => GTerritoryData.fromJson((_$e as Map<String, dynamic>)))
           .toList(),
+      surroundings: (json['surroundings'] as List<dynamic>)
+          .map((_$e) => GTerritoryData.fromJson((_$e as Map<String, dynamic>)))
+          .toList(),
       G__typename: (json['__typename'] as String),
     );
   }
@@ -219,6 +223,8 @@ class GAtlasPlateData_atlasPlate {
 
   final List<GTerritoryData> children;
 
+  final List<GTerritoryData> surroundings;
+
   final String G__typename;
 
   Map<String, dynamic> toJson() {
@@ -226,6 +232,8 @@ class GAtlasPlateData_atlasPlate {
     _$result['frame'] = this.frame.toJson();
     _$result['ancestors'] = this.ancestors.map((_$e) => _$e.toJson()).toList();
     _$result['children'] = this.children.map((_$e) => _$e.toJson()).toList();
+    _$result['surroundings'] =
+        this.surroundings.map((_$e) => _$e.toJson()).toList();
     _$result['__typename'] = this.G__typename;
     return _$result;
   }
@@ -234,12 +242,14 @@ class GAtlasPlateData_atlasPlate {
     GTerritoryData? frame,
     List<GTerritoryData>? ancestors,
     List<GTerritoryData>? children,
+    List<GTerritoryData>? surroundings,
     String? G__typename,
   }) {
     return GAtlasPlateData_atlasPlate(
       frame: frame ?? this.frame,
       ancestors: ancestors ?? this.ancestors,
       children: children ?? this.children,
+      surroundings: surroundings ?? this.surroundings,
       G__typename: G__typename ?? this.G__typename,
     );
   }
@@ -251,18 +261,24 @@ class GAtlasPlateData_atlasPlate {
             frame == other.frame &&
             _gqlUtils.listEquals(ancestors, other.ancestors) &&
             _gqlUtils.listEquals(children, other.children) &&
+            _gqlUtils.listEquals(surroundings, other.surroundings) &&
             G__typename == other.G__typename);
   }
 
   @override
   int get hashCode {
-    return Object.hash(runtimeType, frame, _gqlUtils.listHash(ancestors),
-        _gqlUtils.listHash(children), G__typename);
+    return Object.hash(
+        runtimeType,
+        frame,
+        _gqlUtils.listHash(ancestors),
+        _gqlUtils.listHash(children),
+        _gqlUtils.listHash(surroundings),
+        G__typename);
   }
 
   @override
   String toString() {
-    return 'GAtlasPlateData_atlasPlate(frame: $frame, ancestors: $ancestors, children: $children, G__typename: $G__typename)';
+    return 'GAtlasPlateData_atlasPlate(frame: $frame, ancestors: $ancestors, children: $children, surroundings: $surroundings, G__typename: $G__typename)';
   }
 }
 

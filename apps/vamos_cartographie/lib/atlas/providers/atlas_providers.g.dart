@@ -74,6 +74,14 @@ abstract class _$AtlasFrame extends $Notifier<TerritoryId?> {
 ///
 /// `null` quand le territoire n'existe pas, ou qu'aucun territoire n'a été
 /// importé : l'Atlas s'affiche vide plutôt qu'en erreur.
+///
+/// Cadre `null` — la première ouverture, et elle seule — descend aussitôt sur
+/// le continent de l'utilisateur : le monde en Mercator ne dit rien à
+/// personne. Ça coûte une requête de plus, et il n'y a pas moyen de l'éviter
+/// depuis le client : les identifiants des continents arrivent justement avec
+/// la planche du monde. Le bouton « remonter » passe l'identifiant du monde,
+/// donc y revenir à la main n'est pas une première ouverture et n'y redescend
+/// pas.
 
 @ProviderFor(atlasPlate)
 final atlasPlateProvider = AtlasPlateProvider._();
@@ -82,6 +90,14 @@ final atlasPlateProvider = AtlasPlateProvider._();
 ///
 /// `null` quand le territoire n'existe pas, ou qu'aucun territoire n'a été
 /// importé : l'Atlas s'affiche vide plutôt qu'en erreur.
+///
+/// Cadre `null` — la première ouverture, et elle seule — descend aussitôt sur
+/// le continent de l'utilisateur : le monde en Mercator ne dit rien à
+/// personne. Ça coûte une requête de plus, et il n'y a pas moyen de l'éviter
+/// depuis le client : les identifiants des continents arrivent justement avec
+/// la planche du monde. Le bouton « remonter » passe l'identifiant du monde,
+/// donc y revenir à la main n'est pas une première ouverture et n'y redescend
+/// pas.
 
 final class AtlasPlateProvider
     extends
@@ -95,6 +111,14 @@ final class AtlasPlateProvider
   ///
   /// `null` quand le territoire n'existe pas, ou qu'aucun territoire n'a été
   /// importé : l'Atlas s'affiche vide plutôt qu'en erreur.
+  ///
+  /// Cadre `null` — la première ouverture, et elle seule — descend aussitôt sur
+  /// le continent de l'utilisateur : le monde en Mercator ne dit rien à
+  /// personne. Ça coûte une requête de plus, et il n'y a pas moyen de l'éviter
+  /// depuis le client : les identifiants des continents arrivent justement avec
+  /// la planche du monde. Le bouton « remonter » passe l'identifiant du monde,
+  /// donc y revenir à la main n'est pas une première ouverture et n'y redescend
+  /// pas.
   AtlasPlateProvider._()
     : super(
         from: null,
@@ -121,7 +145,7 @@ final class AtlasPlateProvider
   }
 }
 
-String _$atlasPlateHash() => r'9d75aedc13dc88e1cc95fa913fb2acd1b36019c9';
+String _$atlasPlateHash() => r'6d01bf1da19d475631c86bc1f18c71c04d0cfa15';
 
 /// Les territoires choisis dans le cadre, par le lasso. Vide : tout le cadre.
 ///
