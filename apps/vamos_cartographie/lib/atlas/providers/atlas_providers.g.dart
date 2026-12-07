@@ -265,7 +265,7 @@ final class AtlasLibraryProvider
   }
 }
 
-String _$atlasLibraryHash() => r'c6d0fdbafaa96a3a977dee83fd2ea3827a9f1b3b';
+String _$atlasLibraryHash() => r'7214ad826f71ab6c5ea0291223ab284d2f46c6cb';
 
 /// Charge la bibliothèque de la sélection, page par page.
 ///
