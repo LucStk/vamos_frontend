@@ -21,9 +21,17 @@ import 'package:vamos_cartographie/domain_features/stored_file/injection/injecti
 /// `ReorderableDragStartListener`, poignée seule), dont il reprend les
 /// réglages pour que les deux se manipulent pareil.
 class ContentCarouselPicker extends ConsumerStatefulWidget {
-  const ContentCarouselPicker({super.key, required this.container});
+  const ContentCarouselPicker({
+    super.key,
+    required this.container,
+    this.showsPreview = true,
+  });
 
   final ContentContainer container;
+
+  /// Le bouton d'aperçu, sous la rangée. Faux quand la fiche le place
+  /// elle-même ailleurs (le voyage, sur la ligne de son statut).
+  final bool showsPreview;
 
   @override
   ConsumerState<ContentCarouselPicker> createState() =>
@@ -129,17 +137,10 @@ class _ContentCarouselPickerState
             color: theme.colorScheme.onSurfaceVariant,
           ),
         ),
-        // L'éditeur choisit cet ordre : il doit pouvoir le voir rendu comme
-        // ses lecteurs le verront.
-        if (blocks.isNotEmpty)
+        if (widget.showsPreview && blocks.isNotEmpty)
           Align(
             alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              onPressed: () =>
-                  showContentStory(context, container: widget.container),
-              icon: const Icon(Icons.play_circle_outline, size: 18),
-              label: const Text('Aperçu'),
-            ),
+            child: ContentPreviewButton(container: widget.container),
           ),
       ],
     );

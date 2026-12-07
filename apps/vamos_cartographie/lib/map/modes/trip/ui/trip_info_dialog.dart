@@ -2,19 +2,23 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:map_engine/map_engine.dart';
 import 'package:vamos_cartographie/domain_features/trip/injection/trip_store.dart';
+import 'package:vamos_cartographie/domain_features/trip/injection/trip_travel_stats_provider.dart';
+import 'package:vamos_cartographie/map/entities/day/sheet_pages/run_stats.dart'
+    show formatDistance;
 import 'package:vamos_cartographie/map/entities/trip/sheet_pages/trip_info_sections.dart';
 import 'package:vamos_cartographie/domain_features/trip/presentation/trip_header.dart';
 import 'package:vamos_cartographie/domain_features/trip/presentation/trip_menu.dart';
 import 'package:vamos_cartographie/map/ui/chrome/dialog/info_dialog.dart';
+import 'package:vamos_cartographie/map/ui/chrome/dialog/info_dialog_metrics.dart';
 
-/// La fiche du voyage, en dialog : son en-tête (son titre, et le menu du
-/// voyage) règle sa taille,
+/// La fiche du voyage, en dialog : son en-tête (son titre, les chiffres du
+/// voyage et le menu du voyage) règle sa taille,
 /// de lui seul à toute la hauteur ; tirée vers le bas, elle quitte le voyage
 /// pour l'exploration ([onClose]).
 ///
-/// Elle s'ouvre à mi-hauteur, comme les fiches d'un jour ou d'une étape, et
-/// se tire vers le haut jusqu'à tout l'écran disponible. Sa taille ne dépend
-/// pas de l'onglet (aperçu, statistiques) ; leur contenu défile si besoin.
+/// Elle s'ouvre aux deux cinquièmes de la hauteur, comme les fiches d'un jour
+/// ou d'une étape, et se tire vers le haut jusqu'à tout l'écran disponible.
+/// Sa taille ne dépend pas de son contenu, qui défile si besoin.
 class TripInfoDialog extends ConsumerWidget {
   const TripInfoDialog({
     super.key,
@@ -32,6 +36,11 @@ class TripInfoDialog extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final trip = ref.watch(tripRequiredProvider(mode.tripId));
+    final stats = ref.watch(tripTravelStatsProvider(mode.tripId));
+    // La plus présente des mobilités : les parts sont déjà dans cet ordre.
+    final mainMobility = stats.shares.isEmpty
+        ? null
+        : stats.shares.first.mobility;
 
     return InfoDialog(
       // Le même cadre que les fiches d'un jour, d'un morceau, d'une étape :
@@ -45,16 +54,34 @@ class TripInfoDialog extends ConsumerWidget {
       // À droite du titre : ce qu'on peut faire du voyage de quelqu'un
       // d'autre. Rien pour le sien, le menu s'effaçant alors.
       actions: [TripMenu(tripId: mode.tripId)],
-      // Le titre du voyage, modifiable par son propriétaire.
-      header: TripHeader(
-        title: trip.title,
-        canEdit: !mode.readOnly,
-        onRename: (title) async {
-          ref
-              .read(tripStoreProvider.notifier)
-              .updateTrip(trip.copyWith(title: title));
-          return null;
-        },
+      // Le titre du voyage, modifiable par son propriétaire, et à sa droite
+      // les trois chiffres du voyage : sa durée, sa distance, sa mobilité
+      // principale.
+      header: Row(
+        children: [
+          Expanded(
+            child: TripHeader(
+              title: trip.title,
+              canEdit: !mode.readOnly,
+              onRename: (title) async {
+                ref
+                    .read(tripStoreProvider.notifier)
+                    .updateTrip(trip.copyWith(title: title));
+                return null;
+              },
+            ),
+          ),
+          if (!stats.isEmpty) ...[
+            const SizedBox(width: 12),
+            InfoDialogMetrics(
+              values: [
+                '${stats.totalDays} jour${stats.totalDays > 1 ? 's' : ''}',
+                formatDistance(stats.totalDistanceM),
+              ],
+              mobility: mainMobility,
+            ),
+          ],
+        ],
       ),
       sections: tripInfoSections(trip, editable: !mode.readOnly),
     );

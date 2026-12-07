@@ -7,7 +7,7 @@ import 'package:vamos_cartographie/ui_kit/inputs/pinned_actions.dart';
 
 /// Part de la hauteur disponible prise par une fiche à son ouverture (voyage,
 /// jour, morceau, waypoint) : la carte reste visible au-dessus.
-const kPartialDialogHeightFactor = 0.55;
+const kPartialDialogHeightFactor = 0.4;
 
 /// Marge autour d'un [InfoDialog], en haut comme en bas : il n'y a pas de
 /// dock sous une fiche ouverte, ses boutons sont dans son en-tête.
