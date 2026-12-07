@@ -4,20 +4,21 @@ import 'package:vamos_cartographie/atlas/search/territory_search.dart';
 import 'package:vamos_cartographie/atlas/territory_map/plate_view.dart';
 import 'package:vamos_cartographie/routing/presentation/map_switch_bar.dart';
 
-/// Part de hauteur prise par la planche au premier affichage, et les deux
-/// bornes entre lesquelles la poignée la laisse aller : en dessous la planche
-/// ne montre plus rien, au-dessus la bibliothèque ne montre plus qu'une ligne.
-const _initialShare = 1 / 3;
+/// Part de hauteur prise par la planche au premier affichage — trois
+/// cinquièmes — et les deux bornes entre lesquelles la poignée la laisse
+/// aller : en dessous la planche ne montre plus rien, au-dessus la
+/// bibliothèque ne montre plus qu'une ligne.
+const _initialShare = 3 / 5;
 const _minShare = 0.2;
 const _maxShare = 0.75;
 
 /// L'Atlas : parcourir les voyages par territoire, au lieu de promener une vue.
 ///
-/// L'écran est coupé en deux dans la hauteur : la **planche** en haut, la
-/// **bibliothèque** en bas, et une poignée entre les deux pour régler le
-/// partage. Les deux parties se répondent — la planche ne trace que les
-/// voyages visibles dans la bibliothèque, et c'est la planche qui choisit
-/// l'échelle de la bibliothèque.
+/// L'écran est coupé en deux dans la hauteur : la **planche** en haut sur
+/// trois cinquièmes, la **bibliothèque** en bas, et une poignée entre les
+/// deux pour régler le partage. Les deux parties se répondent — la planche
+/// ne trace que les voyages visibles dans la bibliothèque, et c'est la
+/// planche qui choisit l'échelle de la bibliothèque.
 ///
 /// La planche va jusqu'au bord haut de l'écran, et la barre de recherche
 /// **flotte par-dessus** elle, dans la zone sûre. Elle vise une planche par
