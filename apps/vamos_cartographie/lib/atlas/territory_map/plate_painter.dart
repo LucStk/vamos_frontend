@@ -40,10 +40,10 @@ final class PlateGeometry {
         for (final child in plate.children)
           child.id: ?_outline(child.outline, at),
       },
-      [
+      {
         for (final near in plate.surroundings)
-          if (_outline(near.outline, at) case final path?) path,
-      ],
+          near.id: ?_outline(near.outline, at),
+      },
     );
   }
 
@@ -70,12 +70,20 @@ final class PlateGeometry {
   final Map<TerritoryId, Path> children;
 
   /// Les territoires du même niveau autour du cadre, du plus grand au plus
-  /// petit. Ils ne répondent pas au doigt : ils ne servent qu'à situer.
-  final List<Path> surroundings;
+  /// petit.
+  final Map<TerritoryId, Path> surroundings;
 
-  /// Le territoire sous le doigt, ou `null` (la mer, ou un voisin).
+  /// Le territoire sous le doigt, ou `null` si c'est la mer.
+  ///
+  /// Les enfants d'abord : ils sont dans le cadre, donc par-dessus les
+  /// voisins, et un voisin qui mord sur le cadre ne doit pas leur voler
+  /// l'appui. Un voisin touché devient le cadre à son tour — un déplacement
+  /// latéral, là où un enfant descend d'une échelle.
   TerritoryId? hit(Offset world) {
     for (final entry in children.entries) {
+      if (entry.value.contains(world)) return entry.key;
+    }
+    for (final entry in surroundings.entries) {
       if (entry.value.contains(world)) return entry.key;
     }
     return null;
@@ -112,6 +120,9 @@ final class PlateGeometry {
 /// Dessine la planche par-dessus le fond de carte : les voisins en
 /// transparence, l'aplat du cadre, les contours de ses territoires, les tracés
 /// des voyages visibles en bas.
+///
+/// Les voisins restent en transparence bien qu'ils soient touchables : ils ne
+/// sont pas le sujet de la planche, et c'est le cadre qui doit se lire.
 ///
 /// **Le cadre est peint en aplat et ses enfants seulement au trait.** Chaque
 /// contour est simplifié pour lui-même côté serveur, ce qui désaligne les
@@ -162,7 +173,7 @@ class PlatePainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = px(1)
       ..color = colors.surroundingBorder;
-    for (final path in geometry.surroundings) {
+    for (final path in geometry.surroundings.values) {
       canvas.drawPath(path, around);
       canvas.drawPath(path, aroundBorder);
     }
