@@ -2,18 +2,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:map_engine/map_engine.dart';
 import 'package:trip_application/trip_application.dart';
-import 'package:vamos_cartographie/domain_features/route/injection/route_store.dart';
 import 'package:vamos_cartographie/domain_features/waypoint/injection/waypoint_queries.dart';
 import 'package:vamos_cartographie/domain_features/waypoint/injection/waypoint_store.dart';
 import 'package:vamos_cartographie/domain_features/waypoint/presentation/set_waypoint_stay.dart';
 import 'package:vamos_cartographie/domain_features/waypoint/presentation/waypoint_kind_display.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
-import 'package:vamos_cartographie/map/entities/common/stats/stats_list.dart';
-import 'package:vamos_cartographie/map/entities/day/sheet_pages/run_stats.dart'
-    show lengthBetween;
 import 'package:vamos_cartographie/map/entities/waypoint/menus/waypoint_kind_menu.dart';
 import 'package:vamos_cartographie/map/entities/waypoint/sheet_pages/overview/waypoint_overview_viewer.dart';
-import 'package:vamos_cartographie/map/entities/waypoint/sheet_pages/stats/waypoint_stats.dart';
 import 'package:vamos_cartographie/map/ui/chrome/dialog/info_dialog.dart';
 import 'package:vamos_cartographie/map/ui/chrome/dialog/info_dialog_header.dart';
 import 'package:vamos_cartographie/ui_kit/inputs/inline_editable_text.dart';
@@ -64,12 +59,6 @@ class WaypointInfoDialog extends ConsumerWidget {
     final editable = !mode.readOnly;
     final waypoint = ref.watch(waypointProvider(tripId, id));
     final style = waypoint.display;
-    final geometry = ref.watch(
-      routeStoreProvider(tripId).select((s) => s.route?.current.geometry),
-    );
-    final distanceFromStart = geometry == null || geometry.length < 2
-        ? null
-        : lengthBetween(geometry, 0, waypoint.anchorPosition);
 
     final subtitle = [
       if (waypoint.stay != null) 'Halte',
@@ -159,12 +148,6 @@ class WaypointInfoDialog extends ConsumerWidget {
           tripId: tripId,
           waypoint: waypoint,
           editable: editable,
-        ),
-        StatsList(
-          stats: waypointStatsOf(
-            waypoint,
-            distanceFromStartM: distanceFromStart,
-          ),
         ),
       ],
     );

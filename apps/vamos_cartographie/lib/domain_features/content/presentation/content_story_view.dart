@@ -22,6 +22,21 @@ Future<void> showContentStory(
   builder: (_) => _Story(container: container, initialIndex: initialIndex),
 );
 
+/// Le bouton qui joue le contenu d'un contenant comme le verront ses
+/// lecteurs : l'éditeur choisit l'ordre, il doit pouvoir le voir rendu.
+class ContentPreviewButton extends StatelessWidget {
+  const ContentPreviewButton({super.key, required this.container});
+
+  final ContentContainer container;
+
+  @override
+  Widget build(BuildContext context) => TextButton.icon(
+    onPressed: () => showContentStory(context, container: container),
+    icon: const Icon(Icons.play_circle_outline, size: 18),
+    label: const Text('Aperçu'),
+  );
+}
+
 class _Story extends ConsumerStatefulWidget {
   const _Story({required this.container, required this.initialIndex});
 
