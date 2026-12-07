@@ -70,34 +70,111 @@ abstract class _$AtlasFrame extends $Notifier<TerritoryId?> {
   }
 }
 
+/// L'arbre entier des territoires, téléchargé une fois par lancement.
+///
+/// Mesuré sur les contours réellement stockés, une région pèse une quarantaine
+/// de points : les 4 600 régions du monde tiennent en trois mégaoctets. Tout
+/// garder fait disparaître une requête par navigation — la planche, les
+/// ancêtres et le territoire sous le doigt se calculent ici. Il ne reste à
+/// demander que les voyages.
+///
+/// **En mémoire et non sur disque** : un cache disque demanderait
+/// `path_provider` et un format à écrire, et ce qu'il économise — le
+/// téléchargement d'un démarrage à froid — se mesure avant de se construire.
+/// La version est déjà là pour ça, elle attend son cache.
+
+@ProviderFor(territoryAtlas)
+final territoryAtlasProvider = TerritoryAtlasProvider._();
+
+/// L'arbre entier des territoires, téléchargé une fois par lancement.
+///
+/// Mesuré sur les contours réellement stockés, une région pèse une quarantaine
+/// de points : les 4 600 régions du monde tiennent en trois mégaoctets. Tout
+/// garder fait disparaître une requête par navigation — la planche, les
+/// ancêtres et le territoire sous le doigt se calculent ici. Il ne reste à
+/// demander que les voyages.
+///
+/// **En mémoire et non sur disque** : un cache disque demanderait
+/// `path_provider` et un format à écrire, et ce qu'il économise — le
+/// téléchargement d'un démarrage à froid — se mesure avant de se construire.
+/// La version est déjà là pour ça, elle attend son cache.
+
+final class TerritoryAtlasProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<TerritoryAtlas>,
+          TerritoryAtlas,
+          FutureOr<TerritoryAtlas>
+        >
+    with $FutureModifier<TerritoryAtlas>, $FutureProvider<TerritoryAtlas> {
+  /// L'arbre entier des territoires, téléchargé une fois par lancement.
+  ///
+  /// Mesuré sur les contours réellement stockés, une région pèse une quarantaine
+  /// de points : les 4 600 régions du monde tiennent en trois mégaoctets. Tout
+  /// garder fait disparaître une requête par navigation — la planche, les
+  /// ancêtres et le territoire sous le doigt se calculent ici. Il ne reste à
+  /// demander que les voyages.
+  ///
+  /// **En mémoire et non sur disque** : un cache disque demanderait
+  /// `path_provider` et un format à écrire, et ce qu'il économise — le
+  /// téléchargement d'un démarrage à froid — se mesure avant de se construire.
+  /// La version est déjà là pour ça, elle attend son cache.
+  TerritoryAtlasProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'territoryAtlasProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$territoryAtlasHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<TerritoryAtlas> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<TerritoryAtlas> create(Ref ref) {
+    return territoryAtlas(ref);
+  }
+}
+
+String _$territoryAtlasHash() => r'375149446d7391cfeb132556e57ae9e16a7bd87b';
+
 /// La planche du cadre courant : son contour, ses enfants, ses ancêtres.
 ///
-/// `null` quand le territoire n'existe pas, ou qu'aucun territoire n'a été
-/// importé : l'Atlas s'affiche vide plutôt qu'en erreur.
+/// Composée **en local** depuis l'arbre, donc sans requête : un clic ne coûte
+/// plus que la page de voyages. `null` quand aucun territoire n'a été importé,
+/// ou que le cadre a disparu d'un réimport — l'Atlas s'affiche vide plutôt
+/// qu'en erreur.
 ///
 /// Cadre `null` — la première ouverture, et elle seule — descend aussitôt sur
 /// le continent de l'utilisateur : le monde en Mercator ne dit rien à
-/// personne. Ça coûte une requête de plus, et il n'y a pas moyen de l'éviter
-/// depuis le client : les identifiants des continents arrivent justement avec
-/// la planche du monde. Le bouton « remonter » passe l'identifiant du monde,
-/// donc y revenir à la main n'est pas une première ouverture et n'y redescend
-/// pas.
+/// personne. Ça ne coûte plus rien depuis que l'arbre est en main. Le bouton
+/// « remonter » passe l'identifiant du monde, pas `null`, donc y revenir à la
+/// main n'est pas une première ouverture et n'y redescend pas.
 
 @ProviderFor(atlasPlate)
 final atlasPlateProvider = AtlasPlateProvider._();
 
 /// La planche du cadre courant : son contour, ses enfants, ses ancêtres.
 ///
-/// `null` quand le territoire n'existe pas, ou qu'aucun territoire n'a été
-/// importé : l'Atlas s'affiche vide plutôt qu'en erreur.
+/// Composée **en local** depuis l'arbre, donc sans requête : un clic ne coûte
+/// plus que la page de voyages. `null` quand aucun territoire n'a été importé,
+/// ou que le cadre a disparu d'un réimport — l'Atlas s'affiche vide plutôt
+/// qu'en erreur.
 ///
 /// Cadre `null` — la première ouverture, et elle seule — descend aussitôt sur
 /// le continent de l'utilisateur : le monde en Mercator ne dit rien à
-/// personne. Ça coûte une requête de plus, et il n'y a pas moyen de l'éviter
-/// depuis le client : les identifiants des continents arrivent justement avec
-/// la planche du monde. Le bouton « remonter » passe l'identifiant du monde,
-/// donc y revenir à la main n'est pas une première ouverture et n'y redescend
-/// pas.
+/// personne. Ça ne coûte plus rien depuis que l'arbre est en main. Le bouton
+/// « remonter » passe l'identifiant du monde, pas `null`, donc y revenir à la
+/// main n'est pas une première ouverture et n'y redescend pas.
 
 final class AtlasPlateProvider
     extends
@@ -109,16 +186,16 @@ final class AtlasPlateProvider
     with $FutureModifier<AtlasPlate?>, $FutureProvider<AtlasPlate?> {
   /// La planche du cadre courant : son contour, ses enfants, ses ancêtres.
   ///
-  /// `null` quand le territoire n'existe pas, ou qu'aucun territoire n'a été
-  /// importé : l'Atlas s'affiche vide plutôt qu'en erreur.
+  /// Composée **en local** depuis l'arbre, donc sans requête : un clic ne coûte
+  /// plus que la page de voyages. `null` quand aucun territoire n'a été importé,
+  /// ou que le cadre a disparu d'un réimport — l'Atlas s'affiche vide plutôt
+  /// qu'en erreur.
   ///
   /// Cadre `null` — la première ouverture, et elle seule — descend aussitôt sur
   /// le continent de l'utilisateur : le monde en Mercator ne dit rien à
-  /// personne. Ça coûte une requête de plus, et il n'y a pas moyen de l'éviter
-  /// depuis le client : les identifiants des continents arrivent justement avec
-  /// la planche du monde. Le bouton « remonter » passe l'identifiant du monde,
-  /// donc y revenir à la main n'est pas une première ouverture et n'y redescend
-  /// pas.
+  /// personne. Ça ne coûte plus rien depuis que l'arbre est en main. Le bouton
+  /// « remonter » passe l'identifiant du monde, pas `null`, donc y revenir à la
+  /// main n'est pas une première ouverture et n'y redescend pas.
   AtlasPlateProvider._()
     : super(
         from: null,
@@ -145,7 +222,7 @@ final class AtlasPlateProvider
   }
 }
 
-String _$atlasPlateHash() => r'6d01bf1da19d475631c86bc1f18c71c04d0cfa15';
+String _$atlasPlateHash() => r'c217b5da3519c91344871de6c5af3c8f1b98b1e0';
 
 /// Les territoires choisis dans le cadre, par le lasso. Vide : tout le cadre.
 ///

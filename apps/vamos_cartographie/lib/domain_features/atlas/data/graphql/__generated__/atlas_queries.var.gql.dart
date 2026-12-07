@@ -9,6 +9,52 @@ import 'package:vamos_cartographie/core/graphql/__generated__/schema.schema.gql.
 import 'package:vamos_cartographie/core/graphql/__generated__/schema.utils.gql.dart'
     as _gqlUtils;
 
+class GTerritoryAtlasVars {
+  const GTerritoryAtlasVars({this.version = const Value.absent()});
+
+  factory GTerritoryAtlasVars.fromJson(Map<String, dynamic> json) {
+    return GTerritoryAtlasVars(
+        version: json.containsKey('version')
+            ? Value.present(
+                json['version'] == null ? null : (json['version'] as String))
+            : Value.absent());
+  }
+
+  final Value<String> version;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    final _$versionValue = this.version;
+    if (_$versionValue.isPresent) {
+      final _$versionRequired = _$versionValue.requireValue;
+      _$result['version'] =
+          _$versionRequired == null ? null : _$versionRequired;
+    }
+    return _$result;
+  }
+
+  GTerritoryAtlasVars copyWith({Value<String>? version}) {
+    return GTerritoryAtlasVars(version: version ?? this.version);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GTerritoryAtlasVars &&
+            _gqlUtils.deepEquals(toJson(), other.toJson()));
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(runtimeType, _gqlUtils.deepHash(toJson()));
+  }
+
+  @override
+  String toString() {
+    return 'GTerritoryAtlasVars(version: $version)';
+  }
+}
+
 class GAtlasPlateVars {
   const GAtlasPlateVars({this.frame = const Value.absent()});
 
