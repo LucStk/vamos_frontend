@@ -93,8 +93,7 @@ class ShapeThumbnail extends CustomPainter {
       path,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.2
-        ..color = stroke,
+        ..strokeWidth = 0.2        ..color = stroke,
     );
   }
 
