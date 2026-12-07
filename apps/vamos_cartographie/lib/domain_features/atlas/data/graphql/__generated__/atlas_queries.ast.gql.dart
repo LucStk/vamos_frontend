@@ -188,6 +188,25 @@ const AtlasPlate = _i1.OperationDefinitionNode(
           ]),
         ),
         _i1.FieldNode(
+          name: _i1.NameNode(value: 'surroundings'),
+          alias: null,
+          arguments: [],
+          directives: [],
+          selectionSet: _i1.SelectionSetNode(selections: [
+            _i1.FragmentSpreadNode(
+              name: _i1.NameNode(value: 'Territory'),
+              directives: [],
+            ),
+            _i1.FieldNode(
+              name: _i1.NameNode(value: '__typename'),
+              alias: null,
+              arguments: [],
+              directives: [],
+              selectionSet: null,
+            ),
+          ]),
+        ),
+        _i1.FieldNode(
           name: _i1.NameNode(value: '__typename'),
           alias: null,
           arguments: [],
