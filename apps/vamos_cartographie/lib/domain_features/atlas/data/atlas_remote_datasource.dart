@@ -25,6 +25,9 @@ class AtlasRemoteDatasource {
         vars: GTerritoryAtlasVars(version: Value.present(version)),
         fetchPolicy: FetchPolicy.NetworkOnly,
       ),
+      // Quinze secondes suffisent à une requête d'écran, pas à quelques
+      // mégaoctets de contours. Elle ne part qu'une fois par lancement.
+      timeout: const Duration(seconds: 60),
     );
     return data.territoryAtlas;
   }
