@@ -1,0 +1,98 @@
+import 'dart:math' as math;
+// `Path` nommément : latlong2 en a un (générique, pour lisser une trace) et
+// Dart donne la priorité à un paquet sur `dart:ui`, donc sans ça c'est le sien
+// qui gagnerait — en silence.
+import 'dart:ui' show Path;
+
+import 'package:domain_core/domain_core.dart' show MapLatLngBounds;
+import 'package:flutter/foundation.dart';
+import 'package:latlong2/latlong.dart' hide Path;
+import 'package:material_ui/material_ui.dart';
+
+/// La forme d'un territoire, ajustée à sa boîte, sans fond ni échelle.
+///
+/// C'est une vignette : on la reconnaît ou on ne la reconnaît pas, elle ne
+/// sert pas à situer. D'où l'absence de tout repère — ni mer, ni voisins, ni
+/// nord.
+///
+/// La latitude passe par **Mercator** et non en degrés, pour que la forme soit
+/// celle qu'on a l'habitude de voir : la France en degrés paraît une fois et
+/// demie plus large que haute, alors qu'elle est presque carrée.
+class ShapeThumbnail extends CustomPainter {
+  const ShapeThumbnail({
+    required this.rings,
+    required this.bounds,
+    required this.fill,
+    required this.stroke,
+    this.margin = 10,
+  });
+
+  /// Un anneau par morceau, en degrés.
+  final List<List<LatLng>> rings;
+
+  /// La boîte à faire tenir dans le carré. L'appelant garantit
+  /// `east > west` : un cadre à cheval sur l'antiméridien n'a pas de vignette.
+  final MapLatLngBounds bounds;
+
+  final Color fill;
+  final Color stroke;
+  final double margin;
+
+  /// L'ordonnée Mercator d'une latitude, au rayon près — seuls les rapports
+  /// comptent ici, donc le rayon se simplifie.
+  static double _y(double latitude) {
+    final clamped = latitude.clamp(-85.0, 85.0);
+    return math.log(math.tan(math.pi / 4 + clamped * math.pi / 360));
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final box = Rect.fromLTWH(
+      margin,
+      margin,
+      size.width - 2 * margin,
+      size.height - 2 * margin,
+    );
+    if (box.width <= 0 || box.height <= 0) return;
+
+    final west = bounds.west;
+    final east = bounds.east;
+    final south = _y(bounds.south);
+    final north = _y(bounds.north);
+    final width = east - west;
+    final height = north - south;
+    if (width <= 0 || height <= 0) return;
+
+    // Le plus contraint des deux axes décide : la forme tient en entier.
+    final scale = math.min(box.width / width, box.height / height);
+    final midX = (west + east) / 2;
+    final midY = (south + north) / 2;
+    Offset at(LatLng point) => Offset(
+      box.center.dx + (point.longitude - midX) * scale,
+      // L'écran descend quand la latitude monte.
+      box.center.dy - (_y(point.latitude) - midY) * scale,
+    );
+
+    final path = Path();
+    for (final ring in rings) {
+      if (ring.length < 3) continue;
+      path.addPolygon([for (final point in ring) at(point)], true);
+    }
+
+    canvas.drawPath(path, Paint()..color = fill);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.2
+        ..color = stroke,
+    );
+  }
+
+  @override
+  bool shouldRepaint(ShapeThumbnail old) =>
+      !listEquals(old.rings, rings) ||
+      old.fill != fill ||
+      old.stroke != stroke ||
+      old.margin != margin;
+}

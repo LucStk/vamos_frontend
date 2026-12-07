@@ -9,6 +9,7 @@ import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/atlas/providers/atlas_camera_provider.dart';
 import 'package:vamos_cartographie/atlas/providers/atlas_providers.dart';
 import 'package:vamos_cartographie/atlas/territory_map/plate_painter.dart';
+import 'package:vamos_cartographie/atlas/territory_map/shape_thumbnail.dart';
 import 'package:vamos_cartographie/map/camera/flutter_map_camera.dart';
 import 'package:vamos_cartographie/map/layers/map_style_provider.dart';
 
@@ -83,11 +84,17 @@ class _PlateViewState extends ConsumerState<PlateView>
         initialCenter: const LatLng(20, 0),
         initialZoom: 2,
         onTap: (_, point) => _onTap(point),
+        // Les gestes voulus sont énumérés plutôt que soustraits de `all` :
+        // il y a deux zooms au double appui (`doubleTapZoom` et
+        // `doubleTapDragZoom`), et partir de `all` c'est en reprendre un à
+        // chaque drapeau que flutter_map ajoutera.
         interactionOptions: const InteractionOptions(
           flags:
-              InteractiveFlag.all &
-              ~InteractiveFlag.rotate &
-              ~InteractiveFlag.doubleTapZoom,
+              InteractiveFlag.drag |
+              InteractiveFlag.flingAnimation |
+              InteractiveFlag.pinchMove |
+              InteractiveFlag.pinchZoom |
+              InteractiveFlag.scrollWheelZoom,
         ),
       );
 
@@ -258,7 +265,7 @@ class _Plate extends ConsumerWidget {
           ),
         ),
         if (plate.parent case final parent?)
-          Positioned(top: 8, left: 8, child: _UpButton(parent: parent)),
+          Positioned(left: 12, bottom: 12, child: _UpButton(parent: parent)),
       ],
     );
   }
@@ -331,21 +338,63 @@ class _Territories extends StatelessWidget {
   }
 }
 
-/// Remonter d'une échelle, en nommant où l'on va.
+/// Remonter d'une échelle, en **montrant** où l'on va plutôt qu'en le
+/// nommant : la forme du territoire supérieur, dessinée dans la vignette.
+///
+/// Une forme se reconnaît plus vite qu'un nom se lit, et à l'échelle du monde
+/// les homonymes sont la règle. Le nom reste tout de même, en étiquette
+/// d'accessibilité et en infobulle.
+///
+/// Le contour est celui que le serveur donne au parent immédiat, simplifié
+/// pour son propre parent. Il manque dans deux cas, où la vignette retombe
+/// sur une flèche : le monde, qui n'a pas de parent, et un cadre à cheval sur
+/// l'antiméridien, dont la boîte ferait le tour de la Terre.
 class _UpButton extends ConsumerWidget {
   const _UpButton({required this.parent});
 
+  static const _side = 56.0;
+
   final Territory parent;
+
+  bool get _drawable {
+    final rings = parent.outline;
+    return rings != null &&
+        rings.isNotEmpty &&
+        parent.bounds.east > parent.bounds.west;
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return FilledButton.tonalIcon(
-      onPressed: () => ref.read(atlasFrameProvider.notifier).up(parent.id),
-      icon: const Icon(Icons.arrow_upward, size: 18),
-      label: Text(parent.name),
-      style: FilledButton.styleFrom(
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        visualDensity: VisualDensity.compact,
+    final scheme = Theme.of(context).colorScheme;
+
+    return Tooltip(
+      message: parent.name,
+      child: Semantics(
+        button: true,
+        label: 'Remonter à ${parent.name}',
+        child: Material(
+          color: scheme.surfaceContainerHigh.withValues(alpha: 0.92),
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(14)),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => ref.read(atlasFrameProvider.notifier).up(parent.id),
+            child: SizedBox.square(
+              dimension: _side,
+              child: _drawable
+                  ? CustomPaint(
+                      painter: ShapeThumbnail(
+                        rings: parent.outline!,
+                        bounds: parent.bounds,
+                        fill: scheme.onSurfaceVariant.withValues(alpha: 0.35),
+                        stroke: scheme.onSurfaceVariant,
+                      ),
+                    )
+                  : Icon(Icons.arrow_upward, color: scheme.onSurfaceVariant),
+            ),
+          ),
+        ),
       ),
     );
   }

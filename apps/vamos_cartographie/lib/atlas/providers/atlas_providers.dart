@@ -147,16 +147,24 @@ class AtlasLibrary extends _$AtlasLibrary {
 
   @override
   AtlasLibraryState build() {
-    final plate = ref.watch(atlasPlateProvider).value;
+    // Le CADRE et non la planche : `atlasPlateProvider` émet aussi quand il
+    // repart en chargement, en gardant sa valeur précédente. S'abonner à lui
+    // entier relançait donc la page des mêmes territoires à chaque clic —
+    // une requête pour rien, et un aller-retour de l'état de chargement.
+    // `Territory` s'égale par identifiant, donc ce `select` ne réveille la
+    // bibliothèque que quand on change vraiment de territoire.
+    final frame = ref.watch(
+      atlasPlateProvider.select((plate) => plate.value?.frame),
+    );
     final selection = ref.watch(atlasSelectionProvider);
     // Les mêmes filtres que l'Explorer : ce que l'utilisateur veut voir ne
     // dépend pas de la vue par laquelle il le cherche.
     final filters = ref.watch(tripDiscoveryFiltersProvider);
     _generation++;
-    if (plate == null) return const AtlasLibraryState();
+    if (frame == null) return const AtlasLibraryState();
 
     // Rien de sélectionné : c'est tout le cadre qu'on regarde.
-    final targets = selection.isEmpty ? {plate.frame.id} : selection;
+    final targets = selection.isEmpty ? {frame.id} : selection;
     Future.microtask(() => _load(targets, filters, from: 0));
     return const AtlasLibraryState(loading: true);
   }
