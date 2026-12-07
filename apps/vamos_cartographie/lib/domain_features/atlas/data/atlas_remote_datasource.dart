@@ -14,19 +14,27 @@ class AtlasRemoteDatasource {
 
   /// La planche d'un territoire, ou celle du monde si [frame] est `null`.
   ///
-  /// Mise en cache par Ferry : les contours ne changent qu'à un réimport, et
-  /// remonter d'un niveau doit être instantané.
+  /// **Cache d'abord**, et il faut le demander : la politique par défaut du
+  /// client est `NetworkOnly`, donc une planche déjà vue repartait en requête.
+  /// Remonter d'un niveau coûtait un aller-retour complet pour des contours
+  /// qu'on avait déjà — et ils ne changent qu'à un réimport.
+  ///
+  /// La contrepartie est assumée : un réimport n'est pas vu avant un
+  /// redémarrage de l'application.
   Future<GAtlasPlateData_atlasPlate?> plate(TerritoryId? frame) async {
     final data = await ferryClient.execute(
-      GAtlasPlateReq(vars: GAtlasPlateVars(frame: Value.present(frame?.value))),
+      GAtlasPlateReq(
+        vars: GAtlasPlateVars(frame: Value.present(frame?.value)),
+        fetchPolicy: FetchPolicy.CacheFirst,
+      ),
     );
     return data.atlasPlate;
   }
 
   /// Territoires dont le nom commence par [prefix].
   ///
-  /// Mise en cache par Ferry : retaper un préfixe déjà vu ne repart pas en
-  /// requête, et les contours ne changent qu'à un réimport.
+  /// Cache d'abord, pour la même raison : retaper un préfixe déjà vu — ce que
+  /// fait tout effacement de caractère — ne doit pas repartir en requête.
   Future<List<GSearchTerritoriesData_searchTerritories>> searchTerritories({
     required String prefix,
     required int limit,
@@ -34,6 +42,7 @@ class AtlasRemoteDatasource {
     final data = await ferryClient.execute(
       GSearchTerritoriesReq(
         vars: GSearchTerritoriesVars(prefix: prefix, limit: limit),
+        fetchPolicy: FetchPolicy.CacheFirst,
       ),
     );
     return data.searchTerritories.toList();
