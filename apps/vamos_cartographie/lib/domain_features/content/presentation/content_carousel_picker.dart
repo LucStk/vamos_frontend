@@ -8,6 +8,8 @@ import 'package:vamos_cartographie/domain_features/content/injection/content_pro
 import 'package:vamos_cartographie/domain_features/content/presentation/content_block_editors.dart';
 import 'package:vamos_cartographie/domain_features/content/presentation/content_story_view.dart';
 import 'package:vamos_cartographie/domain_features/stored_file/injection/injection.dart';
+import 'package:vamos_cartographie/ui_kit/inputs/options_menu_button.dart';
+import 'package:vamos_cartographie/ui_kit/views/paper_lines.dart';
 
 /// Le contenu d'un objet du voyage, à composer : notes et photos dans **une
 /// seule** rangée réordonnable.
@@ -15,7 +17,8 @@ import 'package:vamos_cartographie/domain_features/stored_file/injection/injecti
 /// On saisit la poignée d'un bloc et on le glisse tout de suite, sans appui
 /// long. L'ordre porte le reste : la première photo sert de couverture, la
 /// première note de description. Toucher un bloc l'ouvre pour l'écrire ou le
-/// retirer ; les deux boutons de fin ajoutent une photo ou une note.
+/// retirer ; le bouton de tête ajoute, et demande d'abord quoi. Le « i » dit
+/// tout cela, plutôt qu'un paragraphe sous la rangée.
 ///
 /// Même mécanique que le sélecteur de photos (`ReorderableListView`,
 /// `ReorderableDragStartListener`, poignée seule), dont il reprend les
@@ -61,7 +64,6 @@ class _ContentCarouselPickerState
     });
 
     final blocks = _dragged ?? blocksAsync.value ?? const <ContentBlock>[];
-    final theme = Theme.of(context);
     final firstImage = coverOf(blocks)?.id;
 
     return Column(
@@ -76,23 +78,14 @@ class _ContentCarouselPickerState
             // de la fiche et le toucher.
             buildDefaultDragHandles: false,
             itemCount: blocks.length,
-            footer: Row(
-              children: [
-                _AddButton(
-                  icon: Icons.add_photo_alternate_outlined,
-                  tooltip: 'Ajouter une photo',
-                  size: _tile,
-                  busy: _uploading,
-                  onTap: _addImages,
-                ),
-                const SizedBox(width: _gap),
-                _AddButton(
-                  icon: Icons.note_add_outlined,
-                  tooltip: 'Ajouter une note',
-                  size: _tile,
-                  onTap: _addNote,
-                ),
-              ],
+            header: Padding(
+              padding: const EdgeInsets.only(right: _gap),
+              child: _AddMenu(
+                size: _tile,
+                busy: _uploading,
+                onAddImages: _addImages,
+                onAddNote: _addNote,
+              ),
             ),
             onReorderStart: (_) => HapticFeedback.selectionClick(),
             onReorderItem: (from, to) => _reorder(blocks, from, to),
@@ -125,26 +118,44 @@ class _ContentCarouselPickerState
             },
           ),
         ),
-        const SizedBox(height: 8),
-        Text(
-          blocks.length > 1
-              ? 'Glissez la poignée d’un bloc pour le déplacer : la première '
-                    'photo sert de couverture, la première note de '
-                    'description. Touchez un bloc pour l’écrire ou le retirer.'
-              : 'Ajoutez des photos et des notes : leur ordre est celui que '
-                    'verront vos lecteurs.',
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
+        Row(
+          children: [
+            IconButton(
+              icon: const Icon(Icons.info_outline),
+              tooltip: 'Comment composer le contenu',
+              visualDensity: VisualDensity.compact,
+              onPressed: () => _explain(context),
+            ),
+            const Spacer(),
+            if (widget.showsPreview && blocks.isNotEmpty)
+              ContentPreviewButton(container: widget.container),
+          ],
         ),
-        if (widget.showsPreview && blocks.isNotEmpty)
-          Align(
-            alignment: Alignment.centerLeft,
-            child: ContentPreviewButton(container: widget.container),
-          ),
       ],
     );
   }
+
+  /// Ce que disait le paragraphe sous la rangée : au « i » de le donner, à
+  /// qui le demande.
+  Future<void> _explain(BuildContext context) => showDialog<void>(
+    context: context,
+    builder: (context) => AlertDialog(
+      icon: const Icon(Icons.info_outline),
+      content: const Text(
+        'Ajoutez des photos et des notes : leur ordre est celui que verront '
+        'vos lecteurs. La première photo sert de couverture, la première note '
+        'de description.\n\n'
+        'Glissez la poignée d’un bloc pour le déplacer. Touchez un bloc pour '
+        'l’écrire ou le retirer.',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Compris'),
+        ),
+      ],
+    ),
+  );
 
   /// `onReorderItem` corrige déjà l'index d'arrivée du retrait du bloc
   /// déplacé, et ne nous appelle pas quand la position ne change pas.
@@ -273,84 +284,113 @@ class _NotePreview extends StatelessWidget {
 
   final NoteBlock note;
 
+  /// Les lignes de la page, en vignette : assez serrées pour qu'on en voie
+  /// plusieurs, assez espacées pour qu'on les distingue.
+  static const _lineHeight = 10.0;
+  static const _margin = 9.0;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final title = note.title.trim();
     final text = note.text.trim();
     return ColoredBox(
-      color: theme.colorScheme.secondaryContainer,
-      child: Padding(
-        padding: const EdgeInsets.all(6),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (title.isNotEmpty)
-              Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: theme.colorScheme.onSecondaryContainer,
+      // Le papier, comme la page qui s'ouvre quand on touche la vignette.
+      color: theme.colorScheme.surfaceContainerLowest,
+      child: PaperLines(
+        lineHeight: _lineHeight,
+        margin: _margin,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(_margin + 3, 4, 4, 4),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (title.isNotEmpty)
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              Expanded(
+                child: Text(
+                  text.isEmpty ? 'Page blanche' : text,
+                  maxLines: title.isEmpty ? 5 : 4,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ),
-            Expanded(
-              child: Text(
-                text.isEmpty ? 'Note vide' : text,
-                maxLines: title.isEmpty ? 4 : 3,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: theme.colorScheme.onSecondaryContainer,
-                ),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _AddButton extends StatelessWidget {
-  const _AddButton({
-    required this.icon,
-    required this.tooltip,
+/// Le seul bouton d'ajout, en tête de la rangée : touché, il demande quoi
+/// ajouter — une photo ou une note. Deux boutons côte à côte posaient la
+/// question avant qu'on l'ait, et prenaient la place de deux blocs.
+class _AddMenu extends StatelessWidget {
+  const _AddMenu({
     required this.size,
-    required this.onTap,
-    this.busy = false,
+    required this.busy,
+    required this.onAddImages,
+    required this.onAddNote,
   });
 
-  final IconData icon;
-  final String tooltip;
   final double size;
-  final VoidCallback onTap;
+
+  /// Un envoi de photo est en cours : le bouton se fait patienter.
   final bool busy;
+
+  final VoidCallback onAddImages;
+  final VoidCallback onAddNote;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return Tooltip(
-      message: tooltip,
-      child: GestureDetector(
-        onTap: busy ? null : onTap,
-        child: SizedBox(
-          width: size,
-          height: size,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: scheme.outlineVariant),
-            ),
-            child: Center(
-              child: busy
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : Icon(icon, color: scheme.onSurfaceVariant),
-            ),
+    return PopupMenuButton<void>(
+      tooltip: 'Ajouter',
+      enabled: !busy,
+      padding: EdgeInsets.zero,
+      // Sous le bouton, pour le laisser voir.
+      offset: Offset(0, size + 8),
+      clipBehavior: Clip.antiAlias,
+      shape: optionsMenuShape,
+      popUpAnimationStyle: optionsMenuAnimation,
+      itemBuilder: (_) => [
+        optionsMenuItem(
+          icon: Icons.add_photo_alternate_outlined,
+          label: 'Photo',
+          onTap: onAddImages,
+        ),
+        optionsMenuItem(
+          icon: Icons.note_add_outlined,
+          label: 'Note',
+          onTap: onAddNote,
+        ),
+      ],
+      child: SizedBox(
+        width: size,
+        height: size,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: scheme.outlineVariant),
+          ),
+          child: Center(
+            child: busy
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : Icon(Icons.add, color: scheme.onSurfaceVariant),
           ),
         ),
       ),
