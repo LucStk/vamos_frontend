@@ -101,6 +101,17 @@ TerritoryAtlas treeOf() {
 
 void main() {
   group('TerritoryAtlas', () {
+    test('la racine est l’échelle la plus large, pas la première par nom', () {
+      // Un import laisse des orphelins : les régions dont le pays manque à la
+      // source des pays. « 'Eua » (Tonga) passait devant « Monde ».
+      final atlas = TerritoryAtlas.of('v1', [
+        stored('Monde', level: TerritoryLevel.world),
+        stored("'Eua", level: TerritoryLevel.region),
+      ]);
+
+      expect(atlas.root!.name, 'Monde');
+    });
+
     test('la racine est le territoire sans parent', () {
       expect(treeOf().root?.name, 'Monde');
     });
