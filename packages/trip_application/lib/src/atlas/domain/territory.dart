@@ -77,12 +77,13 @@ final class TerritoryHit {
 }
 
 /// Ce qu'il faut pour dessiner une planche : son cadre, de quoi affiner, de
-/// quoi remonter.
+/// quoi remonter, de quoi se situer.
 final class AtlasPlate {
   const AtlasPlate({
     required this.frame,
     required this.ancestors,
     required this.children,
+    this.surroundings = const [],
   });
 
   final Territory frame;
@@ -92,6 +93,10 @@ final class AtlasPlate {
 
   /// Les territoires qu'on peut toucher pour affiner. Vide au dernier niveau.
   final List<Territory> children;
+
+  /// Les territoires du même niveau autour du cadre, du plus grand au plus
+  /// petit. Ils ne sont pas à toucher : ils situent le cadre, en transparence.
+  final List<Territory> surroundings;
 
   /// Le cadre d'un niveau au-dessus, ou `null` si on est au monde.
   Territory? get parent => ancestors.isEmpty ? null : ancestors.last;

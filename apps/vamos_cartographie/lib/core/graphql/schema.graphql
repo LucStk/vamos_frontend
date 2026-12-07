@@ -38,6 +38,7 @@ type AtlasPlateType {
   frame: TerritoryType!
   ancestors: [TerritoryType!]!
   children: [TerritoryType!]!
+  surroundings: [TerritoryType!]!
 }
 
 type BoundsType {
