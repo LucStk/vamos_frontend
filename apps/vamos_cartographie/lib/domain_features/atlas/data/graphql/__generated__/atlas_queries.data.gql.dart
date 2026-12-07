@@ -272,7 +272,6 @@ class GTerritoryAtlasData_territoryAtlas_territories {
     required this.level,
     required this.bounds,
     required this.colorIndex,
-    required this.shape,
     this.G__typename = 'AtlasTerritoryType',
   });
 
@@ -286,13 +285,6 @@ class GTerritoryAtlasData_territoryAtlas_territories {
       bounds:
           _i2.GBoundsData.fromJson((json['bounds'] as Map<String, dynamic>)),
       colorIndex: (json['colorIndex'] as int),
-      shape: (json['shape'] as List<dynamic>)
-          .map((_$e) => (_$e as List<dynamic>)
-              .map((_$e) => (_$e as List<dynamic>)
-                  .map((_$e) => (_$e as num).toDouble())
-                  .toList())
-              .toList())
-          .toList(),
       G__typename: (json['__typename'] as String),
     );
   }
@@ -309,8 +301,6 @@ class GTerritoryAtlasData_territoryAtlas_territories {
 
   final int colorIndex;
 
-  final List<List<List<double>>> shape;
-
   final String G__typename;
 
   Map<String, dynamic> toJson() {
@@ -322,10 +312,6 @@ class GTerritoryAtlasData_territoryAtlas_territories {
     _$result['level'] = this.level.toJson();
     _$result['bounds'] = this.bounds.toJson();
     _$result['colorIndex'] = this.colorIndex;
-    _$result['shape'] = this
-        .shape
-        .map((_$e) => _$e.map((_$e) => _$e.map((_$e) => _$e).toList()).toList())
-        .toList();
     _$result['__typename'] = this.G__typename;
     return _$result;
   }
@@ -338,7 +324,6 @@ class GTerritoryAtlasData_territoryAtlas_territories {
     _i1.GTerritoryLevel? level,
     _i2.GBoundsData? bounds,
     int? colorIndex,
-    List<List<List<double>>>? shape,
     String? G__typename,
   }) {
     return GTerritoryAtlasData_territoryAtlas_territories(
@@ -348,7 +333,6 @@ class GTerritoryAtlasData_territoryAtlas_territories {
       level: level ?? this.level,
       bounds: bounds ?? this.bounds,
       colorIndex: colorIndex ?? this.colorIndex,
-      shape: shape ?? this.shape,
       G__typename: G__typename ?? this.G__typename,
     );
   }
@@ -363,19 +347,210 @@ class GTerritoryAtlasData_territoryAtlas_territories {
             level == other.level &&
             bounds == other.bounds &&
             colorIndex == other.colorIndex &&
-            _gqlUtils.listEqualsDeep(shape, other.shape) &&
             G__typename == other.G__typename);
   }
 
   @override
   int get hashCode {
     return Object.hash(runtimeType, id, parentId, name, level, bounds,
-        colorIndex, _gqlUtils.listHashDeep(shape), G__typename);
+        colorIndex, G__typename);
   }
 
   @override
   String toString() {
-    return 'GTerritoryAtlasData_territoryAtlas_territories(id: $id, parentId: $parentId, name: $name, level: $level, bounds: $bounds, colorIndex: $colorIndex, shape: $shape, G__typename: $G__typename)';
+    return 'GTerritoryAtlasData_territoryAtlas_territories(id: $id, parentId: $parentId, name: $name, level: $level, bounds: $bounds, colorIndex: $colorIndex, G__typename: $G__typename)';
+  }
+}
+
+class GTerritoryShapesData {
+  const GTerritoryShapesData({
+    required this.territoryShapes,
+    this.G__typename = 'Query',
+  });
+
+  factory GTerritoryShapesData.fromJson(Map<String, dynamic> json) {
+    return GTerritoryShapesData(
+      territoryShapes: GTerritoryShapesData_territoryShapes.fromJson(
+          (json['territoryShapes'] as Map<String, dynamic>)),
+      G__typename: (json['__typename'] as String),
+    );
+  }
+
+  final GTerritoryShapesData_territoryShapes territoryShapes;
+
+  final String G__typename;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    _$result['territoryShapes'] = this.territoryShapes.toJson();
+    _$result['__typename'] = this.G__typename;
+    return _$result;
+  }
+
+  GTerritoryShapesData copyWith({
+    GTerritoryShapesData_territoryShapes? territoryShapes,
+    String? G__typename,
+  }) {
+    return GTerritoryShapesData(
+      territoryShapes: territoryShapes ?? this.territoryShapes,
+      G__typename: G__typename ?? this.G__typename,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GTerritoryShapesData &&
+            territoryShapes == other.territoryShapes &&
+            G__typename == other.G__typename);
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(runtimeType, territoryShapes, G__typename);
+  }
+
+  @override
+  String toString() {
+    return 'GTerritoryShapesData(territoryShapes: $territoryShapes, G__typename: $G__typename)';
+  }
+}
+
+class GTerritoryShapesData_territoryShapes {
+  const GTerritoryShapesData_territoryShapes({
+    required this.version,
+    required this.shapes,
+    this.G__typename = 'TerritoryShapesType',
+  });
+
+  factory GTerritoryShapesData_territoryShapes.fromJson(
+      Map<String, dynamic> json) {
+    return GTerritoryShapesData_territoryShapes(
+      version: (json['version'] as String),
+      shapes: (json['shapes'] as List<dynamic>)
+          .map((_$e) => GTerritoryShapesData_territoryShapes_shapes.fromJson(
+              (_$e as Map<String, dynamic>)))
+          .toList(),
+      G__typename: (json['__typename'] as String),
+    );
+  }
+
+  final String version;
+
+  final List<GTerritoryShapesData_territoryShapes_shapes> shapes;
+
+  final String G__typename;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    _$result['version'] = this.version;
+    _$result['shapes'] = this.shapes.map((_$e) => _$e.toJson()).toList();
+    _$result['__typename'] = this.G__typename;
+    return _$result;
+  }
+
+  GTerritoryShapesData_territoryShapes copyWith({
+    String? version,
+    List<GTerritoryShapesData_territoryShapes_shapes>? shapes,
+    String? G__typename,
+  }) {
+    return GTerritoryShapesData_territoryShapes(
+      version: version ?? this.version,
+      shapes: shapes ?? this.shapes,
+      G__typename: G__typename ?? this.G__typename,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GTerritoryShapesData_territoryShapes &&
+            version == other.version &&
+            _gqlUtils.listEquals(shapes, other.shapes) &&
+            G__typename == other.G__typename);
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(
+        runtimeType, version, _gqlUtils.listHash(shapes), G__typename);
+  }
+
+  @override
+  String toString() {
+    return 'GTerritoryShapesData_territoryShapes(version: $version, shapes: $shapes, G__typename: $G__typename)';
+  }
+}
+
+class GTerritoryShapesData_territoryShapes_shapes {
+  const GTerritoryShapesData_territoryShapes_shapes({
+    required this.id,
+    required this.shape,
+    this.G__typename = 'TerritoryShapeType',
+  });
+
+  factory GTerritoryShapesData_territoryShapes_shapes.fromJson(
+      Map<String, dynamic> json) {
+    return GTerritoryShapesData_territoryShapes_shapes(
+      id: (json['id'] as String),
+      shape: (json['shape'] as List<dynamic>)
+          .map((_$e) => (_$e as List<dynamic>)
+              .map((_$e) => (_$e as List<dynamic>)
+                  .map((_$e) => (_$e as num).toDouble())
+                  .toList())
+              .toList())
+          .toList(),
+      G__typename: (json['__typename'] as String),
+    );
+  }
+
+  final String id;
+
+  final List<List<List<double>>> shape;
+
+  final String G__typename;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    _$result['id'] = this.id;
+    _$result['shape'] = this
+        .shape
+        .map((_$e) => _$e.map((_$e) => _$e.map((_$e) => _$e).toList()).toList())
+        .toList();
+    _$result['__typename'] = this.G__typename;
+    return _$result;
+  }
+
+  GTerritoryShapesData_territoryShapes_shapes copyWith({
+    String? id,
+    List<List<List<double>>>? shape,
+    String? G__typename,
+  }) {
+    return GTerritoryShapesData_territoryShapes_shapes(
+      id: id ?? this.id,
+      shape: shape ?? this.shape,
+      G__typename: G__typename ?? this.G__typename,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GTerritoryShapesData_territoryShapes_shapes &&
+            id == other.id &&
+            _gqlUtils.listEqualsDeep(shape, other.shape) &&
+            G__typename == other.G__typename);
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(
+        runtimeType, id, _gqlUtils.listHashDeep(shape), G__typename);
+  }
+
+  @override
+  String toString() {
+    return 'GTerritoryShapesData_territoryShapes_shapes(id: $id, shape: $shape, G__typename: $G__typename)';
   }
 }
 

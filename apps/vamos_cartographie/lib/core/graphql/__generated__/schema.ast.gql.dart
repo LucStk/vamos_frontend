@@ -220,24 +220,6 @@ const AtlasTerritoryType = _i1.ObjectTypeDefinitionNode(
         isNonNull: true,
       ),
     ),
-    _i1.FieldDefinitionNode(
-      name: _i1.NameNode(value: 'shape'),
-      directives: [],
-      args: [],
-      type: _i1.ListTypeNode(
-        type: _i1.ListTypeNode(
-          type: _i1.ListTypeNode(
-            type: _i1.NamedTypeNode(
-              name: _i1.NameNode(value: 'Float'),
-              isNonNull: true,
-            ),
-            isNonNull: true,
-          ),
-          isNonNull: true,
-        ),
-        isNonNull: true,
-      ),
-    ),
   ],
 );
 const TerritoryAtlasType = _i1.ObjectTypeDefinitionNode(
@@ -261,6 +243,68 @@ const TerritoryAtlasType = _i1.ObjectTypeDefinitionNode(
       type: _i1.ListTypeNode(
         type: _i1.NamedTypeNode(
           name: _i1.NameNode(value: 'AtlasTerritoryType'),
+          isNonNull: true,
+        ),
+        isNonNull: true,
+      ),
+    ),
+  ],
+);
+const TerritoryShapeType = _i1.ObjectTypeDefinitionNode(
+  name: _i1.NameNode(value: 'TerritoryShapeType'),
+  directives: [],
+  interfaces: [],
+  fields: [
+    _i1.FieldDefinitionNode(
+      name: _i1.NameNode(value: 'id'),
+      directives: [],
+      args: [],
+      type: _i1.NamedTypeNode(
+        name: _i1.NameNode(value: 'UUID'),
+        isNonNull: true,
+      ),
+    ),
+    _i1.FieldDefinitionNode(
+      name: _i1.NameNode(value: 'shape'),
+      directives: [],
+      args: [],
+      type: _i1.ListTypeNode(
+        type: _i1.ListTypeNode(
+          type: _i1.ListTypeNode(
+            type: _i1.NamedTypeNode(
+              name: _i1.NameNode(value: 'Float'),
+              isNonNull: true,
+            ),
+            isNonNull: true,
+          ),
+          isNonNull: true,
+        ),
+        isNonNull: true,
+      ),
+    ),
+  ],
+);
+const TerritoryShapesType = _i1.ObjectTypeDefinitionNode(
+  name: _i1.NameNode(value: 'TerritoryShapesType'),
+  directives: [],
+  interfaces: [],
+  fields: [
+    _i1.FieldDefinitionNode(
+      name: _i1.NameNode(value: 'version'),
+      directives: [],
+      args: [],
+      type: _i1.NamedTypeNode(
+        name: _i1.NameNode(value: 'String'),
+        isNonNull: true,
+      ),
+    ),
+    _i1.FieldDefinitionNode(
+      name: _i1.NameNode(value: 'shapes'),
+      directives: [],
+      args: [],
+      type: _i1.ListTypeNode(
+        type: _i1.NamedTypeNode(
+          name: _i1.NameNode(value: 'TerritoryShapeType'),
           isNonNull: true,
         ),
         isNonNull: true,
@@ -3478,6 +3522,15 @@ const Query = _i1.ObjectTypeDefinitionNode(
       ),
     ),
     _i1.FieldDefinitionNode(
+      name: _i1.NameNode(value: 'territoryShapes'),
+      directives: [],
+      args: [],
+      type: _i1.NamedTypeNode(
+        name: _i1.NameNode(value: 'TerritoryShapesType'),
+        isNonNull: true,
+      ),
+    ),
+    _i1.FieldDefinitionNode(
       name: _i1.NameNode(value: 'searchTerritories'),
       directives: [],
       args: [
@@ -5067,6 +5120,8 @@ const document = _i1.DocumentNode(definitions: [
   AtlasPageType,
   AtlasTerritoryType,
   TerritoryAtlasType,
+  TerritoryShapeType,
+  TerritoryShapesType,
   AtlasPlateType,
   BoundsType,
   ContentBlockKind,
