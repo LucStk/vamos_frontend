@@ -1,4 +1,7 @@
 // objects/segment/badge/mobility_badge_item.dart
+import 'dart:math' as math;
+import 'dart:ui';
+
 import 'package:domain_core/domain_core.dart';
 
 import 'package:map_canvas/map_canvas.dart';
@@ -6,6 +9,12 @@ import 'package:map_engine/map_engine.dart';
 import 'package:vamos_cartographie/map/objects/route/segment/appearance/segment_appearance.dart';
 import 'package:vamos_cartographie/map/objects/shared/badge/badge_style.dart';
 
+/// L'icône de la mobilité d'une section, posée le long de son trait.
+///
+/// Pas de pastille : ni disque, ni liseré, ni halo. Un rond posé sur la carte
+/// se prend pour un bouton, et celui-ci n'en est pas — c'est le trait qu'on
+/// touche. L'icône se contente donc de la couleur du trait, juste à côté de
+/// lui pour ne pas s'y confondre.
 final class MobilityBadgeItem extends PointItem {
   MobilityBadgeItem({
     required this.object,
@@ -13,15 +22,16 @@ final class MobilityBadgeItem extends PointItem {
     required this.appearance,
     required this.glyph,
     required this.routePosition,
+    required this.angle,
   });
   @override
   int zIndex = ZIndex.content + 2;
 
-  /// Transparent au hit-test : les taps et drags traversent la pastille
-  /// et atteignent le [SegmentItem] en dessous, qui porte déjà le
+  /// Transparent au hit-test : les taps et drags traversent l'icône et
+  /// atteignent le [SegmentItem] en dessous, qui porte déjà le
   /// [MapMobilitySpan]. Sans cet override, [SceneItem.isHitTestable]
   /// délègue à [object.isHitTestable] — ici un [MapMobilitySpan], donc
-  /// `true` — et la pastille capture les gestes à tort.
+  /// `true` — et l'icône capturerait les gestes à tort.
   @override
   bool get isHitTestable => false;
 
@@ -40,29 +50,59 @@ final class MobilityBadgeItem extends PointItem {
   /// Position continue sur la route (même repère que `startIndex`).
   final double routePosition;
 
+  /// Direction du trait à cet endroit (radians, repère monde) : l'icône s'en
+  /// écarte perpendiculairement.
+  final double angle;
+
+  /// Taille de l'icône au repos, en pixels.
+  static const _glyphPx = 16.0;
+
+  /// Air entre le trait et l'icône : la demi-épaisseur du trait
+  /// (`SegmentItem.visualRadius`) et de quoi les séparer à l'œil.
+  static const _gap = 3.25 + 2;
+
   @override
   HitDetail? hitDetail(WorldOffset p) => RouteHitDetail(routePosition);
 
   @override
   DragDetail? dragDetail(WorldOffset p) => RouteDragDetail(routePosition);
 
-  /// Rayon de la pastille au repos. Doit rester égal à
-  /// `MobilityBadgeStyle._radius`.
+  /// Jusqu'où le dessin s'écarte de l'ancre : l'icône est décalée sur le
+  /// côté, et c'est son bord le plus lointain qui compte.
   @override
-  ScreenLength get visualRadius => 10.px;
+  ScreenLength get visualRadius => (_gap + _glyphPx).px;
 
-  /// Plus large que le visuel : une cible de 22 px de diamètre est en
-  /// dessous du minimum tactile confortable.
+  /// Rien à toucher ici (voir [isHitTestable]) : la valeur n'a pas d'usage,
+  /// mais le contrat la demande.
   @override
-  ScreenLength get hitRadius => 18.px;
+  ScreenLength get hitRadius => visualRadius;
 
   @override
   DrawCommand toDrawCommand({
     MapPaintContext context = const MapPaintContext(),
-  }) => BadgeStyle.build(
-    anchor: worldPosition,
-    color: appearance.color,
-    glyph: glyph,
-    look: BadgeStyle.resolver.resolve(context),
-  );
+  }) {
+    // Même dynamique que les pastilles pour l'état de la scène (une section
+    // écartée s'efface, la sélectionnée grossit un peu) : seuls le disque et
+    // le halo manquent.
+    final look = BadgeStyle.resolver.resolve(context);
+    final size = (_glyphPx * look.scale).roundToDouble();
+    final color = appearance.color;
+    // Perpendiculaire au trait, toujours du même côté : dans ce repère, x et
+    // y suivent le monde, et y descend.
+    final away = _gap + size / 2;
+    final offset = Offset(
+      -math.sin(angle) * away,
+      math.cos(angle) * away,
+    );
+
+    return DrawAnchoredPath(
+      anchor: worldPosition,
+      path: GlyphPaths.anchored(glyph, sizePx: size).shift(offset),
+      style: glyphStyle(
+        glyph,
+        color.withValues(alpha: color.a * look.opacity),
+        sizePx: size,
+      ),
+    );
+  }
 }
