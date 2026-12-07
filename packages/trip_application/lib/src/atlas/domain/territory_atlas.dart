@@ -53,9 +53,17 @@ final class TerritoryAtlas {
   bool get isEmpty => _byId.isEmpty;
 
   /// La racine, ou `null` si rien n'a été importé.
+  ///
+  /// **L'échelle la plus large** parmi les territoires sans parent, et non le
+  /// premier venu : un import en laisse d'autres, les régions dont le pays
+  /// manque à la source des pays (la source mondiale n'en porte que 177).
+  /// L'ordre des noms mettait alors « 'Eua », une division de Tonga, devant
+  /// « Monde » — l'apostrophe précède les lettres — et l'Atlas s'ouvrait sur
+  /// une île du Pacifique.
   StoredTerritory? get root {
     final roots = _childrenOf[null];
-    return roots == null || roots.isEmpty ? null : roots.first;
+    if (roots == null || roots.isEmpty) return null;
+    return roots.reduce((a, b) => a.level.index <= b.level.index ? a : b);
   }
 
   StoredTerritory? find(TerritoryId id) => _byId[id];

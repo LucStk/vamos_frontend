@@ -206,12 +206,12 @@ class _PlateViewState extends ConsumerState<PlateView>
           ? const Center(child: CircularProgressIndicator())
           : const _Empty(message: 'Aucun territoire importé');
     }
-    // Rien à dessiner : un cadre sans contour (le monde) dont aucun enfant ne
-    // se pose. Sans ce cas, la planche serait vide et muette — et c'est
-    // exactement ce qu'on voit quand seule la racine a été importée.
-    if (found.frame.outline == null && found.children.isEmpty) {
-      return _Empty(message: 'Aucun territoire sous « ${found.frame.name} »');
-    }
+    // Pas de panneau « rien à dessiner » ici : depuis que le fond de carte
+    // est `flutter_map`, il y a toujours quelque chose à voir et de quoi s'en
+    // aller (la recherche, le bouton qui remonte), et un panneau le
+    // masquerait. Il mentait de surcroît pendant l'arrivée des contours, où
+    // aucun territoire n'en a encore : un cadre sans enfant — un département
+    // — s'y annonçait vide. L'atlas réellement vide reste couvert au-dessus.
     return _Plate(
       plate: found,
       colors: colors,
