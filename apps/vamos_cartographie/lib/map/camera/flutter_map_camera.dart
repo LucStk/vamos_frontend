@@ -93,6 +93,12 @@ class FlutterMapCamera implements MapCameraController {
       _revision.value++;
     });
     ready.value = true;
+
+    // Ce qui attendait la carte : un recadrage sur le cadre de la planche, le
+    // plus souvent, arrivé avant que `FlutterMap` ait rendu une fois.
+    final awaited = _awaited;
+    _awaited = null;
+    if (awaited != null) _safely(awaited);
   }
 
   /// À appeler dans le `dispose` du scope qui a créé la caméra.
@@ -120,12 +126,18 @@ class FlutterMapCamera implements MapCameraController {
   void markDetached() {
     if (_disposed) return;
     ready.value = false;
+    // On quitte l'écran : la demande en attente n'a plus de sens, et c'est la
+    // pose retenue qui rend la vue au retour.
+    _awaited = null;
     _mapSub?.cancel();
     _mapSub = null;
     detachAnimatedController();
   }
 
   bool _disposed = false;
+
+  /// L'action qui attend le premier rendu de la carte. Voir [_safely].
+  void Function()? _awaited;
 
   void detachAnimatedController() {
     _animatedController?.dispose();
@@ -220,15 +232,27 @@ class FlutterMapCamera implements MapCameraController {
 
   // ---- Actions : animées si possible, sinon instantanées ----
 
-  /// Exécute [action] tout de suite, sauf pendant le build/layout d'une frame
-  /// (écrire dans le MapController y déclencherait un setState interdit) :
-  /// elle est alors repoussée à la fin de la frame.
+  /// Exécute [action] tout de suite, sauf dans deux cas.
+  ///
+  /// Pendant le build/layout d'une frame, écrire dans le `MapController` y
+  /// déclencherait un `setState` interdit : l'action est repoussée à la fin de
+  /// la frame.
+  ///
+  /// Avant le premier rendu de la carte, `mapController.camera` **lève** : il
+  /// n'y a pas encore de caméra à bouger. L'action attend alors [markReady].
+  /// Seule la dernière demande est gardée : c'est celle qui compte, jouer les
+  /// précédentes ne ferait qu'un détour visible au montage.
   void _safely(void Function() action) {
     if (_disposed) return;
+    if (!ready.value) {
+      _awaited = action;
+      return;
+    }
     if (WidgetsBinding.instance.schedulerPhase ==
         SchedulerPhase.persistentCallbacks) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!_disposed) action();
+        // La carte peut avoir été démontée entre-temps, dans cette frame-là.
+        if (!_disposed && ready.value) action();
       });
     } else {
       action();
