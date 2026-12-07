@@ -40,6 +40,33 @@ extension GTerritoryMapper on GTerritoryData {
   );
 }
 
+extension GAtlasTerritoryMapper
+    on GTerritoryAtlasData_territoryAtlas_territories {
+  StoredTerritory toDomain() => StoredTerritory(
+    id: TerritoryId(id),
+    parentId: parentId == null ? null : TerritoryId(parentId!),
+    name: name,
+    level: level.toTerritoryLevelDomain(),
+    bounds: bounds.toMapBounds(),
+    colorIndex: colorIndex,
+    // Le premier anneau est le contour, les suivants sont ses trous.
+    parts: [
+      for (final polygon in shape)
+        if (polygon.isNotEmpty)
+          (
+            outline: _ring(polygon.first),
+            holes: [for (final hole in polygon.skip(1)) _ring(hole)],
+          ),
+    ],
+  );
+}
+
+extension GTerritoryAtlasMapper on GTerritoryAtlasData_territoryAtlas {
+  TerritoryAtlas toDomain() => TerritoryAtlas.of(version, [
+    for (final t in territories) t.toDomain(),
+  ]);
+}
+
 extension GAtlasPlateMapper on GAtlasPlateData_atlasPlate {
   AtlasPlate toDomain() => AtlasPlate(
     frame: frame.toDomain(),

@@ -42,32 +42,46 @@ class AtlasFrame extends _$AtlasFrame {
   void up(TerritoryId parent) => state = parent;
 }
 
+/// L'arbre entier des territoires, téléchargé une fois par lancement.
+///
+/// Mesuré sur les contours réellement stockés, une région pèse une quarantaine
+/// de points : les 4 600 régions du monde tiennent en trois mégaoctets. Tout
+/// garder fait disparaître une requête par navigation — la planche, les
+/// ancêtres et le territoire sous le doigt se calculent ici. Il ne reste à
+/// demander que les voyages.
+///
+/// **En mémoire et non sur disque** : un cache disque demanderait
+/// `path_provider` et un format à écrire, et ce qu'il économise — le
+/// téléchargement d'un démarrage à froid — se mesure avant de se construire.
+/// La version est déjà là pour ça, elle attend son cache.
+@Riverpod(keepAlive: true)
+Future<TerritoryAtlas> territoryAtlas(Ref ref) async {
+  final result = await ref.read(atlasRepositoryProvider).territoryAtlas();
+  return result.fold((failure) => throw failure, (atlas) => atlas);
+}
+
 /// La planche du cadre courant : son contour, ses enfants, ses ancêtres.
 ///
-/// `null` quand le territoire n'existe pas, ou qu'aucun territoire n'a été
-/// importé : l'Atlas s'affiche vide plutôt qu'en erreur.
+/// Composée **en local** depuis l'arbre, donc sans requête : un clic ne coûte
+/// plus que la page de voyages. `null` quand aucun territoire n'a été importé,
+/// ou que le cadre a disparu d'un réimport — l'Atlas s'affiche vide plutôt
+/// qu'en erreur.
 ///
 /// Cadre `null` — la première ouverture, et elle seule — descend aussitôt sur
 /// le continent de l'utilisateur : le monde en Mercator ne dit rien à
-/// personne. Ça coûte une requête de plus, et il n'y a pas moyen de l'éviter
-/// depuis le client : les identifiants des continents arrivent justement avec
-/// la planche du monde. Le bouton « remonter » passe l'identifiant du monde,
-/// donc y revenir à la main n'est pas une première ouverture et n'y redescend
-/// pas.
+/// personne. Ça ne coûte plus rien depuis que l'arbre est en main. Le bouton
+/// « remonter » passe l'identifiant du monde, pas `null`, donc y revenir à la
+/// main n'est pas une première ouverture et n'y redescend pas.
 @Riverpod(keepAlive: true)
 Future<AtlasPlate?> atlasPlate(Ref ref) async {
+  final atlas = await ref.watch(territoryAtlasProvider.future);
   final frame = ref.watch(atlasFrameProvider);
-  final repository = ref.read(atlasRepositoryProvider);
-  final result = await repository.plate(frame);
-  final plate = result.fold((failure) => throw failure, (found) => found);
+  if (frame != null) return atlas.plate(frame);
 
-  if (frame != null || plate == null) return plate;
-  final home = homeContinent(plate, _deviceCountryCode());
-  if (home == null) return plate;
-
-  final below = await repository.plate(home.id);
-  // Un continent introuvable entre les deux requêtes : le monde fait l'affaire.
-  return below.fold((failure) => throw failure, (deeper) => deeper ?? plate);
+  final world = atlas.plate(null);
+  if (world == null) return null;
+  final home = homeContinent(world, _deviceCountryCode());
+  return home == null ? world : atlas.plate(home.id);
 }
 
 /// Le pays de l'appareil, ou `null` si aucune de ses locales n'en porte.
