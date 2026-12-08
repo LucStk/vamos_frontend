@@ -1,90 +1,344 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:vamos_cartographie/domain_features/trip/presentation/mobility_type_display.dart';
 import 'package:vamos_cartographie/map/layers/base_map.dart';
+import 'package:vamos_cartographie/map/layers/network_highlight.dart';
 
 /// Le bouton du fond de carte, à la manière des applications de cartographie :
-/// une vignette qui montre un morceau du fond **suivant**, et son nom. Un
-/// appui passe à ce fond.
-class MapStyleButton extends ConsumerWidget {
+/// une vignette du fond courant. Un appui déploie au-dessus de lui le panneau
+/// des fonds et des réseaux à mettre en avant ; un appui ailleurs le replie.
+class MapStyleButton extends ConsumerStatefulWidget {
   const MapStyleButton({super.key});
 
+  @override
+  ConsumerState<MapStyleButton> createState() => _MapStyleButtonState();
+}
+
+class _MapStyleButtonState extends ConsumerState<MapStyleButton>
+    with SingleTickerProviderStateMixin {
   static const _size = 60.0;
   static const _radius = BorderRadius.all(Radius.circular(12));
 
+  final _panel = OverlayPortalController();
+
+  /// Le panneau suit le bouton, où qu'il soit posé.
+  final _link = LayerLink();
+
+  late final AnimationController _unfold = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 180),
+  );
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    // Rien tant que le choix n'est pas lu : on ne saurait pas quoi proposer.
+  void dispose() {
+    _unfold.dispose();
+    super.dispose();
+  }
+
+  void _open() {
+    _panel.show();
+    _unfold.forward();
+  }
+
+  /// Le panneau se replie, puis quitte la surcouche. Rouvert entre-temps,
+  /// le repli est interrompu et cette suite ne vient jamais.
+  void _close() => _unfold.reverse().then((_) {
+    if (mounted) _panel.hide();
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    // Rien tant que le choix n'est pas lu : la vignette serait fausse.
     final current = ref.watch(selectedBaseMapProvider).value;
     if (current == null) return const SizedBox.shrink();
+    final highlight = ref.watch(highlightedNetworkProvider);
 
-    final proposed = current.next;
     final label = Theme.of(context).textTheme.labelSmall?.copyWith(
       color: Colors.white,
       fontWeight: FontWeight.w600,
     );
 
-    return Tooltip(
-      message: 'Fond de carte : ${proposed.label}',
-      child: Material(
-        elevation: 3,
-        borderRadius: _radius,
-        clipBehavior: Clip.antiAlias,
-        child: SizedBox(
-          width: _size,
-          height: _size,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              CustomPaint(painter: _BaseMapPreviewPainter(proposed.preview)),
-              // Le nom, sur un dégradé sombre : lisible sur les deux fonds.
-              Align(
-                alignment: Alignment.bottomCenter,
-                child: DecoratedBox(
-                  decoration: const BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [Color(0x00000000), Color(0x99000000)],
-                    ),
-                  ),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(2, 8, 2, 3),
-                      child: Text(
-                        proposed.label,
-                        style: label,
-                        textAlign: TextAlign.center,
+    return CompositedTransformTarget(
+      link: _link,
+      child: OverlayPortal(
+        controller: _panel,
+        overlayChildBuilder: (_) => _overlay(),
+        child: Tooltip(
+          message: 'Fond de carte',
+          child: Material(
+            elevation: 3,
+            borderRadius: _radius,
+            clipBehavior: Clip.antiAlias,
+            child: SizedBox(
+              width: _size,
+              height: _size,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  CustomPaint(painter: _BaseMapPreviewPainter(current.preview)),
+                  // Le nom, sur un dégradé sombre : lisible sur tous les fonds.
+                  Align(
+                    alignment: Alignment.bottomCenter,
+                    child: DecoratedBox(
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Color(0x00000000), Color(0x99000000)],
+                        ),
+                      ),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(2, 8, 2, 3),
+                          child: Text(
+                            current.label,
+                            style: label,
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ),
-              // Le cadre, par-dessus la vignette.
-              const DecoratedBox(
-                decoration: BoxDecoration(
-                  borderRadius: _radius,
-                  border: Border.fromBorderSide(
-                    BorderSide(color: Colors.white, width: 2),
+                  // Un réseau mis en avant se voit sur le bouton, même
+                  // replié : c'est là qu'on l'éteint.
+                  if (highlight != null)
+                    Positioned(
+                      top: 4,
+                      right: 4,
+                      child: _Badge(highlight.mobility.display),
+                    ),
+                  // Le cadre, par-dessus la vignette.
+                  const DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: _radius,
+                      border: Border.fromBorderSide(
+                        BorderSide(color: Colors.white, width: 2),
+                      ),
+                    ),
                   ),
-                ),
+                  // L'appui, au-dessus de tout : sur le `Material` du
+                  // dessous, l'effet d'encre serait caché par la vignette.
+                  Material(
+                    type: MaterialType.transparency,
+                    child: InkWell(
+                      onTap: () => _panel.isShowing ? _close() : _open(),
+                    ),
+                  ),
+                ],
               ),
-              // L'appui, au-dessus de tout : sur le `Material` du dessous,
-              // l'effet d'encre serait caché par la vignette.
-              Material(
-                type: MaterialType.transparency,
-                child: InkWell(
-                  onTap: () => ref
-                      .read(selectedBaseMapProvider.notifier)
-                      .select(proposed),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),
     );
   }
+
+  /// Toute la surcouche : de quoi replier le panneau d'un appui ailleurs, et
+  /// le panneau lui-même, posé au-dessus du bouton et déplié depuis lui.
+  Widget _overlay() {
+    final curved = CurvedAnimation(parent: _unfold, curve: Curves.easeOutCubic);
+
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: _close,
+          ),
+        ),
+        CompositedTransformFollower(
+          link: _link,
+          showWhenUnlinked: false,
+          targetAnchor: Alignment.topLeft,
+          followerAnchor: Alignment.bottomLeft,
+          offset: const Offset(0, -8),
+          child: FadeTransition(
+            opacity: curved,
+            child: ScaleTransition(
+              alignment: Alignment.bottomLeft,
+              scale: Tween(begin: 0.85, end: 1.0).animate(curved),
+              child: const _StylePanel(),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Le panneau déplié : les fonds de carte, puis les réseaux à mettre en
+/// avant. Il reste ouvert pendant qu'on essaie : chaque choix s'applique
+/// aussitôt sur la carte, derrière.
+class _StylePanel extends ConsumerWidget {
+  const _StylePanel();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final current = ref.watch(selectedBaseMapProvider).value;
+    final highlight = ref.watch(highlightedNetworkProvider);
+
+    Widget title(String text) => Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Text(text, style: theme.textTheme.titleSmall),
+    );
+
+    return Material(
+      elevation: 6,
+      color: theme.colorScheme.surface,
+      borderRadius: BorderRadius.circular(16),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            title('Fond de carte'),
+            _TileRow([
+              for (final base in BaseMap.values)
+                _Tile(
+                  label: base.label,
+                  selected: base == current,
+                  onTap: () =>
+                      ref.read(selectedBaseMapProvider.notifier).select(base),
+                  child: CustomPaint(
+                    painter: _BaseMapPreviewPainter(base.preview),
+                  ),
+                ),
+            ]),
+            const SizedBox(height: 16),
+            title('Mettre en avant'),
+            _TileRow([
+              for (final network in NetworkHighlight.values)
+                _Tile(
+                  label: network.label,
+                  selected: network == highlight,
+                  // Un appui allume le réseau, un second l'éteint.
+                  onTap: () => ref
+                      .read(highlightedNetworkProvider.notifier)
+                      .toggle(network),
+                  child: _MobilityIcon(network.mobility.display),
+                ),
+            ]),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TileRow extends StatelessWidget {
+  const _TileRow(this.tiles);
+
+  final List<Widget> tiles;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: 8,
+    children: tiles,
+  );
+}
+
+/// Une vignette du panneau : un carré illustré, et son nom dessous. Choisie,
+/// elle prend le contour et la couleur de l'accent.
+class _Tile extends StatelessWidget {
+  const _Tile({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    required this.child,
+  });
+
+  static const _width = 72.0;
+  static const _side = 60.0;
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme.labelSmall?.copyWith(
+      color: selected ? scheme.primary : scheme.onSurfaceVariant,
+      fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+    );
+
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: SizedBox(
+        width: _width,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: 2),
+            Container(
+              width: _side,
+              height: _side,
+              clipBehavior: Clip.antiAlias,
+              foregroundDecoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: selected ? scheme.primary : scheme.outlineVariant,
+                  width: selected ? 3 : 1,
+                ),
+              ),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: child,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              label,
+              style: text,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// L'icône d'une mobilité, sur un fond teinté de sa couleur : celle de son
+/// réseau sur la carte.
+class _MobilityIcon extends StatelessWidget {
+  const _MobilityIcon(this.mobility);
+
+  final MobilityTypeStyle mobility;
+
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+    color: mobility.color.withValues(alpha: 0.15),
+    child: Icon(mobility.icon, color: mobility.color, size: 28),
+  );
+}
+
+/// La pastille du réseau mis en avant, dans un coin du bouton.
+class _Badge extends StatelessWidget {
+  const _Badge(this.mobility);
+
+  final MobilityTypeStyle mobility;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: mobility.color,
+      shape: BoxShape.circle,
+      border: Border.all(color: Colors.white, width: 1.5),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.all(2),
+      child: Icon(mobility.icon, color: Colors.white, size: 12),
+    ),
+  );
 }
 
 /// Un morceau de carte imaginaire dans les couleurs d'un fond : un parc, une

@@ -3,13 +3,14 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_vector_tiles/flutter_map_vector_tiles.dart' as vt;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:map_engine/map_engine.dart' show SketchToolMode;
+import 'package:map_engine/map_engine.dart' show ExploreMode, SketchToolMode;
 
 import 'package:vamos_cartographie/map/camera/flutter_map_camera.dart';
 import 'package:vamos_cartographie/map/camera/map_camera_provider.dart';
 import 'package:vamos_cartographie/map/engine/map_gesture_handler.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/layers/map_style_provider.dart';
+import 'package:vamos_cartographie/map/layers/network_highlight.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/sketch/providers/sketch_mobility_type_provider.dart';
 import 'package:vamos_cartographie/map/rendering/map_scene_paint.dart';
 
@@ -59,12 +60,24 @@ class _MapCanvasState extends ConsumerState<MapCanvas> {
     final camera = ref.watch(mapCameraProvider);
     final panAllowed = ref.watch(mapGestureHandlerProvider);
     final styleAsync = ref.watch(mapStyleProvider);
-    // Pendant le tracé, la carte met en avant le réseau de la mobilité
-    // choisie (`global-state` « mobility » du style). Hors tracé : rien.
-    final sketching = ref.watch(
-      mapModeProvider.select((m) => m is SketchToolMode),
+    // La carte met en avant le réseau d'une mobilité (`global-state`
+    // « mobility » du style) : pendant le tracé, celle du tracé ; en
+    // exploration, celle choisie dans le panneau du fond de carte. Ailleurs :
+    // rien, faute de bouton pour l'éteindre.
+    final mode = ref.watch(
+      mapModeProvider.select(
+        (m) => switch (m) {
+          SketchToolMode() => _Highlighting.sketch,
+          ExploreMode() => _Highlighting.explore,
+          _ => _Highlighting.none,
+        },
+      ),
     );
-    final mobility = sketching ? ref.watch(sketchMobilityTypeProvider) : null;
+    final mobility = switch (mode) {
+      _Highlighting.sketch => ref.watch(sketchMobilityTypeProvider),
+      _Highlighting.explore => ref.watch(highlightedNetworkProvider)?.mobility,
+      _Highlighting.none => null,
+    };
 
     return Stack(
       children: [
@@ -96,3 +109,6 @@ class _MapCanvasState extends ConsumerState<MapCanvas> {
     );
   }
 }
+
+/// D'où vient le réseau mis en avant sur la carte.
+enum _Highlighting { sketch, explore, none }
