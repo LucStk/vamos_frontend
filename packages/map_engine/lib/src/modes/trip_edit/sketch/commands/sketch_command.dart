@@ -72,12 +72,16 @@ final class EditRoute extends SketchCommand<Either<Failure, EditRoutePayload>> {
         ? 0
         : (trip.route?.geometry.length ?? 0);
 
-    final result = await trip.routeEditor.editRoute(
-      geometry: sketch.points.toLatLngList(h.camera),
-      mobilityType: written,
-      startAnchor: startAnchor,
-      endAnchor: endAnchor,
-      autoRoute: autoRoute,
+    // Son échec est affiché dans le panneau du crayon (`plan.fail`). Pas
+    // celui des mobilités suivantes, plus bas : rien d'autre ne le dit.
+    final result = await failuresShownInPlace(
+      () => trip.routeEditor.editRoute(
+        geometry: sketch.points.toLatLngList(h.camera),
+        mobilityType: written,
+        startAnchor: startAnchor,
+        endAnchor: endAnchor,
+        autoRoute: autoRoute,
+      ),
     );
     if (!chains || result.isLeft()) return result;
 
@@ -120,21 +124,25 @@ final class PreviewSketch
       ? sketch.points.sublist(1)
       : sketch.points;
 
+  /// L'échec est affiché dans le panneau du crayon.
   @override
   Future<Either<Failure, PreviewRoutePayload>> handle(
     AppCommandScope h,
-  ) async => h
-      .forTrip(tripId)
-      .routeEditor
-      .previewRouteEdit(
-        geometry: _points.toLatLngList(h.camera),
-        mobilityType: mobilityType,
-        // Null pour une branche : le serveur ne sait pas d'où elle part. Elle
-        // ne s'aperçoit donc pas plus qu'elle ne se valide (voir `EditRoute`).
-        startAnchor: sketch.startAnchor.toRouteAnchor(h.camera),
-        endAnchor: sketch.endAnchor?.toRouteAnchor(h.camera),
-        directRoute: directRoute,
-      );
+  ) => failuresShownInPlace(
+    () => h
+        .forTrip(tripId)
+        .routeEditor
+        .previewRouteEdit(
+          geometry: _points.toLatLngList(h.camera),
+          mobilityType: mobilityType,
+          // Null pour une branche : le serveur ne sait pas d'où elle part.
+          // Elle ne s'aperçoit donc pas plus qu'elle ne se valide (voir
+          // `EditRoute`).
+          startAnchor: sketch.startAnchor.toRouteAnchor(h.camera),
+          endAnchor: sketch.endAnchor?.toRouteAnchor(h.camera),
+          directRoute: directRoute,
+        ),
+  );
 }
 
 /// Intègre à la route la proposition affichée.
@@ -144,9 +152,15 @@ final class CommitSketchPreview
   final TripId tripId;
   final Id proposalId;
 
+  /// L'échec est affiché dans le panneau de l'aperçu.
   @override
-  Future<Either<Failure, EditRoutePayload>> handle(AppCommandScope h) async =>
-      h.forTrip(tripId).routeEditor.commitRouteEdit(proposalId: proposalId);
+  Future<Either<Failure, EditRoutePayload>> handle(AppCommandScope h) =>
+      failuresShownInPlace(
+        () => h
+            .forTrip(tripId)
+            .routeEditor
+            .commitRouteEdit(proposalId: proposalId),
+      );
 }
 
 /// Enregistre une trace GPS brute sur la route.
@@ -165,14 +179,20 @@ final class RecordGpsTrace
   final RouteAnchor? startAnchor;
   final RouteAnchor? endAnchor;
 
+  /// L'échec est affiché dans le panneau du GPS.
   @override
-  Future<Either<Failure, EditRoutePayload>> handle(AppCommandScope h) async =>
-      h.forTrip(tripId).routeEditor.recordGpsTrace(
-            geometry: geometry,
-            mobilityType: mobilityType,
-            startAnchor: startAnchor,
-            endAnchor: endAnchor,
-          );
+  Future<Either<Failure, EditRoutePayload>> handle(AppCommandScope h) =>
+      failuresShownInPlace(
+        () => h
+            .forTrip(tripId)
+            .routeEditor
+            .recordGpsTrace(
+              geometry: geometry,
+              mobilityType: mobilityType,
+              startAnchor: startAnchor,
+              endAnchor: endAnchor,
+            ),
+      );
 }
 
 /// Rend le tracé d'une arête gardée, pour le reprendre dans l'outil.

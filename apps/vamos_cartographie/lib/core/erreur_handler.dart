@@ -41,9 +41,13 @@ class ErrorHandler implements ErrorLogger {
   /// modifications optimistes annulées (route, étapes, pins, voyages,
   /// fichiers, profil). Tracé, puis annoncé : sans la notification,
   /// l'interface revenait en arrière sans rien dire.
+  ///
+  /// Sauf si l'appelant l'affiche déjà sur place ([failuresShownInPlace]) :
+  /// un panneau d'édition, un champ modifiable.
   @override
   void logError(Failure failure, [StackTrace? stackTrace]) {
     handle(failure, stackTrace);
+    if (failureShownInPlace) return;
     _container
         ?.read(notificationQueueProvider.notifier)
         .show(

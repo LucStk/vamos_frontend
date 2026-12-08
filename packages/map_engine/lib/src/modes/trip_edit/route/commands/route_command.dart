@@ -27,6 +27,7 @@ final class TrimRoute
   final RouteEnd end;
   final double at;
 
+  /// L'échec est affiché dans le panneau de la sélection.
   @override
   Future<Either<Failure, EditRoutePayload>> handle(AppCommandScope h) {
     final trip = h.forTrip(tripId);
@@ -36,9 +37,11 @@ final class TrimRoute
       RouteEnd.start => (const StartRouteAnchor(), 0.0),
       RouteEnd.end => (const EndRouteAnchor(), geometry.length - 1.0),
     };
-    return trip.routeEditor.trimRoute(
-      end: anchor,
-      lengthM: lengthBetweenPositionsM(geometry, endPosition, at),
+    return failuresShownInPlace(
+      () => trip.routeEditor.trimRoute(
+        end: anchor,
+        lengthM: lengthBetweenPositionsM(geometry, endPosition, at),
+      ),
     );
   }
 }
@@ -75,12 +78,15 @@ final class PreviewPortion
   final double to;
   final MobilityType mobilityType;
 
+  /// L'échec est affiché dans le panneau de la sélection.
   @override
   Future<Either<Failure, PreviewRoutePayload>> handle(AppCommandScope h) =>
-      h
-          .forTrip(tripId)
-          .routeEditor
-          .previewPortion(from: from, to: to, mobilityType: mobilityType);
+      failuresShownInPlace(
+        () => h
+            .forTrip(tripId)
+            .routeEditor
+            .previewPortion(from: from, to: to, mobilityType: mobilityType),
+      );
 }
 
 /// Donne [mobilityType] à la portion entre [from] et [to], tracé inchangé.
@@ -97,11 +103,15 @@ final class SetPortionMobility
   final double to;
   final MobilityType mobilityType;
 
+  /// L'échec est affiché dans le panneau de la sélection.
   @override
-  Future<Either<Failure, EditRoutePayload>> handle(AppCommandScope h) => h
-      .forTrip(tripId)
-      .routeEditor
-      .setPortionMobility(from: from, to: to, mobilityType: mobilityType);
+  Future<Either<Failure, EditRoutePayload>> handle(AppCommandScope h) =>
+      failuresShownInPlace(
+        () => h
+            .forTrip(tripId)
+            .routeEditor
+            .setPortionMobility(from: from, to: to, mobilityType: mobilityType),
+      );
 }
 
 /// Intègre à la route la proposition affichée.
@@ -111,9 +121,15 @@ final class CommitPortionPreview
   final TripId tripId;
   final Id proposalId;
 
+  /// L'échec est affiché dans le panneau de la sélection.
   @override
   Future<Either<Failure, EditRoutePayload>> handle(AppCommandScope h) =>
-      h.forTrip(tripId).routeEditor.commitRouteEdit(proposalId: proposalId);
+      failuresShownInPlace(
+        () => h
+            .forTrip(tripId)
+            .routeEditor
+            .commitRouteEdit(proposalId: proposalId),
+      );
 }
 
 /// Abandonne la proposition affichée (retour à la sélection).

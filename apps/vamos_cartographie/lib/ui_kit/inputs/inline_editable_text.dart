@@ -158,7 +158,8 @@ class _InlineEditableTextState extends State<InlineEditableText> {
       _error = null;
     });
     try {
-      final failure = await widget.onSave(value);
+      // L'échec est affiché sous le champ : pas de notification en plus.
+      final failure = await failuresShownInPlace(() => widget.onSave(value));
       if (!mounted) return;
 
       if (failure != null) {
