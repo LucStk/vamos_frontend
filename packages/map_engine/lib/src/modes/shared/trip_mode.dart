@@ -45,7 +45,7 @@ abstract class TripMode extends AppMode {
   /// dernière visite ne doit pas revenir.
   ///
   /// [showInfo] l'ouvre au contraire sur sa fiche (la sélection porte le trip
-  /// lui-même) : c'est le cas depuis sa carte résumé, en exploration.
+  /// lui-même) : c'est le cas depuis son tracé, en exploration.
   ///
   /// [focus] cadre la caméra sur le voyage une fois chargé ([FocusTrip]) :
   /// c'est le cas quand on arrive d'ailleurs (clic sur la carte, voyage
