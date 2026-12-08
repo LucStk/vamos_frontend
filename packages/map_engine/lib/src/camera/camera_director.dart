@@ -99,10 +99,11 @@ final class CameraDirector {
   void _run(CameraTarget target) {
     switch (target) {
       case FocusPoint(:final point, :final zoom, :final minZoom):
-        _camera.zoomTo(
-          point,
-          deltaZoom: max(zoom ?? _camera.zoomScale, minZoom),
-        );
+        // `zoomTo` prend un écart au zoom courant, et `zoomScale` est une
+        // échelle (2^zoom), pas un niveau : on part du niveau de la pose.
+        final current = _camera.pose.zoom;
+        final target = max(zoom ?? current, minZoom);
+        _camera.zoomTo(point, deltaZoom: target - current);
       case PanTo(:final point):
         _camera.panTo(point);
       case FitBounds(:final bounds, :final padding):
