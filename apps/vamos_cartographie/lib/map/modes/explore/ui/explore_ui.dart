@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:map_engine/map_engine.dart';
 
 import 'package:vamos_cartographie/map/modes/shared/search_top_sheet.dart';
+import 'package:vamos_cartographie/map/ui/shared/controls/map_style_button.dart';
 import 'package:vamos_cartographie/routing/presentation/map_switch_bar.dart';
 
 class ExploreUi extends StatelessWidget {
@@ -20,21 +21,32 @@ class ExploreUi extends StatelessWidget {
         SearchTopSheet(),
         Align(
           alignment: Alignment.bottomCenter,
-          // Translucide : la carte continue sous la barre, jusqu'au bas de
-          // l'écran, au lieu de s'arrêter net au-dessus d'elle.
-          // Sans le haut de la zone sûre : la `NavigationBar` a son propre
-          // `SafeArea`, qui ajouterait au-dessus d'elle la hauteur de la barre
-          // d'état (une bande grise sur la carte). Le `Scaffold` de l'Atlas
-          // fait de même pour son `bottomNavigationBar`.
-          child: MediaQuery.removePadding(
-            context: context,
-            removeTop: true,
-            child: NavigationBarTheme(
-              data: NavigationBarTheme.of(
-                context,
-              ).copyWith(backgroundColor: bar.withValues(alpha: 0.88)),
-              child: const MapSwitchBar(current: MapView.explore),
-            ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Le fond de carte, en bas à gauche, au-dessus de la barre.
+              const Padding(
+                padding: EdgeInsets.fromLTRB(12, 0, 12, 12),
+                child: MapStyleButton(),
+              ),
+              // Translucide : la carte continue sous la barre, jusqu'au bas de
+              // l'écran, au lieu de s'arrêter net au-dessus d'elle.
+              // Sans le haut de la zone sûre : la `NavigationBar` a son propre
+              // `SafeArea`, qui ajouterait au-dessus d'elle la hauteur de la
+              // barre d'état (une bande grise sur la carte). Le `Scaffold` de
+              // l'Atlas fait de même pour son `bottomNavigationBar`.
+              MediaQuery.removePadding(
+                context: context,
+                removeTop: true,
+                child: NavigationBarTheme(
+                  data: NavigationBarTheme.of(
+                    context,
+                  ).copyWith(backgroundColor: bar.withValues(alpha: 0.88)),
+                  child: const MapSwitchBar(current: MapView.explore),
+                ),
+              ),
+            ],
           ),
         ),
       ],
