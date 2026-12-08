@@ -121,7 +121,8 @@ class _TripEditToolbarState extends ConsumerState<TripEditToolbar> {
     final scheme = Theme.of(context).colorScheme;
 
     Widget tool({
-      required IconData icon,
+      IconData? icon,
+      Widget? glyph,
       required String tooltip,
       required VoidCallback? onPressed,
       bool active = false,
@@ -133,7 +134,7 @@ class _TripEditToolbarState extends ConsumerState<TripEditToolbar> {
         backgroundColor: active ? scheme.secondaryContainer : null,
         foregroundColor: active ? scheme.onSecondaryContainer : null,
       ),
-      icon: Icon(icon),
+      icon: glyph ?? Icon(icon),
     );
 
     return Material(
@@ -172,7 +173,8 @@ class _TripEditToolbarState extends ConsumerState<TripEditToolbar> {
               ),
             ),
             tool(
-              icon: Icons.auto_fix_normal,
+              // Les icônes Material n'ont pas de gomme.
+              glyph: const _EraserIcon(),
               tooltip: 'Gomme',
               active: widget.mode is SketchErasing,
               onPressed: _eraser,
@@ -274,4 +276,59 @@ class _MobilityBox extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// Une gomme, à la place d'une icône : les icônes Material n'en ont pas.
+/// Couleur et taille du thème d'icône, comme une [Icon].
+class _EraserIcon extends StatelessWidget {
+  const _EraserIcon();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = IconTheme.of(context);
+    return SizedBox.square(
+      dimension: theme.size ?? 24,
+      child: CustomPaint(
+        painter: _EraserPainter(theme.color ?? const Color(0xFF000000)),
+      ),
+    );
+  }
+}
+
+/// Une gomme penchée, sa semelle pleine en bas à gauche, et le trait qu'elle
+/// laisse derrière elle. Dessinée sur une grille de 24.
+class _EraserPainter extends CustomPainter {
+  const _EraserPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final u = size.width / 24;
+    final stroke = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2 * u
+      ..strokeCap = StrokeCap.round;
+    final body = RRect.fromRectAndRadius(
+      Rect.fromCenter(center: Offset.zero, width: 17 * u, height: 8 * u),
+      Radius.circular(2 * u),
+    );
+
+    canvas
+      ..save()
+      ..translate(12.5 * u, 10.5 * u)
+      ..rotate(-math.pi / 4)
+      ..drawRRect(body, stroke)
+      ..clipRRect(body)
+      ..drawRect(
+        Rect.fromLTRB(-8.5 * u, -4 * u, -2.5 * u, 4 * u),
+        Paint()..color = color,
+      )
+      ..restore()
+      ..drawLine(Offset(11 * u, 21.5 * u), Offset(21 * u, 21.5 * u), stroke);
+  }
+
+  @override
+  bool shouldRepaint(_EraserPainter old) => old.color != color;
 }
