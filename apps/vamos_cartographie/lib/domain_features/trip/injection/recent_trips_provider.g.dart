@@ -65,7 +65,7 @@ final class RecentTripsProvider
   }
 }
 
-String _$recentTripsHash() => r'23bf3c478b053a0a99867cc39a58cd3e9f5b9cb6';
+String _$recentTripsHash() => r'decac863dfbc1141301f78d6eeb483ebc2942b04';
 
 /// Les derniers voyages ouverts, du plus récent au plus ancien, sans doublon.
 ///

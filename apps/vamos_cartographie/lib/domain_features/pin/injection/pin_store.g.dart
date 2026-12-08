@@ -9,6 +9,95 @@ part of 'pin_store.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 
+@ProviderFor(pinRemoteDatasource)
+final pinRemoteDatasourceProvider = PinRemoteDatasourceProvider._();
+
+final class PinRemoteDatasourceProvider
+    extends
+        $FunctionalProvider<
+          PinRemoteDatasource,
+          PinRemoteDatasource,
+          PinRemoteDatasource
+        >
+    with $Provider<PinRemoteDatasource> {
+  PinRemoteDatasourceProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'pinRemoteDatasourceProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$pinRemoteDatasourceHash();
+
+  @$internal
+  @override
+  $ProviderElement<PinRemoteDatasource> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  PinRemoteDatasource create(Ref ref) {
+    return pinRemoteDatasource(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(PinRemoteDatasource value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<PinRemoteDatasource>(value),
+    );
+  }
+}
+
+String _$pinRemoteDatasourceHash() =>
+    r'0b2fed8ccf42048b84041c36de842dee39e1d3e8';
+
+@ProviderFor(pinRepository)
+final pinRepositoryProvider = PinRepositoryProvider._();
+
+final class PinRepositoryProvider
+    extends $FunctionalProvider<PinRepository, PinRepository, PinRepository>
+    with $Provider<PinRepository> {
+  PinRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'pinRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$pinRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<PinRepository> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  PinRepository create(Ref ref) {
+    return pinRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(PinRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<PinRepository>(value),
+    );
+  }
+}
+
+String _$pinRepositoryHash() => r'add5efa01e6eb05841e4616c9de83d34bbe2f7e0';
+
 @ProviderFor(PinStoreNotifier)
 final pinStoreProvider = PinStoreNotifierFamily._();
 
@@ -58,7 +147,7 @@ final class PinStoreNotifierProvider
   }
 }
 
-String _$pinStoreNotifierHash() => r'8ac8ebee6fc50458ab91e7aa60dbea267a941687';
+String _$pinStoreNotifierHash() => r'9cdf8c5783d51508af92cf4608f692993b4b1fd4';
 
 final class PinStoreNotifierFamily extends $Family
     with
