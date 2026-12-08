@@ -74,6 +74,15 @@
           GDK_BACKEND=x11 exec flutter run -d linux -t lib/main_preview.dart "$@"
         '';
 
+        # `gen [package]` : lance build_runner sur un seul package du workspace
+        # (par défaut vamos_cartographie), sans passer par la liste de melos.
+        gen = pkgs.writeShellScriptBin "gen" ''
+          set -euo pipefail
+          cd "$(${pkgs.git}/bin/git rev-parse --show-toplevel)"
+          exec melos exec --scope="''${1:-vamos_cartographie}" -- \
+            flutter pub run build_runner build --delete-conflicting-outputs
+        '';
+
         runtimeLibs = with pkgs; [
           gtk3 glib libunwind orc libepoxy gsettings-desktop-schemas
           at-spi2-atk pango cairo harfbuzz fontconfig libGL
@@ -104,6 +113,7 @@
             jdk17
             runPhone
             runPreview
+            gen
             androidSdk.androidsdk
           ];
 
