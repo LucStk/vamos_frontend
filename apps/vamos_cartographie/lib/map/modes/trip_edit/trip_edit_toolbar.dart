@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -33,7 +34,6 @@ class _TripEditToolbarState extends ConsumerState<TripEditToolbar> {
   static const _boxLifetime = Duration(seconds: 3);
 
   final _box = OverlayPortalController();
-  final _pencilLink = LayerLink();
 
   /// Un appui dans la boîte ou sur le crayon n'est pas un appui « ailleurs ».
   final _boxGroup = Object();
@@ -138,25 +138,22 @@ class _TripEditToolbarState extends ConsumerState<TripEditToolbar> {
             const SizedBox(height: 32, child: VerticalDivider()),
             // Le crayon et sa boîte : la boîte flotte au-dessus de lui, et un
             // appui sur l'un ou l'autre ne compte pas comme « ailleurs ».
-            CompositedTransformTarget(
-              link: _pencilLink,
-              child: TapRegion(
-                groupId: _boxGroup,
-                child: OverlayPortal(
-                  controller: _box,
-                  overlayChildBuilder: (_) => _MobilityBox(
-                    link: _pencilLink,
-                    group: _boxGroup,
-                    selected: mobility,
-                    onChosen: _chooseMobility,
-                    onTapOutside: _closeBox,
-                  ),
-                  child: tool(
-                    icon: Icons.edit,
-                    tooltip: 'Crayon',
-                    active: pencilInHand,
-                    onPressed: _pencil,
-                  ),
+            TapRegion(
+              groupId: _boxGroup,
+              child: OverlayPortal.overlayChildLayoutBuilder(
+                controller: _box,
+                overlayChildBuilder: (_, info) => _MobilityBox(
+                  pencil: info,
+                  group: _boxGroup,
+                  selected: mobility,
+                  onChosen: _chooseMobility,
+                  onTapOutside: _closeBox,
+                ),
+                child: tool(
+                  icon: Icons.edit,
+                  tooltip: 'Crayon',
+                  active: pencilInHand,
+                  onPressed: _pencil,
                 ),
               ),
             ),
@@ -196,58 +193,71 @@ class _TripEditToolbarState extends ConsumerState<TripEditToolbar> {
 /// referme, sans être retenu : on peut aussitôt tracer sur la carte.
 class _MobilityBox extends StatelessWidget {
   const _MobilityBox({
-    required this.link,
+    required this.pencil,
     required this.group,
     required this.selected,
     required this.onChosen,
     required this.onTapOutside,
   });
 
-  final LayerLink link;
+  /// Où se trouve le crayon dans l'overlay.
+  final OverlayChildLayoutInfo pencil;
   final Object group;
   final MobilityType selected;
   final ValueChanged<MobilityType> onChosen;
   final VoidCallback onTapOutside;
 
+  /// Écart entre la boîte et le crayon, et avec le bord de l'écran.
+  static const _gap = 12.0;
+  static const _margin = 8.0;
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final corner = MatrixUtils.transformPoint(
+      pencil.childPaintTransform,
+      Offset.zero,
+    );
 
-    return CompositedTransformFollower(
-      link: link,
-      showWhenUnlinked: false,
-      targetAnchor: Alignment.topLeft,
-      followerAnchor: Alignment.bottomLeft,
-      offset: const Offset(-8, -12),
-      child: TapRegion(
-        groupId: group,
-        onTapOutside: (_) => onTapOutside(),
-        child: Material(
-          elevation: 6,
-          color: scheme.surface,
-          borderRadius: BorderRadius.circular(16),
-          child: Padding(
-            padding: const EdgeInsets.all(6),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (final style in MobilityTypeStyle.values)
-                  IconButton(
-                    tooltip: style.label,
-                    onPressed: () => onChosen(style.type),
-                    isSelected: style.type == selected,
-                    style: IconButton.styleFrom(
-                      backgroundColor: style.type == selected
-                          ? style.color.withValues(alpha: 0.18)
-                          : null,
-                    ),
-                    icon: Icon(style.icon, color: style.color),
-                  ),
-              ],
-            ),
-          ),
+    // Une pile vide par ailleurs : seule la boîte reçoit les appuis.
+    return Stack(
+      children: [
+        Positioned(
+          left: math.max(_margin, corner.dx - _margin),
+          bottom: pencil.overlaySize.height - corner.dy + _gap,
+          child: _box(scheme),
         ),
-      ),
+      ],
     );
   }
+
+  Widget _box(ColorScheme scheme) => TapRegion(
+    groupId: group,
+    onTapOutside: (_) => onTapOutside(),
+    child: Material(
+      elevation: 6,
+      color: scheme.surface,
+      borderRadius: BorderRadius.circular(16),
+      child: Padding(
+        padding: const EdgeInsets.all(6),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final style in MobilityTypeStyle.values)
+              IconButton(
+                tooltip: style.label,
+                onPressed: () => onChosen(style.type),
+                isSelected: style.type == selected,
+                style: IconButton.styleFrom(
+                  backgroundColor: style.type == selected
+                      ? style.color.withValues(alpha: 0.18)
+                      : null,
+                ),
+                icon: Icon(style.icon, color: style.color),
+              ),
+          ],
+        ),
+      ),
+    ),
+  );
 }
