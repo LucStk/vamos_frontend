@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:map_engine/map_engine.dart';
 import 'package:trip_application/trip_application.dart';
+import 'package:vamos_cartographie/domain_features/trip/injection/trip_store.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 
 /// Ouvre [tripId] sur la carte, cadré sur le voyage, et referme les pages
@@ -14,6 +15,35 @@ import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 void openTripOnMap(BuildContext context, WidgetRef ref, TripId tripId) {
   ref.applyTransition(TripMode.open(tripId, focus: true));
   backToMap(context);
+}
+
+/// Supprime [tripId], puis, si la carte le montrait (lecture, édition,
+/// chargement, déplacement du départ), la ramène à l'exploration : sa lecture
+/// chercherait sinon un voyage qui n'est plus dans le store.
+///
+/// La carte ne part qu'une fois la suppression réussie (le store ne retire le
+/// voyage qu'à ce moment) : un échec la laisse où elle était. Et elle part
+/// avant que Riverpod ne recalcule ce qui lisait le voyage : la suite d'un
+/// `await` passe avant ce recalcul.
+///
+/// Passe par le [ProviderContainer], pris avant d'attendre : la page qui
+/// supprime peut se fermer pendant l'appel au serveur.
+Future<void> deleteTripLeavingMap(BuildContext context, TripId tripId) async {
+  final container = ProviderScope.containerOf(context, listen: false);
+  final deleted = await container
+      .read(tripStoreProvider.notifier)
+      .deleteTrip(tripId);
+  if (deleted.isLeft()) return;
+
+  final shown = switch (container.read(mapModeProvider)) {
+    TripMode(tripId: final id) => id,
+    PlaceExistingTripOrigin(tripId: final id) => id,
+    _ => null,
+  };
+  if (shown != tripId) return;
+  container
+      .read(appModeMachineProvider.notifier)
+      .apply(Transition.to(const ExploreMode()));
 }
 
 /// Revient à la carte, quelle que soit la pile de pages au-dessus : un simple
