@@ -39,7 +39,7 @@ abstract final class SegmentStyle {
       VisualTrait.selected: SegmentLook(
         widthScale: 9 / _base,
         casing: 2,
-        halo: 12,
+        halo: 4,
         lift: 0,
       ),
       VisualTrait.dragging: SegmentLook(

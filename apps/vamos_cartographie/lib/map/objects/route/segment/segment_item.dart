@@ -28,7 +28,7 @@ final class SegmentItem extends LineItem {
 
   /// Demi-largeur du trait principal au repos (avant `look.widthScale`).
   @override
-  ScreenLength get visualRadius => 3.25.px;
+  ScreenLength get visualRadius => 2.25.px;
 
   @override
   ScreenLength get hitRadius => 14.px;
