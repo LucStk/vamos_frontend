@@ -17,33 +17,34 @@ void openTripOnMap(BuildContext context, WidgetRef ref, TripId tripId) {
   backToMap(context);
 }
 
-/// Supprime [tripId], puis, si la carte le montrait (lecture, édition,
-/// chargement, déplacement du départ), la ramène à l'exploration : sa lecture
+/// Supprime [tripId]. Si la carte le montrait (lecture, édition, chargement,
+/// déplacement du départ), elle revient d'abord à l'exploration : sa lecture
 /// chercherait sinon un voyage qui n'est plus dans le store.
 ///
-/// La carte ne part qu'une fois la suppression réussie (le store ne retire le
-/// voyage qu'à ce moment) : un échec la laisse où elle était. Et elle part
-/// avant que Riverpod ne recalcule ce qui lisait le voyage : la suite d'un
-/// `await` passe avant ce recalcul.
+/// D'abord, et non une fois la suppression réussie : la lecture du voyage ne
+/// se démonte qu'au rendu suivant, et Riverpod recalculerait avant cela ce
+/// qu'elle lit (`tripRequiredProvider`), sur un voyage déjà retiré. Partie
+/// avant l'appel au serveur, la carte ne lit plus rien du voyage quand il
+/// quitte le store. Si la suppression échoue, elle reste à l'exploration : le
+/// voyage, lui, est toujours là.
 ///
 /// Passe par le [ProviderContainer], pris avant d'attendre : la page qui
 /// supprime peut se fermer pendant l'appel au serveur.
 Future<void> deleteTripLeavingMap(BuildContext context, TripId tripId) async {
   final container = ProviderScope.containerOf(context, listen: false);
-  final deleted = await container
-      .read(tripStoreProvider.notifier)
-      .deleteTrip(tripId);
-  if (deleted.isLeft()) return;
 
   final shown = switch (container.read(mapModeProvider)) {
     TripMode(tripId: final id) => id,
     PlaceExistingTripOrigin(tripId: final id) => id,
     _ => null,
   };
-  if (shown != tripId) return;
-  container
-      .read(appModeMachineProvider.notifier)
-      .apply(Transition.to(const ExploreMode()));
+  if (shown == tripId) {
+    container
+        .read(appModeMachineProvider.notifier)
+        .apply(Transition.to(const ExploreMode()));
+  }
+
+  await container.read(tripStoreProvider.notifier).deleteTrip(tripId);
 }
 
 /// Revient à la carte, quelle que soit la pile de pages au-dessus : un simple
