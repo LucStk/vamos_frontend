@@ -61,6 +61,9 @@ final class _TripScope implements TripScope {
       _ref.read(waypointStoreProvider(tripId).notifier);
 
   @override
+  PinEditor get pinEditor => _ref.read(pinStoreProvider(tripId).notifier);
+
+  @override
   RouteFields? get route =>
       _ref.read(routeStoreProvider(tripId)).route?.current;
 

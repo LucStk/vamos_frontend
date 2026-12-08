@@ -2,6 +2,8 @@ import 'package:domain_core/domain_core.dart';
 import 'package:map_engine/src/domain/domain.dart';
 import 'package:map_engine/src/gesture_engine/map_gesture.dart';
 import 'package:map_engine/src/mode_engine/mode_engine.dart';
+import 'package:map_engine/src/modes/place_origin/commands/place_origin_command.dart';
+import 'package:map_engine/src/modes/shared/commands/pin_command.dart';
 import 'package:map_engine/src/modes/shared/slots/search_result_marker_slot.dart';
 import 'package:map_engine/src/modes/shared/slots/selection_slot.dart';
 import 'package:map_engine/src/modes/trip_edit/waypoint/commands/waypoint_command.dart';
@@ -31,6 +33,23 @@ abstract final class CursorActions {
     null => place(g.world),
     _ => null,
   };
+
+  /// Pose un pin sur le curseur, qui disparaît ensuite. Refusé par le
+  /// serveur, le curseur reste : on peut réessayer.
+  static Transition createPin(TripId tripId, WorldOffset cursor) =>
+      Transition.run(
+        CreatePin(tripId: tripId, position: cursor),
+        then: (_, _) => clear(),
+      );
+
+  /// Déplace le départ du voyage sur le curseur, qui disparaît ensuite.
+  /// Seulement tant que le voyage n'a pas de route : le serveur refuse
+  /// sinon, le départ étant alors le premier point de la route.
+  static Transition moveOrigin(TripId tripId, WorldOffset cursor) =>
+      Transition.run(
+        SetTripOrigin(tripId: tripId, position: cursor),
+        then: (_, result) => result.isRight() ? clear() : null,
+      );
 
   /// Crée une étape sur le curseur, qui disparaît ensuite. La nouvelle étape
   /// est sélectionnée : halo et ancre apparaissent, prêtes à être ajustées.

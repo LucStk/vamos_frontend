@@ -13,16 +13,15 @@ import 'package:vamos_cartographie/domain_features/trip/injection/trip_store.dar
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/entities/day/dialog/day_info_dialog.dart';
 import 'package:vamos_cartographie/map/entities/waypoint/dialog/waypoint_info_dialog.dart';
-import 'package:vamos_cartographie/map/modes/shared/cursor_panel.dart';
 import 'package:vamos_cartographie/map/modes/shared/search_top_sheet.dart';
 import 'package:vamos_cartographie/map/modes/trip/ui/trip_author_bar.dart';
 import 'package:vamos_cartographie/map/modes/trip/ui/trip_chrome_visibility.dart';
+import 'package:vamos_cartographie/map/modes/trip/ui/trip_cursor_menu.dart';
 import 'package:vamos_cartographie/map/modes/trip/ui/trip_edit_menus.dart';
 import 'package:vamos_cartographie/map/modes/trip/ui/trip_info_dialog.dart';
 import 'package:vamos_cartographie/map/modes/trip/ui/trip_origin_panel.dart';
 import 'package:vamos_cartographie/map/modes/trip/ui/trip_ready_dock.dart';
 import 'package:vamos_cartographie/map/modes/trip/ui/trip_selection_camera.dart';
-import 'package:vamos_cartographie/map/ui/chrome/dock/edit_dock.dart';
 
 class TripReadyUi extends ConsumerStatefulWidget {
   const TripReadyUi(this.mode, {super.key});
@@ -262,38 +261,26 @@ class _TripReadyUiState extends ConsumerState<TripReadyUi> {
           ),
         // Une fiche ouverte, qui porte ses propres boutons.
         ?dialog,
-        // Sans fiche : le dock, ou le panneau du curseur. Les deux ne vont pas
-        // ensemble : poser le curseur referme la fiche.
-        if (cursor != null || !infoOpen)
+        // Rien d'ouvert : la fiche du voyage, repliée en bouton. Pas pendant
+        // que le curseur est posé : son menu porte alors les actions.
+        if (cursor == null && !infoOpen)
           KeyedSubtree(
             key: const ValueKey('dock'),
-            child: cursor != null
-                // Mêmes propositions qu'en édition : tracer jusqu'ici, créer une
-                // étape. La croix retire le curseur, comme le retour.
-                ? EditDock(
-                    panel: CursorPanel(
-                      tripId: mode.tripId,
-                      cursor: cursor,
-                      canTrace: true,
-                      // Sans route, le curseur ne sert qu'à demander une
-                      // génération jusqu'au point touché.
-                      canCreateWaypoint: hasRoute,
-                      sketchTrace: hasRoute,
-                      showClear: false,
-                    ),
-                    // Libre ou accroché à la route : deux panneaux différents.
-                    panelKey: (
-                      'cursor',
-                      cursor.anchor == null ? 'free' : 'route',
-                    ),
-                    onBack: () => ref.applyTransition(mode.back),
-                    onClose: () => ref.applyTransition(CursorActions.clear()),
-                  )
-                // Rien d'ouvert : la fiche du voyage, repliée en bouton.
-                : TripReadyDock(
-                    title: title,
-                    onOpen: () => ref.applyTransition(mode.showInfo),
-                  ),
+            child: TripReadyDock(
+              title: title,
+              onOpen: () => ref.applyTransition(mode.showInfo),
+            ),
+          ),
+        // Le curseur posé : son menu, au-dessus de lui. Toucher la carte dans
+        // le vide, ou le retour, le retire.
+        if (cursor != null)
+          KeyedSubtree(
+            key: const ValueKey('cursor'),
+            child: TripCursorMenu(
+              tripId: mode.tripId,
+              cursor: cursor,
+              hasRoute: hasRoute,
+            ),
           ),
         // Rien d'ouvert sur un voyage réduit à son départ : de quoi le
         // déplacer ou tracer depuis lui, au-dessus du dock.

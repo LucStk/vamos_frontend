@@ -52,6 +52,7 @@ class TripRepositoryImpl extends TripRepository {
         editSpans: route.editSpans,
         mobilitySpans: route.mobilitySpans,
         waypoints: waypoints,
+        pins: data.toPinsPayload(),
       );
     });
   }
