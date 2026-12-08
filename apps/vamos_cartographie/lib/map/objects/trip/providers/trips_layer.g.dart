@@ -77,7 +77,7 @@ final class DiscoveredTripItemsProvider
 }
 
 String _$discoveredTripItemsHash() =>
-    r'fb4a06c69b51e73d46d9b01953063a9fddded8bb';
+    r'eaf176d610e5b67c63e5d72f4775e2add00c83da';
 
 /// Voyages choisis pour la vue courante (découverte), dessinés avec leur
 /// aperçu simplifié à l'échelle de la vue. Les autres voyages chargés restent
