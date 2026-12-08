@@ -1,0 +1,94 @@
+import 'dart:ui';
+
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+part 'base_map.g.dart';
+
+/// Les fonds de carte qu'on peut choisir, chacun un style de
+/// `assets/map/styles/`.
+///
+/// [preview] reprend quelques couleurs du style pour dessiner sa vignette
+/// (voir `MapStyleButton`). Elles sont recopiées du JSON, et non lues dedans :
+/// la vignette doit s'afficher sans attendre le chargement du style. À tenir
+/// à jour si on change les couleurs du style.
+enum BaseMap {
+  pastel(
+    label: 'Pastel',
+    file: 'vamos.json',
+    preview: BaseMapPreview(
+      background: Color(0xFFF5F3ED),
+      park: Color(0xFFDDEBD9),
+      water: Color(0xFFC9DFE9),
+      minorRoad: Color(0xFFFFFFFF),
+      majorRoad: Color(0xFFF3CFA8),
+    ),
+  ),
+  night(
+    label: 'Nuit',
+    file: 'night.json',
+    preview: BaseMapPreview(
+      background: Color(0xFF1B1F27),
+      park: Color(0xFF20302A),
+      water: Color(0xFF0F2233),
+      minorRoad: Color(0xFF2E333D),
+      majorRoad: Color(0xFF5A4A35),
+    ),
+  );
+
+  const BaseMap({
+    required this.label,
+    required this.file,
+    required this.preview,
+  });
+
+  final String label;
+
+  /// Nom du fichier dans `assets/map/styles/`.
+  final String file;
+
+  final BaseMapPreview preview;
+
+  /// Le fond qui vient après celui-ci : c'est lui que propose le bouton.
+  BaseMap get next => values[(index + 1) % values.length];
+}
+
+/// Les couleurs d'un fond, pour sa vignette.
+final class BaseMapPreview {
+  const BaseMapPreview({
+    required this.background,
+    required this.park,
+    required this.water,
+    required this.minorRoad,
+    required this.majorRoad,
+  });
+
+  final Color background, park, water, minorRoad, majorRoad;
+}
+
+/// Le fond de carte choisi, gardé sur l'appareil (`shared_preferences`) comme
+/// les onglets du panneau de compte : une commodité locale.
+///
+/// Asynchrone pour que le style ne soit chargé qu'une fois, le bon : un état
+/// par défaut posé avant la lecture du disque chargerait d'abord le pastel,
+/// puis la nuit.
+@Riverpod(keepAlive: true)
+class SelectedBaseMap extends _$SelectedBaseMap {
+  static const _key = 'base_map';
+
+  @override
+  Future<BaseMap> build() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getString(_key);
+    return BaseMap.values.firstWhere(
+      (b) => b.name == saved,
+      orElse: () => BaseMap.pastel,
+    );
+  }
+
+  Future<void> select(BaseMap base) async {
+    state = AsyncData(base);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_key, base.name);
+  }
+}
