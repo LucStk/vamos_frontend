@@ -22,11 +22,19 @@ class ExploreUi extends StatelessWidget {
           alignment: Alignment.bottomCenter,
           // Translucide : la carte continue sous la barre, jusqu'au bas de
           // l'écran, au lieu de s'arrêter net au-dessus d'elle.
-          child: NavigationBarTheme(
-            data: NavigationBarTheme.of(
-              context,
-            ).copyWith(backgroundColor: bar.withValues(alpha: 0.88)),
-            child: const MapSwitchBar(current: MapView.explore),
+          // Sans le haut de la zone sûre : la `NavigationBar` a son propre
+          // `SafeArea`, qui ajouterait au-dessus d'elle la hauteur de la barre
+          // d'état (une bande grise sur la carte). Le `Scaffold` de l'Atlas
+          // fait de même pour son `bottomNavigationBar`.
+          child: MediaQuery.removePadding(
+            context: context,
+            removeTop: true,
+            child: NavigationBarTheme(
+              data: NavigationBarTheme.of(
+                context,
+              ).copyWith(backgroundColor: bar.withValues(alpha: 0.88)),
+              child: const MapSwitchBar(current: MapView.explore),
+            ),
           ),
         ),
       ],
