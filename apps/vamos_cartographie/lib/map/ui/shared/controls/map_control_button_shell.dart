@@ -20,7 +20,7 @@ class MapControlButton extends StatelessWidget {
       child: Material(
         elevation: 2,
         borderRadius: BorderRadius.circular(13),
-        color: theme.colorScheme.surface.withOpacity(0.95),
+        color: theme.colorScheme.surface.withValues(alpha : 0.95),
         child: InkWell(
           borderRadius: BorderRadius.circular(8),
           onTap: onPressed,

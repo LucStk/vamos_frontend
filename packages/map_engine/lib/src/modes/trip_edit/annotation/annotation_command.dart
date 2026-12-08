@@ -24,8 +24,8 @@ final class CreateAnnotation
 
   @override
   Future<Either<Failure, MapAnnotation>> handle(AppCommandScope h) async {
-    final latLng = h.camera.worldOffsetToLatLng(point);
-    final geometry = PointAnnotation(latLng);
+    // final latLng = h.camera.worldOffsetToLatLng(point);
+    // final geometry = PointAnnotation(latLng);
 
     // TODO(codegen): câbler le datasource annotation après build_runner.
     // Pour l'instant, le handler retourne une erreur claire.

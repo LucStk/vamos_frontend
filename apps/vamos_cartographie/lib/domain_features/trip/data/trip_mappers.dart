@@ -40,7 +40,7 @@ extension GTripFieldsMapper on GTripSummary {
     final cover = coverImage?.toDomain() ?? snapshot?.toDomain();
     return TripSummary(
       trip: toDomain(),
-      storedFiles: [if (cover != null) cover],
+      storedFiles: [?cover],
     );
   }
 }

@@ -42,7 +42,7 @@ class DatePicker extends StatelessWidget {
             style: TextStyle(
               color: date != null
                   ? theme.colorScheme.onSurface
-                  : theme.colorScheme.onSurface.withOpacity(0.5),
+                  : theme.colorScheme.onSurface.withValues(alpha : 0.5),
             ),
           ),
           onPressed: () => _pickDate(context),
