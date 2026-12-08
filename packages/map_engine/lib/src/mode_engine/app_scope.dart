@@ -23,6 +23,7 @@ abstract class TripScope {
   Trip get trip;
   RouteEditor get routeEditor;
   WaypointEditor get waypointEditor;
+  PinEditor get pinEditor;
   RouteFields? get route;
   void patchRoute(RoutePatchModel value);
 

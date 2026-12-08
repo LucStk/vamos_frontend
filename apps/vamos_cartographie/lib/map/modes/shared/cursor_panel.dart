@@ -19,7 +19,7 @@ import 'package:vamos_cartographie/map/ui/chrome/toolbox/tool_panel.dart';
 /// c'est le prolonger, pas en commencer un autre à côté. Sans ça le tracé
 /// gardé n'apparaîtrait même pas dans l'outil, qui ne dessine que le tracé
 /// vivant.
-Transition _drawFrom(
+Transition drawFrom(
   WidgetRef ref,
   TripId tripId,
   HitObject<RouteElements> anchor, {
@@ -36,6 +36,23 @@ Transition _drawFrom(
     }
   }
   return SketchEdition.startFromCursor(tripId, anchor, originOnly: originOnly);
+}
+
+/// D'où part un tracé jusqu'au curseur : l'arrivée de la route, ou l'origine
+/// tant qu'elle n'a aucun point. Null si le voyage n'a pas de route chargée.
+HitObject<RouteElements>? traceStart(WidgetRef ref, TripId tripId) {
+  final route = ref.read(routeStoreProvider(tripId)).route?.current;
+  if (route == null) return null;
+  final camera = ref.read(mapCameraProvider);
+  return route.geometry.isEmpty
+      ? HitObject<RouteElements>(
+          object: MapTripStart(tripId),
+          point: camera.latLngToWorldOffset(route.startPoint),
+        )
+      : HitObject<RouteElements>(
+          object: MapTripEnd(tripId),
+          point: camera.latLngToWorldOffset(route.geometry.last),
+        );
 }
 
 /// Panneau du curseur : le point posé par un résultat de recherche ou en
@@ -74,23 +91,6 @@ class CursorPanel extends ConsumerWidget {
   final bool showClear;
   final String? error;
 
-  /// D'où part le tracé : l'arrivée de la route, ou l'origine tant qu'elle n'a
-  /// aucun point. Null si le voyage n'a pas de route chargée.
-  HitObject<RouteElements>? _traceStart(WidgetRef ref) {
-    final route = ref.read(routeStoreProvider(tripId)).route?.current;
-    if (route == null) return null;
-    final camera = ref.read(mapCameraProvider);
-    return route.geometry.isEmpty
-        ? HitObject<RouteElements>(
-            object: MapTripStart(tripId),
-            point: camera.latLngToWorldOffset(route.startPoint),
-          )
-        : HitObject<RouteElements>(
-            object: MapTripEnd(tripId),
-            point: camera.latLngToWorldOffset(route.geometry.last),
-          );
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final mobility = ref.watch(sketchMobilityTypeProvider);
@@ -104,7 +104,7 @@ class CursorPanel extends ConsumerWidget {
       )
       action,
     ) {
-      final from = _traceStart(ref);
+      final from = traceStart(ref, tripId);
       if (from == null) return;
       ref.applyTransition(action(tripId, from, cursor.point, mobility));
     }
@@ -159,7 +159,7 @@ class CursorPanel extends ConsumerWidget {
           icon: Icons.edit_outlined,
           label: cursor.onExtremity ? 'Dessiner depuis' : 'Tracer depuis',
           onPressed: () => ref.applyTransition(
-            _drawFrom(ref, tripId, anchor, originOnly: originOnly),
+            drawFrom(ref, tripId, anchor, originOnly: originOnly),
           ),
         ),
       );

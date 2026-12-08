@@ -6,6 +6,7 @@ import 'package:vamos_cartographie/core/mappers/geometry_mappers/bounds_mapper.d
 import 'package:vamos_cartographie/core/mappers/geometry_mappers/position_mapper.dart';
 import 'package:vamos_cartographie/core/graphql/__generated__/schema.schema.gql.dart';
 import 'package:vamos_cartographie/domain_features/domain_features.dart';
+import 'package:vamos_cartographie/domain_features/pin/data/mappers/pin_mappers.dart';
 import 'package:vamos_cartographie/domain_features/route/data/mappers/mobility_type_mapper.dart';
 import 'package:vamos_cartographie/domain_features/route/data/mappers/route_mappers.dart';
 import 'package:vamos_cartographie/domain_features/stored_file/data/mappers/stored_file_mappers.dart';
@@ -61,10 +62,7 @@ extension GTripWithRouteFieldsMapper on GTripFull {
     (m) => WaypointPayload(waypoint: m.toDomain()),
   );
 
-  // TODO(codegen): décommenter après build_runner (pins ajoutés à TripFull).
-  // Iterable<PinRemoteModel> toPinsPayload() => pins.map(
-  //   (m) => m.toDomain(),
-  // );
+  Iterable<PinRemoteModel> toPinsPayload() => pins.map((m) => m.toDomain());
 }
 
 extension GDiscoveryTileMapper on GDiscoverTripsData_discoverTrips {
