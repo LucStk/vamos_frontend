@@ -32,7 +32,7 @@ class MapSwitchBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return NavigationBar(
-      height: 64,
+      height: 56,
       selectedIndex: current.index,
       onDestinationSelected: (chosen) {
         final wanted = MapView.values[chosen];
