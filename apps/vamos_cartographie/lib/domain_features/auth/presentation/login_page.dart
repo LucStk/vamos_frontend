@@ -23,22 +23,24 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     super.initState();
 
     ref.listenManual(authControllerProvider, (previous, next) {
-      if (next.hasValue && previous?.isLoading == true) {
-        const ProfileRoute().go(context);
+      // L'erreur d'abord : avec Riverpod 3, un AsyncError garde la valeur
+      // précédente (ici `null`), donc `hasValue` est vrai aussi sur un échec.
+      // Tester `hasValue` en premier prenait un mauvais mot de passe pour une
+      // connexion réussie, et le message ne s'affichait jamais.
+      if (next case AsyncError(:final error)) {
+        final message = error is Failure
+            ? error.message
+            : 'Impossible de se connecter. Veuillez réessayer.';
+
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(message)));
         return;
       }
 
-      next.whenOrNull(
-        error: (error, stackTrace) {
-          final message = error is Failure
-              ? error.message
-              : 'Impossible de se connecter. Veuillez réessayer.';
-
-          ScaffoldMessenger.of(context)
-            ..hideCurrentSnackBar()
-            ..showSnackBar(SnackBar(content: Text(message)));
-        },
-      );
+      if (next is AsyncData && previous?.isLoading == true) {
+        const ProfileRoute().go(context);
+      }
     });
   }
 

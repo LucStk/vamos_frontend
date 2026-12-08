@@ -22,17 +22,20 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
   void initState() {
     super.initState();
     ref.listenManual(authControllerProvider, (previous, next) {
-      if (next.hasValue && previous?.isLoading == true) {
-        RegisterSuccessRoute(_emailController.text.trim()).go(context);
+      // L'erreur d'abord : avec Riverpod 3, un AsyncError garde la valeur
+      // précédente (ici `null`), donc `hasValue` est vrai aussi sur un échec.
+      // Tester `hasValue` en premier menait à la page « inscription réussie »
+      // même quand l'inscription avait échoué.
+      if (next case AsyncError(:final error)) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(_errorMessage(error))));
+        return;
       }
 
-      next.whenOrNull(
-        error: (error, stackTrace) {
-          ScaffoldMessenger.of(context)
-            ..hideCurrentSnackBar()
-            ..showSnackBar(SnackBar(content: Text(_errorMessage(error))));
-        },
-      );
+      if (next is AsyncData && previous?.isLoading == true) {
+        RegisterSuccessRoute(_emailController.text.trim()).go(context);
+      }
     });
   }
 

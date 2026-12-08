@@ -5,6 +5,8 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:user_profile_application/domain/domain.dart';
+import 'package:vamos_cartographie/core/domain/domain.dart';
+import 'package:vamos_cartographie/core/injection/notification_provider.dart';
 import 'package:vamos_cartographie/domain_features/auth/auth.dart';
 import 'package:vamos_cartographie/domain_features/trip/injection/recent_trips_provider.dart';
 import 'package:vamos_cartographie/domain_features/user_profile/providers/favorite_trips_providers.dart';
@@ -202,6 +204,15 @@ class _AccountPanelState extends ConsumerState<AccountPanel>
     final container = ProviderScope.containerOf(context);
     await _close();
     await container.read(authControllerProvider.notifier).signOut();
+    // Le panneau est replié : c'est la notification qui le dit.
+    if (container.read(authControllerProvider).hasError) {
+      container
+          .read(notificationQueueProvider.notifier)
+          .show(
+            message: 'Impossible de se déconnecter.',
+            type: NotificationType.error,
+          );
+    }
   }
 }
 
