@@ -18,8 +18,9 @@ import 'package:vamos_cartographie/map/ui/chrome/sheets/sheet_metrics.dart';
 /// - **←** revient à la lecture du voyage, telle qu'on l'avait quittée ;
 /// - **le crayon** se pose au bout de la route (sur le départ s'il n'y en a
 ///   pas encore) et ouvre le choix de la mobilité ;
-/// - **la gomme**, à venir ;
-/// - **Annuler / Rétablir**, sur le tracé en cours.
+/// - **la gomme** efface les tracés gardés là où l'on frotte ; la reprendre
+///   la repose ;
+/// - **Annuler / Rétablir**, sur ce qu'ont fait le crayon et la gomme.
 class TripEditToolbar extends ConsumerStatefulWidget {
   const TripEditToolbar(this.mode, {super.key});
 
@@ -93,6 +94,16 @@ class _TripEditToolbarState extends ConsumerState<TripEditToolbar> {
     );
   }
 
+  /// La gomme : prise, ou reposée si elle est déjà en main.
+  void _eraser() {
+    _closeBox();
+    ref.applyTransition(
+      widget.mode is SketchErasing
+          ? Transition.to(TripEditMode(_tripId))
+          : Transition.to(SketchErasing(_tripId)),
+    );
+  }
+
   void _chooseMobility(MobilityType type) {
     ref.applyTransition(editingPlan(_tripId, (s) => s.chooseMobility(type)));
     _closeBox();
@@ -100,7 +111,10 @@ class _TripEditToolbarState extends ConsumerState<TripEditToolbar> {
 
   @override
   Widget build(BuildContext context) {
-    final draft = ref.watch(currentPlanProvider).draft;
+    final history = ref.watch(currentPlanProvider.select((s) => s.history));
+    // Pendant un aperçu, la route proposée vient du tracé tel qu'il est :
+    // revenir en arrière la laisserait parler d'autre chose.
+    final travels = widget.mode is! SketchPreviewing;
     final pencilInHand = widget.mode is SketchToolMode;
     // Lu ici et non dans la boîte : elle est construite hors de ce build.
     final mobility = ref.watch(sketchMobilityTypeProvider);
@@ -157,17 +171,17 @@ class _TripEditToolbarState extends ConsumerState<TripEditToolbar> {
                 ),
               ),
             ),
-            // La gomme arrive à l'étape suivante.
             tool(
               icon: Icons.auto_fix_normal,
-              tooltip: 'Gomme (bientôt)',
-              onPressed: null,
+              tooltip: 'Gomme',
+              active: widget.mode is SketchErasing,
+              onPressed: _eraser,
             ),
             const Spacer(),
             tool(
               icon: Icons.undo,
               tooltip: 'Annuler',
-              onPressed: draft != null && draft.canUndo
+              onPressed: travels && history.canUndo
                   ? () => ref.applyTransition(
                       editingPlan(_tripId, (s) => s.undo()),
                     )
@@ -176,7 +190,7 @@ class _TripEditToolbarState extends ConsumerState<TripEditToolbar> {
             tool(
               icon: Icons.redo,
               tooltip: 'Rétablir',
-              onPressed: draft != null && draft.canRedo
+              onPressed: travels && history.canRedo
                   ? () => ref.applyTransition(
                       editingPlan(_tripId, (s) => s.redo()),
                     )

@@ -31,6 +31,15 @@ class PlanStoreNotifier extends _$PlanStoreNotifier with PlanEditor {
     // `retainedSlots` disait du temps où il vivait dans un slot.
     ref.listen(mapModeProvider, (_, next) {
       if (next is! SketchToolMode) forgetInMemory();
+      // Hors de la gomme, la carte montre de nouveau le disque.
+      if (next is! SketchErasing) forgetRub();
+      // Annuler / Rétablir ne valent que dans l'édition : la lecture, ou un
+      // autre voyage, ne doivent pas y revenir plus tard.
+      if (next is! TripMode ||
+          next is TripReadyMode ||
+          next is TripLoadingMode) {
+        forgetHistory();
+      }
     });
     return PlanStore.idle;
   }

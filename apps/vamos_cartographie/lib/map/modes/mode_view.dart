@@ -71,6 +71,8 @@ ModeView viewFor(AppMode mode) => switch (mode) {
     panel: (_) => (key: 'sketch', panel: SketchEditionPanel(m)),
     onSearchPicked: CursorActions.place,
   ),
+  // La gomme : la carte de l'édition, sans panneau.
+  SketchErasing m => tripEditView(m, tripEditScene(m.tripId)),
   SketchPreviewing m => tripEditView(
     m,
     sketchPreviewScene(m),

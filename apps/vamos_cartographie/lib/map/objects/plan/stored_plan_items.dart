@@ -5,6 +5,7 @@ import 'package:riverpod/riverpod.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/route_store.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/stored_sketches_store.dart';
+import 'package:vamos_cartographie/map/engine/plan_store.dart';
 import 'package:vamos_cartographie/map/objects/plan/stored_plan_item.dart';
 import 'package:vamos_cartographie/map/objects/shared/mobility_runs.dart';
 
@@ -28,8 +29,12 @@ List<StoredPlanItem> storedPlanItems(
   final route = ref.watch(routeStoreProvider(tripId)).route?.current;
   if (route == null) return const [];
 
-  // Pas encore lu, ou illisible : la carte montre la route seule.
-  final plans = ref.watch(storedSketchesProvider(tripId)).value;
+  // La gomme montre ce qu'elle laisse avant que le disque ne l'ait. Sinon,
+  // pas encore lu ou illisible : la carte montre la route seule.
+  final rubbed = ref.watch(
+    planStoreProvider(tripId).select((s) => s.rub?.shown),
+  );
+  final plans = rubbed ?? ref.watch(storedSketchesProvider(tripId)).value;
   if (plans == null) return const [];
 
   final items = <StoredPlanItem>[];

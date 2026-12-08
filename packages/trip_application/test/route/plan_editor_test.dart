@@ -434,4 +434,119 @@ void main() {
       expect(at.point.value, const Offset(1, 0));
     });
   });
+
+  group('annuler et rétablir', () {
+    /// Les points de l'unique arête gardée, nœuds compris, en (x, y).
+    List<Offset> kept() {
+      final plan = repo.plans.single;
+      final edge = plan.edges.single;
+      return [
+        for (final p in [...edge.points, plan.node(edge.to).point!])
+          Offset(p.longitude, p.latitude),
+      ];
+    }
+
+    test('annuler un trait le défait, et le tracé repart de là', () async {
+      editor.start(_anchor);
+      _stroke(editor, [_w(1, 0), _w(2, 0)]);
+      _stroke(editor, [_w(3, 0), _w(4, 0)]);
+      await editor.writes;
+
+      editor.undo();
+      await editor.writes;
+      expect(kept(), [const Offset(1, 0), const Offset(2, 0)]);
+      expect([for (final p in editor.state.draft!.points) p.value], [
+        const Offset(1, 0),
+        const Offset(2, 0),
+      ]);
+
+      // Le trait suivant prolonge ce qui reste, dans la même arête.
+      _stroke(editor, [_w(5, 0)]);
+      await editor.writes;
+      expect(repo.plans, hasLength(1));
+      expect(kept(), [
+        const Offset(1, 0),
+        const Offset(2, 0),
+        const Offset(5, 0),
+      ]);
+      // Le trait défait est perdu : rien à rétablir.
+      expect(editor.state.history.canRedo, isFalse);
+    });
+
+    test('annuler le premier trait oublie le plan, rétablir le rend', () async {
+      editor.start(_anchor);
+      _stroke(editor, [_w(1, 0), _w(2, 0)]);
+      await editor.writes;
+
+      editor.undo();
+      await editor.writes;
+      expect(repo.plans, isEmpty);
+      // Le crayon revient à son ancre.
+      expect(editor.state.draft!.points, isEmpty);
+
+      editor.redo();
+      await editor.writes;
+      expect(kept(), [const Offset(1, 0), const Offset(2, 0)]);
+      expect(editor.state.draft!.points, hasLength(2));
+    });
+
+    test('la gomme efface au lever du doigt, et s\'annule', () async {
+      editor.start(_anchor);
+      _stroke(editor, [_w(1, 0), _w(2, 0), _w(3, 0)]);
+      await editor.writes;
+      editor.forgetInMemory();
+
+      editor.rubThrough([_w(2, 0)], radius: 0.1);
+      // À l'écran seulement, tant que le doigt est posé.
+      expect(kept(), hasLength(3));
+      final shown = editor.state.rub!.shown.single.edges.single.points;
+      expect(shown, [const LatLng(0, 1)]);
+
+      editor.endRub();
+      await editor.writes;
+      expect(kept(), [const Offset(1, 0), const Offset(3, 0)]);
+
+      editor.undo();
+      await editor.writes;
+      expect(kept(), hasLength(3));
+      // La carte montre de nouveau le disque.
+      expect(editor.state.rub, isNull);
+
+      editor.redo();
+      await editor.writes;
+      expect(kept(), [const Offset(1, 0), const Offset(3, 0)]);
+    });
+
+    test('un coup de gomme qui ne touche rien ne fait pas de pas', () async {
+      editor.start(_anchor);
+      _stroke(editor, [_w(1, 0), _w(2, 0)]);
+      await editor.writes;
+      editor.forgetInMemory();
+      editor.undo();
+      await editor.writes;
+      editor.redo();
+      await editor.writes;
+      expect(editor.state.history.canRedo, isFalse);
+
+      editor.rubThrough([_w(9, 9)], radius: 0.1);
+      editor.endRub();
+      await editor.writes;
+
+      editor.undo();
+      await editor.writes;
+      // C'est le trait qui s'est défait, pas un coup de gomme vide.
+      expect(repo.plans, isEmpty);
+    });
+
+    test('effacer le tracé oublie l\'historique', () async {
+      editor.start(_anchor);
+      _stroke(editor, [_w(1, 0), _w(2, 0)]);
+      await editor.writes;
+      expect(editor.state.history.canUndo, isTrue);
+
+      editor.clear();
+      await editor.writes;
+      expect(editor.state.history.canUndo, isFalse);
+    });
+  });
 }

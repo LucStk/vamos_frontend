@@ -60,8 +60,6 @@ void main() {
       expect(e.released(), same(e));
       expect(e.appended([_w(1, 1)]), same(e));
       expect(e.erased(2), same(e));
-      expect(e.undone(), same(e));
-      expect(e.redone(), same(e));
       expect(e.snapped(const []), same(e));
       expect(e.detached(), same(e));
       expect(e.failing(failure), same(e));
@@ -133,7 +131,7 @@ void main() {
     test('un geste levé devient une action annulable', () {
       final drawn = _started().extended(_w(1, 0)).released();
       expect(drawn.draft!.canUndo, isTrue);
-      expect(_at(drawn.undone()), isEmpty);
+      expect(drawn.draft!.undo().points, isEmpty);
     });
 
     test('released sans geste en cours ne change rien', () {
@@ -195,7 +193,6 @@ void main() {
     test('une action sans effet rend le même engine', () {
       final e = _started().extended(_w(1, 0)).released();
       expect(e.erased(0), same(e));
-      expect(e.redone(), same(e));
     });
 
     test('reposer la même cible ne change rien', () {

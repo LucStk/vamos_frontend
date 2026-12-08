@@ -4,6 +4,7 @@ import 'package:map_engine/map_engine.dart';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vamos_cartographie/map/camera/map_camera_provider.dart';
+import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/scene/map_scene.dart';
 
 part 'hit_test_engine.g.dart';
@@ -23,6 +24,14 @@ class _SceneHitTester implements HitTester {
   }) {
     final scene = _ref.read(mapSceneProvider);
     final camera = _ref.read(mapCameraProvider);
+    // La gomme en main : toute la carte se saisit comme elle, par-dessus ce
+    // qui y est dessiné. Elle ne se dépose sur rien.
+    if (!dropTargetsOnly && _ref.read(mapModeProvider) is SketchErasing) {
+      return HitObject(
+        object: const MapEraser(),
+        point: camera.screenToWorld(offset),
+      );
+    }
     return scene.hitTest(
       camera.screenToWorld(offset),
       camera.zoomScale,

@@ -1,3 +1,4 @@
+import 'package:domain_core/domain_core.dart';
 import 'package:map_engine/src/mode_engine/app_scope.dart';
 import 'package:map_engine/src/mode_engine/dispatch.dart';
 import 'package:map_engine/src/mode_engine/transition.dart';
@@ -38,3 +39,31 @@ Transition withPlan(
 ) => Transition.withScope(
   (scope) => build(scope.forTrip(tripId).planEditor.state),
 );
+
+/// Le doigt de la gomme passe par [points] : l'éditeur efface ce qu'il frôle,
+/// à moins de [radiusPx] pixels à l'écran.
+///
+/// Un dispatch à lui parce que le rayon est en pixels : seule la caméra sait
+/// ce qu'il vaut sur la carte.
+final class RubDispatch extends Dispatch {
+  const RubDispatch(
+    this.tripId,
+    this.points, {
+    required this.radiusPx,
+    this.lifts = false,
+  });
+
+  final TripId tripId;
+  final List<WorldOffset> points;
+  final double radiusPx;
+
+  /// Le doigt se lève aussitôt : un simple appui.
+  final bool lifts;
+
+  @override
+  void handle(AppCommandScope scope) {
+    final plan = scope.forTrip(tripId).planEditor
+      ..rubThrough(points, radius: radiusPx / scope.camera.zoomScale);
+    if (lifts) plan.endRub();
+  }
+}

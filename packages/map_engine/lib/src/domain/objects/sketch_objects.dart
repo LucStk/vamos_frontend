@@ -61,3 +61,23 @@ final class MapPlanEdge extends MapObject {
   @override
   int get hashCode => Object.hash(tripId, edgeId, MapPlanEdge);
 }
+
+/// La gomme, sous le doigt : en gommant, toute la carte se saisit comme elle.
+///
+/// Ce n'est pas un objet dessiné. Le test de toucher la rend à la place de
+/// tout le reste tant que la gomme est en main (`SketchErasing`).
+final class MapEraser extends MapObject {
+  const MapEraser();
+
+  @override
+  bool get isDraggable => true;
+
+  @override
+  bool get isDropTarget => false;
+
+  @override
+  bool operator ==(Object other) => other is MapEraser;
+
+  @override
+  int get hashCode => (MapEraser).hashCode;
+}

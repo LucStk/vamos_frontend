@@ -766,6 +766,105 @@ final class StoredSketch {
     );
   }
 
+  /// Les points qu'une gomme peut emporter : l'intérieur des arêtes, et les
+  /// bouts libres où une seule arête s'arrête.
+  ///
+  /// Les autres nœuds restent : une ancre est sur la route, et une jonction
+  /// tient d'autres arêtes.
+  Iterable<LatLng> get rubbablePoints sync* {
+    for (final e in edges) {
+      yield* e.points;
+    }
+    for (final n in nodes) {
+      if (_isTip(n.id)) yield n.point!;
+    }
+  }
+
+  /// Le plan après un coup de gomme : les points [rubbed] disparaissent, et le
+  /// trou se recoud, ce qui précède relié à ce qui suit.
+  ///
+  /// Seuls [rubbablePoints] comptent. Un bout libre gommé recule jusqu'au
+  /// dernier point gardé de son arête. L'arête dont il ne reste que le nœud
+  /// de départ s'en va, et ce nœud aussi si plus rien ne le touche.
+  ///
+  /// Le segment recousu garde la valeur, dans chaque calque, de celui d'où il
+  /// part : comme pour une portion effacée ([withSplicedEdge]).
+  ///
+  /// `this` si rien n'est gommé, `null` s'il ne reste rien.
+  StoredSketch? rubbedOut(bool Function(LatLng point) rubbed) {
+    final kept = <StoredEdge>[];
+    // Les bouts libres qui reculent, et ceux qui partent avec leur arête.
+    final moved = <Id<StoredNode>, LatLng>{};
+    var changed = false;
+
+    for (final e in edges) {
+      final last = e.pointCount - 1;
+      final tipGone = _isTip(e.to) && rubbed(node(e.to).point!);
+      // Les sommets gardés de la polyligne : 0 est le nœud de départ.
+      final line = [
+        0,
+        for (var i = 1; i < last; i++)
+          if (!rubbed(e.points[i - 1])) i,
+        if (!tipGone) last,
+      ];
+      if (line.length == e.pointCount) {
+        kept.add(e);
+        continue;
+      }
+      changed = true;
+      if (line.length < 2) continue;
+      if (tipGone) moved[e.to] = e.points[line.last - 1];
+      kept.add(
+        StoredEdge(
+          id: e.id,
+          title: e.title,
+          from: e.from,
+          to: e.to,
+          points: [
+            for (final i in line.sublist(1, line.length - 1)) e.points[i - 1],
+          ],
+          sources: _spansKeeping(e.sources, line),
+          mobilities: _spansKeeping(e.mobilities, line),
+          opensAtAnchor: e.opensAtAnchor,
+        ),
+      );
+    }
+
+    if (!changed) return this;
+    if (kept.isEmpty) return null;
+
+    final used = {
+      for (final e in kept) ...[e.from, e.to],
+    };
+    return _validated(
+      StoredSketch(
+        id: id,
+        title: title,
+        nodes: [
+          for (final n in nodes)
+            if (moved[n.id] case final point?)
+              StoredNode(id: n.id, point: point)
+            else if (used.contains(n.id))
+              n,
+        ],
+        edges: kept,
+        updatedAt: DateTime.now(),
+      ),
+    );
+  }
+
+  /// Un bout libre : un point du plan où une seule arête arrive, et d'où
+  /// rien ne part.
+  bool _isTip(Id<StoredNode> id) {
+    if (node(id).point == null) return false;
+    var arriving = 0;
+    for (final e in edges) {
+      if (e.from == id) return false;
+      if (e.to == id) arriving++;
+    }
+    return arriving == 1;
+  }
+
   /// Le plan que fait une portion rendue par la route quand aucun tracé ne la
   /// prolongeait : une arête de la coupe à l'ancienne arrivée.
   ///
@@ -1097,6 +1196,17 @@ List<StoredSpan<T>> _withRange<T extends Object>(
   }
   return out;
 }
+
+/// Les portions sur une polyligne dont on n'a gardé que les sommets [kept]
+/// (leurs anciens indices, croissants). Le segment du nouveau sommet `j` au
+/// suivant prend la valeur qui couvrait l'ancien sommet `kept[j]`.
+List<StoredSpan<T>> _spansKeeping<T extends Object>(
+  List<StoredSpan<T>> spans,
+  List<int> kept,
+) => _sewn([
+  for (var j = 0; j < kept.length - 1; j++)
+    StoredSpan(j, _valueAt(spans, kept[j])),
+], kept.length);
 
 /// La valeur qui couvre [index] : la dernière portion commencée avant lui.
 T _valueAt<T extends Object>(List<StoredSpan<T>> spans, int index) {

@@ -1,5 +1,7 @@
 import 'package:domain_core/domain_core.dart';
 import 'package:trip_application/src/route/domain/mobility_types.dart';
+import 'package:trip_application/src/route/sketch/plan_history.dart';
+import 'package:trip_application/src/route/sketch/plan_rub.dart';
 import 'package:trip_application/src/route/sketch/sketch_action.dart';
 import 'package:trip_application/src/route/sketch/sketch_anchor.dart';
 import 'package:trip_application/src/route/sketch/sketch_draft.dart';
@@ -24,7 +26,13 @@ import 'package:trip_application/src/route/sketch/stored_sketch.dart';
 /// et chaque comparaison parcourrait toute sa liste de points ; l'identité
 /// suffit, puisqu'une intention qui ne change rien rend déjà `this`.
 final class PlanStore {
-  const PlanStore({this.draft, this.chosen, this.redraw});
+  const PlanStore({
+    this.draft,
+    this.chosen,
+    this.redraw,
+    this.history = PlanHistory.empty,
+    this.rub,
+  });
 
   /// Rien en cours, aucune mobilité choisie.
   static const idle = PlanStore();
@@ -62,6 +70,14 @@ final class PlanStore {
   /// arête gardée, et c'est [Redraw] qui dit laquelle.
   final Redraw? redraw;
 
+  /// Ce qu'Annuler et Rétablir peuvent défaire et refaire, crayon et gomme
+  /// confondus.
+  final PlanHistory history;
+
+  /// Le coup de gomme en cours, ou le dernier : la carte montre ce qu'il
+  /// laisse plutôt que le disque. Null hors de la gomme.
+  final PlanRub? rub;
+
   // --- Ce que veulent dire les gestes --------------------------------------
 
   /// Ouvre un tracé à [anchor], et abandonne celui d'avant s'il y en avait un.
@@ -72,6 +88,7 @@ final class PlanStore {
       PlanStore(
         draft: SketchDraft(startAnchor: anchor, opensAtAnchor: opensAtAnchor),
         chosen: chosen,
+        history: history,
       );
 
   /// Ouvre un redessin : le crayon se pose en [at], sur le premier sommet de
@@ -90,6 +107,7 @@ final class PlanStore {
     ),
     chosen: chosen,
     redraw: splice,
+    history: history,
   );
 
   /// Le tracé devient [taken] : un tracé repris du disque, ou celui qu'un
@@ -100,6 +118,7 @@ final class PlanStore {
   PlanStore adopted(SketchDraft taken) => PlanStore(
     draft: taken,
     chosen: taken.mobilities.lastOrNull?.value ?? chosen,
+    history: history,
   );
 
   /// Sème [type] comme mobilité du crayon, à défaut de choix.
@@ -110,12 +129,20 @@ final class PlanStore {
   /// pas effacer un choix fait entre-temps.
   PlanStore seeded(MobilityType? type) => chosen != null || type == null
       ? this
-      : PlanStore(draft: draft, chosen: type, redraw: redraw);
+      : PlanStore(
+          draft: draft,
+          chosen: type,
+          redraw: redraw,
+          history: history,
+          rub: rub,
+        );
 
   /// Oublie le tracé. La mobilité choisie reste : elle appartient au crayon,
-  /// pas au tracé.
-  PlanStore cleared() =>
-      draft == null && redraw == null ? this : PlanStore(chosen: chosen);
+  /// pas au tracé. L'historique aussi : il raconte les plans gardés, et eux
+  /// restent.
+  PlanStore cleared() => draft == null && redraw == null
+      ? this
+      : PlanStore(chosen: chosen, history: history, rub: rub);
 
   /// Retient où le pointeur a saisi le crayon, par rapport à sa pointe.
   PlanStore grabbedAt(WorldOffset pointer) =>
@@ -140,10 +167,6 @@ final class PlanStore {
   /// Efface les [count] derniers points.
   PlanStore erased(int count) => _changing((d) => d.erase(count));
 
-  PlanStore undone() => _changing((d) => d.undo());
-
-  PlanStore redone() => _changing((d) => d.redo());
-
   /// Remplace la portion en cours par le tracé recalé sur les voies.
   PlanStore snapped(List<SketchSection> sections) =>
       _changing((d) => d.snapped(sections));
@@ -162,12 +185,65 @@ final class PlanStore {
   /// Choisit la mobilité des gestes à venir.
   PlanStore choosing(MobilityType type) => type == chosen
       ? this
-      : PlanStore(draft: draft, chosen: type, redraw: redraw);
+      : PlanStore(
+          draft: draft,
+          chosen: type,
+          redraw: redraw,
+          history: history,
+          rub: rub,
+        );
+
+  // --- Historique et gomme -------------------------------------------------
+
+  /// Retient un geste sur les plans gardés.
+  PlanStore recorded(PlanStep step) => _withHistory(history.recorded(step));
+
+  /// Oublie ce qu'on pouvait annuler : les plans ont changé autrement que par
+  /// le crayon ou la gomme, et revenir à une photo d'avant défairait ce
+  /// changement sans le dire.
+  PlanStore forgettingHistory() => history.canUndo || history.canRedo
+      ? _withHistory(PlanHistory.empty)
+      : this;
+
+  /// Les plans viennent de revenir à une photo de [next] : le tracé en
+  /// mémoire devient [resumed], et la gomme montre de nouveau le disque.
+  ///
+  /// Un redessin ne se reprend pas : il recoud dans l'arête telle qu'elle
+  /// était quand il a commencé, et cette arête vient de changer.
+  PlanStore travelled(PlanHistory next, {SketchDraft? resumed}) => PlanStore(
+    draft: redraw == null ? resumed : null,
+    chosen: chosen,
+    history: next,
+  );
+
+  /// Le coup de gomme devient [next]. Null rend la carte au disque.
+  PlanStore rubbing(PlanRub? next) => identical(next, rub)
+      ? this
+      : PlanStore(
+          draft: draft,
+          chosen: chosen,
+          redraw: redraw,
+          history: history,
+          rub: next,
+        );
 
   // --- Copies --------------------------------------------------------------
 
-  PlanStore _with(SketchDraft? next) =>
-      PlanStore(draft: next, chosen: chosen, redraw: redraw);
+  PlanStore _with(SketchDraft? next) => PlanStore(
+    draft: next,
+    chosen: chosen,
+    redraw: redraw,
+    history: history,
+    rub: rub,
+  );
+
+  PlanStore _withHistory(PlanHistory next) => PlanStore(
+    draft: draft,
+    chosen: chosen,
+    redraw: redraw,
+    history: next,
+    rub: rub,
+  );
 
   /// Applique [change] au tracé en cours. Sans tracé, ou si l'action ne change
   /// rien — un undo sans rien à annuler —, rend `this` : l'appelant y lit qu'il

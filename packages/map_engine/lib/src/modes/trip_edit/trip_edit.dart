@@ -5,6 +5,7 @@ export 'gps/gps_trace_slot.dart';
 export "route/edit_span_mode.dart";
 export "route/portion_preview_mode.dart";
 export 'sketch/sketch_edition_mode.dart';
+export 'sketch/sketch_erasing_mode.dart';
 export 'sketch/sketch_preview_mode.dart';
 export 'sketch/sketch_tool_mode.dart';
 
