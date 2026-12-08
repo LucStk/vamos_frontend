@@ -81,7 +81,7 @@ final class DaySegmentItem extends LineItem {
 
   /// Aura de sélection : grise, plus large que le liseré.
   static const _auraColor = Color(0x66757575);
-  static const _auraExtra = 14.0;
+  static const _auraExtra = 4.0;
 
   late final List<Path> _paths = [
     for (final r in runs)
