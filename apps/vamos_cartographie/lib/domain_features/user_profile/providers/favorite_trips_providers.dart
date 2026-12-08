@@ -53,6 +53,18 @@ class FavoriteTrips extends _$FavoriteTrips {
     );
   }
 
+  /// Retire [tripId] de la liste chargée, sans rien demander au serveur : le
+  /// voyage a été supprimé par son auteur, et les listes du serveur
+  /// l'ignorent déjà. Rien à faire tant que la liste n'est pas chargée.
+  void forget(TripId tripId) {
+    final current = state.value;
+    if (current == null || !current.any((s) => s.trip.id == tripId)) return;
+    state = AsyncData([
+      for (final s in current)
+        if (s.trip.id != tripId) s,
+    ]);
+  }
+
   Future<void> _update({
     required List<TripSummary> Function(List<TripSummary> current) next,
     required Future<void> Function() call,

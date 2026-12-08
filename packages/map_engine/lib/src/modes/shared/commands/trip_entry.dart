@@ -11,6 +11,12 @@ final class TripUnavailable extends TripEntry {
   const TripUnavailable();
 }
 
+/// Le voyage a été supprimé par son auteur : on ne sait que son titre.
+final class TripDeleted extends TripEntry {
+  const TripDeleted(this.title);
+  final String title;
+}
+
 final class TripReady extends TripEntry {
   const TripReady({this.readOnly = true, this.lastMobility});
   final bool readOnly;
@@ -26,8 +32,13 @@ final class ResolveTripEntry extends Command<TripEntry> {
 
   @override
   Future<TripEntry> handle(AppCommandScope n) async {
-    if (await n.forTrip(tripId).ensureTripLoaded() != null) {
-      return const TripUnavailable();
+    switch (await n.forTrip(tripId).ensureTripLoaded()) {
+      case TripDeletedFailure(:final title):
+        return TripDeleted(title);
+      case Failure():
+        return const TripUnavailable();
+      case null:
+        break;
     }
     final trip = n.forTrip(tripId).trip;
     final userId = n.currentUserId;

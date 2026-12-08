@@ -1,5 +1,6 @@
 import 'package:domain_core/domain_core.dart';
 import 'package:gql_exec/gql_exec.dart';
+import 'package:trip_application/trip_application.dart';
 
 import 'package:vamos_cartographie/core/errors/server_failures.dart';
 
@@ -10,6 +11,10 @@ Failure graphqlExceptionsMappers(List<GraphQLError> errors) {
 
   return switch (error.extensions?['code']) {
     'NOT_FOUND' => NotFoundFailure(),
+    // Le serveur ne donne que le titre d'un voyage supprimé.
+    'TRIP_DELETED' => TripDeletedFailure(
+      title: error.extensions?['title'] as String? ?? '',
+    ),
     _ => ServerFailure(error.message),
   };
 }

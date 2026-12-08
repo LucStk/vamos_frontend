@@ -66,6 +66,9 @@ abstract class TripMode extends AppMode {
             TripUnavailable _ => Transition.to(
               TripLoadingMode(id, failed: true),
             ),
+            TripDeleted(:final title) => Transition.to(
+              TripLoadingMode(id, failed: true, deletedTitle: title),
+            ),
           };
           // Aucune fiche d'ouverte en arrivant (ni jour, ni morceau, ni
           // étape), sauf celle du trip si on la demande : sa sélection

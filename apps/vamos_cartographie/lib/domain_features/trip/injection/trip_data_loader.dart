@@ -7,7 +7,10 @@ import 'package:user_profile_application/domain/user_profile_model.dart';
 import 'package:vamos_cartographie/domain_features/domain_features.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/route_store.dart';
 import 'package:vamos_cartographie/domain_features/stored_file/helpers/bulk_upserts.dart';
+import 'package:vamos_cartographie/domain_features/auth/providers/auth_providers.dart';
+import 'package:vamos_cartographie/domain_features/trip/injection/recent_trips_provider.dart';
 import 'package:vamos_cartographie/domain_features/trip/injection/trip_store.dart';
+import 'package:vamos_cartographie/domain_features/user_profile/providers/favorite_trips_providers.dart';
 
 part 'trip_data_loader.g.dart';
 
@@ -87,6 +90,7 @@ Future<Failure?> ensureTripLoaded(Ref ref, TripId tripId) async {
   return res.fold(
     (f) {
       link.close(); // échec : pas de mémo, le prochain appel réessaie
+      if (f is TripDeletedFailure) _forgetDeletedTrip(ref, tripId);
       return f;
     },
     (bundle) {
@@ -94,6 +98,19 @@ Future<Failure?> ensureTripLoaded(Ref ref, TripId tripId) async {
       return null; // succès : mémorisé tant que le provider reste vivant
     },
   );
+}
+
+/// Le voyage [tripId] a été supprimé par son auteur : il quitte les récents et
+/// les favoris déjà chargés, où on ne pourrait plus que retomber sur cet
+/// échec. Les listes du serveur l'ignorent déjà.
+void _forgetDeletedTrip(Ref ref, TripId tripId) {
+  ref.read(recentTripsProvider.notifier).forget(tripId);
+
+  final me = ref.read(currentUserIdProvider);
+  // Pas la peine de charger les favoris pour en retirer un voyage.
+  if (me != null && ref.exists(favoriteTripsProvider(me))) {
+    ref.read(favoriteTripsProvider(me).notifier).forget(tripId);
+  }
 }
 
 /// Ingestion partielle : trips + fichiers uniquement.

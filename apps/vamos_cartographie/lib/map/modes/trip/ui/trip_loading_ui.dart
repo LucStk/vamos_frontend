@@ -4,7 +4,8 @@ import 'package:map_engine/map_engine.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 
 /// UI de chargement d'un voyage : spinner centré pendant le chargement,
-/// boutons « Réessayer » / « Retour » en cas d'échec.
+/// boutons « Réessayer » / « Retour » en cas d'échec. Un voyage supprimé par
+/// son auteur le dit, sans « Réessayer » : il ne reviendra pas.
 class TripLoadingUi extends ConsumerWidget {
   const TripLoadingUi(this.mode, {super.key});
   final TripLoadingMode mode;
@@ -14,6 +15,9 @@ class TripLoadingUi extends ConsumerWidget {
     if (!mode.failed) return const SizedBox.shrink();
 
     final theme = Theme.of(context);
+    final deletedTitle = mode.deletedTitle;
+    final deleted = deletedTitle != null;
+
     return Align(
       alignment: Alignment.bottomCenter,
       child: Padding(
@@ -24,11 +28,19 @@ class TripLoadingUi extends ConsumerWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.cloud_off, color: theme.colorScheme.error),
+                Icon(
+                  deleted ? Icons.delete_outline : Icons.cloud_off,
+                  color: theme.colorScheme.error,
+                ),
                 const SizedBox(height: 8),
                 Text(
-                  'Impossible de charger le voyage',
+                  switch (deletedTitle) {
+                    null => 'Impossible de charger le voyage',
+                    '' => 'Ce voyage a été supprimé par son auteur',
+                    final title => '« $title » a été supprimé par son auteur',
+                  },
                   style: theme.textTheme.bodyMedium,
+                  textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 16),
                 Row(
@@ -38,11 +50,13 @@ class TripLoadingUi extends ConsumerWidget {
                       onPressed: () => ref.applyTransition(mode.toExplore),
                       child: const Text('Retour'),
                     ),
-                    const SizedBox(width: 12),
-                    FilledButton(
-                      onPressed: () => ref.applyTransition(mode.retry),
-                      child: const Text('Réessayer'),
-                    ),
+                    if (!deleted) ...[
+                      const SizedBox(width: 12),
+                      FilledButton(
+                        onPressed: () => ref.applyTransition(mode.retry),
+                        child: const Text('Réessayer'),
+                      ),
+                    ],
                   ],
                 ),
               ],
