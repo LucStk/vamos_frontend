@@ -77,7 +77,7 @@ final class FavoriteTripsProvider
   }
 }
 
-String _$favoriteTripsHash() => r'b6bfe3a4c6673fc9098492e9e8524c2c9cd302ea';
+String _$favoriteTripsHash() => r'b7f8aa97cc965ed4c9ade3757e2810a30d7d97ed';
 
 /// Source de vérité des favoris de [userId].
 ///

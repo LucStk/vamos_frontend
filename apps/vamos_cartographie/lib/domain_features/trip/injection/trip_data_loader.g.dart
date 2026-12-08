@@ -59,7 +59,7 @@ final class EnsureTripLoadedProvider
   }
 }
 
-String _$ensureTripLoadedHash() => r'c7449cebec513944428489c5ce2c8f5ce7a617d5';
+String _$ensureTripLoadedHash() => r'c4c3a39c30fb9c1e8d76d50f9b24447307a48a8b';
 
 final class EnsureTripLoadedFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<Failure?>, TripId> {
