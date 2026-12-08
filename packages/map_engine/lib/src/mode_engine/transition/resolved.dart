@@ -77,6 +77,7 @@ final class ResolvedTransition extends Transition {
     return _copy(busy: token);
   }
 
+  @override
   ResolvedTransition dispatching(Dispatch d) {
     assert(dispatch == null, 'Une transition ne porte qu\'un seul dispatch');
     return _copy(dispatch: d);

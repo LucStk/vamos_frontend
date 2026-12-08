@@ -109,8 +109,8 @@ StoredSketch _diamond() => StoredSketch(
 /// Le plan du diamant, en JSON, avec ses nœuds ou ses arêtes remplacés.
 Map<String, Object?> _hacked({List<Object?>? nodes, List<Object?>? edges}) => {
   ..._diamond().toJson(),
-  if (nodes != null) 'nodes': nodes,
-  if (edges != null) 'edges': edges,
+  'nodes': ?nodes,
+  'edges': ?edges,
 };
 
 Matcher get _refused => throwsA(isA<FormatException>());

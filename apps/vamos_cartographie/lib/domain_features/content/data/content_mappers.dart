@@ -31,7 +31,7 @@ extension GContentBlockDetailsListMapper on Iterable<GContentBlockDetails> {
   /// lire sont écartés plutôt que de faire échouer toute la liste.
   List<ContentBlock> toDomain() => [
     for (final block in this)
-      if (block.toDomain() case final b?) b,
+      ?block.toDomain(),
   ];
 }
 
