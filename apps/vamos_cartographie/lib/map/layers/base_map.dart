@@ -48,9 +48,6 @@ enum BaseMap {
   final String file;
 
   final BaseMapPreview preview;
-
-  /// Le fond qui vient après celui-ci : c'est lui que propose le bouton.
-  BaseMap get next => values[(index + 1) % values.length];
 }
 
 /// Les couleurs d'un fond, pour sa vignette.
