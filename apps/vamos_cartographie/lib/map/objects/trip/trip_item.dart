@@ -10,7 +10,6 @@ final class TripItem extends LineItem {
     required this.object,
     required this.worldSegments,
     this.color,
-    this.dimmed = false,
   });
 
   @override
@@ -21,9 +20,6 @@ final class TripItem extends LineItem {
 
   /// Couleur propre au voyage. `null` : le bleu-gris du style par défaut.
   final Color? color;
-
-  /// Effacé parce qu'un autre voyage est mis en avant.
-  final bool dimmed;
 
   /// Demi-largeur du contour au repos (avant `look.widthScale`).
   @override
@@ -40,10 +36,5 @@ final class TripItem extends LineItem {
     TripStyle.resolver.resolve(context),
     radius: visualRadius,
     color: color,
-    opacity: dimmed ? _dimmedOpacity : 1,
   );
-
-  /// Assez pâle pour que le voyage en avant se détache, assez visible pour
-  /// qu'on puisse encore viser un autre tracé.
-  static const _dimmedOpacity = 0.3;
 }

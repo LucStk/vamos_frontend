@@ -34,8 +34,8 @@ final class TripLook implements Lerpable<TripLook> {
 }
 
 abstract final class TripStyle {
-  /// Seule la sélection change l'apparence : hovered et dragging n'ont pas
-  /// de look déclaré, donc aucun effet visuel (comme avant).
+  /// Aucun état visuel ne change l'apparence : survol, sélection et
+  /// glissement n'ont pas de look déclaré.
   static const resolver = StyleResolver<TripLook>(
     base: TripLook(
       borderColor: Color(0x66000000), // noir 40 %
@@ -44,15 +44,7 @@ abstract final class TripStyle {
       haloSpread: 0,
       haloOpacity: 0,
     ),
-    traits: {
-      VisualTrait.selected: TripLook(
-        borderColor: Color(0xFF00363A), // contour de contraste
-        coreColor: Color(0xFF00E5FF), // cœur vif
-        widthScale: 1.6,
-        haloSpread: 11,
-        haloOpacity: 1,
-      ),
-    },
+    traits: {},
   );
 
   static const _haloColor = Color(0xFF00E5FF);
@@ -66,20 +58,15 @@ abstract final class TripStyle {
   static const _haloStep = 4.0;
 
   /// [color] remplace le cœur et le halo du look : en découverte, chaque
-  /// voyage a la sienne (voir `tripColor`). [opacity] efface le tracé sans
-  /// le retirer : les voyages autres que celui mis en avant.
+  /// voyage a la sienne (voir `tripColor`).
   static DrawCommand build(
     Path path,
     TripLook look, {
     required ScreenLength radius,
     Color? color,
-    double opacity = 1,
   }) {
-    Color fade(Color c) =>
-        opacity >= 1 ? c : c.withValues(alpha: c.a * opacity);
-
     Stroke stroke(Color c, double w) => Stroke(
-      fade(c),
+      c,
       width: max(0.0, w).px,
       cap: StrokeCap.round,
       join: StrokeJoin.round,

@@ -13,12 +13,21 @@ class ExploreUi extends StatelessWidget {
   Widget build(BuildContext context) {
     // La recherche et le compte passent par les deux boutons en haut à gauche
     // (`SearchTopSheet`) ; en bas, la bascule Explorer | Atlas.
+    final bar = Theme.of(context).colorScheme.surfaceContainer;
+
     return Stack(
       children: [
         SearchTopSheet(),
-        const Align(
+        Align(
           alignment: Alignment.bottomCenter,
-          child: MapSwitchBar(current: MapView.explore),
+          // Translucide : la carte continue sous la barre, jusqu'au bas de
+          // l'écran, au lieu de s'arrêter net au-dessus d'elle.
+          child: NavigationBarTheme(
+            data: NavigationBarTheme.of(
+              context,
+            ).copyWith(backgroundColor: bar.withValues(alpha: 0.88)),
+            child: const MapSwitchBar(current: MapView.explore),
+          ),
         ),
       ],
     );
