@@ -77,6 +77,17 @@ class RecentTrips extends _$RecentTrips {
     _save();
   }
 
+  /// À appeler quand un voyage n'existe plus : il quitte la liste.
+  void forget(TripId id) {
+    if (!state.any((trip) => trip.id == id)) return;
+    state = [
+      for (final trip in state)
+        if (trip.id != id) trip,
+    ];
+
+    _save();
+  }
+
   Future<void> _save() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(
