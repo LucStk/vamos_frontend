@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:map_engine/map_engine.dart';
 
-import 'package:vamos_cartographie/map/modes/explore/ui/explore_point_menu.dart';
+import 'package:vamos_cartographie/map/modes/explore/ui/explore_menu.dart';
 import 'package:vamos_cartographie/map/modes/shared/search_top_sheet.dart';
 import 'package:vamos_cartographie/map/ui/shared/controls/map_style_button.dart';
 import 'package:vamos_cartographie/routing/presentation/map_switch_bar.dart';
@@ -50,9 +50,9 @@ class ExploreUi extends StatelessWidget {
             ],
           ),
         ),
-        // Le menu d'un point pressé, posé sur la carte : en dernier, pour
-        // passer au-dessus de la barre s'il est pressé tout en bas.
-        const ExplorePointMenu(),
+        // Le menu d'un point pressé ou de la position, posé sur la carte : en
+        // dernier, pour passer au-dessus de la barre s'il est tout en bas.
+        const ExploreMenu(),
       ],
     );
   }
