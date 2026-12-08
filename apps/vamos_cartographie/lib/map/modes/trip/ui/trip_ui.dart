@@ -282,13 +282,7 @@ class _TripReadyUiState extends ConsumerState<TripReadyUi> {
               hasRoute: hasRoute,
             ),
           ),
-        // Rien d'ouvert sur un voyage réduit à son départ : de quoi le
-        // déplacer ou tracer depuis lui, au-dessus du dock.
-        if (!hasRoute && !mode.readOnly && cursor == null && !infoOpen)
-          KeyedSubtree(
-            key: const ValueKey('origin'),
-            child: TripOriginPanel(mode: mode),
-          ),
+
         KeyedSubtree(key: const ValueKey('menus'), child: TripEditMenus(mode)),
       ],
     );
