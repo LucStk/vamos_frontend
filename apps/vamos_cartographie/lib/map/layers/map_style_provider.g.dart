@@ -8,14 +8,21 @@ part of 'map_style_provider.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// Le style du fond de carte choisi ([selectedBaseMapProvider]) : changer de
+/// fond recharge le style.
 
 @ProviderFor(mapStyle)
 final mapStyleProvider = MapStyleProvider._();
+
+/// Le style du fond de carte choisi ([selectedBaseMapProvider]) : changer de
+/// fond recharge le style.
 
 final class MapStyleProvider
     extends
         $FunctionalProvider<AsyncValue<vt.Style>, vt.Style, FutureOr<vt.Style>>
     with $FutureModifier<vt.Style>, $FutureProvider<vt.Style> {
+  /// Le style du fond de carte choisi ([selectedBaseMapProvider]) : changer de
+  /// fond recharge le style.
   MapStyleProvider._()
     : super(
         from: null,
@@ -41,4 +48,4 @@ final class MapStyleProvider
   }
 }
 
-String _$mapStyleHash() => r'd8ba7e35515c5d466c4ef3d97c6d0f292b2090d7';
+String _$mapStyleHash() => r'cd0b736f0549e9f31101cb1d410ca4585f8336ae';
