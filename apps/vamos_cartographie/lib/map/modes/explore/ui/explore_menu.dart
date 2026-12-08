@@ -7,6 +7,7 @@ import 'package:vamos_cartographie/domain_features/auth/presentation/sign_in_req
 import 'package:vamos_cartographie/domain_features/auth/providers/auth_providers.dart';
 import 'package:vamos_cartographie/map/camera/map_camera_provider.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
+import 'package:vamos_cartographie/map/modes/place_origin/ui/trip_title_dialog.dart';
 
 /// Ce sur quoi un menu de l'explorateur est ouvert.
 enum ExploreMenuKind {
@@ -91,15 +92,25 @@ class ExploreMenu extends ConsumerWidget {
     );
   }
 
+  /// Demande le titre, puis crée le voyage sur [point] et l'ouvre. Le menu se
+  /// referme d'abord : refermer le dialog n'en laisse rien, et le voyage
+  /// n'est pas créé.
+  ///
   /// Un visiteur apprend qu'il lui faut un compte, au lieu de lancer une
   /// création que le serveur refuserait.
-  void _startTrip(BuildContext context, WidgetRef ref, WorldOffset point) {
+  Future<void> _startTrip(
+    BuildContext context,
+    WidgetRef ref,
+    WorldOffset point,
+  ) async {
+    ref.read(appModeMachineProvider.notifier).dismissOverlay();
     if (ref.read(currentUserIdProvider) == null) {
-      ref.read(appModeMachineProvider.notifier).dismissOverlay();
-      showSignInRequiredDialog(context, action: 'commencer un voyage');
+      await showSignInRequiredDialog(context, action: 'commencer un voyage');
       return;
     }
-    ref.applyTransition(ExploreMode.startTripAt(point));
+    final title = await showTripTitleDialog(context);
+    if (title == null || !context.mounted) return;
+    ref.applyTransition(ExploreMode.createTripAt(point, title: title));
   }
 }
 

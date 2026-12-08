@@ -5,7 +5,6 @@ import 'package:map_engine/src/modes/app_mode.dart';
 
 import 'package:map_engine/src/domain/domain.dart';
 import 'package:map_engine/src/modes/place_origin/place_origin_mode.dart';
-import 'package:map_engine/src/modes/place_origin/slots/trip_origin_slot.dart';
 import 'package:map_engine/src/modes/shared/overlays/context_menu.dart';
 import 'package:map_engine/src/modes/shared/trip_mode.dart';
 
@@ -47,9 +46,9 @@ class ExploreMode extends AppMode {
   Transition _menuAt(PointGesture g) =>
       Transition.overlay(TapMenu(HitGeo(g.world)));
 
-  /// Entre dans la création d'un voyage, son départ déjà posé sur [point] :
-  /// il ne reste qu'à le nommer et valider.
-  static Transition startTripAt(WorldOffset point) => Transition.to(
-    const PlaceNewTripOrigin(),
-  ).and(tripOriginSlot, TripOrigin(point));
+  /// Crée un voyage parti de [point], nommé [title], puis l'ouvre : le point
+  /// est déjà choisi, il n'y a pas à passer par la pose du départ. C'est la
+  /// même création qu'au bout de celle-ci ([PlaceNewTripOrigin.validate]).
+  static Transition createTripAt(WorldOffset point, {String title = ''}) =>
+      const PlaceNewTripOrigin().validate(point, title: title);
 }
