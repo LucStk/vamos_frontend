@@ -1,8 +1,12 @@
+import 'package:domain_core/domain_core.dart';
 import 'package:map_engine/src/gesture_engine/gesture_engine.dart';
 import 'package:map_engine/src/mode_engine/mode_engine.dart';
 import 'package:map_engine/src/modes/app_mode.dart';
 
 import 'package:map_engine/src/domain/domain.dart';
+import 'package:map_engine/src/modes/place_origin/place_origin_mode.dart';
+import 'package:map_engine/src/modes/place_origin/slots/trip_origin_slot.dart';
+import 'package:map_engine/src/modes/shared/overlays/context_menu.dart';
 import 'package:map_engine/src/modes/shared/trip_mode.dart';
 
 class ExploreMode extends AppMode {
@@ -17,4 +21,28 @@ class ExploreMode extends AppMode {
     // À côté des tracés : rien à faire.
     _ => Transition.stay(),
   };
+
+  /// L'appui tenu ouvre un menu : l'interface le montre pendant qu'on
+  /// appuie.
+  @override
+  bool get actsOnLongPress => true;
+
+  /// Appui long ou clic droit : un menu s'ouvre sur ce point de la carte. La
+  /// prochaine pression, où qu'elle soit, le referme ([ContextMenuOverlay]).
+  @override
+  Transition onLongPress(LongPressGesture g) => _menuAt(g);
+
+  @override
+  Transition onSecondaryTap(SecondaryTapGesture g) => _menuAt(g);
+
+  /// Le menu porte sur le point, même pressé sur un tracé : il propose ce
+  /// qu'on peut faire de cet endroit.
+  Transition _menuAt(PointGesture g) =>
+      Transition.overlay(TapMenu(HitGeo(g.world)));
+
+  /// Entre dans la création d'un voyage, son départ déjà posé sur [point] :
+  /// il ne reste qu'à le nommer et valider.
+  static Transition startTripAt(WorldOffset point) => Transition.to(
+    const PlaceNewTripOrigin(),
+  ).and(tripOriginSlot, TripOrigin(point));
 }
