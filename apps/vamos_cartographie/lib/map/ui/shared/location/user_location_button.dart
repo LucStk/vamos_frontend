@@ -1,25 +1,39 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:map_engine/map_engine.dart';
 import 'package:vamos_cartographie/app_services/app_services.dart';
+import 'package:vamos_cartographie/map/camera/camera_director_provider.dart';
 import 'package:vamos_cartographie/map/ui/shared/controls/map_control_button_shell.dart';
 import 'package:vamos_cartographie/map/ui/shared/location/user_location_icons.dart';
 
+/// Le bouton de la position : il la cherche (ou la rafraîchit, si elle est
+/// déjà suivie), puis amène la caméra dessus. Il ne coupe pas la
+/// localisation.
 class UserLocationButton extends ConsumerWidget {
   const UserLocationButton({super.key});
+
+  /// Zoom minimal en arrivant sur la position : l'échelle d'un quartier.
+  /// Déjà plus près, on ne bouge pas le zoom ; on ne dézoome jamais
+  /// ([FocusPoint.minZoom]).
+  static const _focusZoom = 13.0;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final userLocation = ref.watch(userLocationProvider);
 
-    final notifier = ref.read(userLocationProvider.notifier);
-
     return MapControlButton(
-      tooltip: "geolocalisation",
+      tooltip: 'Me localiser',
       icon: userLocation.iconWidget(context),
-      onPressed: () => switch (userLocation) {
-        UserPositionInactive _ => notifier.start(),
-        _ => notifier.stop(),
-      },
+      onPressed: () => _locate(ref),
     );
+  }
+
+  Future<void> _locate(WidgetRef ref) async {
+    // Lu avant d'attendre : le bouton peut disparaître entre-temps (une
+    // fiche qui s'ouvre cache les contrôles), la caméra, elle, reste.
+    final director = ref.read(cameraDirectorProvider);
+    final at = await ref.read(userLocationProvider.notifier).start();
+    if (at == null) return;
+    director.submit(CameraRequest(FocusPoint(at, minZoom: _focusZoom)));
   }
 }

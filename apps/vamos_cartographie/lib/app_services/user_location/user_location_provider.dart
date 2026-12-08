@@ -29,47 +29,53 @@ class UserLocationNotifier extends _$UserLocationNotifier {
     return const UserPositionInactive();
   }
 
-  Future<void> start() async {
+  /// Lance la localisation, ou la relance si elle tournait déjà : une
+  /// position fraîche est demandée dans tous les cas. Renvoie cette position,
+  /// ou null si elle n'a pas pu être obtenue (service coupé, permission
+  /// refusée, erreur) ou si un autre start/stop est passé entre-temps.
+  Future<LatLng?> start() async {
     final generation = ++_generation;
 
     // start() est idempotent : on ne conserve jamais plusieurs streams.
     await _subscription?.cancel();
     _subscription = null;
 
-    if (!_isCurrent(generation)) return;
+    if (!_isCurrent(generation)) return null;
 
-    state = const UserPositionLoading();
+    // Une relance garde le marqueur à sa dernière place pendant qu'on
+    // cherche, au lieu de le faire disparaître.
+    if (state is! UserPositionActive) state = const UserPositionLoading();
 
     try {
       final serviceEnabled = await Geolocator.isLocationServiceEnabled();
 
-      if (!_isCurrent(generation)) return;
+      if (!_isCurrent(generation)) return null;
 
       if (!serviceEnabled) {
         state = const UserPositionUnavailable();
-        return;
+        return null;
       }
 
       var permission = await Geolocator.checkPermission();
 
-      if (!_isCurrent(generation)) return;
+      if (!_isCurrent(generation)) return null;
 
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
       }
 
-      if (!_isCurrent(generation)) return;
+      if (!_isCurrent(generation)) return null;
 
       if (permission == LocationPermission.denied ||
           permission == LocationPermission.deniedForever) {
         state = const UserPositionUnavailable();
-        return;
+        return null;
       }
 
       // On veut une première position avant de passer à Active.
       final position = await Geolocator.getCurrentPosition();
 
-      if (!_isCurrent(generation)) return;
+      if (!_isCurrent(generation)) return null;
 
       _update(position);
 
@@ -94,6 +100,8 @@ class UserLocationNotifier extends _$UserLocationNotifier {
               debugPrintStack(stackTrace: stackTrace);
             },
           );
+
+      return LatLng(position.latitude, position.longitude);
     } catch (error, stackTrace) {
       debugPrint('Unable to get user location: $error');
       debugPrintStack(stackTrace: stackTrace);
@@ -101,6 +109,7 @@ class UserLocationNotifier extends _$UserLocationNotifier {
       if (_isCurrent(generation)) {
         state = const UserPositionUnavailable();
       }
+      return null;
     }
   }
 

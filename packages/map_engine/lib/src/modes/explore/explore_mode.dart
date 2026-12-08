@@ -18,6 +18,13 @@ class ExploreMode extends AppMode {
     // cadrage : le tracé est déjà sous le doigt, la lecture cadre le voyage
     // au-dessus de sa fiche.
     MapTrip e => TripMode.open(e.id, showInfo: true),
+    // La position de l'utilisateur : son menu s'ouvre au-dessus d'elle. Le
+    // menu porte l'objet touché ([HitObject]) et non un point ([HitGeo]) :
+    // l'interface y propose ce qu'on fait de sa position, qui n'est pas
+    // forcément ce qu'on fait d'un point quelconque.
+    MapLocalization e => Transition.overlay(
+      TapMenu(HitObject(object: e, point: e.position)),
+    ),
     // À côté des tracés : rien à faire.
     _ => Transition.stay(),
   };
