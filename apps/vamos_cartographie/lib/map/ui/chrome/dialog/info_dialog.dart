@@ -26,6 +26,16 @@ final kSelectionDialogKey = GlobalKey(debugLabel: 'selection_dialog');
 /// Hauteurs où une fiche se pose.
 enum _Snap { minimal, open, full }
 
+/// Le cran de la dernière fiche posée, et celui à reprendre à la prochaine
+/// ouverture (voir [keepInfoDialogHeightForReturn]).
+_Snap? _lastSnap;
+_Snap? _resumeSnap;
+
+/// La fiche ouverte va disparaître le temps d'un outil (l'édition du voyage) :
+/// la prochaine fiche créée, celle du retour, reprendra sa hauteur au lieu de
+/// s'ouvrir à la hauteur par défaut. Lue une seule fois.
+void keepInfoDialogHeightForReturn() => _resumeSnap = _lastSnap;
+
 /// Fiche en dialog, posée en bas de l'écran : un en-tête (barre de
 /// développement, nom de l'objet et ses boutons), puis ses [sections] à la
 /// suite dans un contenu qui défile. Pas de croix.
@@ -158,7 +168,8 @@ class _InfoDialogState extends State<InfoDialog> with TickerProviderStateMixin {
 
   final _pinned = PinnedActionsHost();
 
-  _Snap _snap = _Snap.open;
+  /// La hauteur retenue avant un outil, sinon la hauteur d'ouverture.
+  _Snap _snap = _resumeSnap ?? _Snap.open;
 
   /// Part de la hauteur pendant un glissement de l'en-tête : la fiche suit
   /// le doigt. Null hors glissement.
@@ -219,6 +230,7 @@ class _InfoDialogState extends State<InfoDialog> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
+    _resumeSnap = null; // reprise une seule fois
     _reportAfterLayout();
   }
 
@@ -248,6 +260,7 @@ class _InfoDialogState extends State<InfoDialog> with TickerProviderStateMixin {
   /// Dit au parent la hauteur où la fiche se pose ([InfoDialog.onSettle]),
   /// sauf à toute la hauteur (la carte est cachée).
   void _report(_Snap snap) {
+    _lastSnap = snap;
     final onSettle = widget.onSettle;
     if (onSettle == null || _available <= 0 || snap == _Snap.full) return;
     onSettle(

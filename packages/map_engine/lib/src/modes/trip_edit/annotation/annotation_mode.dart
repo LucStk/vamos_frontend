@@ -5,6 +5,7 @@ import 'package:map_engine/src/modes/shared/slots/search_result_marker_slot.dart
 import 'package:map_engine/src/modes/shared/trip_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/annotation/annotation_command.dart';
 import 'package:map_engine/src/modes/trip_edit/trip_edit_mode.dart';
+import 'package:map_engine/src/modes/shared/slots/trip_return_view_slot.dart';
 import 'package:trip_application/trip_application.dart';
 
 /// Slot pour la position de l'annotation en cours de création.
@@ -28,7 +29,11 @@ class AnnotationMode extends TripMode {
   final Failure? failure;
 
   @override
-  Set<Slot> get retainedSlots => {annotationPointSlot, searchResultMarkerSlot};
+  Set<Slot> get retainedSlots => {
+    annotationPointSlot,
+    searchResultMarkerSlot,
+    tripReturnViewSlot,
+  };
 
   /// Changer le type d'annotation sélectionné.
   Transition selectType(AnnotationType type) => Transition.to(

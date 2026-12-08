@@ -8,6 +8,7 @@ import 'package:map_engine/src/modes/shared/cursor_actions.dart';
 import 'package:map_engine/src/modes/shared/slots/pending_waypoint_slot.dart';
 import 'package:map_engine/src/modes/shared/slots/search_result_marker_slot.dart';
 import 'package:map_engine/src/modes/shared/slots/selection_slot.dart';
+import 'package:map_engine/src/modes/shared/slots/trip_return_view_slot.dart';
 import 'package:map_engine/src/modes/shared/trip_mode.dart';
 import 'package:map_engine/src/modes/trip/commands/edit_trip_command.dart';
 import 'package:map_engine/src/modes/trip_edit/waypoint/commands/waypoint_command.dart';
@@ -34,7 +35,16 @@ final class TripReadyMode extends TripMode {
 
   /// Passe à l'édition du trip (réservé au propriétaire : l'interface ne
   /// propose le bouton qu'hors lecture seule).
-  Transition get edit => Transition.to(TripEditMode(tripId));
+  ///
+  /// La fiche ouverte est retenue ([tripReturnViewSlot]) pour être rouverte
+  /// en sortant de l'édition, puis fermée : l'édition commence sans rien de
+  /// sélectionné ni de curseur.
+  Transition get edit => Transition.withState(
+    (st) => Transition.to(TripEditMode(tripId))
+        .and(tripReturnViewSlot, TripReturnView(st.slots.get(selectionSlot)))
+        .and<MapObject>(selectionSlot, null)
+        .clearSlot(searchResultMarkerSlot),
+  );
 
   /// Déplacer le départ (voyage qui n'a encore que son origine) : un mode
   /// dédié, où le point suit le doigt, puis retour ici.

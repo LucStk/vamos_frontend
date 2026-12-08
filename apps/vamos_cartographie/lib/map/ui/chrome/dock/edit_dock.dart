@@ -10,6 +10,9 @@ import 'package:vamos_cartographie/map/ui/chrome/sheets/sheet_metrics.dart';
 ///   son coin haut droit, comme celle des fiches. On ferme le panneau avant
 ///   de pouvoir revenir en arrière.
 ///
+/// Avec une barre d'outils ([toolbar]), elle reste en bas et remplace le
+/// retour ; le panneau se déploie au-dessus d'elle, sans la cacher.
+///
 /// Ne connaît ni les modes ni Riverpod : le parent donne le [panel] (ou null)
 /// et les deux actions. [panelKey] identifie le panneau : le changer l'échange
 /// en fondu, le garder le met seulement à jour.
@@ -20,6 +23,7 @@ class EditDock extends StatefulWidget {
     required this.onClose,
     this.panel,
     this.panelKey,
+    this.toolbar,
   });
 
   /// Le bouton retour.
@@ -30,6 +34,9 @@ class EditDock extends StatefulWidget {
 
   final Widget? panel;
   final Object? panelKey;
+
+  /// Toujours visible en bas, à la place du retour (qu'elle porte alors).
+  final Widget? toolbar;
 
   @override
   State<EditDock> createState() => _EditDockState();
@@ -128,6 +135,19 @@ class _EditDockState extends State<EditDock>
     ],
   );
 
+  /// Le panneau à [t] de son déploiement. Ouvert en grand : plus rien à
+  /// découper, l'ombre du bord haut reste entière.
+  Widget _reveal(double t) => t >= 1
+      ? _panel()
+      : ClipRect(
+          clipper: const _RevealClipper(),
+          child: Align(
+            alignment: Alignment.bottomCenter,
+            heightFactor: t,
+            child: Opacity(opacity: t, child: _panel()),
+          ),
+        );
+
   @override
   Widget build(BuildContext context) {
     return SafeArea(
@@ -141,6 +161,25 @@ class _EditDockState extends State<EditDock>
               animation: _curve,
               builder: (context, _) {
                 final t = _curve.value;
+                final toolbar = widget.toolbar;
+                if (toolbar != null) {
+                  return Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (t > 0 && _shown != null) ...[
+                        _reveal(t),
+                        const SizedBox(height: DockButton.gap),
+                      ],
+                      // Clé : la barre change de rang quand le panneau
+                      // paraît, son état (boîte ouverte) doit la suivre.
+                      KeyedSubtree(
+                        key: const ValueKey('toolbar'),
+                        child: toolbar,
+                      ),
+                    ],
+                  );
+                }
                 return Stack(
                   alignment: Alignment.bottomCenter,
                   children: [
@@ -164,19 +203,7 @@ class _EditDockState extends State<EditDock>
                       ),
                     // Le panneau se déploie vers le haut, sa croix en dernier.
                     // Fermé, il n'existe plus du tout (ni ombre ni liseré).
-                    if (t > 0 && _shown != null)
-                      // Ouvert en grand : plus rien à découper, l'ombre du
-                      // bord haut reste entière.
-                      t >= 1
-                          ? _panel()
-                          : ClipRect(
-                              clipper: const _RevealClipper(),
-                              child: Align(
-                                alignment: Alignment.bottomCenter,
-                                heightFactor: t,
-                                child: Opacity(opacity: t, child: _panel()),
-                              ),
-                            ),
+                    if (t > 0 && _shown != null) _reveal(t),
                   ],
                 );
               },

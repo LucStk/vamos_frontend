@@ -12,6 +12,7 @@ import 'package:map_engine/src/modes/trip_edit/sketch/sketch_preview_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/sketch_tool_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/trip_edit_mode.dart';
 import 'package:map_engine/src/plan_editing/plan_dispatch.dart';
+import 'package:map_engine/src/modes/shared/slots/trip_return_view_slot.dart';
 import 'package:trip_application/trip_application.dart';
 
 /// Saisie du tracé : on dessine depuis la route, on efface, on annule, puis on
@@ -24,7 +25,10 @@ class SketchEdition extends SketchToolMode {
   const SketchEdition(super.tripId);
 
   @override
-  Set<Slot> get retainedSlots => {searchResultMarkerSlot};
+  Set<Slot> get retainedSlots => {
+    searchResultMarkerSlot,
+    tripReturnViewSlot,
+  };
 
   /// Quitter pendant un calcul : la proposition qu'il crée est abandonnée
   /// (l'abandon passe après lui dans la file du voyage), et sa réponse sera
@@ -56,12 +60,6 @@ class SketchEdition extends SketchToolMode {
 
   /// Efface les [count] derniers points du tracé.
   Transition erase(int count) => editingPlan(tripId, (s) => s.erase(count));
-
-  /// Annule la dernière action du tracé.
-  Transition undo() => editingPlan(tripId, (s) => s.undo());
-
-  /// Rétablit la dernière action annulée.
-  Transition redo() => editingPlan(tripId, (s) => s.redo());
 
   /// On saisit le crayon : on retient où, par rapport à sa pointe.
   @override
