@@ -22,6 +22,8 @@ import 'package:vamos_cartographie/map/modes/trip/ui/trip_info_dialog.dart';
 import 'package:vamos_cartographie/map/modes/trip/ui/trip_origin_panel.dart';
 import 'package:vamos_cartographie/map/modes/trip/ui/trip_ready_dock.dart';
 import 'package:vamos_cartographie/map/modes/trip/ui/trip_selection_camera.dart';
+import 'package:vamos_cartographie/map/ui/chrome/dialog/info_dialog.dart';
+import 'package:vamos_cartographie/map/ui/shared/controls/map_control_button_shell.dart';
 
 class TripReadyUi extends ConsumerStatefulWidget {
   const TripReadyUi(this.mode, {super.key});
@@ -243,6 +245,33 @@ class _TripReadyUiState extends ConsumerState<TripReadyUi> {
     return Stack(
       fit: StackFit.expand,
       children: [
+        // Son voyage : le crayon mène à l'édition du tracé, sur tous les
+        // écrans du voyage. En premier : la recherche dépliée ou une fiche
+        // à pleine hauteur passent par-dessus.
+        if (!mode.readOnly)
+          KeyedSubtree(
+            key: const ValueKey('edit'),
+            child: SafeArea(
+              child: Align(
+                alignment: Alignment.topRight,
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: MapControlButton(
+                    icon: const Icon(Icons.edit),
+                    tooltip: 'Modifier le tracé',
+                    onPressed: () {
+                      // La fiche ouverte se rouvrira à la même hauteur en
+                      // revenant de l'édition.
+                      if (ref.read(modeSelectionProvider) != null) {
+                        keepInfoDialogHeightForReturn();
+                      }
+                      ref.applyTransition(mode.edit);
+                    },
+                  ),
+                ),
+              ),
+            ),
+          ),
         // Jour, morceau, waypoint : la carte reste dégagée.
         if (!hideChrome)
           KeyedSubtree(

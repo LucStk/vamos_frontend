@@ -6,6 +6,7 @@ import 'package:map_engine/src/modes/shared/slots/search_result_marker_slot.dart
 import 'package:map_engine/src/modes/shared/trip_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/gps/gps_trace_slot.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/commands/sketch_command.dart';
+import 'package:map_engine/src/modes/shared/slots/trip_return_view_slot.dart';
 import 'package:trip_application/trip_application.dart';
 
 /// Mode d'enregistrement GPS terrain.
@@ -21,7 +22,11 @@ class GpsRecordingMode extends TripMode {
   final Failure? failure;
 
   @override
-  Set<Slot> get retainedSlots => {gpsTraceSlot, searchResultMarkerSlot};
+  Set<Slot> get retainedSlots => {
+    gpsTraceSlot,
+    searchResultMarkerSlot,
+    tripReturnViewSlot,
+  };
 
   /// Ajoute un point GPS à la trace en cours.
   Transition addPoint(LatLng point) => Transition.update(

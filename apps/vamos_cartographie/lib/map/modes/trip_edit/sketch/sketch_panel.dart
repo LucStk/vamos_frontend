@@ -78,29 +78,9 @@ class SketchEditionPanel extends ConsumerWidget {
           'Cette branche part d\'un tracé : ajoutez-le au voyage avant elle.',
         _ => null,
       },
-      settings: [
-        MobilityTypeMenu(
-          selected: mobilityType,
-          onChanged: (type) => ref.applyTransition(
-            editingPlan(mode.tripId, (s) => s.chooseMobility(type)),
-          ),
-        ),
-      ],
+      // La mobilité se choisit au crayon, Annuler / Rétablir sont dans la
+      // barre d'outils (`TripEditToolbar`).
       trailing: [
-        ToolAction(
-          icon: Icons.undo,
-          label: 'Annuler',
-          onPressed: draft != null && draft.canUndo
-              ? () => ref.applyTransition(mode.undo())
-              : null,
-        ),
-        ToolAction(
-          icon: Icons.redo,
-          label: 'Rétablir',
-          onPressed: draft != null && draft.canRedo
-              ? () => ref.applyTransition(mode.redo())
-              : null,
-        ),
         if (kLocalSketchMatchPreview)
           ToolAction(
             icon: Icons.auto_fix_high,

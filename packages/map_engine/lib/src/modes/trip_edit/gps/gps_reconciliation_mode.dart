@@ -6,6 +6,7 @@ import 'package:map_engine/src/modes/shared/trip_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/gps/gps_recording_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/gps/gps_trace_slot.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/commands/sketch_command.dart';
+import 'package:map_engine/src/modes/shared/slots/trip_return_view_slot.dart';
 import 'package:trip_application/trip_application.dart';
 
 /// Réconciliation plan / réalité : après un enregistrement GPS, ce mode
@@ -36,7 +37,11 @@ class GpsReconciliationMode extends TripMode {
   final Failure? failure;
 
   @override
-  Set<Slot> get retainedSlots => {gpsTraceSlot, searchResultMarkerSlot};
+  Set<Slot> get retainedSlots => {
+    gpsTraceSlot,
+    searchResultMarkerSlot,
+    tripReturnViewSlot,
+  };
 
   /// Remplace la portion de route entre [startAnchor] et [endAnchor] par la
   /// trace GPS enregistrée.

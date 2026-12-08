@@ -6,6 +6,7 @@ import 'package:map_engine/src/modes/trip_edit/trip_edit_mode.dart';
 import 'package:trip_application/trip_application.dart';
 
 import 'package:map_engine/src/domain/domain.dart';
+import 'package:map_engine/src/modes/shared/slots/trip_return_view_slot.dart';
 
 /// Édition d'un span de mobilité : ses deux bornes se déplacent librement
 /// le long de la route, comme les poignées de `SelectRouteMode`.
@@ -20,7 +21,7 @@ class EditSpanMode extends RouteToolMode {
   final MobilitySpanId mobilitySpanId;
 
   @override
-  Set<Slot> get retainedSlots => {spanBoundsSlot};
+  Set<Slot> get retainedSlots => {spanBoundsSlot, tripReturnViewSlot};
 
   // Aucune borne déplacée au départ.
   @override

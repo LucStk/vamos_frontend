@@ -8,6 +8,7 @@ import 'package:map_engine/src/modes/trip_edit/sketch/commands/sketch_command.da
 import 'package:map_engine/src/plan_editing/plan_dispatch.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/sketch_edition_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/sketch_tool_mode.dart';
+import 'package:map_engine/src/modes/shared/slots/trip_return_view_slot.dart';
 import 'package:trip_application/trip_application.dart';
 
 /// Itinéraire calculé pour le tracé, affiché sans avoir été ajouté à la route.
@@ -40,7 +41,10 @@ final class SketchPreviewing extends SketchToolMode {
   Failure? get error => failure ?? preview.routingFailure;
 
   @override
-  Set<Slot> get retainedSlots => {searchResultMarkerSlot};
+  Set<Slot> get retainedSlots => {
+    searchResultMarkerSlot,
+    tripReturnViewSlot,
+  };
 
   /// Retour, croix et retour système ferment l'outil (retour à l'édition) ;
   /// la proposition est abandonnée. Pour revenir au tracé : [backToSketch].
