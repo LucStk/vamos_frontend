@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:map_engine/map_engine.dart';
 import 'package:trip_application/trip_application.dart';
+import 'package:vamos_cartographie/domain_features/trip/injection/recent_trips_provider.dart';
 import 'package:vamos_cartographie/domain_features/trip/injection/trip_store.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 
@@ -44,7 +45,13 @@ Future<void> deleteTripLeavingMap(BuildContext context, TripId tripId) async {
         .apply(Transition.to(const ExploreMode()));
   }
 
-  await container.read(tripStoreProvider.notifier).deleteTrip(tripId);
+  final deleted = await container
+      .read(tripStoreProvider.notifier)
+      .deleteTrip(tripId);
+  // Plus de voyage à rouvrir : il quitte aussi les récents.
+  if (deleted.isRight()) {
+    container.read(recentTripsProvider.notifier).forget(tripId);
+  }
 }
 
 /// Revient à la carte, quelle que soit la pile de pages au-dessus : un simple
