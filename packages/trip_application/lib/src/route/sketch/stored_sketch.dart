@@ -586,6 +586,208 @@ final class StoredSketch {
     return (plan: forked, branch: branch.id);
   }
 
+  /// Le nœud au sommet [vertex] de [edge] : celui qui s'y trouve déjà à un
+  /// bout, sinon un nœud libre neuf, où l'arête est coupée en deux. Le début
+  /// garde l'id de l'arête, comme pour [forkedAt].
+  (StoredSketch, Id<StoredNode>) _splitAt(StoredEdge edge, int vertex) {
+    if (vertex <= 0) return (this, edge.from);
+    if (vertex >= edge.pointCount - 1) return (this, edge.to);
+    final junction = StoredNode(
+      id: _freeNodeId('${edge.id.value}-s'),
+      point: edge.points[vertex - 1],
+    );
+    return (
+      StoredSketch(
+        id: id,
+        title: title,
+        nodes: [...nodes, junction],
+        edges: [
+          for (final e in edges)
+            if (e.id != edge.id)
+              e
+            else ...[
+              StoredEdge(
+                id: e.id,
+                title: e.title,
+                from: e.from,
+                to: junction.id,
+                points: e.points.sublist(0, vertex - 1),
+                sources: _spansBefore(e.sources, vertex),
+                mobilities: _spansBefore(e.mobilities, vertex),
+                opensAtAnchor: e.opensAtAnchor,
+              ),
+              StoredEdge(
+                id: _freeEdgeId('${e.id.value}-s'),
+                title: e.title,
+                from: junction.id,
+                to: e.to,
+                points: e.points.sublist(vertex),
+                sources: spansAfterCut(e.sources, vertex),
+                mobilities: spansAfterCut(e.mobilities, vertex),
+              ),
+            ],
+        ],
+        updatedAt: updatedAt,
+      ),
+      junction.id,
+    );
+  }
+
+  /// Le plan où un trait relie le sommet [fromVertex] de [from] au sommet
+  /// [toVertex] de [to], deux arêtes de ce plan. [points] sont ses sommets
+  /// entre les deux, du départ vers l'arrivée, sur une seule [mobility].
+  ///
+  /// C'est un redessin : le tracé d'origine entre ces deux points s'en va, et
+  /// le trait prend sa place, dans son sens. Une fourche qu'il traversait
+  /// glisse sur le sommet du trait le plus proche, avec ses branches.
+  ///
+  /// Sans chemin d'origine qui suive un seul sens entre les deux, le trait
+  /// est un détour : les deux restent, rattachés aux mêmes bouts, et
+  /// supprimer l'un laisse l'autre porter la suite.
+  StoredSketch withDetour({
+    required StoredEdge from,
+    required int fromVertex,
+    required Id<StoredEdge> to,
+    required int toVertex,
+    required List<LatLng> points,
+    required MobilityType mobility,
+  }) {
+    final (cut, start) = _splitAt(from, fromVertex);
+    final target = cut.edges.firstWhere((e) => e.id == to);
+    final (both, end) = cut._splitAt(target, toVertex);
+    if (start == end) _refuse('un détour revient à son point de départ');
+
+    // Le chemin d'origine entre les deux bouts, sans tenir compte du sens.
+    final via = <Id<StoredNode>, StoredEdge>{};
+    final queue = [start];
+    final seen = {start};
+    while (queue.isNotEmpty && !seen.contains(end)) {
+      final n = queue.removeAt(0);
+      for (final e in both.edges) {
+        final next = e.from == n ? e.to : (e.to == n ? e.from : null);
+        if (next == null || !seen.add(next)) continue;
+        via[next] = e;
+        queue.add(next);
+      }
+    }
+    final path = <StoredEdge>[];
+    // Les nœuds traversés, du départ vers l'arrivée.
+    final passed = <Id<StoredNode>>[];
+    if (seen.contains(end)) {
+      for (var n = end; n != start;) {
+        final e = via[n]!;
+        path.insert(0, e);
+        n = e.from == n ? e.to : e.from;
+        if (n != start) passed.insert(0, n);
+      }
+    }
+    final forward = path.isNotEmpty && _chained(path, start);
+    final backward = path.isNotEmpty && _chained(path.reversed.toList(), end);
+
+    // Où chaque fourche traversée se pose sur le trait : le sommet le plus
+    // proche, dans l'ordre du trait.
+    final moved = <Id<StoredNode>, int>{};
+    var replaces = forward || backward;
+    var after = -1;
+    for (final n in passed) {
+      final point = both.node(n).point;
+      if (point == null || after + 1 >= points.length) {
+        replaces = false;
+        break;
+      }
+      var best = after + 1;
+      for (var j = best + 1; j < points.length; j++) {
+        if (_distance2(points[j], point) < _distance2(points[best], point)) {
+          best = j;
+        }
+      }
+      moved[n] = best;
+      after = best;
+    }
+
+    StoredSketch joined({required bool reversed}) {
+      // Le trait, coupé aux fourches qu'il porte.
+      final stops = [
+        (node: start, at: -1),
+        if (replaces)
+          for (final n in passed) (node: n, at: moved[n]!),
+        (node: end, at: points.length),
+      ];
+      final taken = {for (final e in both.edges) e.id.value};
+      final detour = <StoredEdge>[];
+      for (var i = 0; i + 1 < stops.length; i++) {
+        final (a, b) = (stops[i], stops[i + 1]);
+        final inner = points.sublist(a.at + 1, b.at);
+        final id = _free('${from.id.value}-d', taken);
+        taken.add(id);
+        detour.add(
+          StoredEdge(
+            id: Id<StoredEdge>(id),
+            from: reversed ? b.node : a.node,
+            to: reversed ? a.node : b.node,
+            points: reversed ? inner.reversed.toList() : inner,
+            sources: const [StoredSpan(0, GeometrySource.drawn)],
+            mobilities: [StoredSpan(0, mobility)],
+          ),
+        );
+      }
+      final dropped = {
+        if (replaces)
+          for (final e in path) e.id,
+      };
+      final edges = [
+        for (final e in both.edges)
+          if (!dropped.contains(e.id)) e,
+        ...detour,
+      ];
+      final used = {
+        for (final e in edges) ...[e.from, e.to],
+      };
+      return _validated(
+        _withoutPassThroughs(
+          StoredSketch(
+            id: id,
+            title: title,
+            nodes: [
+              for (final n in both.nodes)
+                if (moved[n.id] case final j? when replaces)
+                  StoredNode(id: n.id, point: points[j])
+                else if (used.contains(n.id))
+                  n,
+            ],
+            edges: edges,
+            updatedAt: DateTime.now(),
+          ),
+        ),
+      );
+    }
+
+    // Le trait suit le sens du tracé qu'il remplace ; sans chemin simple, il
+    // prend le sens où il ne fait pas de boucle.
+    if (backward) return joined(reversed: true);
+    try {
+      return joined(reversed: false);
+    } on FormatException {
+      return joined(reversed: true);
+    }
+  }
+
+  static double _distance2(LatLng a, LatLng b) {
+    final dx = a.longitude - b.longitude;
+    final dy = a.latitude - b.latitude;
+    return dx * dx + dy * dy;
+  }
+
+  /// [path] va de [start] en suivant le sens de chacune de ses arêtes.
+  static bool _chained(List<StoredEdge> path, Id<StoredNode> start) {
+    var at = start;
+    for (final e in path) {
+      if (e.from != at) return false;
+      at = e.to;
+    }
+    return true;
+  }
+
   /// Un id de nœud que ce plan n'occupe pas.
   Id<StoredNode> _freeNodeId(String base) =>
       Id<StoredNode>(_free(base, {for (final n in nodes) n.id.value}));

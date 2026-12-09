@@ -189,14 +189,24 @@ mixin PlanEditor implements StateWriter<PlanStore> {
     _apply(state.startedAt(anchor).appended(rest), keeps: true);
   }
 
-  /// Le doigt se lève sur l'arête gardée [edgeId], en [position] sur elle.
+  /// Le doigt se lève sur l'arête gardée [edgeId] du plan [planId], en
+  /// [position] sur elle.
   ///
   /// Un trait parti de cette même arête redessine la portion qui va de son
   /// départ jusqu'ici : elle est remplacée par ce qui vient d'être dessiné,
-  /// dans un sens ou dans l'autre, et le tracé en mémoire s'arrête là. Tout
-  /// autre trait se lève comme d'habitude ([release]) : parti d'une arête,
-  /// c'est une branche.
-  void releaseOn(Id<StoredEdge> edgeId, double position) {
+  /// dans un sens ou dans l'autre, et le tracé en mémoire s'arrête là.
+  ///
+  /// Parti d'une autre arête du même plan, le trait la rejoint ici : c'est un
+  /// détour, qui remplace lui aussi le tracé entre ses deux bouts quand rien
+  /// n'en part ([StoredSketch.withDetour]).
+  ///
+  /// Tout autre trait se lève comme d'habitude ([release]) : parti d'une
+  /// arête, c'est une branche.
+  void releaseOn(
+    Id<StoredEdge> edgeId,
+    double position, {
+    Id<StoredSketch>? planId,
+  }) {
     final released = state.released();
     final drawn = released.draft;
     final start = drawn?.startAnchor;
@@ -211,8 +221,13 @@ mixin PlanEditor implements StateWriter<PlanStore> {
       planId: start.planId,
       edgeId: edgeId,
     ));
-    if (spot is! PlanVertexSpot || spot.edgeId != edgeId || edge == null) {
+    if (spot is! PlanVertexSpot ||
+        edge == null ||
+        (planId != null && planId != start.planId)) {
       return release();
+    }
+    if (spot.edgeId != edgeId) {
+      return _detour(released, start.planId, spot.edgeId, edgeId, position);
     }
     final end = position.round().clamp(0, edge.pointCount - 1);
     if (end == spot.vertex) return release();
@@ -244,6 +259,50 @@ mixin PlanEditor implements StateWriter<PlanStore> {
               : [StoredSpan(0, mobilities.last.value)],
         ),
       ),
+    );
+  }
+
+  /// Le trait parti de l'arête [fromEdge] s'est levé sur [toEdge], une autre
+  /// arête du même plan : ce qu'il a dessiné depuis qu'il a quitté la
+  /// première les relie.
+  void _detour(
+    PlanStore released,
+    Id<StoredSketch> planId,
+    Id<StoredEdge> fromEdge,
+    Id<StoredEdge> toEdge,
+    double position,
+  ) {
+    final on = _onSource;
+    final drawn = released.draft!;
+    if (on == null || !on.left || on.count >= drawn.points.length) {
+      return release();
+    }
+    _onSource = null;
+    final points = [
+      for (final p in drawn.points.sublist(on.count)) projector.toLatLng(p),
+    ];
+    final mobility = drawn.mobilities.last.value;
+
+    _apply(released.cleared());
+    _after(
+      () => _recording(() async {
+        final plans = await plansRepo.load(tripId);
+        final (plan, from) = _edgeOf(plans, (planId: planId, edgeId: fromEdge));
+        final (_, to) = _edgeOf(plans, (planId: planId, edgeId: toEdge));
+        if (plan == null || from == null || to == null) return;
+        await plansRepo.save(
+          tripId,
+          plan.withDetour(
+            from: from,
+            fromVertex: on.position.round().clamp(0, from.pointCount - 1),
+            to: to.id,
+            toVertex: position.round().clamp(0, to.pointCount - 1),
+            points: points,
+            mobility: mobility,
+          ),
+        );
+        plansChanged();
+      }),
     );
   }
 

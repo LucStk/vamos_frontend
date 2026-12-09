@@ -344,12 +344,6 @@ final class TripReadyMode extends TripMode {
           routeFrontierSlot,
           RouteFrontierDrag(from: position, at: position),
         ),
-      // Glisser sur un tracé gardé prend le crayon et y repasse.
-      HitObject(
-        object: final MapPlanEdge edge,
-        detail: RouteHitDetail(:final position),
-      ) =>
-        SketchEdition.drawFromPlan(edge, position),
       // Depuis son bout, on le prolonge.
       HitObject(object: final MapPlanTip tip) => SketchEdition.continueFromTip(
         tip,

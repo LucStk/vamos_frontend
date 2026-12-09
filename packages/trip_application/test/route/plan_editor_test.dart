@@ -380,6 +380,96 @@ void main() {
       expect(repo.plans.single.edges, hasLength(3));
     });
 
+    test('revenir sur une autre arête du plan remplace aussi, fourche '
+        'comprise', () async {
+      editor.start(_anchor);
+      _stroke(editor, [_w(1, 0), _w(2, 0), _w(3, 0), _w(4, 0), _w(5, 0)]);
+      await editor.writes;
+      editor.forgetInMemory();
+      final host = repo.plans.single;
+      // Une branche au sommet 3 : l'hôte est coupé là.
+      editor.startOnPlan(
+        planId: host.id,
+        edgeId: host.edges.single.id,
+        position: 3,
+      );
+      _stroke(editor, [_w(3, 3), _w(3, 6)]);
+      await editor.writes;
+      editor.forgetInMemory();
+
+      final plan = repo.plans.single;
+      final first = plan.edges.firstWhere((e) => e.id == host.edges.single.id);
+      final second = plan.edges.firstWhere(
+        (e) => e.from == first.to && e.points.every((p) => p.latitude == 0),
+      );
+
+      // De x = 1 sur la première moitié à x = 5 sur la seconde, par en
+      // dessous.
+      editor.startOnPlan(planId: plan.id, edgeId: first.id, position: 1);
+      editor.offPlan(_w(2, -1));
+      editor.offPlan(_w(3, -1));
+      editor.offPlan(_w(4, -1));
+      editor.releaseOn(second.id, 2, planId: plan.id);
+      await editor.writes;
+
+      final after = repo.plans.single;
+      final all = [
+        for (final e in after.edges) ...e.points,
+        for (final n in after.nodes)
+          if (n.point case final p?) p,
+      ];
+      // L'ancien tracé entre x = 1 et x = 5 n'y est plus.
+      expect(all, isNot(contains(const LatLng(0, 2))));
+      expect(all, isNot(contains(const LatLng(0, 3))));
+      expect(all, isNot(contains(const LatLng(0, 4))));
+      // La fourche a glissé sur le trait, et sa branche avec elle.
+      expect(all, contains(const LatLng(-1, 3)));
+      expect(all, contains(const LatLng(6, 3)));
+      expect(after.edges, hasLength(3));
+    });
+
+    test("d'une moitié à l'autre d'une fourche, le trait remplace "
+        "l'original et garde la suite", () async {
+      final plan = StoredSketch.singleEdge(
+        id: Id<StoredSketch>('p'),
+        points: const [LatLng(0, 1), LatLng(0, 2), LatLng(0, 3), LatLng(0, 4)],
+        sources: const [StoredSpan(0, GeometrySource.drawn)],
+        mobilities: const [StoredSpan(0, MobilityType.walk)],
+        start: const EndRouteAnchor(),
+        startPoint: const LatLng(0, 0),
+        updatedAt: DateTime(2026),
+      );
+      // Une fourche en x = 2 coupe l'arête : on en part, et on revient sur
+      // l'autre moitié, en x = 3, par un détour.
+      final forked = plan.forkedAt(
+        plan.edges.single,
+        2,
+        points: const [LatLng(0, 2), LatLng(5, 2)],
+        sources: const [StoredSpan(0, GeometrySource.drawn)],
+        mobilities: const [StoredSpan(0, MobilityType.walk)],
+      ).plan;
+      final first = forked.edges.first;
+      final second = forked.edges.firstWhere((e) => e.from == first.to &&
+          e.points.every((p) => p.latitude == 0));
+      final detoured = forked.withDetour(
+        from: first,
+        fromVertex: 1,
+        to: second.id,
+        toVertex: 1,
+        points: const [LatLng(-1, 1.5), LatLng(-1, 2.5)],
+        mobility: MobilityType.walk,
+      );
+      // Le détour a remplacé l'original, la fourche a glissé dessus.
+      final all = [
+        for (final e in detoured.edges) ...e.points,
+        for (final n in detoured.nodes)
+          if (n.point case final p?) p,
+      ];
+      expect(all, isNot(contains(const LatLng(0, 2))));
+      expect(all, containsAll(const [LatLng(0, 4), LatLng(-1, 1.5)]));
+      expect(all, contains(const LatLng(5, 2)));
+    });
+
     test("un redessin s'annule d'un seul geste", () async {
       final plan = await kept();
       redraw(plan, 1, [_w(1.5, 5)], 3);

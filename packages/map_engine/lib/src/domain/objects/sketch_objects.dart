@@ -39,15 +39,24 @@ final class MapPlanEdge extends MapObject {
     required this.tripId,
     required this.planId,
     required this.edgeId,
+    this.draggable = true,
   });
 
   final TripId tripId;
   final Id<StoredSketch> planId;
   final Id<StoredEdge> edgeId;
 
-  /// La toucher prend le crayon ; le crayon part d'elle quand on la glisse.
+  /// Le crayon en main part d'elle quand on la glisse. Sans lui (voir
+  /// [held]), la glisser déplace la carte : elle ne prend pas le crayon.
+  final bool draggable;
+
   @override
-  bool get isDraggable => true;
+  bool get isDraggable => draggable;
+
+  /// La même arête, que le doigt ne saisit pas : on la touche, mais la
+  /// glisser déplace la carte.
+  MapPlanEdge get held =>
+      MapPlanEdge(tripId: tripId, planId: planId, edgeId: edgeId, draggable: false);
 
   /// Elle ne suit pas le doigt : elle reste donc sous lui, et le trait qui en
   /// part peut y revenir.

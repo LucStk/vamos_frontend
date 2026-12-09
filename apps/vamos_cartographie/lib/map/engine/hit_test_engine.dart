@@ -39,12 +39,19 @@ class _SceneHitTester implements HitTester {
             )
           : null;
     }
-    return scene.hitTest(
+    final hit = scene.hitTest(
       camera.screenToWorld(offset),
       camera.zoomScale,
       exclude: exclude,
       dropTargetsOnly: dropTargetsOnly,
     );
+    // Sans le crayon en main, glisser sur un tracé gardé déplace la carte :
+    // on le touche, on ne le saisit pas.
+    if (hit case HitObject(object: final MapPlanEdge edge, :final point, :final detail)
+        when !dropTargetsOnly && _ref.read(mapModeProvider) is! SketchEdition) {
+      return HitObject(object: edge.held, point: point, detail: detail);
+    }
+    return hit;
   }
 
   @override
