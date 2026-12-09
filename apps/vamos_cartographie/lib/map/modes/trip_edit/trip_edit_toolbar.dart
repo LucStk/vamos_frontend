@@ -10,7 +10,7 @@ import 'package:vamos_cartographie/domain_features/trip/presentation/mobility_ty
 import 'package:vamos_cartographie/map/camera/map_camera_provider.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/engine/plan_store.dart';
-import 'package:vamos_cartographie/map/modes/trip_edit/layers/layers_sheet.dart';
+import 'package:vamos_cartographie/map/modes/trip_edit/layers/hidden_layers.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/sketch/local_match/local_sketch_match.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/sketch/local_match/match_tile_loader.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/sketch/providers/sketch_mobility_type_provider.dart';
@@ -30,8 +30,7 @@ import 'package:vamos_cartographie/map/ui/chrome/sheets/sheet_metrics.dart';
 /// - **les lignes** tirent une ligne droite depuis un sketch, jointure après
 ///   jointure. Leur boîte porte de quoi arrêter la ligne là où elle est. Les
 ///   reprendre les repose ;
-/// - **les calques** ouvrent leur liste : les montrer, les masquer, les
-///   supprimer, les fondre ;
+/// - **les calques** ouvrent ou ferment leur barre, à gauche de la carte ;
 /// - **Annuler / Rétablir**, sur ce qu'ont fait le crayon et la gomme.
 class TripEditToolbar extends ConsumerStatefulWidget {
   const TripEditToolbar(this.mode, {super.key});
@@ -311,7 +310,9 @@ class _TripEditToolbarState extends ConsumerState<TripEditToolbar> {
             tool(
               icon: Icons.layers_outlined,
               tooltip: 'Calques',
-              onPressed: () => showLayersSheet(context, _tripId),
+              active: ref.watch(layersRailOpenProvider),
+              onPressed: () =>
+                  ref.read(layersRailOpenProvider.notifier).toggle(),
             ),
             const Spacer(),
             tool(

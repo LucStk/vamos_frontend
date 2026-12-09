@@ -120,3 +120,61 @@ abstract class _$HiddenLayers extends $Notifier<Set<Id<StoredSketch>>> {
     return element.handleCreate(ref, () => build(_$args));
   }
 }
+
+/// La barre des calques est ouverte, à gauche de la carte.
+
+@ProviderFor(LayersRailOpen)
+final layersRailOpenProvider = LayersRailOpenProvider._();
+
+/// La barre des calques est ouverte, à gauche de la carte.
+final class LayersRailOpenProvider
+    extends $NotifierProvider<LayersRailOpen, bool> {
+  /// La barre des calques est ouverte, à gauche de la carte.
+  LayersRailOpenProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'layersRailOpenProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$layersRailOpenHash();
+
+  @$internal
+  @override
+  LayersRailOpen create() => LayersRailOpen();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$layersRailOpenHash() => r'6ebb884cb8029ef12d25357f085cfba60c6ac74e';
+
+/// La barre des calques est ouverte, à gauche de la carte.
+
+abstract class _$LayersRailOpen extends $Notifier<bool> {
+  bool build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<bool, bool>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<bool, bool>,
+              bool,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}

@@ -19,3 +19,12 @@ class HiddenLayers extends _$HiddenLayers {
         }
       : {...state, id};
 }
+
+/// La barre des calques est ouverte, à gauche de la carte.
+@Riverpod(keepAlive: true)
+class LayersRailOpen extends _$LayersRailOpen {
+  @override
+  bool build() => false;
+
+  void toggle() => state = !state;
+}

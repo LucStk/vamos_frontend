@@ -7,6 +7,8 @@ import 'package:riverpod_annotation/experimental/scope.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/modes/shared/search_top_sheet.dart';
 import 'package:vamos_cartographie/map/modes/trip/ui/trip_chrome_visibility.dart';
+import 'package:vamos_cartographie/map/modes/trip_edit/layers/hidden_layers.dart';
+import 'package:vamos_cartographie/map/modes/trip_edit/layers/layers_rail.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/pin/pin_popup.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/trip_edit_toolbar.dart';
 import 'package:vamos_cartographie/map/ui/chrome/dock/edit_dock.dart';
@@ -105,6 +107,12 @@ class TripEditUi extends ConsumerWidget {
               pin: pin,
               remove: (mode as TripEditMode).removePin(pin),
             ),
+          ),
+        // Les calques, à gauche, quand leur barre est ouverte.
+        if (ref.watch(layersRailOpenProvider) && !hideChrome)
+          KeyedSubtree(
+            key: const ValueKey('layers'),
+            child: LayersRail(tripId: mode.tripId),
           ),
         KeyedSubtree(
           key: const ValueKey('dock'),
