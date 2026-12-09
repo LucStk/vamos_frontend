@@ -34,6 +34,13 @@ type AtlasPageType {
   hasMore: Boolean!
 }
 
+type AtlasPlateType {
+  frame: TerritoryType!
+  ancestors: [TerritoryType!]!
+  children: [TerritoryType!]!
+  surroundings: [TerritoryType!]!
+}
+
 type AtlasTerritoryType {
   id: UUID!
   parentId: UUID
@@ -41,28 +48,6 @@ type AtlasTerritoryType {
   level: TerritoryLevel!
   bounds: BoundsType!
   colorIndex: Int!
-}
-
-type TerritoryAtlasType {
-  version: String!
-  territories: [AtlasTerritoryType!]!
-}
-
-type TerritoryShapeType {
-  id: UUID!
-  shape: [[[Float!]!]!]!
-}
-
-type TerritoryShapesType {
-  version: String!
-  shapes: [TerritoryShapeType!]!
-}
-
-type AtlasPlateType {
-  frame: TerritoryType!
-  ancestors: [TerritoryType!]!
-  children: [TerritoryType!]!
-  surroundings: [TerritoryType!]!
 }
 
 type BoundsType {
@@ -131,11 +116,6 @@ scalar Date
 
 """Date with time (isoformat)"""
 scalar DateTime
-
-"""
-The `JSON` scalar type represents JSON values as specified by [ECMA-404](https://ecma-international.org/wp-content/uploads/ECMA-404_2nd_edition_december_2017.pdf).
-"""
-scalar JSON @specifiedBy(url: "https://ecma-international.org/wp-content/uploads/ECMA-404_2nd_edition_december_2017.pdf")
 
 type DayNoteType {
   id: UUID!
@@ -234,6 +214,11 @@ input ImageUploadRequest {
   mimeType: String!
   size: Int!
 }
+
+"""
+The `JSON` scalar type represents JSON values as specified by [ECMA-404](https://ecma-international.org/wp-content/uploads/ECMA-404_2nd_edition_december_2017.pdf).
+"""
+scalar JSON
 
 input LatLngInput {
   lat: Float!
@@ -336,16 +321,7 @@ type Mutation {
   createMapAnnotation(input: CreateMapAnnotationInput!): MapAnnotationType!
   updateMapAnnotation(id: UUID!, annotationType: AnnotationType, description: String): MapAnnotationType!
   deleteMapAnnotation(id: UUID!): Boolean!
-
-  """
-  Ajoute l'esquisse ou remplace celle de même id.
-
-  Rend l'esquisse gardée : si une modification plus récente l'était
-  déjà, c'est elle, et l'écriture est ignorée.
-  """
   saveRouteSketch(tripId: UUID!, sketch: RouteSketchInput!): RouteSketch!
-
-  """Oublie l'esquisse. Vrai si elle existait."""
   deleteRouteSketch(tripId: UUID!, sketchId: String!): Boolean!
 }
 
@@ -415,10 +391,6 @@ type Query {
   searchTerritories(prefix: String!, offset: Int! = 0, limit: Int! = 20): [TerritoryHitType!]!
   contentBlocks(container: ContentContainerInput!): [ContentBlockType!]!
   mapAnnotations(minLat: Float = null, minLng: Float = null, maxLat: Float = null, maxLng: Float = null, tripId: UUID = null, mine: Boolean! = false): [MapAnnotationType!]!
-
-  """
-  Les esquisses du voyage, de la plus récemment modifiée à la plus ancienne.
-  """
   routeSketches(tripId: UUID!): [RouteSketch!]!
 }
 
@@ -478,6 +450,15 @@ type RouteInsightsType {
 
 union RoutePreviewPayload = RoutePreviewSuccess | EditRouteError
 
+type RoutePreviewSuccess {
+  proposalId: UUID!
+  expiresAt: DateTime!
+  coordinates: [LatLngType!]!
+  mobilitySpans: [PreviewMobilitySpanType!]!
+  editSpans: [PreviewEditSpanType!]!
+  refinementError: RefinementFailure
+}
+
 type RouteSketch {
   id: String!
   title: String
@@ -492,15 +473,6 @@ input RouteSketchInput {
   updatedAt: DateTime!
   nodes: JSON!
   edges: JSON!
-}
-
-type RoutePreviewSuccess {
-  proposalId: UUID!
-  expiresAt: DateTime!
-  coordinates: [LatLngType!]!
-  mobilitySpans: [PreviewMobilitySpanType!]!
-  editSpans: [PreviewEditSpanType!]!
-  refinementError: RefinementFailure
 }
 
 type RunNoteType {
@@ -554,6 +526,11 @@ type StoredFileType {
   url: String!
 }
 
+type TerritoryAtlasType {
+  version: String!
+  territories: [AtlasTerritoryType!]!
+}
+
 type TerritoryHitType {
   id: UUID!
   name: String!
@@ -568,6 +545,16 @@ enum TerritoryLevel {
   REGION
   SUBREGION
   LOCALITY
+}
+
+type TerritoryShapesType {
+  version: String!
+  shapes: [TerritoryShapeType!]!
+}
+
+type TerritoryShapeType {
+  id: UUID!
+  shape: [[[Float!]!]!]!
 }
 
 type TerritoryType {

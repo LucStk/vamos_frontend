@@ -161,6 +161,58 @@ const AtlasPageType = _i1.ObjectTypeDefinitionNode(
     ),
   ],
 );
+const AtlasPlateType = _i1.ObjectTypeDefinitionNode(
+  name: _i1.NameNode(value: 'AtlasPlateType'),
+  directives: [],
+  interfaces: [],
+  fields: [
+    _i1.FieldDefinitionNode(
+      name: _i1.NameNode(value: 'frame'),
+      directives: [],
+      args: [],
+      type: _i1.NamedTypeNode(
+        name: _i1.NameNode(value: 'TerritoryType'),
+        isNonNull: true,
+      ),
+    ),
+    _i1.FieldDefinitionNode(
+      name: _i1.NameNode(value: 'ancestors'),
+      directives: [],
+      args: [],
+      type: _i1.ListTypeNode(
+        type: _i1.NamedTypeNode(
+          name: _i1.NameNode(value: 'TerritoryType'),
+          isNonNull: true,
+        ),
+        isNonNull: true,
+      ),
+    ),
+    _i1.FieldDefinitionNode(
+      name: _i1.NameNode(value: 'children'),
+      directives: [],
+      args: [],
+      type: _i1.ListTypeNode(
+        type: _i1.NamedTypeNode(
+          name: _i1.NameNode(value: 'TerritoryType'),
+          isNonNull: true,
+        ),
+        isNonNull: true,
+      ),
+    ),
+    _i1.FieldDefinitionNode(
+      name: _i1.NameNode(value: 'surroundings'),
+      directives: [],
+      args: [],
+      type: _i1.ListTypeNode(
+        type: _i1.NamedTypeNode(
+          name: _i1.NameNode(value: 'TerritoryType'),
+          isNonNull: true,
+        ),
+        isNonNull: true,
+      ),
+    ),
+  ],
+);
 const AtlasTerritoryType = _i1.ObjectTypeDefinitionNode(
   name: _i1.NameNode(value: 'AtlasTerritoryType'),
   directives: [],
@@ -217,148 +269,6 @@ const AtlasTerritoryType = _i1.ObjectTypeDefinitionNode(
       args: [],
       type: _i1.NamedTypeNode(
         name: _i1.NameNode(value: 'Int'),
-        isNonNull: true,
-      ),
-    ),
-  ],
-);
-const TerritoryAtlasType = _i1.ObjectTypeDefinitionNode(
-  name: _i1.NameNode(value: 'TerritoryAtlasType'),
-  directives: [],
-  interfaces: [],
-  fields: [
-    _i1.FieldDefinitionNode(
-      name: _i1.NameNode(value: 'version'),
-      directives: [],
-      args: [],
-      type: _i1.NamedTypeNode(
-        name: _i1.NameNode(value: 'String'),
-        isNonNull: true,
-      ),
-    ),
-    _i1.FieldDefinitionNode(
-      name: _i1.NameNode(value: 'territories'),
-      directives: [],
-      args: [],
-      type: _i1.ListTypeNode(
-        type: _i1.NamedTypeNode(
-          name: _i1.NameNode(value: 'AtlasTerritoryType'),
-          isNonNull: true,
-        ),
-        isNonNull: true,
-      ),
-    ),
-  ],
-);
-const TerritoryShapeType = _i1.ObjectTypeDefinitionNode(
-  name: _i1.NameNode(value: 'TerritoryShapeType'),
-  directives: [],
-  interfaces: [],
-  fields: [
-    _i1.FieldDefinitionNode(
-      name: _i1.NameNode(value: 'id'),
-      directives: [],
-      args: [],
-      type: _i1.NamedTypeNode(
-        name: _i1.NameNode(value: 'UUID'),
-        isNonNull: true,
-      ),
-    ),
-    _i1.FieldDefinitionNode(
-      name: _i1.NameNode(value: 'shape'),
-      directives: [],
-      args: [],
-      type: _i1.ListTypeNode(
-        type: _i1.ListTypeNode(
-          type: _i1.ListTypeNode(
-            type: _i1.NamedTypeNode(
-              name: _i1.NameNode(value: 'Float'),
-              isNonNull: true,
-            ),
-            isNonNull: true,
-          ),
-          isNonNull: true,
-        ),
-        isNonNull: true,
-      ),
-    ),
-  ],
-);
-const TerritoryShapesType = _i1.ObjectTypeDefinitionNode(
-  name: _i1.NameNode(value: 'TerritoryShapesType'),
-  directives: [],
-  interfaces: [],
-  fields: [
-    _i1.FieldDefinitionNode(
-      name: _i1.NameNode(value: 'version'),
-      directives: [],
-      args: [],
-      type: _i1.NamedTypeNode(
-        name: _i1.NameNode(value: 'String'),
-        isNonNull: true,
-      ),
-    ),
-    _i1.FieldDefinitionNode(
-      name: _i1.NameNode(value: 'shapes'),
-      directives: [],
-      args: [],
-      type: _i1.ListTypeNode(
-        type: _i1.NamedTypeNode(
-          name: _i1.NameNode(value: 'TerritoryShapeType'),
-          isNonNull: true,
-        ),
-        isNonNull: true,
-      ),
-    ),
-  ],
-);
-const AtlasPlateType = _i1.ObjectTypeDefinitionNode(
-  name: _i1.NameNode(value: 'AtlasPlateType'),
-  directives: [],
-  interfaces: [],
-  fields: [
-    _i1.FieldDefinitionNode(
-      name: _i1.NameNode(value: 'frame'),
-      directives: [],
-      args: [],
-      type: _i1.NamedTypeNode(
-        name: _i1.NameNode(value: 'TerritoryType'),
-        isNonNull: true,
-      ),
-    ),
-    _i1.FieldDefinitionNode(
-      name: _i1.NameNode(value: 'ancestors'),
-      directives: [],
-      args: [],
-      type: _i1.ListTypeNode(
-        type: _i1.NamedTypeNode(
-          name: _i1.NameNode(value: 'TerritoryType'),
-          isNonNull: true,
-        ),
-        isNonNull: true,
-      ),
-    ),
-    _i1.FieldDefinitionNode(
-      name: _i1.NameNode(value: 'children'),
-      directives: [],
-      args: [],
-      type: _i1.ListTypeNode(
-        type: _i1.NamedTypeNode(
-          name: _i1.NameNode(value: 'TerritoryType'),
-          isNonNull: true,
-        ),
-        isNonNull: true,
-      ),
-    ),
-    _i1.FieldDefinitionNode(
-      name: _i1.NameNode(value: 'surroundings'),
-      directives: [],
-      args: [],
-      type: _i1.ListTypeNode(
-        type: _i1.NamedTypeNode(
-          name: _i1.NameNode(value: 'TerritoryType'),
-          isNonNull: true,
-        ),
         isNonNull: true,
       ),
     ),
@@ -697,24 +607,6 @@ const Date = _i1.ScalarTypeDefinitionNode(
 const DateTime = _i1.ScalarTypeDefinitionNode(
   name: _i1.NameNode(value: 'DateTime'),
   directives: [],
-);
-const JSON = _i1.ScalarTypeDefinitionNode(
-  name: _i1.NameNode(value: 'JSON'),
-  directives: [
-    _i1.DirectiveNode(
-      name: _i1.NameNode(value: 'specifiedBy'),
-      arguments: [
-        _i1.ArgumentNode(
-          name: _i1.NameNode(value: 'url'),
-          value: _i1.StringValueNode(
-            value:
-                'https://ecma-international.org/wp-content/uploads/ECMA-404_2nd_edition_december_2017.pdf',
-            isBlock: false,
-          ),
-        )
-      ],
-    )
-  ],
 );
 const DayNoteType = _i1.ObjectTypeDefinitionNode(
   name: _i1.NameNode(value: 'DayNoteType'),
@@ -1228,6 +1120,10 @@ const ImageUploadRequest = _i1.InputObjectTypeDefinitionNode(
       defaultValue: null,
     ),
   ],
+);
+const JSON = _i1.ScalarTypeDefinitionNode(
+  name: _i1.NameNode(value: 'JSON'),
+  directives: [],
 );
 const LatLngInput = _i1.InputObjectTypeDefinitionNode(
   name: _i1.NameNode(value: 'LatLngInput'),
@@ -3991,6 +3887,76 @@ const RoutePreviewPayload = _i1.UnionTypeDefinitionNode(
     ),
   ],
 );
+const RoutePreviewSuccess = _i1.ObjectTypeDefinitionNode(
+  name: _i1.NameNode(value: 'RoutePreviewSuccess'),
+  directives: [],
+  interfaces: [],
+  fields: [
+    _i1.FieldDefinitionNode(
+      name: _i1.NameNode(value: 'proposalId'),
+      directives: [],
+      args: [],
+      type: _i1.NamedTypeNode(
+        name: _i1.NameNode(value: 'UUID'),
+        isNonNull: true,
+      ),
+    ),
+    _i1.FieldDefinitionNode(
+      name: _i1.NameNode(value: 'expiresAt'),
+      directives: [],
+      args: [],
+      type: _i1.NamedTypeNode(
+        name: _i1.NameNode(value: 'DateTime'),
+        isNonNull: true,
+      ),
+    ),
+    _i1.FieldDefinitionNode(
+      name: _i1.NameNode(value: 'coordinates'),
+      directives: [],
+      args: [],
+      type: _i1.ListTypeNode(
+        type: _i1.NamedTypeNode(
+          name: _i1.NameNode(value: 'LatLngType'),
+          isNonNull: true,
+        ),
+        isNonNull: true,
+      ),
+    ),
+    _i1.FieldDefinitionNode(
+      name: _i1.NameNode(value: 'mobilitySpans'),
+      directives: [],
+      args: [],
+      type: _i1.ListTypeNode(
+        type: _i1.NamedTypeNode(
+          name: _i1.NameNode(value: 'PreviewMobilitySpanType'),
+          isNonNull: true,
+        ),
+        isNonNull: true,
+      ),
+    ),
+    _i1.FieldDefinitionNode(
+      name: _i1.NameNode(value: 'editSpans'),
+      directives: [],
+      args: [],
+      type: _i1.ListTypeNode(
+        type: _i1.NamedTypeNode(
+          name: _i1.NameNode(value: 'PreviewEditSpanType'),
+          isNonNull: true,
+        ),
+        isNonNull: true,
+      ),
+    ),
+    _i1.FieldDefinitionNode(
+      name: _i1.NameNode(value: 'refinementError'),
+      directives: [],
+      args: [],
+      type: _i1.NamedTypeNode(
+        name: _i1.NameNode(value: 'RefinementFailure'),
+        isNonNull: false,
+      ),
+    ),
+  ],
+);
 const RouteSketch = _i1.ObjectTypeDefinitionNode(
   name: _i1.NameNode(value: 'RouteSketch'),
   directives: [],
@@ -4091,76 +4057,6 @@ const RouteSketchInput = _i1.InputObjectTypeDefinitionNode(
         isNonNull: true,
       ),
       defaultValue: null,
-    ),
-  ],
-);
-const RoutePreviewSuccess = _i1.ObjectTypeDefinitionNode(
-  name: _i1.NameNode(value: 'RoutePreviewSuccess'),
-  directives: [],
-  interfaces: [],
-  fields: [
-    _i1.FieldDefinitionNode(
-      name: _i1.NameNode(value: 'proposalId'),
-      directives: [],
-      args: [],
-      type: _i1.NamedTypeNode(
-        name: _i1.NameNode(value: 'UUID'),
-        isNonNull: true,
-      ),
-    ),
-    _i1.FieldDefinitionNode(
-      name: _i1.NameNode(value: 'expiresAt'),
-      directives: [],
-      args: [],
-      type: _i1.NamedTypeNode(
-        name: _i1.NameNode(value: 'DateTime'),
-        isNonNull: true,
-      ),
-    ),
-    _i1.FieldDefinitionNode(
-      name: _i1.NameNode(value: 'coordinates'),
-      directives: [],
-      args: [],
-      type: _i1.ListTypeNode(
-        type: _i1.NamedTypeNode(
-          name: _i1.NameNode(value: 'LatLngType'),
-          isNonNull: true,
-        ),
-        isNonNull: true,
-      ),
-    ),
-    _i1.FieldDefinitionNode(
-      name: _i1.NameNode(value: 'mobilitySpans'),
-      directives: [],
-      args: [],
-      type: _i1.ListTypeNode(
-        type: _i1.NamedTypeNode(
-          name: _i1.NameNode(value: 'PreviewMobilitySpanType'),
-          isNonNull: true,
-        ),
-        isNonNull: true,
-      ),
-    ),
-    _i1.FieldDefinitionNode(
-      name: _i1.NameNode(value: 'editSpans'),
-      directives: [],
-      args: [],
-      type: _i1.ListTypeNode(
-        type: _i1.NamedTypeNode(
-          name: _i1.NameNode(value: 'PreviewEditSpanType'),
-          isNonNull: true,
-        ),
-        isNonNull: true,
-      ),
-    ),
-    _i1.FieldDefinitionNode(
-      name: _i1.NameNode(value: 'refinementError'),
-      directives: [],
-      args: [],
-      type: _i1.NamedTypeNode(
-        name: _i1.NameNode(value: 'RefinementFailure'),
-        isNonNull: false,
-      ),
     ),
   ],
 );
@@ -4415,6 +4311,34 @@ const StoredFileType = _i1.ObjectTypeDefinitionNode(
     ),
   ],
 );
+const TerritoryAtlasType = _i1.ObjectTypeDefinitionNode(
+  name: _i1.NameNode(value: 'TerritoryAtlasType'),
+  directives: [],
+  interfaces: [],
+  fields: [
+    _i1.FieldDefinitionNode(
+      name: _i1.NameNode(value: 'version'),
+      directives: [],
+      args: [],
+      type: _i1.NamedTypeNode(
+        name: _i1.NameNode(value: 'String'),
+        isNonNull: true,
+      ),
+    ),
+    _i1.FieldDefinitionNode(
+      name: _i1.NameNode(value: 'territories'),
+      directives: [],
+      args: [],
+      type: _i1.ListTypeNode(
+        type: _i1.NamedTypeNode(
+          name: _i1.NameNode(value: 'AtlasTerritoryType'),
+          isNonNull: true,
+        ),
+        isNonNull: true,
+      ),
+    ),
+  ],
+);
 const TerritoryHitType = _i1.ObjectTypeDefinitionNode(
   name: _i1.NameNode(value: 'TerritoryHitType'),
   directives: [],
@@ -4485,6 +4409,68 @@ const TerritoryLevel = _i1.EnumTypeDefinitionNode(
     _i1.EnumValueDefinitionNode(
       name: _i1.NameNode(value: 'LOCALITY'),
       directives: [],
+    ),
+  ],
+);
+const TerritoryShapesType = _i1.ObjectTypeDefinitionNode(
+  name: _i1.NameNode(value: 'TerritoryShapesType'),
+  directives: [],
+  interfaces: [],
+  fields: [
+    _i1.FieldDefinitionNode(
+      name: _i1.NameNode(value: 'version'),
+      directives: [],
+      args: [],
+      type: _i1.NamedTypeNode(
+        name: _i1.NameNode(value: 'String'),
+        isNonNull: true,
+      ),
+    ),
+    _i1.FieldDefinitionNode(
+      name: _i1.NameNode(value: 'shapes'),
+      directives: [],
+      args: [],
+      type: _i1.ListTypeNode(
+        type: _i1.NamedTypeNode(
+          name: _i1.NameNode(value: 'TerritoryShapeType'),
+          isNonNull: true,
+        ),
+        isNonNull: true,
+      ),
+    ),
+  ],
+);
+const TerritoryShapeType = _i1.ObjectTypeDefinitionNode(
+  name: _i1.NameNode(value: 'TerritoryShapeType'),
+  directives: [],
+  interfaces: [],
+  fields: [
+    _i1.FieldDefinitionNode(
+      name: _i1.NameNode(value: 'id'),
+      directives: [],
+      args: [],
+      type: _i1.NamedTypeNode(
+        name: _i1.NameNode(value: 'UUID'),
+        isNonNull: true,
+      ),
+    ),
+    _i1.FieldDefinitionNode(
+      name: _i1.NameNode(value: 'shape'),
+      directives: [],
+      args: [],
+      type: _i1.ListTypeNode(
+        type: _i1.ListTypeNode(
+          type: _i1.ListTypeNode(
+            type: _i1.NamedTypeNode(
+              name: _i1.NameNode(value: 'Float'),
+              isNonNull: true,
+            ),
+            isNonNull: true,
+          ),
+          isNonNull: true,
+        ),
+        isNonNull: true,
+      ),
     ),
   ],
 );
@@ -5317,11 +5303,8 @@ const document = _i1.DocumentNode(definitions: [
   AddContentNoteInput,
   AnnotationType,
   AtlasPageType,
-  AtlasTerritoryType,
-  TerritoryAtlasType,
-  TerritoryShapeType,
-  TerritoryShapesType,
   AtlasPlateType,
+  AtlasTerritoryType,
   BoundsType,
   ContentBlockKind,
   ContentBlockType,
@@ -5334,7 +5317,6 @@ const document = _i1.DocumentNode(definitions: [
   CreateProfileSuccess,
   Date,
   DateTime,
-  JSON,
   DayNoteType,
   DiscoveredTripType,
   DiscoveryTileType,
@@ -5348,6 +5330,7 @@ const document = _i1.DocumentNode(definitions: [
   GeometrySource,
   GetMePayload,
   ImageUploadRequest,
+  JSON,
   LatLngInput,
   LatLngType,
   MapAnnotationType,
@@ -5371,9 +5354,9 @@ const document = _i1.DocumentNode(definitions: [
   RouteEndpoint,
   RouteInsightsType,
   RoutePreviewPayload,
+  RoutePreviewSuccess,
   RouteSketch,
   RouteSketchInput,
-  RoutePreviewSuccess,
   RunNoteType,
   SearchCategory,
   SearchMode,
@@ -5382,8 +5365,11 @@ const document = _i1.DocumentNode(definitions: [
   SectionPointInput,
   StayType,
   StoredFileType,
+  TerritoryAtlasType,
   TerritoryHitType,
   TerritoryLevel,
+  TerritoryShapesType,
+  TerritoryShapeType,
   TerritoryType,
   TileInput,
   TrimRouteInput,
