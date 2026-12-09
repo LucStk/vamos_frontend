@@ -17,6 +17,8 @@ targets:
               type: String
             DateTime:
               type: String
+            JSON:
+              type: Object
             Polygon:
               type: GeoPolygonDto
               import: package:vamos_cartographie/core/mappers/geometry_mappers/geo_polygon_dto.dart

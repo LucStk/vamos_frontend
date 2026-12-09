@@ -8,67 +8,76 @@ part of 'stored_sketches_store.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// Les plans, gardés au serveur. Gardé en vie : il tient en mémoire les plans
+/// déjà lus, pour qu'un geste n'attende pas une lecture réseau.
 
-@ProviderFor(storedSketchesStore)
-final storedSketchesStoreProvider = StoredSketchesStoreProvider._();
+@ProviderFor(routeSketchesRepository)
+final routeSketchesRepositoryProvider = RouteSketchesRepositoryProvider._();
 
-final class StoredSketchesStoreProvider
+/// Les plans, gardés au serveur. Gardé en vie : il tient en mémoire les plans
+/// déjà lus, pour qu'un geste n'attende pas une lecture réseau.
+
+final class RouteSketchesRepositoryProvider
     extends
         $FunctionalProvider<
-          StoredSketchesStore,
-          StoredSketchesStore,
-          StoredSketchesStore
+          StoredSketchesRepository,
+          StoredSketchesRepository,
+          StoredSketchesRepository
         >
-    with $Provider<StoredSketchesStore> {
-  StoredSketchesStoreProvider._()
+    with $Provider<StoredSketchesRepository> {
+  /// Les plans, gardés au serveur. Gardé en vie : il tient en mémoire les plans
+  /// déjà lus, pour qu'un geste n'attende pas une lecture réseau.
+  RouteSketchesRepositoryProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'storedSketchesStoreProvider',
+        name: r'routeSketchesRepositoryProvider',
         isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$storedSketchesStoreHash();
+  String debugGetCreateSourceHash() => _$routeSketchesRepositoryHash();
 
   @$internal
   @override
-  $ProviderElement<StoredSketchesStore> $createElement(
+  $ProviderElement<StoredSketchesRepository> $createElement(
     $ProviderPointer pointer,
   ) => $ProviderElement(pointer);
 
   @override
-  StoredSketchesStore create(Ref ref) {
-    return storedSketchesStore(ref);
+  StoredSketchesRepository create(Ref ref) {
+    return routeSketchesRepository(ref);
   }
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(StoredSketchesStore value) {
+  Override overrideWithValue(StoredSketchesRepository value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<StoredSketchesStore>(value),
+      providerOverride: $SyncValueProvider<StoredSketchesRepository>(value),
     );
   }
 }
 
-String _$storedSketchesStoreHash() =>
-    r'47e3fafe599f0e241d9221fe0b637dcd0c8a2454';
+String _$routeSketchesRepositoryHash() =>
+    r'c782bd03ce3d324ecfdf27a552317ec13660d262';
 
-/// Les tracés gardés pour ce voyage, relus depuis l'appareil.
+/// Les tracés gardés pour ce voyage.
 ///
 /// Invalidé par les écritures du tracé (voir `PlanEditor`), pour que la carte
-/// montre ce que le disque contient sans qu'on ait à le lui dire deux fois.
+/// montre ce qui est gardé sans qu'on ait à le lui dire deux fois. La relecture
+/// vient de la mémoire du dépôt, pas du réseau.
 
 @ProviderFor(storedSketches)
 final storedSketchesProvider = StoredSketchesFamily._();
 
-/// Les tracés gardés pour ce voyage, relus depuis l'appareil.
+/// Les tracés gardés pour ce voyage.
 ///
 /// Invalidé par les écritures du tracé (voir `PlanEditor`), pour que la carte
-/// montre ce que le disque contient sans qu'on ait à le lui dire deux fois.
+/// montre ce qui est gardé sans qu'on ait à le lui dire deux fois. La relecture
+/// vient de la mémoire du dépôt, pas du réseau.
 
 final class StoredSketchesProvider
     extends
@@ -80,10 +89,11 @@ final class StoredSketchesProvider
     with
         $FutureModifier<List<StoredSketch>>,
         $FutureProvider<List<StoredSketch>> {
-  /// Les tracés gardés pour ce voyage, relus depuis l'appareil.
+  /// Les tracés gardés pour ce voyage.
   ///
   /// Invalidé par les écritures du tracé (voir `PlanEditor`), pour que la carte
-  /// montre ce que le disque contient sans qu'on ait à le lui dire deux fois.
+  /// montre ce qui est gardé sans qu'on ait à le lui dire deux fois. La relecture
+  /// vient de la mémoire du dépôt, pas du réseau.
   StoredSketchesProvider._({
     required StoredSketchesFamily super.from,
     required TripId super.argument,
@@ -128,12 +138,13 @@ final class StoredSketchesProvider
   }
 }
 
-String _$storedSketchesHash() => r'161435b7bdab82dffb292843e8084e790f28dd53';
+String _$storedSketchesHash() => r'cdb10818adec6c169700259e2e6d90193d0e67ae';
 
-/// Les tracés gardés pour ce voyage, relus depuis l'appareil.
+/// Les tracés gardés pour ce voyage.
 ///
 /// Invalidé par les écritures du tracé (voir `PlanEditor`), pour que la carte
-/// montre ce que le disque contient sans qu'on ait à le lui dire deux fois.
+/// montre ce qui est gardé sans qu'on ait à le lui dire deux fois. La relecture
+/// vient de la mémoire du dépôt, pas du réseau.
 
 final class StoredSketchesFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<List<StoredSketch>>, TripId> {
@@ -146,10 +157,11 @@ final class StoredSketchesFamily extends $Family
         isAutoDispose: false,
       );
 
-  /// Les tracés gardés pour ce voyage, relus depuis l'appareil.
+  /// Les tracés gardés pour ce voyage.
   ///
   /// Invalidé par les écritures du tracé (voir `PlanEditor`), pour que la carte
-  /// montre ce que le disque contient sans qu'on ait à le lui dire deux fois.
+  /// montre ce qui est gardé sans qu'on ait à le lui dire deux fois. La relecture
+  /// vient de la mémoire du dépôt, pas du réseau.
 
   StoredSketchesProvider call(TripId tripId) =>
       StoredSketchesProvider._(argument: tripId, from: this);

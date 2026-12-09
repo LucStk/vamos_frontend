@@ -12,3 +12,7 @@ export '__generated__/mobility_mutations.var.gql.dart';
 export '__generated__/route_insights.data.gql.dart';
 export '__generated__/route_insights.req.gql.dart';
 export '__generated__/route_insights.var.gql.dart';
+
+export '__generated__/route_sketches.data.gql.dart';
+export '__generated__/route_sketches.req.gql.dart';
+export '__generated__/route_sketches.var.gql.dart';

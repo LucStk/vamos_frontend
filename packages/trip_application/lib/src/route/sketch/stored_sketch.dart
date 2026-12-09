@@ -144,10 +144,10 @@ final class StoredEdge {
       for (final p in points) {'lat': p.latitude, 'lng': p.longitude},
     ],
     'sources': [
-      for (final s in sources) {'at': s.startIndex, 'value': s.value.name},
+      for (final s in sources) {'at': s.startIndex, 'value': _layerValue(s.value)},
     ],
     'mobilities': [
-      for (final s in mobilities) {'at': s.startIndex, 'value': s.value.name},
+      for (final s in mobilities) {'at': s.startIndex, 'value': _layerValue(s.value)},
     ],
   };
 
@@ -1292,6 +1292,16 @@ List<StoredSpan<T>> _unshifted<T extends Object>(
   return out;
 }
 
+/// La valeur d'une portion telle que les calques de la route l'écrivent au
+/// serveur : `gps_recorded`, pas `gpsRecorded`. Le plan y est gardé, et une
+/// arête validée doit devenir de la route sans traduction.
+String _layerValue(Enum value) => value.name.replaceAllMapped(
+  RegExp('[A-Z]'),
+  (m) => '_${m[0]!.toLowerCase()}',
+);
+
+/// Lit aussi l'ancienne écriture (`gpsRecorded`) des plans gardés sur
+/// l'appareil avant qu'ils ne le soient au serveur.
 List<StoredSpan<T>> _spansFromJson<T extends Enum>(
   Object? raw,
   List<T> values,
@@ -1300,7 +1310,7 @@ List<StoredSpan<T>> _spansFromJson<T extends Enum>(
     StoredSpan<T>(
       s['at']! as int,
       values.firstWhere(
-        (v) => v.name == s['value'],
+        (v) => _layerValue(v) == s['value'] || v.name == s['value'],
         orElse: () => throw FormatException('valeur inconnue : ${s['value']}'),
       ),
     ),

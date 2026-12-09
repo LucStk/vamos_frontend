@@ -1,0 +1,23 @@
+fragment RouteSketchFields on RouteSketch {
+    id
+    title
+    updatedAt
+    nodes
+    edges
+}
+
+query FetchRouteSketches($tripId: UUID!) {
+    routeSketches(tripId: $tripId) {
+        ...RouteSketchFields
+    }
+}
+
+mutation SaveRouteSketch($tripId: UUID!, $sketch: RouteSketchInput!) {
+    saveRouteSketch(tripId: $tripId, sketch: $sketch) {
+        ...RouteSketchFields
+    }
+}
+
+mutation DeleteRouteSketch($tripId: UUID!, $sketchId: String!) {
+    deleteRouteSketch(tripId: $tripId, sketchId: $sketchId)
+}

@@ -20,12 +20,12 @@ import 'package:trip_application/src/route/sketch/stored_sketch.dart';
 import 'package:trip_application/src/trip/domain/trip.dart';
 
 /// L'édition des plans d'un voyage : le tracé en cours, et ceux qui sont
-/// gardés sur l'appareil.
+/// gardés.
 ///
 /// Comme [RouteEditor] et `WaypointEditor` : un mixin qui fait avancer un état
 /// ([PlanStore]) et écrit à côté, que l'application monte sur un provider en
 /// lui fournissant ses dépendances. Il ne passe pas par la file de mutations :
-/// rien ici ne va au serveur, les plans sont une commodité locale.
+/// les plans ne sont pas la route, et leur dépôt ordonne ses écritures.
 ///
 /// Les gestes lui parlent par intentions — `release`, `erase`, `undo` — et non
 /// en lui passant un tracé : lui seul sait ce qu'il tient, et lui seul décide
@@ -35,7 +35,7 @@ import 'package:trip_application/src/trip/domain/trip.dart';
 mixin PlanEditor implements StateWriter<PlanStore> {
   TripId get tripId;
 
-  /// Les plans gardés sur l'appareil.
+  /// Les plans gardés.
   StoredSketchesRepository get plansRepo;
 
   /// Le pont entre les latitudes du disque et les offsets de la scène.
