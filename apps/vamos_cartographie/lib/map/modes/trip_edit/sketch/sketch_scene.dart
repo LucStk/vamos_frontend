@@ -5,6 +5,7 @@ import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/proposal_ways_provider.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/engine/plan_store.dart';
+import 'package:vamos_cartographie/map/modes/trip_edit/layers/hidden_layers.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/sketch/local_match/local_match_item.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/sketch/local_match/local_sketch_match.dart';
 import 'package:vamos_cartographie/map/objects/annotations/providers/localization_item_provider.dart';
@@ -29,15 +30,18 @@ SceneSpec sketchScene(TripId tripId) => SceneSpec(
     (ref, cam) => [?ref.watch(pencilItemProvider(cam))],
     (ref, cam) => ref.watch(allPinItemProvider(tripId, cam)),
     // Prototype : le tracé recalé localement, par-dessus le trait.
-    (ref, cam) => localMatchItems(
-      ref.watch(localSketchMatchProvider(cam)).value,
-      cam,
-      // La mobilité de la portion recalée, et non celle du crayon : on peut
-      // en changer sans avoir encore dessiné.
-      tint: MobilityAppearances.of(
-        ref.watch(currentPlanProvider.select((e) => e.matchMobility)),
-      ).color,
-    ),
+    // Masqué depuis la barre des calques : rien à montrer.
+    (ref, cam) => ref.watch(matchPreviewHiddenProvider)
+        ? const []
+        : localMatchItems(
+            ref.watch(localSketchMatchProvider(cam)).value,
+            cam,
+            // La mobilité de la portion recalée, et non celle du crayon : on
+            // peut en changer sans avoir encore dessiné.
+            tint: MobilityAppearances.of(
+              ref.watch(currentPlanProvider.select((e) => e.matchMobility)),
+            ).color,
+          ),
     // Hachuré pendant un calcul : ce qui est dessiné n'est pas encore acquis.
     (ref, cam) => _drawsLive(ref)
         ? ref.watch(sketchTraceItemsProvider(ref.watch(modeBusyProvider), cam))

@@ -234,3 +234,66 @@ abstract class _$LayerOrder extends $Notifier<List<Id<StoredSketch>>> {
     return element.handleCreate(ref, () => build(_$args));
   }
 }
+
+/// Le recalage du tracé en cours est masqué : la carte ne le montre plus,
+/// la baguette peut toujours l'appliquer.
+
+@ProviderFor(MatchPreviewHidden)
+final matchPreviewHiddenProvider = MatchPreviewHiddenProvider._();
+
+/// Le recalage du tracé en cours est masqué : la carte ne le montre plus,
+/// la baguette peut toujours l'appliquer.
+final class MatchPreviewHiddenProvider
+    extends $NotifierProvider<MatchPreviewHidden, bool> {
+  /// Le recalage du tracé en cours est masqué : la carte ne le montre plus,
+  /// la baguette peut toujours l'appliquer.
+  MatchPreviewHiddenProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'matchPreviewHiddenProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$matchPreviewHiddenHash();
+
+  @$internal
+  @override
+  MatchPreviewHidden create() => MatchPreviewHidden();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$matchPreviewHiddenHash() =>
+    r'ee0ccb7b4ef8882430601ed7fc71ecde3bd43abd';
+
+/// Le recalage du tracé en cours est masqué : la carte ne le montre plus,
+/// la baguette peut toujours l'appliquer.
+
+abstract class _$MatchPreviewHidden extends $Notifier<bool> {
+  bool build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<bool, bool>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<bool, bool>,
+              bool,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}

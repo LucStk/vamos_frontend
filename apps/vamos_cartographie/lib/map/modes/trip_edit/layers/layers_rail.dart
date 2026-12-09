@@ -8,8 +8,10 @@ import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/route_store.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/stored_sketches_store.dart';
 import 'package:vamos_cartographie/map/camera/map_camera_provider.dart';
+import 'package:vamos_cartographie/map/engine/plan_store.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/layers/hidden_layers.dart';
+import 'package:vamos_cartographie/map/modes/trip_edit/sketch/local_match/local_sketch_match.dart';
 import 'package:vamos_cartographie/map/objects/route/segment/appearance/mobility_appearance.dart';
 
 /// Les calques du voyage, dans une barre fine au milieu à droite de la carte,
@@ -22,21 +24,27 @@ import 'package:vamos_cartographie/map/objects/route/segment/appearance/mobility
 /// la souris la quitte. Une icône glisse dès qu'on la prend, pour
 /// ranger les calques. Pendant que la carte bouge, la barre s'efface presque.
 class LayersRail extends ConsumerStatefulWidget {
-  const LayersRail({super.key, required this.tripId});
+  const LayersRail({super.key, required this.tripId, required this.mode});
 
   final TripId tripId;
+
+  /// Le mode d'édition : le crayon en main, le recalage de son tracé
+  /// s'affiche en calque temporaire.
+  final TripMode mode;
 
   @override
   ConsumerState<LayersRail> createState() => _LayersRailState();
 }
 
 class _LayersRailState extends ConsumerState<LayersRail> {
-  /// Le calque dont la fiche est ouverte, s'il y en a un.
   /// Le calque dont la fiche est ouverte : un id de calque, ou [_route].
   Object? _open;
 
   /// La route, calque 0, en clé de [_open].
   static const _route = #route;
+
+  /// Le recalage en cours, calque temporaire, en clé de [_open].
+  static const _match = #match;
 
   /// La carte bouge sous la main de l'utilisateur.
   bool _moving = false;
@@ -100,6 +108,22 @@ class _LayersRailState extends ConsumerState<LayersRail> {
         ref.watch(routeStoreProvider(_tripId)).route?.current != null;
     final scheme = Theme.of(context).colorScheme;
 
+    // Le recalage du tracé en cours, tant que le crayon est en main : un
+    // calque temporaire, que la baguette applique.
+    final pencil = widget.mode is SketchEdition
+        ? widget.mode as SketchEdition
+        : null;
+    final camera = ref.watch(mapCameraProvider);
+    final match = pencil == null
+        ? null
+        : ref.watch(localSketchMatchProvider(camera)).value;
+    final matched = match != null && match.stats.matchedLength > 0;
+    final sourceId = ref.watch(
+      currentPlanProvider.select((s) => s.target?.planId),
+    );
+    final source = plans.where((p) => p.id == sourceId).firstOrNull;
+    final matchHidden = ref.watch(matchPreviewHiddenProvider);
+
     String attachment(StoredSketch plan) {
       if (plan.routeNodes.isNotEmpty) return 'Tient à la Route';
       final edge = plan.edges.firstOrNull;
@@ -140,7 +164,44 @@ class _LayersRailState extends ConsumerState<LayersRail> {
                       ),
                     ),
                   ),
-                  if (layers.isNotEmpty) const Divider(height: 1, indent: 8),
+                  if (layers.isNotEmpty || matched)
+                    const Divider(height: 1, indent: 8),
+                  if (matched)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: _LayerEntry(
+                        rank: source == null
+                            ? plans.length + 1
+                            : born.indexOf(source) + 1,
+                        name: source == null
+                            ? 'Recalage du nouveau tracé'
+                            : 'Recalage de ${nameOf(source)}',
+                        attachment: "Temporaire : la baguette l'applique",
+                        mobility:
+                            source?.edges.firstOrNull?.mobilities.first.value,
+                        base: false,
+                        temporary: true,
+                        open: _open == _match,
+                        visible: !matchHidden,
+                        onTap: () => setState(
+                          () => _open = _open == _match ? null : _match,
+                        ),
+                        onClose: () {
+                          if (_open == _match) setState(() => _open = null);
+                        },
+                        onToggle: () => ref
+                            .read(matchPreviewHiddenProvider.notifier)
+                            .toggle(),
+                        onApply: () {
+                          setState(() => _open = null);
+                          ref.applyTransition(
+                            pencil!.snap(sketchSectionsOf(match, camera)),
+                          );
+                        },
+                        onMerge: null,
+                        onDelete: null,
+                      ),
+                    ),
                   Flexible(
                     child: ReorderableListView.builder(
                       shrinkWrap: true,
@@ -231,11 +292,13 @@ class _LayerEntry extends StatefulWidget {
     required this.attachment,
     required this.mobility,
     required this.base,
+    this.temporary = false,
     required this.open,
     required this.visible,
     required this.onTap,
     required this.onClose,
     required this.onToggle,
+    this.onApply,
     required this.onMerge,
     required this.onDelete,
   });
@@ -247,6 +310,9 @@ class _LayerEntry extends StatefulWidget {
 
   /// La route : couleur primaire, et rien à masquer, fondre ni supprimer.
   final bool base;
+
+  /// Un calque qui n'existe pas encore : le recalage proposé par la baguette.
+  final bool temporary;
   final bool open;
   final bool visible;
   final VoidCallback onTap;
@@ -258,6 +324,9 @@ class _LayerEntry extends StatefulWidget {
   /// Null : ce calque ne tient pas au même calque par ses deux bouts.
   final VoidCallback? onMerge;
   final VoidCallback? onDelete;
+
+  /// Pose le calque temporaire pour de bon.
+  final VoidCallback? onApply;
 
   @override
   State<_LayerEntry> createState() => _LayerEntryState();
@@ -319,6 +388,7 @@ class _LayerEntryState extends State<_LayerEntry> {
                         attachment: widget.attachment,
                         visible: widget.visible,
                         onToggle: widget.onToggle,
+                        onApply: widget.onApply,
                         onMerge: widget.onMerge,
                         onDelete: widget.onDelete,
                       ),
@@ -347,6 +417,7 @@ class _LayerEntryState extends State<_LayerEntry> {
                         ? color
                         : color.withValues(alpha: 0.3),
                     selected: widget.open,
+                    temporary: widget.temporary,
                   ),
                 ),
               ),
@@ -364,11 +435,15 @@ class _LayerIcon extends StatelessWidget {
     required this.rank,
     required this.color,
     required this.selected,
+    this.temporary = false,
   });
 
   final int rank;
   final Color color;
   final bool selected;
+
+  /// Le recalage : l'icône de son calque, pâlie, avec la baguette.
+  final bool temporary;
 
   @override
   Widget build(BuildContext context) {
@@ -385,8 +460,22 @@ class _LayerIcon extends StatelessWidget {
           Positioned(
             right: 2,
             top: 2,
-            child: Icon(Icons.layers_outlined, size: 20, color: color),
+            child: Icon(
+              Icons.layers_outlined,
+              size: 20,
+              color: temporary ? color.withValues(alpha: 0.45) : color,
+            ),
           ),
+          if (temporary)
+            Positioned(
+              left: 0,
+              top: 0,
+              child: Icon(
+                Icons.auto_fix_high,
+                size: 13,
+                color: Colors.deepPurple.shade400,
+              ),
+            ),
           Positioned(
             left: 1,
             bottom: 1,
@@ -422,6 +511,7 @@ class _LayerCard extends StatelessWidget {
     required this.onToggle,
     required this.onMerge,
     required this.onDelete,
+    this.onApply,
   });
 
   final String name;
@@ -430,6 +520,7 @@ class _LayerCard extends StatelessWidget {
   final VoidCallback? onToggle;
   final VoidCallback? onMerge;
   final VoidCallback? onDelete;
+  final VoidCallback? onApply;
 
   @override
   Widget build(BuildContext context) {
@@ -452,6 +543,12 @@ class _LayerCard extends StatelessWidget {
               ],
             ),
             const SizedBox(width: 4),
+            if (onApply != null)
+              IconButton(
+                tooltip: 'Appliquer le recalage',
+                icon: const Icon(Icons.auto_fix_high),
+                onPressed: onApply,
+              ),
             if (onToggle == null && onDelete == null)
               const Padding(
                 padding: EdgeInsets.all(12),

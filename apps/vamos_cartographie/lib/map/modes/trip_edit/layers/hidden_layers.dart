@@ -48,3 +48,13 @@ List<StoredSketch> orderedLayers(
   ]..sort((a, b) => rank[a.id]!.compareTo(rank[b.id]!));
   return [...unranked, ...ranked];
 }
+
+/// Le recalage du tracé en cours est masqué : la carte ne le montre plus,
+/// la baguette peut toujours l'appliquer.
+@Riverpod(keepAlive: true)
+class MatchPreviewHidden extends _$MatchPreviewHidden {
+  @override
+  bool build() => false;
+
+  void toggle() => state = !state;
+}

@@ -111,7 +111,7 @@ class TripEditUi extends ConsumerWidget {
         if (!hideChrome)
           KeyedSubtree(
             key: const ValueKey('layers'),
-            child: LayersRail(tripId: mode.tripId),
+            child: LayersRail(tripId: mode.tripId, mode: mode),
           ),
         KeyedSubtree(
           key: const ValueKey('dock'),
