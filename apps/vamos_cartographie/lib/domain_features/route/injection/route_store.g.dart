@@ -99,20 +99,20 @@ final class RouteRepositoryProvider
 
 String _$routeRepositoryHash() => r'2e2e5cc0958211c545a711b6f2554f68a4e4e11d';
 
-/// La route d'un trip et tous ses calques, dans un seul état : les
-/// `startIndex` des calques ne sont cohérents qu'avec la géométrie de la même
+/// La route d'un trip et toutes ses pistes, dans un seul état : les
+/// `startIndex` des pistes ne sont cohérents qu'avec la géométrie de la même
 /// version (voir `RouteStore`).
 
 @ProviderFor(RouteStoreNotifier)
 final routeStoreProvider = RouteStoreNotifierFamily._();
 
-/// La route d'un trip et tous ses calques, dans un seul état : les
-/// `startIndex` des calques ne sont cohérents qu'avec la géométrie de la même
+/// La route d'un trip et toutes ses pistes, dans un seul état : les
+/// `startIndex` des pistes ne sont cohérents qu'avec la géométrie de la même
 /// version (voir `RouteStore`).
 final class RouteStoreNotifierProvider
     extends $NotifierProvider<RouteStoreNotifier, RouteStore> {
-  /// La route d'un trip et tous ses calques, dans un seul état : les
-  /// `startIndex` des calques ne sont cohérents qu'avec la géométrie de la même
+  /// La route d'un trip et toutes ses pistes, dans un seul état : les
+  /// `startIndex` des pistes ne sont cohérents qu'avec la géométrie de la même
   /// version (voir `RouteStore`).
   RouteStoreNotifierProvider._({
     required RouteStoreNotifierFamily super.from,
@@ -161,8 +161,8 @@ final class RouteStoreNotifierProvider
 String _$routeStoreNotifierHash() =>
     r'dfb16afbd15aeb5aada574b911db004651f16578';
 
-/// La route d'un trip et tous ses calques, dans un seul état : les
-/// `startIndex` des calques ne sont cohérents qu'avec la géométrie de la même
+/// La route d'un trip et toutes ses pistes, dans un seul état : les
+/// `startIndex` des pistes ne sont cohérents qu'avec la géométrie de la même
 /// version (voir `RouteStore`).
 
 final class RouteStoreNotifierFamily extends $Family
@@ -183,8 +183,8 @@ final class RouteStoreNotifierFamily extends $Family
         isAutoDispose: false,
       );
 
-  /// La route d'un trip et tous ses calques, dans un seul état : les
-  /// `startIndex` des calques ne sont cohérents qu'avec la géométrie de la même
+  /// La route d'un trip et toutes ses pistes, dans un seul état : les
+  /// `startIndex` des pistes ne sont cohérents qu'avec la géométrie de la même
   /// version (voir `RouteStore`).
 
   RouteStoreNotifierProvider call(TripId tripId) =>
@@ -194,8 +194,8 @@ final class RouteStoreNotifierFamily extends $Family
   String toString() => r'routeStoreProvider';
 }
 
-/// La route d'un trip et tous ses calques, dans un seul état : les
-/// `startIndex` des calques ne sont cohérents qu'avec la géométrie de la même
+/// La route d'un trip et toutes ses pistes, dans un seul état : les
+/// `startIndex` des pistes ne sont cohérents qu'avec la géométrie de la même
 /// version (voir `RouteStore`).
 
 abstract class _$RouteStoreNotifier extends $Notifier<RouteStore> {
