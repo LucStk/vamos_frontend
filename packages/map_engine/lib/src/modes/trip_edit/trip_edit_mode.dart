@@ -11,8 +11,7 @@ import 'package:map_engine/src/modes/shared/slots/selection_slot.dart';
 import 'package:map_engine/src/modes/shared/trip_mode.dart';
 import 'package:map_engine/src/modes/trip/commands/edit_trip_command.dart';
 import 'package:map_engine/src/modes/trip/trip_ready_mode.dart';
-import 'package:map_engine/src/modes/trip_edit/plan/commands/plan_command.dart';
-import 'package:map_engine/src/modes/trip_edit/plan/select_plan_mode.dart';
+import 'package:map_engine/src/modes/trip_edit/sketch/sketch_edition_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/waypoint/commands/waypoint_command.dart';
 import 'package:trip_application/trip_application.dart';
 
@@ -100,28 +99,6 @@ final class TripEditMode extends TripMode {
     then: (_, _) => Transition.set<MapObject>(selectionSlot, null),
   );
 
-  /// Oublie le plan gardé du voyage.
-  ///
-  /// Sans argument parce qu'il n'y en a qu'un pour l'instant. Le jour où
-  /// l'utilisateur en gardera plusieurs, c'est l'arête désignée qui dira
-  /// lequel.
-  Transition removePlan(MapPlanEdge edge) => Transition.set<MapObject>(
-    selectionSlot,
-    null,
-  ).running(
-    DropPlanEdge(
-      tripId: tripId,
-      planId: edge.planId,
-      edgeId: edge.edgeId,
-    ),
-  );
-
-  /// Renomme le plan désigné : plusieurs tracés se ressemblent vite, et c'est
-  /// le nom qui les distingue.
-  Transition renamePlan(MapPlanEdge edge, String? title) => Transition.run(
-    RenamePlan(tripId: tripId, planId: edge.planId, title: title),
-  );
-
   /// Toucher autre chose qu'une étape (ou son ancre) l'abandonne : on
   /// désélectionne dès le contact, avant même de savoir si c'est un tap, un
   /// glissé de carte ou un début de tracé.
@@ -148,9 +125,8 @@ final class TripEditMode extends TripMode {
 
     return switch (g.element) {
       final MapWaypoint waypoint => _select(waypoint),
-      // Un plan non validé : le toucher le désigne, le panneau propose d'en
-      // faire quelque chose.
-      final MapPlanEdge edge => _select(edge),
+      // Un tracé gardé : le toucher prend le crayon, pour repasser dessus.
+      MapPlanEdge() => SketchEdition.takePencil(tripId),
       // L'ancre d'une étape et le curseur se manipulent en les glissant.
       MapWaypointAnchor() || MapSearchResult() => Transition.stay(),
       _ => _placeCursor(g.hit?.point ?? g.world),
@@ -162,13 +138,12 @@ final class TripEditMode extends TripMode {
   /// plus ici : voir `TripReadyMode.onDragStart`.
   @override
   Transition onDragStart(DragStartGesture g) => switch (g.source) {
-    // Glisser sur un tracé gardé en sélectionne une portion : le même geste
-    // que sur la route, pour lui donner sa mobilité.
+    // Glisser sur un tracé gardé prend le crayon et y repasse.
     HitObject(
       object: final MapPlanEdge edge,
       detail: RouteHitDetail(:final position),
     ) =>
-      SelectPlanMode.start(edge, position),
+      SketchEdition.drawFromPlan(edge, position),
     HitObject(object: final MapWaypoint waypoint) => _select(waypoint),
     HitObject(object: MapWaypointAnchor(:final waypointId)) => _select(
       MapWaypoint(id: waypointId, tripId: tripId),
@@ -194,7 +169,7 @@ final class TripEditMode extends TripMode {
     // Étape déplacée librement, ou accrochée à l'objet survolé.
     (MapWaypoint(:final id), _) => Transition.run(
       PatchWaypointPosition(
-        position: g.target?.point ?? g.position.world,
+        position: waypointDrop(g),
         tripId: tripId,
         waypointId: id,
       ),
@@ -221,6 +196,13 @@ final class TripEditMode extends TripMode {
       CommitWaypoint(tripId: tripId, waypointId: waypointId),
     ),
     _ => Transition.stay(),
+  };
+
+  /// Où une étape glissée se pose : sur l'objet survolé, sauf un tracé
+  /// gardé — il n'est cible que pour le crayon.
+  static WorldOffset waypointDrop(DragUpdateGesture g) => switch (g.target) {
+    null || HitObject(object: MapPlanEdge()) => g.position.world,
+    final target => target.point,
   };
 
   Transition deleteTripRoute() => Transition.run(

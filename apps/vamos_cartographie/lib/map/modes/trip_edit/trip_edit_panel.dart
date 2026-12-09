@@ -1,6 +1,5 @@
 import 'package:map_engine/map_engine.dart';
 import 'package:vamos_cartographie/map/modes/shared/cursor_panel.dart';
-import 'package:vamos_cartographie/map/modes/trip_edit/plan/selected_plan_edge_panel.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/trip_edit_ui.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/waypoint/selected_waypoint_panel.dart';
 
@@ -29,17 +28,6 @@ DockPanel? tripEditPanel(TripEditMode mode, PanelSlots slots) {
     return (
       key: ('waypoint', waypoint.id),
       panel: SelectedWaypointPanel(remove: mode.removeWaypoint(waypoint.id)),
-    );
-  }
-  if (slots.selection case final MapPlanEdge edge) {
-    return (
-      key: ('plan', edge.edgeId),
-      panel: SelectedPlanEdgePanel(
-        edge: edge,
-        resume: SketchEdition.resume(edge),
-        remove: mode.removePlan(edge),
-        rename: (title) => mode.renamePlan(edge, title),
-      ),
     );
   }
   return null;

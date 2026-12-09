@@ -45,14 +45,14 @@ final class MapPlanEdge extends MapObject {
   final Id<StoredSketch> planId;
   final Id<StoredEdge> edgeId;
 
-  /// On la désigne d'un toucher, et on la glisse pour en sélectionner une
-  /// portion (`SelectPlanMode`). Dans l'outil « Tracer », ce geste ne mène à
-  /// rien : le crayon ne part que de la route.
+  /// La toucher prend le crayon ; le crayon part d'elle quand on la glisse.
   @override
   bool get isDraggable => true;
 
+  /// Le crayon y revient : elle est collante sous le doigt qui trace (voir
+  /// `SketchEdition.onDragging`).
   @override
-  bool get isDropTarget => false;
+  bool get isDropTarget => true;
 
   @override
   bool operator ==(Object other) =>
@@ -62,10 +62,11 @@ final class MapPlanEdge extends MapObject {
   int get hashCode => Object.hash(tripId, edgeId, MapPlanEdge);
 }
 
-/// La gomme, sous le doigt : en gommant, toute la carte se saisit comme elle.
+/// La gomme, sous le doigt : en gommant, un tracé gardé se saisit comme elle.
 ///
-/// Ce n'est pas un objet dessiné. Le test de toucher la rend à la place de
-/// tout le reste tant que la gomme est en main (`SketchErasing`).
+/// Le test de toucher la rend à la place du tracé touché tant que la gomme
+/// est en main (`SketchErasing`) ; ailleurs, le doigt déplace la carte. Elle
+/// se dessine sous le doigt pendant qu'il frotte.
 final class MapEraser extends MapObject {
   const MapEraser();
 

@@ -24,13 +24,20 @@ class _SceneHitTester implements HitTester {
   }) {
     final scene = _ref.read(mapSceneProvider);
     final camera = _ref.read(mapCameraProvider);
-    // La gomme en main : toute la carte se saisit comme elle, par-dessus ce
-    // qui y est dessiné. Elle ne se dépose sur rien.
+    // La gomme en main : appuyer sur un tracé gardé saisit la gomme, et le
+    // doigt frotte de là ; ailleurs, il déplace la carte. Elle ne se dépose
+    // sur rien.
     if (!dropTargetsOnly && _ref.read(mapModeProvider) is SketchErasing) {
-      return HitObject(
-        object: const MapEraser(),
-        point: camera.screenToWorld(offset),
+      final under = scene.hitTest(
+        camera.screenToWorld(offset),
+        camera.zoomScale,
       );
+      return under?.object is MapPlanEdge
+          ? HitObject(
+              object: const MapEraser(),
+              point: camera.screenToWorld(offset),
+            )
+          : null;
     }
     return scene.hitTest(
       camera.screenToWorld(offset),

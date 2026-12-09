@@ -7,8 +7,6 @@ import 'package:vamos_cartographie/map/modes/trip/trip_loading_view.dart';
 import 'package:vamos_cartographie/map/modes/trip/trip_view.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/annotation/annotation_panel.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/annotation/annotation_scene.dart';
-import 'package:vamos_cartographie/map/modes/trip_edit/plan/select_plan_panel.dart';
-import 'package:vamos_cartographie/map/modes/trip_edit/plan/select_plan_scene.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/route/edit_span_panel.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/route/edit_span_scene.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/route/portion_preview_panel.dart';
@@ -65,25 +63,22 @@ ModeView viewFor(AppMode mode) => switch (mode) {
   ),
   // Outils. Dans « Tracer », le point cherché devient le curseur, d'où l'on
   // génère une route.
+  // Le crayon n'a de panneau que pour le curseur, ou un calcul en cours.
   SketchEdition m => tripEditView(
     m,
     sketchScene(m.tripId),
-    panel: (_) => (key: 'sketch', panel: SketchEditionPanel(m)),
+    panel: (slots) => slots.cursor != null || slots.busy
+        ? (key: 'sketch', panel: SketchEditionPanel(m))
+        : null,
     onSearchPicked: CursorActions.place,
   ),
   // La gomme : la carte de l'édition, sans panneau.
-  SketchErasing m => tripEditView(m, tripEditScene(m.tripId)),
+  SketchErasing m => tripEditView(m, erasingScene(m.tripId)),
   SketchPreviewing m => tripEditView(
     m,
     sketchPreviewScene(m),
     panel: (_) => (key: 'sketch', panel: SketchPreviewPanel(m)),
     onSearchPicked: CursorActions.place,
-  ),
-  // Viser une portion d'un tracé gardé, pour lui donner sa mobilité.
-  SelectPlanMode m => tripEditView(
-    m,
-    selectPlanScene(m),
-    panel: (_) => (key: 'select-plan', panel: SelectPlanPanel(m)),
   ),
   // Actions contextuelles (gestes sur la route).
   SelectRouteMode m => tripEditView(

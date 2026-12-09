@@ -8,9 +8,9 @@ import 'package:map_engine/src/plan_editing/plan_dispatch.dart';
 /// La gomme en main : le doigt efface les tracés gardés là où il frotte, et
 /// le trou se recoud.
 ///
-/// Toute la carte se saisit comme la gomme (`MapEraser`) : un doigt ne la
-/// déplace plus, deux la zooment toujours. L'effacement se voit en direct, et
-/// ne va sur l'appareil qu'au lever du doigt.
+/// Un doigt posé sur un tracé gardé saisit la gomme (`MapEraser`) et frotte
+/// de là ; posé ailleurs, il déplace la carte. L'effacement se voit en
+/// direct, la gomme sous le doigt, et ne va sur l'appareil qu'au lever.
 ///
 /// Pas un `SketchToolMode` : la gomme touche aux plans gardés, donc le tracé
 /// du crayon doit quitter la mémoire. Il sera relu du disque au besoin.

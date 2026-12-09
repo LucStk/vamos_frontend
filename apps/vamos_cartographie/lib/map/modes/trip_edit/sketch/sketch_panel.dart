@@ -3,22 +3,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:map_engine/map_engine.dart';
 
 import 'package:riverpod_annotation/experimental/scope.dart';
-import 'package:vamos_cartographie/map/camera/map_camera_provider.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/engine/plan_store.dart';
 import 'package:vamos_cartographie/map/modes/shared/cursor_panel.dart';
 import 'package:vamos_cartographie/map/modes/shared/mobility_type_menu.dart';
-import 'package:vamos_cartographie/map/modes/trip_edit/sketch/local_match/local_sketch_match.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/sketch/providers/sketch_mobility_type_provider.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/sketch/sketch_elevation.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/sketch/sketch_ways.dart';
 import 'package:vamos_cartographie/map/ui/chrome/toolbox/tool_panel.dart';
 
-/// Panneau de la saisie du tracé : dessiner, effacer, annuler, puis ajouter
-/// tel quel ou confier au routeur.
+/// Panneau du crayon : il n'en a que pour le curseur et pour un calcul en
+/// cours. Le reste se fait sur la carte et dans la barre d'outils.
 ///
-/// Les trois états de l'outil « Tracer » ont chacun leur panneau, tous sous la
-/// même clé de dock : on passe de l'un à l'autre sans fondu.
+/// Les trois états de l'outil « Tracer » partagent la même clé de dock : on
+/// passe de l'un à l'autre sans fondu.
 @Dependencies([modeSelection, ModeMachine])
 class SketchEditionPanel extends ConsumerWidget {
   const SketchEditionPanel(this.mode, {super.key});
@@ -30,92 +28,19 @@ class SketchEditionPanel extends ConsumerWidget {
     // Un calcul est en route : rien d'autre à proposer que de l'annuler.
     if (ref.watch(modeBusyProvider)) return _waiting(ref);
 
-    final plan = ref.watch(currentPlanProvider);
-    final draft = plan.draft;
-    final mobilityType = ref.watch(sketchMobilityTypeProvider);
     final cursor = ref.watch(modeSlotProvider(searchResultMarkerSlot));
+    if (cursor == null) return const SizedBox.shrink();
 
-    // Un curseur : on propose d'y générer une route (depuis le crayon s'il y en
-    // a un, depuis la fin de la route sinon), ou d'y créer une étape.
-    if (cursor != null) {
-      return CursorPanel(
-        tripId: mode.tripId,
-        cursor: cursor,
-        canTrace: true,
-        canCreateWaypoint: true,
-        pencil: draft,
-        error: draft?.lastFailure?.message,
-      );
-    }
-
-    // Une branche part d'un tracé qui n'est pas encore de la route : le
-    // serveur n'a rien où l'accrocher (`EditRoute` le refuse). On le dit ici
-    // plutôt que de laisser le refus arriver après le calcul.
-    final isBranch = draft?.isBranch ?? false;
-
-    // Un redessin ne s'ajoute pas non plus : il remplace une portion d'un
-    // tracé gardé, et c'est l'éditeur qui l'écrit à chaque geste.
-    final isRedraw = plan.redraw != null;
-
-    // `validate` ignore un tracé sans segment : on désactive.
-    final canValidate =
-        draft != null && draft.hasSegment && !isBranch && !isRedraw;
-
-    // Prototype : le recalage local du tracé, une fois calculé pour le tracé
-    // tel qu'il est (pas pendant un recalcul).
-    final camera = ref.watch(mapCameraProvider);
-    final localMatch = ref.watch(localSketchMatchProvider(camera));
-    final snap = localMatch.isLoading ? null : localMatch.value;
-
-    return ToolPanel(
+    // Un curseur : on propose d'y générer une route (depuis le crayon s'il y
+    // en a un, depuis la fin de la route sinon), ou d'y créer une étape.
+    final draft = ref.watch(currentPlanProvider).draft;
+    return CursorPanel(
+      tripId: mode.tripId,
+      cursor: cursor,
+      canTrace: true,
+      canCreateWaypoint: true,
+      pencil: draft,
       error: draft?.lastFailure?.message,
-      hint: switch (draft) {
-        null => 'Faites glisser depuis la route pour tracer la suite.',
-        _ when isRedraw =>
-          'Portion redessinée, gardée à chaque geste. « Effacer » la rend '
-              'telle qu\'elle était.',
-        _ when isBranch =>
-          'Cette branche part d\'un tracé : ajoutez-le au voyage avant elle.',
-        _ => null,
-      },
-      // La mobilité se choisit au crayon, Annuler / Rétablir sont dans la
-      // barre d'outils (`TripEditToolbar`).
-      trailing: [
-        if (kLocalSketchMatchPreview)
-          ToolAction(
-            icon: Icons.auto_fix_high,
-            label: 'Recaler sur les voies',
-            // Ne porte que sur la portion en cours : un tracé qui mêle
-            // plusieurs mobilités garde les précédentes.
-            onPressed: snap != null && snap.stats.matchedLength > 0
-                ? () => ref.applyTransition(
-                    mode.snap(sketchSectionsOf(snap, camera)),
-                  )
-                : null,
-          ),
-        ToolAction(
-          icon: Icons.backspace_outlined,
-          label: 'Effacer',
-          destructive: true,
-          onPressed: draft == null
-              ? null
-              : () => ref.applyTransition(mode.clearTrace()),
-        ),
-      ],
-      secondary: ToolAction(
-        icon: Icons.alt_route,
-        label: 'Calculer',
-        onPressed: canValidate
-            ? () => ref.applyTransition(mode.preview(mobilityType))
-            : null,
-      ),
-      primary: ToolAction(
-        icon: Icons.check,
-        label: 'Ajouter',
-        onPressed: canValidate
-            ? () => ref.applyTransition(mode.validateFreehand(mobilityType))
-            : null,
-      ),
     );
   }
 }

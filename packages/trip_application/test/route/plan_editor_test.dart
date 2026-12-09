@@ -252,12 +252,13 @@ void main() {
     });
   });
 
-  group('un redessin', () {
+  group('repasser sur un tracé gardé', () {
     /// Un tracé gardé de quatre sommets : l'ancre, puis trois points.
     Future<StoredSketch> kept() async {
       editor.start(_anchor);
       _stroke(editor, [_w(1, 0), _w(2, 0), _w(3, 0)]);
       await editor.writes;
+      editor.forgetInMemory();
       return repo.plans.single;
     }
 
@@ -267,140 +268,84 @@ void main() {
       for (final p in repo.plans.single.edges.single.points) p.longitude,
     ];
 
-    test('ouvre un tracé posé sur la première borne', () async {
+    /// Part de l'arête au sommet [from], dessine [points], se lève sur elle
+    /// en [to].
+    void redraw(
+      StoredSketch plan,
+      double from,
+      List<WorldOffset> points,
+      double to,
+    ) {
+      final edge = plan.edges.single.id;
+      editor.startOnPlan(planId: plan.id, edgeId: edge, position: from);
+      for (final p in points) {
+        editor.extend(p);
+      }
+      editor.releaseOn(edge, to);
+    }
+
+    test("le départ glisse sur l'arête tant que rien n'est dessiné", () async {
       final plan = await kept();
-      editor.startRedraw(
+      final edge = plan.edges.single.id;
+      editor.startOnPlan(planId: plan.id, edgeId: edge, position: 1);
+      editor.alongPlan(
+        _w(2, 0),
         planId: plan.id,
-        edgeId: plan.edges.single.id,
-        from: 1,
-        to: 3,
+        edgeId: edge,
+        position: 2.2,
       );
 
-      expect(editor.state.redraw, isNotNull);
-      expect(editor.state.redraw!.from, 1);
-      expect(editor.state.redraw!.to, 3);
-      // Le crayon est sur le sommet 1, et le tracé n'a pas de cible : ses
-      // écritures passent par le redessin.
-      expect(editor.state.draft!.startAnchor.point.value, const Offset(1, 0));
-      expect(editor.state.target, isNull);
+      final start = editor.state.draft!.startAnchor as PlanSketchAnchor;
+      expect(start.spot, PlanVertexSpot(edgeId: edge, vertex: 2));
+      expect(editor.state.draft!.points, isEmpty);
     });
 
-    test('un geste recoud le trait neuf dans l\'arête', () async {
+    test("revenir sur l'arête remplace ce qui est entre les deux", () async {
       final plan = await kept();
       expect(interior(), [1, 2]);
 
-      editor.startRedraw(
-        planId: plan.id,
-        edgeId: plan.edges.single.id,
-        from: 1,
-        to: 3,
-      );
-      _stroke(editor, [_w(1.5, 5)]);
+      redraw(plan, 1, [_w(1.5, 5)], 3);
       await editor.writes;
 
-      // Le sommet 2 a laissé la place au trait neuf ; le reste est intact.
+      // Le sommet 2 a laissé la place au trait neuf ; le reste est intact,
+      // et rien n'a fourché.
       expect(repo.plans, hasLength(1));
       expect(interior(), [1, 1.5]);
-    });
-
-    test('le geste suivant recoud dans l\'arête d\'avant, pas dans la sienne', () async {
-      final plan = await kept();
-      editor.startRedraw(
-        planId: plan.id,
-        edgeId: plan.edges.single.id,
-        from: 1,
-        to: 3,
-      );
-
-      _stroke(editor, [_w(1.5, 5)]);
-      await editor.writes;
-      _stroke(editor, [_w(1.7, 5)]);
-      await editor.writes;
-
-      // Deux points neufs à la place d'un seul sommet : le second geste n'a
-      // pas recousu dans le résultat du premier.
-      expect(interior(), [1, 1.5, 1.7]);
-    });
-
-    test('effacer rend l\'arête telle qu\'elle était', () async {
-      final plan = await kept();
-      editor.startRedraw(
-        planId: plan.id,
-        edgeId: plan.edges.single.id,
-        from: 1,
-        to: 3,
-      );
-      _stroke(editor, [_w(1.5, 5)]);
-      await editor.writes;
-      expect(interior(), [1, 1.5]);
-
-      editor.clear();
-      await editor.writes;
-
-      expect(interior(), [1, 2]);
-      expect(editor.state.redraw, isNull);
       expect(editor.state.draft, isNull);
     });
-  });
 
-  group('effacer une portion', () {
-    test('recoud le début à la fin', () async {
-      editor.start(_anchor);
-      _stroke(editor, [_w(1, 0), _w(2, 0), _w(3, 0)]);
+    test("à rebours, le trait est retourné dans le sens de l'arête", () async {
+      final plan = await kept();
+
+      redraw(plan, 3, [_w(2.5, 5), _w(1.5, 5)], 1);
       await editor.writes;
-      final plan = repo.plans.single;
 
-      await editor.erasePortion(
-        planId: plan.id,
-        edgeId: plan.edges.single.id,
-        from: 1,
-        to: 3,
-      );
-
-      // Le sommet du milieu s'en va ; l'arête reste, et ses deux nœuds avec.
-      final edge = repo.plans.single.edges.single;
-      expect([for (final p in edge.points) p.longitude], [1]);
-      expect(repo.plans, hasLength(1));
-      expect(editor.failures, isEmpty);
+      expect(interior(), [1, 1.5, 2.5]);
     });
 
-    test('une portion plus courte qu\'un segment ne fait rien', () async {
-      editor.start(_anchor);
-      _stroke(editor, [_w(1, 0), _w(2, 0), _w(3, 0)]);
+    test('se lever ailleurs fait une branche', () async {
+      final plan = await kept();
+      final edge = plan.edges.single.id;
+      editor.startOnPlan(planId: plan.id, edgeId: edge, position: 2);
+      _stroke(editor, [_w(2, 3), _w(2, 6)]);
       await editor.writes;
-      final plan = repo.plans.single;
-      final before = plan.edges.single.points.length;
 
-      // Les deux bornes tombent sur le même sommet.
-      await editor.erasePortion(
-        planId: plan.id,
-        edgeId: plan.edges.single.id,
-        from: 1.1,
-        to: 1.3,
-      );
+      // L'hôte coupé au sommet 2 : deux moitiés, plus la branche.
+      expect(repo.plans.single.edges, hasLength(3));
+    });
 
-      expect(repo.plans.single.edges.single.points, hasLength(before));
+    test("un redessin s'annule d'un seul geste", () async {
+      final plan = await kept();
+      redraw(plan, 1, [_w(1.5, 5)], 3);
+      await editor.writes;
+
+      editor.undo();
+      await editor.writes;
+      expect(interior(), [1, 2]);
     });
   });
 
   group('les plans gardés', () {
-    test('se renomment et se suppriment', () async {
-      editor.start(_anchor);
-      _stroke(editor, [_w(1, 0), _w(2, 0)]);
-      await editor.writes;
-      final id = repo.plans.single.id;
-
-      await editor.renamePlan(id, 'par la côte');
-      expect(repo.plans.single.title, 'par la côte');
-
-      // Un titre vide retire le nom plutôt que d'en poser un blanc.
-      await editor.renamePlan(id, '');
-      expect(repo.plans.single.title, isNull);
-
-      await editor.dropEdge(id, repo.plans.single.edges.single.id);
-      expect(repo.plans, isEmpty);
-    });
-
     test("se reprennent tels qu'ils ont été dessinés", () async {
       editor.start(_anchor);
       _stroke(editor, [_w(1, 0), _w(2, 0)]);

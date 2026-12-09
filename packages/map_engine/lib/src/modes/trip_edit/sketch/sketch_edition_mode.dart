@@ -15,8 +15,9 @@ import 'package:map_engine/src/plan_editing/plan_dispatch.dart';
 import 'package:map_engine/src/modes/shared/slots/trip_return_view_slot.dart';
 import 'package:trip_application/trip_application.dart';
 
-/// Saisie du tracé : on dessine depuis la route, on efface, on annule, puis on
-/// ajoute tel quel ou on confie au routeur.
+/// Le crayon : on dessine depuis la route, depuis sa pointe, ou en repassant
+/// sur un tracé gardé — revenir dessus en redessine une portion, le quitter y
+/// greffe une branche.
 ///
 /// Le mode ne porte aucun état et ne lit le tracé que lorsqu'il a un choix à
 /// faire : il dit ce que les gestes veulent dire, et son engine en tire les
@@ -43,12 +44,7 @@ class SketchEdition extends SketchToolMode {
     );
   }
 
-  /// Efface le tracé et son historique. L'engine en tire les conséquences :
-  /// ce qui était gardé est oublié.
-  Transition clearTrace() => editingPlan(tripId, (s) => s.clear());
-
-  /// Remplace le dessin par le tracé recalé sur les voies : « Ajouter »
-  /// l'écrit tel quel, « Calculer » le confie au routeur.
+  /// Remplace le dessin par le tracé recalé sur les voies.
   Transition snap(List<SketchSection> sections) =>
       editingPlan(tripId, (s) => s.snap(sections));
 
@@ -82,10 +78,17 @@ class SketchEdition extends SketchToolMode {
       );
 
   /// Drag depuis un élément de route : le tracé naît ici, au point saisi.
+  /// Drag depuis un tracé gardé : le tracé part de lui (voir [drawFromPlan]).
   /// Drag depuis le crayon : le tracé existe déjà, on ne touche à rien — les
   /// points du geste s'accumulent dans le tracé lui-même.
   @override
   Transition onDragStart(DragStartGesture g) {
+    if (g.source case HitObject(
+      object: final MapPlanEdge edge,
+      detail: RouteHitDetail(:final position),
+    )) {
+      return _startOnPlan(edge, position);
+    }
     if (g.source.narrow<RouteElements>() case final hit?) {
       // Un tracé qui naît, et non la suite de celui qui est peut-être en
       // mémoire : sans cible, il fera son propre plan. Repartir de la route
@@ -102,6 +105,22 @@ class SketchEdition extends SketchToolMode {
 
   @override
   Transition onDragging(DragUpdateGesture g) {
+    if (g.sourceObject case final MapPlanEdge from) {
+      // Le tracé gardé d'où part le trait est collant : sous le doigt, il le
+      // retient (voir `PlanEditor.alongPlan`).
+      if (_on(from, g.target) case (:final point, :final position)) {
+        return editingPlan(
+          tripId,
+          (s) => s.alongPlan(
+            point,
+            planId: from.planId,
+            edgeId: from.edgeId,
+            position: position,
+          ),
+        );
+      }
+      return editingPlan(tripId, (s) => s.extend(g.position.world));
+    }
     if (!_drivesTrace(g.sourceObject)) return Transition.stay();
 
     final target = g.travelPx < _minAnchorTravelPx
@@ -117,28 +136,58 @@ class SketchEdition extends SketchToolMode {
 
   /// Fin du geste : ce qui vient d'être dessiné devient une action (donc
   /// annulable d'un seul undo), et le menu du crayon s'ouvre.
+  ///
+  /// Parti d'un tracé gardé et relâché dessus : la portion entre les deux est
+  /// redessinée, plutôt qu'une branche qui reviendrait sur son hôte.
   @override
-  Transition onDragEnd(DragEndGesture g) => Transition.overlay(
-    TapMenu(HitObject(object: MapSketchPencil(), point: g.world)),
-  ).dispatching(PlanDispatch(tripId, (s) => s.release()));
+  Transition onDragEnd(DragEndGesture g) {
+    final from = g.sourceObject;
+    final back = from is MapPlanEdge ? _on(from, g.target) : null;
+    return Transition.overlay(
+      TapMenu(HitObject(object: MapSketchPencil(), point: g.world)),
+    ).dispatching(
+      PlanDispatch(
+        tripId,
+        (s) => from is MapPlanEdge && back != null
+            ? s.releaseOn(from.edgeId, back.position)
+            : s.release(),
+      ),
+    );
+  }
+
+  /// Où [target] touche l'arête [edge], s'il la touche : le point posé sur
+  /// elle, et sa position sur sa polyligne.
+  static ({WorldOffset point, double position})? _on(
+    MapPlanEdge edge,
+    HitObject? target,
+  ) => switch (target) {
+    HitObject(
+      object: final MapPlanEdge on,
+      :final point,
+      detail: RouteHitDetail(:final position),
+    )
+        when on == edge =>
+      (point: point, position: position),
+    _ => null,
+  };
+
+  Transition _startOnPlan(MapPlanEdge edge, double position) => editingPlan(
+    tripId,
+    (s) => s.startOnPlan(
+      planId: edge.planId,
+      edgeId: edge.edgeId,
+      position: position,
+    ),
+  );
 
   /// Le système a repris le pointeur après le spawn : on retire le tracé
   /// orphelin. Si le drag partait du crayon, le tracé existait avant, on le
   /// garde.
   @override
   Transition onDragCancel(DragCancelGesture g) =>
-      g.source.narrow<RouteElements>() != null
+      g.source.narrow<RouteElements>() != null || g.sourceObject is MapPlanEdge
       ? editingPlan(tripId, (s) => s.clear())
       : Transition.stay();
-
-  /// Valide le tracé tel qu'il a été dessiné, sans routeur (sections DRAWN).
-  /// Le tracé est effacé et on reste ici pour en enchaîner un autre.
-  Transition validateFreehand(MobilityType mobilityType) =>
-      withPlan(tripId, (sketch) {
-        final draft = sketch.draft;
-        if (draft == null || !draft.hasSegment) return Transition.stay();
-        return _freehand(tripId, draft, mobilityType);
-      });
 
   /// Écrit [draft] dans la route sans routeur, puis revient au tracé avec un
   /// tracé vide (et, pour [consumesCursor], sans curseur).
@@ -261,31 +310,25 @@ class SketchEdition extends SketchToolMode {
           .dispatching(PlanDispatch(tripId, (s) => s.start(anchor)))
           .clearSlot(searchResultMarkerSlot);
 
-  /// Ouvre l'outil sur une portion d'un tracé gardé : le crayon se pose sur
-  /// sa première borne, et ce qu'on dessine remplacera ce qui est entre les
-  /// deux.
-  ///
-  /// L'arête gardée reste affichée pendant ce temps : on voit ce qu'on
-  /// remplace, et à quoi le trait neuf va se recoudre.
-  static Transition startRedraw(
-    TripId tripId, {
-    required Id<StoredSketch> planId,
-    required Id<StoredEdge> edgeId,
-    required double from,
-    required double to,
-  }) => Transition.to(SketchEdition(tripId))
-      .dispatching(
+  /// Prend le crayon sur un tracé gardé, sans rien dessiner : toucher un
+  /// tracé gardé ouvre l'outil, d'où l'on repasse dessus.
+  static Transition takePencil(TripId tripId) =>
+      Transition.to(SketchEdition(tripId)).and<MapObject>(selectionSlot, null);
+
+  /// Prend le crayon en glissant sur un tracé gardé : le trait part de lui, au
+  /// sommet le plus proche de [position], et la suite du geste revient à
+  /// l'outil.
+  static Transition drawFromPlan(MapPlanEdge edge, double position) =>
+      takePencil(edge.tripId).dispatching(
         PlanDispatch(
-          tripId,
-          (plan) => plan.startRedraw(
-            planId: planId,
-            edgeId: edgeId,
-            from: from,
-            to: to,
+          edge.tripId,
+          (s) => s.startOnPlan(
+            planId: edge.planId,
+            edgeId: edge.edgeId,
+            position: position,
           ),
         ),
-      )
-      .clearSlot(searchResultMarkerSlot);
+      );
 
   /// Reprend un tracé gardé : il revient dans l'outil, tel qu'il a été
   /// dessiné, et cesse d'être désigné sur la carte.
@@ -299,10 +342,6 @@ class SketchEdition extends SketchToolMode {
         .dispatching(PlanDispatch(edge.tripId, (s) => s.adopt(draft)))
         .and<MapObject>(selectionSlot, null),
   );
-
-  /// Demande l'itinéraire du tracé, sans l'ajouter à la route.
-  Transition preview(MobilityType mobilityType) =>
-      previewing(tripId, mobilityType);
 
   /// Calcule l'itinéraire du tracé en cours, sans toucher à la route, puis
   /// ouvre [SketchPreviewing]. En cas d'échec, retour au tracé.

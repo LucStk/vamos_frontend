@@ -18,6 +18,8 @@ import 'package:vamos_cartographie/map/ui/chrome/sheets/sheet_metrics.dart';
 /// - **←** revient à la lecture du voyage, telle qu'on l'avait quittée ;
 /// - **le crayon** se pose au bout de la route (sur le départ s'il n'y en a
 ///   pas encore) et ouvre le choix de la mobilité ;
+/// - **la baguette**, à côté du crayon tant qu'il est en main : la génération
+///   par le routeur, pas encore branchée ;
 /// - **la gomme** efface les tracés gardés là où l'on frotte ; la reprendre
 ///   la repose ;
 /// - **Annuler / Rétablir**, sur ce qu'ont fait le crayon et la gomme.
@@ -172,6 +174,14 @@ class _TripEditToolbarState extends ConsumerState<TripEditToolbar> {
                 ),
               ),
             ),
+            // La génération par le routeur viendra ici ; d'ici là, la
+            // baguette se montre sans rien faire.
+            if (pencilInHand)
+              tool(
+                icon: Icons.auto_fix_high,
+                tooltip: 'Générer avec le routeur (bientôt)',
+                onPressed: null,
+              ),
             tool(
               // Les icônes Material n'ont pas de gomme.
               glyph: const _EraserIcon(),

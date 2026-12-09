@@ -14,15 +14,22 @@ import 'package:vamos_cartographie/map/ui/chrome/dock/edit_dock.dart';
 /// fondu, la garder le met seulement à jour (voir [EditDock]).
 typedef DockPanel = ({Object key, Widget panel});
 
-/// Les slots dont le choix du panneau peut dépendre.
+/// Les slots dont le choix du panneau peut dépendre, et le calcul en cours.
 ///
 /// Sans outil actif, ce n'est pas le mode qui décide du panneau mais ce que
 /// l'utilisateur désigne : le curseur posé, ou l'étape sélectionnée.
 final class PanelSlots {
-  const PanelSlots({required this.cursor, required this.selection});
+  const PanelSlots({
+    required this.cursor,
+    required this.selection,
+    this.busy = false,
+  });
 
   final SearchResultMarker? cursor;
   final MapObject? selection;
+
+  /// Un calcul est en route : son panneau permet de l'annuler.
+  final bool busy;
 }
 
 /// UI de toute la famille « édition du trip ».
@@ -53,6 +60,7 @@ class TripEditUi extends ConsumerWidget {
     final slots = PanelSlots(
       cursor: ref.watch(modeSlotProvider(searchResultMarkerSlot)),
       selection: ref.watch(modeSelectionProvider),
+      busy: ref.watch(modeBusyProvider),
     );
     final dock = panel?.call(slots);
     final hideChrome = ref.watch(tripDialogHidesChromeProvider);

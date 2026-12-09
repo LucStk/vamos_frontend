@@ -193,7 +193,7 @@ void main() {
   group("l'historique", () {
     PlanStep step(String name) => PlanStep(
       before: const [],
-      after: [StoredSketch.fromJson(_line().toJson()).renamed(name)],
+      after: [StoredSketch.fromJson({..._line().toJson(), 'title': name})],
     );
 
     test('annuler puis rétablir rend le même pas', () {

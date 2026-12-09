@@ -1,11 +1,14 @@
 import 'dart:convert';
 
+import 'package:latlong2/latlong.dart';
+
 import 'package:domain_core/domain_core.dart';
 import 'package:trip_application/src/route/application/sketch_projector.dart';
 import 'package:trip_application/src/route/application/stored_sketches_repository.dart';
 import 'package:trip_application/src/route/domain/mobility_types.dart';
 import 'package:trip_application/src/route/domain/route.dart';
 import 'package:trip_application/src/route/domain/route_points.dart';
+import 'package:trip_application/src/route/domain/spans/edit_span.dart';
 import 'package:trip_application/src/route/sketch/plan_history.dart';
 import 'package:trip_application/src/route/sketch/plan_restore.dart';
 import 'package:trip_application/src/route/sketch/plan_rub.dart';
@@ -61,56 +64,13 @@ mixin PlanEditor implements StateWriter<PlanStore> {
   /// aperçu vient de construire.
   void adopt(SketchDraft draft) => _apply(state.adopted(draft));
 
-  /// Ouvre le redessin de la portion qui va de [from] à [to] sur la polyligne
-  /// de l'arête : le crayon se pose sur la première borne, et ce qu'on
-  /// dessinera remplacera ce qui est entre les deux.
-  ///
-  /// Les bornes sont ramenées aux sommets, comme pour une fourche : les
-  /// calques de l'arête y sont indexés. Rien ne se passe si l'arête n'est
-  /// plus là, ou si les deux bornes tombent sur le même sommet.
-  void startRedraw({
-    required Id<StoredSketch> planId,
-    required Id<StoredEdge> edgeId,
-    required double from,
-    required double to,
-  }) {
-    final current = route;
-    if (current == null) return;
-
-    final (plan, edge) = _edgeOf(keptPlans, (planId: planId, edgeId: edgeId));
-    if (plan == null || edge == null) return;
-
-    final last = edge.pointCount - 1;
-    final a = from.round().clamp(0, last);
-    final b = to.round().clamp(0, last);
-    if (a >= b) return;
-
-    final line = plan.lineOf(edge, onRoute: (x) => routePointOf(x, current));
-    _apply(
-      state.redrawing(
-        Redraw(planId: planId, edge: edge, from: a, to: b),
-        at: projector.toWorld(line[a]),
-      ),
-    );
-  }
-
   /// Oublie le tracé, sur l'appareil comme en mémoire.
-  ///
-  /// Pendant un redessin, c'est lui qu'on oublie : l'arête redevient ce
-  /// qu'elle était avant qu'il commence, y compris ce qu'il avait déjà écrit.
-  /// Quitter l'outil, au contraire, garde ce qui l'est — c'est ce que le
-  /// panneau annonce.
   ///
   /// L'historique est oublié : on efface aussi quand le tracé vient de
   /// devenir de la route, et revenir à une photo d'avant le doublerait.
   void clear() {
-    final splice = state.redraw;
     final at = state.target;
     _apply(state.cleared().forgettingHistory());
-    if (splice != null) {
-      _after(() => _restoring(splice));
-      return;
-    }
     // Le seul moment où l'on peut encore oublier ce qui était gardé : après,
     // plus personne ne sait où il était.
     if (at != null) _forget(at);
@@ -128,6 +88,109 @@ mixin PlanEditor implements StateWriter<PlanStore> {
       _apply(state.extended(pointer, endingAt: endingAt));
 
   void erase(int count) => _apply(state.erased(count), keeps: true);
+
+  // --- Repasser sur un tracé gardé -----------------------------------------
+
+  /// Ouvre un tracé sur l'arête gardée [edgeId], au sommet le plus proche de
+  /// [position] : ce qu'on dessinera en partira comme une branche, ou
+  /// redessinera une portion de l'arête si le trait y revient ([releaseOn]).
+  void startOnPlan({
+    required Id<StoredSketch> planId,
+    required Id<StoredEdge> edgeId,
+    required double position,
+  }) {
+    final anchor = planAnchorAt(
+      planId: planId,
+      edgeId: edgeId,
+      position: position,
+    );
+    if (anchor == null) return;
+    // Toujours au même sommet, rien de dessiné : rien ne change.
+    final draft = state.draft;
+    if (draft != null && draft.startAnchor == anchor && _blank(draft)) return;
+    start(anchor);
+  }
+
+  /// Le doigt parti d'une arête gardée est encore sur elle : en [position]
+  /// sur sa polyligne, en [pointer] sur la carte, déjà posé sur l'arête.
+  ///
+  /// L'arête est collante. Tant que rien n'est dessiné, le départ glisse avec
+  /// le doigt ; ensuite, le trait revient sur elle, et c'est au lever que se
+  /// décide s'il la redessine.
+  void alongPlan(
+    WorldOffset pointer, {
+    required Id<StoredSketch> planId,
+    required Id<StoredEdge> edgeId,
+    required double position,
+  }) {
+    final draft = state.draft;
+    if (draft != null && _blank(draft)) {
+      startOnPlan(planId: planId, edgeId: edgeId, position: position);
+    } else {
+      extend(pointer);
+    }
+  }
+
+  /// Le doigt se lève sur l'arête gardée [edgeId], en [position] sur elle.
+  ///
+  /// Un trait parti de cette même arête redessine la portion qui va de son
+  /// départ jusqu'ici : elle est remplacée par ce qui vient d'être dessiné,
+  /// dans un sens ou dans l'autre, et le tracé en mémoire s'arrête là. Tout
+  /// autre trait se lève comme d'habitude ([release]) : parti d'une arête,
+  /// c'est une branche.
+  void releaseOn(Id<StoredEdge> edgeId, double position) {
+    final released = state.released();
+    final drawn = released.draft;
+    final start = drawn?.startAnchor;
+    if (drawn == null ||
+        drawn.target != null ||
+        !drawn.hasSegment ||
+        start is! PlanSketchAnchor) {
+      return release();
+    }
+    final spot = start.spot;
+    final (_, edge) = _edgeOf(keptPlans, (
+      planId: start.planId,
+      edgeId: edgeId,
+    ));
+    if (spot is! PlanVertexSpot || spot.edgeId != edgeId || edge == null) {
+      return release();
+    }
+    final end = position.round().clamp(0, edge.pointCount - 1);
+    if (end == spot.vertex) return release();
+
+    // Dessiné à rebours de l'arête : on retourne le trait, l'arête garde son
+    // sens. Un seul geste, donc une seule mobilité et une seule provenance.
+    final forward = spot.vertex < end;
+    final points = [for (final p in drawn.points) projector.toLatLng(p)];
+    final sources = [
+      for (final s in drawn.sources) StoredSpan(s.startIndex, s.value),
+    ];
+    final mobilities = [
+      for (final s in drawn.mobilities) StoredSpan(s.startIndex, s.value),
+    ];
+
+    _apply(released.cleared());
+    _after(
+      () => _recording(
+        () => _splicing(
+          start.planId,
+          edgeId,
+          from: forward ? spot.vertex : end,
+          to: forward ? end : spot.vertex,
+          points: forward ? points : points.reversed.toList(),
+          sources: forward ? sources : [StoredSpan(0, sources.last.value)],
+          mobilities: forward
+              ? mobilities
+              : [StoredSpan(0, mobilities.last.value)],
+        ),
+      ),
+    );
+  }
+
+  /// Rien n'est encore dessiné dans [draft].
+  bool _blank(SketchDraft draft) =>
+      draft.points.isEmpty && draft.stroke.isEmpty;
 
   /// Défait le dernier geste du crayon ou de la gomme. Après les écritures en
   /// cours : c'est sur ce qu'elles laissent qu'il revient.
@@ -205,108 +268,6 @@ mixin PlanEditor implements StateWriter<PlanStore> {
   void forgetRub() => _apply(state.rubbing(null));
 
   // --- Les plans gardés ----------------------------------------------------
-
-  /// Oublie l'arête [edgeId] : celle qu'on a désignée sur la carte, qui n'est
-  /// pas forcément celle du tracé en cours.
-  ///
-  /// L'arête seule, et non tout son plan : une branche se supprime sans
-  /// emporter son hôte. Ce qui ne tenait à la route que par elle s'en va avec
-  /// (voir [StoredSketch.withoutEdge]).
-  Future<void> dropEdge(Id<StoredSketch> planId, Id<StoredEdge> edgeId) async {
-    await _dropping((planId: planId, edgeId: edgeId));
-    _changedElsewhere();
-  }
-
-  /// Renomme le plan [planId]. Un titre vide lui retire son nom.
-  Future<void> renamePlan(Id<StoredSketch> planId, String? title) async {
-    try {
-      final plan = _planOf(await plansRepo.load(tripId), planId);
-      if (plan == null) return;
-      await plansRepo.save(
-        tripId,
-        plan.renamed(title == null || title.isEmpty ? null : title),
-      );
-    } on Object catch (e, stack) {
-      reportFailure('Plan non renommé', e, stack);
-    }
-    _changedElsewhere();
-  }
-
-  /// Donne [mobilityType] à la portion de l'arête [edgeId] comprise entre les
-  /// positions continues [from] et [to] de sa polyligne.
-  Future<void> setPlanMobility({
-    required Id<StoredSketch> planId,
-    required Id<StoredEdge> edgeId,
-    required double from,
-    required double to,
-    required MobilityType mobilityType,
-  }) async {
-    try {
-      final (plan, edge) = _edgeOf(
-        await plansRepo.load(tripId),
-        (planId: planId, edgeId: edgeId),
-      );
-      if (plan == null || edge == null) return;
-
-      // Du continu aux sommets : la portion visée s'élargit jusqu'à ceux qui
-      // l'encadrent, plutôt que de laisser un bout de segment sans mobilité.
-      final a = from.floor().clamp(0, edge.pointCount - 1);
-      final b = to.ceil().clamp(0, edge.pointCount - 1);
-      if (a >= b) return;
-
-      await plansRepo.save(
-        tripId,
-        plan.withMobility(edge, from: a, to: b, mobility: mobilityType),
-      );
-    } on Object catch (e, stack) {
-      reportFailure('Mobilité du tracé non posée', e, stack);
-    }
-    _changedElsewhere();
-  }
-
-  /// Efface la portion qui va de [from] à [to] sur la polyligne de l'arête :
-  /// son début est recousu à sa fin.
-  ///
-  /// Les bornes sont ramenées au sommet le plus proche, comme pour un
-  /// redessin : c'est la même portion qu'on désigne du doigt. Rien ne se
-  /// passe si elles tombent sur le même sommet.
-  ///
-  /// L'arête reste, même réduite à ses deux nœuds : supprimer un tracé est un
-  /// autre geste ([dropEdge]).
-  Future<void> erasePortion({
-    required Id<StoredSketch> planId,
-    required Id<StoredEdge> edgeId,
-    required double from,
-    required double to,
-  }) async {
-    try {
-      final (plan, edge) = _edgeOf(
-        await plansRepo.load(tripId),
-        (planId: planId, edgeId: edgeId),
-      );
-      if (plan == null || edge == null) return;
-
-      final last = edge.pointCount - 1;
-      final a = from.round().clamp(0, last);
-      final b = to.round().clamp(0, last);
-      if (a >= b) return;
-
-      await plansRepo.save(
-        tripId,
-        plan.withSplicedEdge(
-          edge,
-          from: a,
-          to: b,
-          points: const [],
-          sources: const [],
-          mobilities: const [],
-        ),
-      );
-    } on Object catch (e, stack) {
-      reportFailure('Portion non effacée', e, stack);
-    }
-    _changedElsewhere();
-  }
 
   /// Le tracé de l'arête [edgeId], prêt à être adopté. Null si elle n'est
   /// plus là.
@@ -484,9 +445,6 @@ mixin PlanEditor implements StateWriter<PlanStore> {
   }
 
   Future<void> _write() async {
-    final splice = state.redraw;
-    if (splice != null) return _writeRedraw(splice);
-
     final draft = state.draft;
     // Un tracé sans segment n'est pas un plan : ce qui était gardé est oublié.
     if (draft == null || !draft.hasSegment) {
@@ -530,40 +488,33 @@ mixin PlanEditor implements StateWriter<PlanStore> {
     _apply(state.targetedAt(written.at));
   }
 
-  /// Recoud le trait neuf dans l'arête telle qu'elle était.
-  ///
-  /// Rien de dessiné, rien d'écrit : l'arête reste comme elle est. Effacer
-  /// une portion est un autre geste, même si le modèle saurait le faire.
-  Future<void> _writeRedraw(Redraw splice) async {
-    final draft = state.draft;
-    if (draft == null || !draft.hasSegment) return;
-
-    final plan = _planOf(await plansRepo.load(tripId), splice.planId);
-    if (plan == null) return;
-
+  /// Remplace, dans l'arête telle que le disque la garde, la portion qui va
+  /// du sommet [from] au sommet [to] par [points].
+  Future<void> _splicing(
+    Id<StoredSketch> planId,
+    Id<StoredEdge> edgeId, {
+    required int from,
+    required int to,
+    required List<LatLng> points,
+    required List<StoredSpan<GeometrySource>> sources,
+    required List<StoredSpan<MobilityType>> mobilities,
+  }) async {
+    final (plan, edge) = _edgeOf(await plansRepo.load(tripId), (
+      planId: planId,
+      edgeId: edgeId,
+    ));
+    if (plan == null || edge == null) return;
     await plansRepo.save(
       tripId,
       plan.withSplicedEdge(
-        splice.edge,
-        from: splice.from,
-        to: splice.to,
-        points: [for (final p in draft.points) projector.toLatLng(p)],
-        sources: [
-          for (final s in draft.sources) StoredSpan(s.startIndex, s.value),
-        ],
-        mobilities: [
-          for (final s in draft.mobilities) StoredSpan(s.startIndex, s.value),
-        ],
+        edge,
+        from: from,
+        to: to,
+        points: points,
+        sources: sources,
+        mobilities: mobilities,
       ),
     );
-    plansChanged();
-  }
-
-  /// Rend à l'arête la géométrie qu'elle avait avant le redessin.
-  Future<void> _restoring(Redraw splice) async {
-    final plan = _planOf(await plansRepo.load(tripId), splice.planId);
-    if (plan == null) return;
-    await plansRepo.save(tripId, plan.withEdge(splice.edge));
     plansChanged();
   }
 

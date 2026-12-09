@@ -9,12 +9,14 @@ import 'package:vamos_cartographie/map/modes/trip_edit/sketch/local_match/local_
 import 'package:vamos_cartographie/map/modes/trip_edit/sketch/local_match/local_sketch_match.dart';
 import 'package:vamos_cartographie/map/objects/annotations/providers/localization_item_provider.dart';
 import 'package:vamos_cartographie/map/objects/annotations/providers/search_result_item_provider.dart';
+import 'package:vamos_cartographie/map/objects/pencil/eraser_item.dart';
 import 'package:vamos_cartographie/map/objects/pencil/providers/pencil_item_provider.dart';
 import 'package:vamos_cartographie/map/objects/route/segment/appearance/mobility_appearance.dart';
 import 'package:vamos_cartographie/map/objects/sketch_trace/sketch_trace.dart';
 import 'package:vamos_cartographie/map/objects/pin/providers/pin_item_provider.dart';
 import 'package:vamos_cartographie/map/objects/plan/stored_plan_items.dart';
 import 'package:vamos_cartographie/map/objects/route/route.dart';
+import 'package:vamos_cartographie/map/modes/trip_edit/waypoint/waypoint_scene.dart';
 import 'package:vamos_cartographie/map/scene/scene_spec.dart';
 
 SceneSpec sketchScene(TripId tripId) => SceneSpec(
@@ -36,23 +38,53 @@ SceneSpec sketchScene(TripId tripId) => SceneSpec(
       ).color,
     ),
     // Hachuré pendant un calcul : ce qui est dessiné n'est pas encore acquis.
-    (ref, cam) =>
-        ref.watch(sketchTraceItemsProvider(ref.watch(modeBusyProvider), cam)),
-    // Les autres plans gardés restent visibles : on dessine à côté d'eux.
+    (ref, cam) => _drawsLive(ref)
+        ? ref.watch(sketchTraceItemsProvider(ref.watch(modeBusyProvider), cam))
+        : const [],
+    // Les autres plans gardés restent visibles : on dessine à côté d'eux, et
+    // on repasse dessus.
     (ref, cam) => storedPlanItems(
       ref,
       tripId,
       cam,
-      // L'arête du tracé en cours : c'est l'engine qui en montre la version
-      // vivante, pas le disque. Son plan, lui, reste affiché : une branche se
-      // dessine à côté de son hôte.
-      except: ref.watch(
-        currentPlanProvider.select((e) => e.draft?.target),
-      ),
+      // L'arête du tracé vivant : c'est l'engine qui la montre, pas le
+      // disque. Son plan, lui, reste affiché : une branche se dessine à côté
+      // de son hôte.
+      except: _drawsLive(ref)
+          ? ref.watch(currentPlanProvider.select((e) => e.draft?.target))
+          : null,
     ),
     (ref, cam) => ref.watch(allSegmentItemProvider(tripId, cam)),
   ],
 );
+
+/// La gomme en main : la carte de l'édition, et la gomme sous le doigt tant
+/// qu'il frotte.
+SceneSpec erasingScene(TripId tripId) => SceneSpec(
+  layers: [
+    (ref, cam) => [
+      if (ref.watch(planStoreProvider(tripId).select((s) => s.rub?.last))
+          case final at?)
+        EraserItem(worldPosition: at),
+    ],
+    ...tripEditScene(tripId).layers,
+  ],
+);
+
+/// Le tracé en mémoire se dessine vivant tant qu'il change : pas encore
+/// gardé, sous le doigt, ou pendant un calcul. Gardé et au repos, la carte le
+/// montre tel que le disque le garde, comme les autres tracés : c'est là que
+/// le crayon le touche pour le redessiner ou y greffer une branche.
+bool _drawsLive(Ref ref) =>
+    ref.watch(modeBusyProvider) ||
+    ref.watch(
+      currentPlanProvider.select(
+        (e) => switch (e.draft) {
+          null => false,
+          final d => d.target == null || d.stroke.isNotEmpty,
+        },
+      ),
+    );
 
 /// Route actuelle (dessous) et portion que produirait le tracé (dessus), en
 /// style sketch : rien n'est encore ajouté à la route. Le crayon est au bout de

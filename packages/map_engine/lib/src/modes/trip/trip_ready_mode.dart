@@ -13,7 +13,6 @@ import 'package:map_engine/src/modes/shared/trip_mode.dart';
 import 'package:map_engine/src/modes/trip/commands/edit_trip_command.dart';
 import 'package:map_engine/src/modes/trip_edit/waypoint/commands/waypoint_command.dart';
 import 'package:map_engine/src/modes/trip/slots/route_frontier_slot.dart';
-import 'package:map_engine/src/modes/trip_edit/plan/select_plan_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/route/commands/route_command.dart';
 import 'package:map_engine/src/modes/trip_edit/route/select_route_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/sketch_edition_mode.dart';
@@ -142,14 +141,9 @@ final class TripReadyMode extends TripMode {
         return _placeCursor(position);
       }
       if (e is MapSearchResult) return Transition.stay();
-      // Un tracé non validé ne se manipule qu'en édition : le toucher y
-      // emmène, avec lui désigné. Le dock y propose de le reprendre ou de
-      // l'écarter.
-      if (e case final MapPlanEdge edge) {
-        return Transition.to(
-          TripEditMode(tripId),
-        ).and<MapObject>(selectionSlot, edge);
-      }
+      // Un tracé non validé : le toucher prend le crayon, pour repasser
+      // dessus.
+      if (e is MapPlanEdge) return SketchEdition.takePencil(tripId);
       final end = g.hit?.narrow<RouteElements>();
       if (end != null && (e is MapTripStart || e is MapTripEnd)) {
         return _placeCursor(end.point, anchor: end);
@@ -257,7 +251,7 @@ final class TripReadyMode extends TripMode {
       return switch ((g.source.object, g.detail)) {
         (MapWaypoint(:final id), _) when id == open => Transition.run(
           PatchWaypointPosition(
-            position: g.target?.point ?? g.position.world,
+            position: TripEditMode.waypointDrop(g),
             tripId: tripId,
             waypointId: open,
           ),
@@ -342,13 +336,12 @@ final class TripReadyMode extends TripMode {
           routeFrontierSlot,
           RouteFrontierDrag(from: position, at: position),
         ),
-      // Glisser sur un tracé gardé en sélectionne une portion, comme en
-      // édition : sinon le geste ne mènerait à rien, l'arête étant saisissable.
+      // Glisser sur un tracé gardé prend le crayon et y repasse.
       HitObject(
         object: final MapPlanEdge edge,
         detail: RouteHitDetail(:final position),
       ) =>
-        SelectPlanMode.start(edge, position),
+        SketchEdition.drawFromPlan(edge, position),
       HitObject(
         object:
             MapMobilitySpan() ||
