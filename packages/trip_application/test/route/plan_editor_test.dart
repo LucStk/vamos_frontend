@@ -252,7 +252,8 @@ void main() {
       // d'où elle partait.
       expect(repo.plans, hasLength(1));
       expect(repo.plans.single.edges.any((e) => e.id == branch), isFalse);
-      expect(repo.plans.single.edges, hasLength(2));
+      // La fourche n'en est plus une : l'hôte est recousu en une arête.
+      expect(repo.plans.single.edges, hasLength(1));
     });
   });
 

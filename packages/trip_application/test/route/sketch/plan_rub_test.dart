@@ -137,12 +137,10 @@ void main() {
 
     test('toute une branche gommée s\'en va, et son bout avec', () {
       final plan = _fork().rubbedOut(_only([_p(4, 1), _p(5, 1)]))!;
-      expect([for (final e in plan.edges) e.id], [_e('e1'), _e('down')]);
-      expect([for (final n in plan.nodes) n.id], [
-        _n('a'),
-        _n('j'),
-        _n('t2'),
-      ]);
+      // La fourche n'en est plus une : elle disparaît, et ses deux arêtes
+      // n'en font plus qu'une.
+      expect([for (final e in plan.edges) e.id], [_e('e1')]);
+      expect([for (final n in plan.nodes) n.id], [_n('a'), _n('t2')]);
     });
 
     test('une arête vidée de ses points intérieurs reste droite', () {

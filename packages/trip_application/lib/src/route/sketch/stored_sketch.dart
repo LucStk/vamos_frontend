@@ -298,15 +298,17 @@ final class StoredSketch {
       for (final e in held) ...[e.from, e.to],
     };
     return _validated(
-      StoredSketch(
-        id: id,
-        title: title,
-        nodes: [
-          for (final n in nodes)
-            if (used.contains(n.id)) n,
-        ],
-        edges: held,
-        updatedAt: DateTime.now(),
+      _withoutPassThroughs(
+        StoredSketch(
+          id: id,
+          title: title,
+          nodes: [
+            for (final n in nodes)
+              if (used.contains(n.id)) n,
+          ],
+          edges: held,
+          updatedAt: DateTime.now(),
+        ),
       ),
     );
   }
@@ -663,18 +665,20 @@ final class StoredSketch {
       for (final e in kept) ...[e.from, e.to],
     };
     return _validated(
-      StoredSketch(
-        id: id,
-        title: title,
-        nodes: [
-          for (final n in nodes)
-            if (moved[n.id] case final point?)
-              StoredNode(id: n.id, point: point)
-            else if (used.contains(n.id))
-              n,
-        ],
-        edges: kept,
-        updatedAt: DateTime.now(),
+      _withoutPassThroughs(
+        StoredSketch(
+          id: id,
+          title: title,
+          nodes: [
+            for (final n in nodes)
+              if (moved[n.id] case final point?)
+                StoredNode(id: n.id, point: point)
+              else if (used.contains(n.id))
+                n,
+          ],
+          edges: kept,
+          updatedAt: DateTime.now(),
+        ),
       ),
     );
   }
@@ -776,6 +780,80 @@ Never _refuse(String why) => throw FormatException('plan illisible : $why');
 /// Vérifie ce sur quoi tout le modèle repose. Un enregistrement qui ne le
 /// respecte pas est illisible, pas rattrapable : un plan faux placerait
 /// l'utilisateur devant un chemin qu'il n'a pas dessiné.
+/// [sketch] sans ses nœuds de passage : un nœud libre où une seule arête
+/// arrive et d'où une seule repart n'est plus une fourche — il cesse
+/// d'exister, et ses deux arêtes n'en font plus qu'une.
+///
+/// L'arête fusionnée garde l'id, le départ et le titre de la première ; ses
+/// calques mettent bout à bout ceux des deux.
+StoredSketch _withoutPassThroughs(StoredSketch sketch) {
+  var nodes = sketch.nodes;
+  var edges = sketch.edges;
+  for (var merged = true; merged;) {
+    merged = false;
+    for (final n in nodes) {
+      final point = n.point;
+      if (point == null) continue;
+      final arriving = [
+        for (final e in edges)
+          if (e.to == n.id) e,
+      ];
+      final leaving = [
+        for (final e in edges)
+          if (e.from == n.id) e,
+      ];
+      if (arriving.length != 1 || leaving.length != 1) continue;
+      final a = arriving.single;
+      final b = leaving.single;
+      // Une boucle sur elle-même n'a rien à fusionner.
+      if (a.id == b.id) continue;
+
+      final shift = a.pointCount - 1;
+      final pointCount = a.pointCount + b.pointCount - 1;
+      List<StoredSpan<T>> joined<T extends Object>(
+        List<StoredSpan<T>> first,
+        List<StoredSpan<T>> second,
+      ) => _sewn([
+        for (final s in first)
+          if (s.startIndex < shift) s,
+        for (final s in second) StoredSpan(s.startIndex + shift, s.value),
+      ], pointCount);
+
+      final edge = StoredEdge(
+        id: a.id,
+        title: a.title,
+        from: a.from,
+        to: b.to,
+        points: [...a.points, point, ...b.points],
+        sources: joined(a.sources, b.sources),
+        mobilities: joined(a.mobilities, b.mobilities),
+        opensAtAnchor: a.opensAtAnchor,
+      );
+      edges = [
+        for (final e in edges)
+          if (e.id == a.id)
+            edge
+          else if (e.id != b.id)
+            e,
+      ];
+      nodes = [
+        for (final m in nodes)
+          if (m.id != n.id) m,
+      ];
+      merged = true;
+      break;
+    }
+  }
+  if (identical(edges, sketch.edges)) return sketch;
+  return StoredSketch(
+    id: sketch.id,
+    title: sketch.title,
+    nodes: nodes,
+    edges: edges,
+    updatedAt: sketch.updatedAt,
+  );
+}
+
 StoredSketch _validated(StoredSketch sketch) {
   if (sketch.nodes.isEmpty || sketch.edges.isEmpty) {
     _refuse('un plan a au moins un nœud et une arête');
