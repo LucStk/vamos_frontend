@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:domain_core/domain_core.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:map_engine/map_engine.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:trip_application/trip_application.dart';
+import 'package:vamos_cartographie/domain_features/route/injection/route_store.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/stored_sketches_store.dart';
 import 'package:vamos_cartographie/map/camera/map_camera_provider.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
@@ -13,7 +13,8 @@ import 'package:vamos_cartographie/map/modes/trip_edit/layers/hidden_layers.dart
 import 'package:vamos_cartographie/map/objects/route/segment/appearance/mobility_appearance.dart';
 
 /// Les calques du voyage, dans une barre fine au milieu à droite de la carte,
-/// du dessus en haut au dessous en bas.
+/// du dessus en haut au dessous en bas. Tout en bas, la route : le calque 0,
+/// verrouillé, auquel les autres s'accrochent.
 ///
 /// Chaque calque est une icône numérotée. La toucher ouvre sa fiche à côté
 /// de la barre : son nom, ce à quoi il tient, et de quoi le masquer, le
@@ -31,7 +32,11 @@ class LayersRail extends ConsumerStatefulWidget {
 
 class _LayersRailState extends ConsumerState<LayersRail> {
   /// Le calque dont la fiche est ouverte, s'il y en a un.
-  Id<StoredSketch>? _open;
+  /// Le calque dont la fiche est ouverte : un id de calque, ou [_route].
+  Object? _open;
+
+  /// La route, calque 0, en clé de [_open].
+  static const _route = #route;
 
   /// La carte bouge sous la main de l'utilisateur.
   bool _moving = false;
@@ -91,10 +96,12 @@ class _LayersRailState extends ConsumerState<LayersRail> {
     final born = [...plans]..sort((a, b) => a.id.value.compareTo(b.id.value));
     String nameOf(StoredSketch p) => p.title ?? 'Calque ${born.indexOf(p) + 1}';
     final hidden = ref.watch(hiddenLayersProvider(_tripId));
+    final hasRoute =
+        ref.watch(routeStoreProvider(_tripId)).route?.current != null;
     final scheme = Theme.of(context).colorScheme;
 
     String attachment(StoredSketch plan) {
-      if (plan.routeNodes.isNotEmpty) return 'Part de la route';
+      if (plan.routeNodes.isNotEmpty) return 'Tient à la Route';
       final edge = plan.edges.firstOrNull;
       final on = edge == null ? null : plan.node(edge.from).on;
       final host = plans.where((p) => p.id == on).firstOrNull;
@@ -153,6 +160,7 @@ class _LayersRailState extends ConsumerState<LayersRail> {
                             mobility:
                                 plan.edges.firstOrNull?.mobilities.first.value,
                             open: _open == plan.id,
+                            base: false,
                             visible: !hidden.contains(plan.id),
                             onTap: () => setState(
                               () => _open = _open == plan.id ? null : plan.id,
@@ -179,6 +187,32 @@ class _LayersRailState extends ConsumerState<LayersRail> {
                       },
                     ),
                   ),
+                  // La route, calque 0 : toujours en bas, verrouillée. Les
+                  // autres calques s'y accrochent et s'y fondent.
+                  if (hasRoute) ...[
+                    const Divider(height: 1, indent: 8),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      child: _LayerEntry(
+                        rank: 0,
+                        name: 'Route',
+                        attachment: 'Le tracé retenu du voyage, verrouillé',
+                        mobility: null,
+                        base: true,
+                        open: _open == _route,
+                        visible: true,
+                        onTap: () => setState(
+                          () => _open = _open == _route ? null : _route,
+                        ),
+                        onClose: () {
+                          if (_open == _route) setState(() => _open = null);
+                        },
+                        onToggle: null,
+                        onMerge: null,
+                        onDelete: null,
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -196,6 +230,7 @@ class _LayerEntry extends StatefulWidget {
     required this.name,
     required this.attachment,
     required this.mobility,
+    required this.base,
     required this.open,
     required this.visible,
     required this.onTap,
@@ -209,17 +244,20 @@ class _LayerEntry extends StatefulWidget {
   final String name;
   final String attachment;
   final MobilityType? mobility;
+
+  /// La route : couleur primaire, et rien à masquer, fondre ni supprimer.
+  final bool base;
   final bool open;
   final bool visible;
   final VoidCallback onTap;
 
   /// La fiche perd la main : touche ailleurs, souris qui s'en va.
   final VoidCallback onClose;
-  final VoidCallback onToggle;
+  final VoidCallback? onToggle;
 
   /// Null : ce calque ne tient pas au même calque par ses deux bouts.
   final VoidCallback? onMerge;
-  final VoidCallback onDelete;
+  final VoidCallback? onDelete;
 
   @override
   State<_LayerEntry> createState() => _LayerEntryState();
@@ -243,7 +281,9 @@ class _LayerEntryState extends State<_LayerEntry> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final color = widget.mobility == null
+    final color = widget.base
+        ? scheme.primary
+        : widget.mobility == null
         ? scheme.onSurfaceVariant
         : MobilityAppearances.of(widget.mobility).color;
 
@@ -387,9 +427,9 @@ class _LayerCard extends StatelessWidget {
   final String name;
   final String attachment;
   final bool visible;
-  final VoidCallback onToggle;
+  final VoidCallback? onToggle;
   final VoidCallback? onMerge;
-  final VoidCallback onDelete;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -412,22 +452,29 @@ class _LayerCard extends StatelessWidget {
               ],
             ),
             const SizedBox(width: 4),
-            IconButton(
-              tooltip: visible ? 'Masquer' : 'Afficher',
-              icon: Icon(visible ? Icons.visibility : Icons.visibility_off),
-              onPressed: onToggle,
-            ),
+            if (onToggle == null && onDelete == null)
+              const Padding(
+                padding: EdgeInsets.all(12),
+                child: Icon(Icons.lock_outline, size: 20),
+              ),
+            if (onToggle != null)
+              IconButton(
+                tooltip: visible ? 'Masquer' : 'Afficher',
+                icon: Icon(visible ? Icons.visibility : Icons.visibility_off),
+                onPressed: onToggle,
+              ),
             if (onMerge != null)
               IconButton(
                 tooltip: 'Fusionner dans le calque auquel il tient',
                 icon: const Icon(Icons.merge),
                 onPressed: onMerge,
               ),
-            IconButton(
-              tooltip: 'Supprimer',
-              icon: const Icon(Icons.delete_outline),
-              onPressed: onDelete,
-            ),
+            if (onDelete != null)
+              IconButton(
+                tooltip: 'Supprimer',
+                icon: const Icon(Icons.delete_outline),
+                onPressed: onDelete,
+              ),
           ],
         ),
       ),
