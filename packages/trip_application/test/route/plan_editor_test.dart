@@ -284,20 +284,61 @@ void main() {
       editor.releaseOn(edge, to);
     }
 
-    test("le départ glisse sur l'arête tant que rien n'est dessiné", () async {
+    test("rester sur l'arête la redessine entre le départ et l'arrivée", () async {
       final plan = await kept();
       final edge = plan.edges.single.id;
       editor.startOnPlan(planId: plan.id, edgeId: edge, position: 1);
-      editor.alongPlan(
-        _w(2, 0),
-        planId: plan.id,
-        edgeId: edge,
-        position: 2.2,
-      );
+      editor.alongPlan(_w(1.5, 0.1), position: 1.5);
+      editor.alongPlan(_w(2.5, 0.1), position: 2.5);
+      editor.releaseOn(edge, 3);
+      await editor.writes;
 
-      final start = editor.state.draft!.startAnchor as PlanSketchAnchor;
-      expect(start.spot, PlanVertexSpot(edgeId: edge, vertex: 2));
-      expect(editor.state.draft!.points, isEmpty);
+      expect(repo.plans.single.edges, hasLength(1));
+      expect(interior(), [1, 1.5, 2.5]);
+    });
+
+    test("la branche part d'où le doigt a quitté l'arête", () async {
+      final plan = await kept();
+      final edge = plan.edges.single.id;
+      editor.startOnPlan(planId: plan.id, edgeId: edge, position: 1);
+      // Le doigt suit l'arête jusqu'au sommet 2, puis la quitte.
+      editor.alongPlan(_w(2, 0.1), position: 2);
+      editor.offPlan(_w(2, 3));
+      editor.offPlan(_w(2, 6));
+      editor.release();
+      await editor.writes;
+
+      final edges = repo.plans.single.edges;
+      // L'hôte coupé au sommet 2, et une branche qui commence par le
+      // premier point hors de l'arête : ce que le doigt a suivi n'y est pas.
+      expect(edges, hasLength(3));
+      final branch = edges.firstWhere(
+        (e) => e.points.any((p) => p.latitude > 0),
+      );
+      expect([for (final p in branch.points) p.latitude], [3]);
+    });
+
+    test("rester sur l'arête et se lever au départ ne fait rien", () async {
+      final plan = await kept();
+      final edge = plan.edges.single.id;
+      editor.startOnPlan(planId: plan.id, edgeId: edge, position: 1);
+      editor.alongPlan(_w(1.1, 0.1), position: 1.1);
+      editor.releaseOn(edge, 1.2);
+      await editor.writes;
+
+      expect(interior(), [1, 2]);
+      expect(editor.state.draft, isNull);
+    });
+
+    test('un bout de branche se prolonge sans fourcher', () async {
+      final plan = await kept();
+      editor.continuePlan(planId: plan.id, edgeId: plan.edges.single.id);
+      _stroke(editor, [_w(4, 0)]);
+      await editor.writes;
+
+      expect(repo.plans, hasLength(1));
+      expect(repo.plans.single.edges, hasLength(1));
+      expect(interior(), [1, 2, 3]);
     });
 
     test("revenir sur l'arête remplace ce qui est entre les deux", () async {

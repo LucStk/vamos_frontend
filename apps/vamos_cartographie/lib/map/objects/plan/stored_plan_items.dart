@@ -6,6 +6,7 @@ import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/route_store.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/stored_sketches_store.dart';
 import 'package:vamos_cartographie/map/engine/plan_store.dart';
+import 'package:vamos_cartographie/map/objects/plan/plan_tip_item.dart';
 import 'package:vamos_cartographie/map/objects/plan/stored_plan_item.dart';
 import 'package:vamos_cartographie/map/objects/shared/mobility_runs.dart';
 
@@ -74,6 +75,44 @@ List<StoredPlanItem> storedPlanItems(
     }
   }
   return items;
+}
+
+/// Les bouts libres des plans gardés, d'où le crayon prolonge un tracé.
+///
+/// Mêmes plans que [storedPlanItems], et même arête retirée ([except]) : son
+/// bout est la pointe du crayon.
+List<PlanTipItem> planTipItems(
+  Ref ref,
+  TripId tripId,
+  MapCameraReader camera, {
+  SketchTarget? except,
+}) {
+  final route = ref.watch(routeStoreProvider(tripId)).route?.current;
+  if (route == null) return const [];
+  final rubbed = ref.watch(
+    planStoreProvider(tripId).select((s) => s.rub?.shown),
+  );
+  final plans = rubbed ?? ref.watch(storedSketchesProvider(tripId)).value;
+  if (plans == null) return const [];
+
+  return [
+    for (final plan in plans)
+      for (final edge in plan.edges)
+        if (plan.endsFree(edge) &&
+            !(except != null &&
+                plan.id == except.planId &&
+                edge.id == except.edgeId))
+          PlanTipItem(
+            object: MapPlanTip(
+              tripId: tripId,
+              planId: plan.id,
+              edgeId: edge.id,
+            ),
+            worldPosition: camera.latLngToWorldOffset(
+              plan.node(edge.to).point!,
+            ),
+          ),
+  ];
 }
 
 /// La polyligne complète d'une arête de plan, en coordonnées monde.

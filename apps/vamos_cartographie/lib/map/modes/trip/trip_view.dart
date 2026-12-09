@@ -14,6 +14,7 @@ import 'package:vamos_cartographie/map/objects/annotations/providers/localizatio
 import 'package:vamos_cartographie/map/objects/annotations/providers/search_result_item_provider.dart';
 import 'package:vamos_cartographie/map/objects/pin/providers/pin_item_provider.dart';
 import 'package:vamos_cartographie/map/objects/plan/stored_plan_items.dart';
+import 'package:vamos_cartographie/map/objects/plan/plan_tip_item.dart';
 import 'package:vamos_cartographie/map/objects/plan/stored_plan_item.dart';
 import 'package:vamos_cartographie/map/objects/route/route.dart';
 
@@ -46,6 +47,9 @@ ModeView tripReadyView(TripReadyMode m) => ModeView(
       // Les plans non validés, au-dessus de la route comme le tracé en cours
       // l'est dans l'outil. Seulement sur son propre voyage : on ne montre pas
       // à un visiteur ce que l'auteur n'a pas encore décidé.
+      (ref, cam) => m.readOnly
+          ? const <PlanTipItem>[]
+          : planTipItems(ref, m.tripId, cam),
       (ref, cam) =>
           m.readOnly
               ? const <StoredPlanItem>[]

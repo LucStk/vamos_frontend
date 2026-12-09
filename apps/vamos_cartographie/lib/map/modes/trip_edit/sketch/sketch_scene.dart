@@ -41,6 +41,15 @@ SceneSpec sketchScene(TripId tripId) => SceneSpec(
     (ref, cam) => _drawsLive(ref)
         ? ref.watch(sketchTraceItemsProvider(ref.watch(modeBusyProvider), cam))
         : const [],
+    // Leurs bouts, devant eux : on les prolonge.
+    (ref, cam) => planTipItems(
+      ref,
+      tripId,
+      cam,
+      except: _drawsLive(ref)
+          ? ref.watch(currentPlanProvider.select((e) => e.draft?.target))
+          : null,
+    ),
     // Les autres plans gardés restent visibles : on dessine à côté d'eux, et
     // on repasse dessus.
     (ref, cam) => storedPlanItems(

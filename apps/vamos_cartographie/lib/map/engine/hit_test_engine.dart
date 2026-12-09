@@ -32,7 +32,7 @@ class _SceneHitTester implements HitTester {
         camera.screenToWorld(offset),
         camera.zoomScale,
       );
-      return under?.object is MapPlanEdge
+      return under?.object is MapPlanEdge || under?.object is MapPlanTip
           ? HitObject(
               object: const MapEraser(),
               point: camera.screenToWorld(offset),

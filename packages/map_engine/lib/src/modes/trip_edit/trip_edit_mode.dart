@@ -126,7 +126,7 @@ final class TripEditMode extends TripMode {
     return switch (g.element) {
       final MapWaypoint waypoint => _select(waypoint),
       // Un tracé gardé : le toucher prend le crayon, pour repasser dessus.
-      MapPlanEdge() => SketchEdition.takePencil(tripId),
+      MapPlanEdge() || MapPlanTip() => SketchEdition.takePencil(tripId),
       // L'ancre d'une étape et le curseur se manipulent en les glissant.
       MapWaypointAnchor() || MapSearchResult() => Transition.stay(),
       _ => _placeCursor(g.hit?.point ?? g.world),
@@ -144,6 +144,10 @@ final class TripEditMode extends TripMode {
       detail: RouteHitDetail(:final position),
     ) =>
       SketchEdition.drawFromPlan(edge, position),
+    // Depuis son bout, on le prolonge.
+    HitObject(object: final MapPlanTip tip) => SketchEdition.continueFromTip(
+      tip,
+    ),
     HitObject(object: final MapWaypoint waypoint) => _select(waypoint),
     HitObject(object: MapWaypointAnchor(:final waypointId)) => _select(
       MapWaypoint(id: waypointId, tripId: tripId),

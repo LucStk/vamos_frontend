@@ -49,6 +49,11 @@ final class MapPlanEdge extends MapObject {
   @override
   bool get isDraggable => true;
 
+  /// Elle ne suit pas le doigt : elle reste donc sous lui, et le trait qui en
+  /// part peut y revenir.
+  @override
+  bool get isMovedByDrag => false;
+
   /// Le crayon y revient : elle est collante sous le doigt qui trace (voir
   /// `SketchEdition.onDragging`).
   @override
@@ -60,6 +65,38 @@ final class MapPlanEdge extends MapObject {
 
   @override
   int get hashCode => Object.hash(tripId, edgeId, MapPlanEdge);
+}
+
+/// Le bout libre d'une arête gardée : invisible, mais large sous le doigt.
+///
+/// Glisser de là prolonge l'arête au lieu d'y greffer une branche : c'est par
+/// là qu'on reprend un tracé pour en dessiner la suite.
+final class MapPlanTip extends MapObject {
+  const MapPlanTip({
+    required this.tripId,
+    required this.planId,
+    required this.edgeId,
+  });
+
+  final TripId tripId;
+  final Id<StoredSketch> planId;
+  final Id<StoredEdge> edgeId;
+
+  @override
+  bool get isDraggable => true;
+
+  @override
+  bool get isMovedByDrag => false;
+
+  @override
+  bool get isDropTarget => false;
+
+  @override
+  bool operator ==(Object other) =>
+      other is MapPlanTip && other.edgeId == edgeId && other.tripId == tripId;
+
+  @override
+  int get hashCode => Object.hash(tripId, edgeId, MapPlanTip);
 }
 
 /// La gomme, sous le doigt : en gommant, un tracé gardé se saisit comme elle.

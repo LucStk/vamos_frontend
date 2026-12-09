@@ -10,6 +10,7 @@ import 'package:vamos_cartographie/domain_features/trip/presentation/mobility_ty
 import 'package:vamos_cartographie/map/camera/map_camera_provider.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/engine/plan_store.dart';
+import 'package:vamos_cartographie/map/modes/trip_edit/sketch/local_match/local_sketch_match.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/sketch/providers/sketch_mobility_type_provider.dart';
 import 'package:vamos_cartographie/map/ui/chrome/sheets/sheet_metrics.dart';
 
@@ -18,8 +19,8 @@ import 'package:vamos_cartographie/map/ui/chrome/sheets/sheet_metrics.dart';
 /// - **←** revient à la lecture du voyage, telle qu'on l'avait quittée ;
 /// - **le crayon** se pose au bout de la route (sur le départ s'il n'y en a
 ///   pas encore) et ouvre le choix de la mobilité ;
-/// - **la baguette**, à côté du crayon tant qu'il est en main : la génération
-///   par le routeur, pas encore branchée ;
+/// - **la baguette**, à côté du crayon tant qu'il est en main : elle recale
+///   la dernière portion du tracé sur les voies ;
 /// - **la gomme** efface les tracés gardés là où l'on frotte ; la reprendre
 ///   la repose ;
 /// - **Annuler / Rétablir**, sur ce qu'ont fait le crayon et la gomme.
@@ -106,6 +107,18 @@ class _TripEditToolbarState extends ConsumerState<TripEditToolbar> {
     );
   }
 
+  /// Le recalage local du tracé, une fois calculé pour le tracé tel qu'il
+  /// est : la baguette le pose. Null tant qu'il n'y a rien à recaler.
+  VoidCallback? _snap(SketchEdition pencil) {
+    final camera = ref.watch(mapCameraProvider);
+    final match = ref.watch(localSketchMatchProvider(camera));
+    final snap = match.isLoading ? null : match.value;
+    if (snap == null || snap.stats.matchedLength <= 0) return null;
+    return () => ref.applyTransition(
+      pencil.snap(sketchSectionsOf(snap, camera)),
+    );
+  }
+
   void _chooseMobility(MobilityType type) {
     ref.applyTransition(editingPlan(_tripId, (s) => s.chooseMobility(type)));
     _closeBox();
@@ -174,13 +187,11 @@ class _TripEditToolbarState extends ConsumerState<TripEditToolbar> {
                 ),
               ),
             ),
-            // La génération par le routeur viendra ici ; d'ici là, la
-            // baguette se montre sans rien faire.
-            if (pencilInHand)
+            if (widget.mode case final SketchEdition pencil)
               tool(
                 icon: Icons.auto_fix_high,
-                tooltip: 'Générer avec le routeur (bientôt)',
-                onPressed: null,
+                tooltip: 'Recaler sur les voies',
+                onPressed: _snap(pencil),
               ),
             tool(
               // Les icônes Material n'ont pas de gomme.

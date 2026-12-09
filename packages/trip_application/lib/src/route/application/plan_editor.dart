@@ -57,8 +57,10 @@ mixin PlanEditor implements StateWriter<PlanStore> {
   // --- Ce que les gestes veulent dire -------------------------------------
 
   /// Ouvre un tracé à [anchor], et abandonne celui d'avant.
-  void start(SketchAnchor anchor, {bool opensAtAnchor = false}) =>
-      _apply(state.startedAt(anchor, opensAtAnchor: opensAtAnchor));
+  void start(SketchAnchor anchor, {bool opensAtAnchor = false}) {
+    _onSource = null;
+    _apply(state.startedAt(anchor, opensAtAnchor: opensAtAnchor));
+  }
 
   /// Le tracé devient [draft] : un tracé repris du disque, ou celui qu'un
   /// aperçu vient de construire.
@@ -69,6 +71,7 @@ mixin PlanEditor implements StateWriter<PlanStore> {
   /// L'historique est oublié : on efface aussi quand le tracé vient de
   /// devenir de la route, et revenir à une photo d'avant le doublerait.
   void clear() {
+    _onSource = null;
     final at = state.target;
     _apply(state.cleared().forgettingHistory());
     // Le seul moment où l'on peut encore oublier ce qui était gardé : après,
@@ -78,7 +81,28 @@ mixin PlanEditor implements StateWriter<PlanStore> {
 
   /// Le doigt se lève : le geste devient une action annulable, et ce qui est
   /// tracé mérite le disque.
-  void release() => _apply(state.released(), keeps: true);
+  ///
+  /// Parti d'une arête gardée, le trait y greffe une branche, à l'endroit où
+  /// le doigt l'a quittée.
+  void release() {
+    final on = _onSource;
+    _onSource = null;
+    if (on != null && on.count > 0) return _releaseOffPlan(on);
+    _apply(state.released(), keeps: true);
+  }
+
+  /// Reprend l'arête gardée [edgeId] là où elle s'arrête : le crayon s'y pose,
+  /// et le trait qui suit la prolonge.
+  void continuePlan({
+    required Id<StoredSketch> planId,
+    required Id<StoredEdge> edgeId,
+  }) {
+    final current = route;
+    if (current == null) return;
+    final (plan, edge) = _edgeOf(keptPlans, (planId: planId, edgeId: edgeId));
+    if (plan == null || edge == null) return;
+    adopt(plan.draftOf(edge, projector: projector, route: current));
+  }
 
   /// Retient où le pointeur a saisi le crayon.
   void grab(WorldOffset pointer) => _apply(state.grabbedAt(pointer));
@@ -91,9 +115,14 @@ mixin PlanEditor implements StateWriter<PlanStore> {
 
   // --- Repasser sur un tracé gardé -----------------------------------------
 
+  /// Le trait en cours, s'il est parti d'une arête gardée : combien de ses
+  /// premiers points sont restés posés sur elle, où sur elle était le dernier,
+  /// et si le doigt l'a quittée depuis. Null pour tout autre trait.
+  ({int count, double position, bool left})? _onSource;
+
   /// Ouvre un tracé sur l'arête gardée [edgeId], au sommet le plus proche de
-  /// [position] : ce qu'on dessinera en partira comme une branche, ou
-  /// redessinera une portion de l'arête si le trait y revient ([releaseOn]).
+  /// [position] : le trait qui suit la redessine s'il se lève sur elle
+  /// ([releaseOn]), et y greffe une branche sinon ([release]).
   void startOnPlan({
     required Id<StoredSketch> planId,
     required Id<StoredEdge> edgeId,
@@ -105,30 +134,54 @@ mixin PlanEditor implements StateWriter<PlanStore> {
       position: position,
     );
     if (anchor == null) return;
-    // Toujours au même sommet, rien de dessiné : rien ne change.
-    final draft = state.draft;
-    if (draft != null && draft.startAnchor == anchor && _blank(draft)) return;
     start(anchor);
+    _onSource = (count: 0, position: position, left: false);
   }
 
-  /// Le doigt parti d'une arête gardée est encore sur elle : en [position]
-  /// sur sa polyligne, en [pointer] sur la carte, déjà posé sur l'arête.
-  ///
-  /// L'arête est collante. Tant que rien n'est dessiné, le départ glisse avec
-  /// le doigt ; ensuite, le trait revient sur elle, et c'est au lever que se
-  /// décide s'il la redessine.
-  void alongPlan(
-    WorldOffset pointer, {
-    required Id<StoredSketch> planId,
-    required Id<StoredEdge> edgeId,
-    required double position,
-  }) {
-    final draft = state.draft;
-    if (draft != null && _blank(draft)) {
-      startOnPlan(planId: planId, edgeId: edgeId, position: position);
-    } else {
-      extend(pointer);
+  /// Le doigt parti d'une arête gardée est sur elle : en [position] sur sa
+  /// polyligne, en [pointer] sur la carte, déjà posé sur l'arête — elle est
+  /// collante.
+  void alongPlan(WorldOffset pointer, {required double position}) {
+    extend(pointer);
+    final on = _onSource;
+    if (on != null && !on.left) {
+      _onSource = (count: on.count + 1, position: position, left: false);
     }
+  }
+
+  /// Le doigt parti d'une arête gardée l'a quittée : le trait va où il est.
+  void offPlan(WorldOffset pointer) {
+    extend(pointer);
+    final on = _onSource;
+    if (on != null && !on.left) {
+      _onSource = (count: on.count, position: on.position, left: true);
+    }
+  }
+
+  /// Le trait parti d'une arête gardée se lève ailleurs : c'est une branche,
+  /// greffée là où le doigt a quitté l'arête. Ce qu'il a suivi sur elle avant
+  /// de la quitter ne compte pas.
+  ///
+  /// Rien si le doigt ne l'a jamais quittée.
+  void _releaseOffPlan(({int count, double position, bool left}) on) {
+    final drawn = state.released().draft;
+    final start = drawn?.startAnchor;
+    final spot = start is PlanSketchAnchor ? start.spot : null;
+    final rest = drawn == null || on.count >= drawn.points.length
+        ? const <WorldOffset>[]
+        : drawn.points.sublist(on.count);
+    final anchor = start is PlanSketchAnchor && spot is PlanVertexSpot
+        ? planAnchorAt(
+            planId: start.planId,
+            edgeId: spot.edgeId,
+            position: on.position,
+          )
+        : null;
+    if (!on.left || rest.isEmpty || anchor == null) {
+      _apply(state.cleared());
+      return;
+    }
+    _apply(state.startedAt(anchor).appended(rest), keeps: true);
   }
 
   /// Le doigt se lève sur l'arête gardée [edgeId], en [position] sur elle.
@@ -158,6 +211,7 @@ mixin PlanEditor implements StateWriter<PlanStore> {
     }
     final end = position.round().clamp(0, edge.pointCount - 1);
     if (end == spot.vertex) return release();
+    _onSource = null;
 
     // Dessiné à rebours de l'arête : on retourne le trait, l'arête garde son
     // sens. Un seul geste, donc une seule mobilité et une seule provenance.
@@ -187,10 +241,6 @@ mixin PlanEditor implements StateWriter<PlanStore> {
       ),
     );
   }
-
-  /// Rien n'est encore dessiné dans [draft].
-  bool _blank(SketchDraft draft) =>
-      draft.points.isEmpty && draft.stroke.isEmpty;
 
   /// Défait le dernier geste du crayon ou de la gomme. Après les écritures en
   /// cours : c'est sur ce qu'elles laissent qu'il revient.

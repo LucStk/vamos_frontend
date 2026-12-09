@@ -679,6 +679,10 @@ final class StoredSketch {
     );
   }
 
+  /// [edge] s'arrête sur un bout libre : rien n'en repart, et le crayon peut
+  /// l'y prolonger.
+  bool endsFree(StoredEdge edge) => _isTip(edge.to);
+
   /// Un bout libre : un point du plan où une seule arête arrive, et d'où
   /// rien ne part.
   bool _isTip(Id<StoredNode> id) {

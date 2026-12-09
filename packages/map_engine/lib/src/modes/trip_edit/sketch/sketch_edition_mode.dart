@@ -89,6 +89,7 @@ class SketchEdition extends SketchToolMode {
     )) {
       return _startOnPlan(edge, position);
     }
+    if (g.sourceObject case final MapPlanTip tip) return _continue(tip);
     if (g.source.narrow<RouteElements>() case final hit?) {
       // Un tracé qui naît, et non la suite de celui qui est peut-être en
       // mémoire : sans cible, il fera son propre plan. Repartir de la route
@@ -106,20 +107,15 @@ class SketchEdition extends SketchToolMode {
   @override
   Transition onDragging(DragUpdateGesture g) {
     if (g.sourceObject case final MapPlanEdge from) {
-      // Le tracé gardé d'où part le trait est collant : sous le doigt, il le
-      // retient (voir `PlanEditor.alongPlan`).
+      // Le tracé gardé d'où part le trait est collant : sous le doigt, le
+      // point se pose sur lui (voir `PlanEditor.alongPlan`).
       if (_on(from, g.target) case (:final point, :final position)) {
         return editingPlan(
           tripId,
-          (s) => s.alongPlan(
-            point,
-            planId: from.planId,
-            edgeId: from.edgeId,
-            position: position,
-          ),
+          (s) => s.alongPlan(point, position: position),
         );
       }
-      return editingPlan(tripId, (s) => s.extend(g.position.world));
+      return editingPlan(tripId, (s) => s.offPlan(g.position.world));
     }
     if (!_drivesTrace(g.sourceObject)) return Transition.stay();
 
@@ -170,6 +166,12 @@ class SketchEdition extends SketchToolMode {
       (point: point, position: position),
     _ => null,
   };
+
+  /// Reprend l'arête dont [tip] est le bout : le trait la prolonge.
+  static Transition _continue(MapPlanTip tip) => editingPlan(
+    tip.tripId,
+    (s) => s.continuePlan(planId: tip.planId, edgeId: tip.edgeId),
+  );
 
   Transition _startOnPlan(MapPlanEdge edge, double position) => editingPlan(
     tripId,
@@ -330,6 +332,16 @@ class SketchEdition extends SketchToolMode {
         ),
       );
 
+  /// Prend le crayon en glissant depuis le bout d'un tracé gardé : le trait
+  /// le prolonge, et la suite du geste revient à l'outil.
+  static Transition continueFromTip(MapPlanTip tip) =>
+      takePencil(tip.tripId).dispatching(
+        PlanDispatch(
+          tip.tripId,
+          (s) => s.continuePlan(planId: tip.planId, edgeId: tip.edgeId),
+        ),
+      );
+
   /// Reprend un tracé gardé : il revient dans l'outil, tel qu'il a été
   /// dessiné, et cesse d'être désigné sur la carte.
   ///
@@ -419,7 +431,7 @@ class SketchEdition extends SketchToolMode {
         ),
       );
 
-  /// Les deux seules origines qui pilotent le tracé.
+  /// Les origines qui allongent le tracé en mémoire.
   static bool _drivesTrace(MapObject o) =>
-      o is RouteElements || o is MapSketchPencil;
+      o is RouteElements || o is MapSketchPencil || o is MapPlanTip;
 }
