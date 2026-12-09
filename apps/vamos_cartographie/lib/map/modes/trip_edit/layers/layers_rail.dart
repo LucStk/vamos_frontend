@@ -256,15 +256,19 @@ class _LayerEntryState extends State<_LayerEntry> {
       onTapOutside: (_) => widget.onClose(),
       child: CompositedTransformTarget(
         link: _link,
+        // La fiche va dans l'overlay de l'écran, pas dans celui de la liste
+        // rangeable, qui n'a que la largeur de la barre. Le suiveur est
+        // lâché à sa taille : son bord droit se cale à gauche de l'icône.
         child: OverlayPortal(
+          overlayLocation: OverlayChildLocation.rootOverlay,
           controller: _portal,
-          overlayChildBuilder: (_) => CompositedTransformFollower(
-            link: _link,
-            targetAnchor: Alignment.centerLeft,
-            followerAnchor: Alignment.centerRight,
-            offset: const Offset(-10, 0),
-            child: Align(
-              alignment: Alignment.topLeft,
+          overlayChildBuilder: (_) => Align(
+            alignment: Alignment.topLeft,
+            child: CompositedTransformFollower(
+              link: _link,
+              targetAnchor: Alignment.centerLeft,
+              followerAnchor: Alignment.centerRight,
+              offset: const Offset(-10, 0),
               child: TapRegion(
                 groupId: _group,
                 child: MouseRegion(
@@ -281,20 +285,25 @@ class _LayerEntryState extends State<_LayerEntry> {
               ),
             ),
           ),
-          child: Tooltip(
-            message: widget.name,
-            child: InkResponse(
-              onTap: widget.onTap,
-              radius: 18,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Center(
-                  child: _LayerIcon(
-                    rank: widget.rank,
-                    color: widget.visible
-                        ? color
-                        : color.withValues(alpha: 0.3),
-                    selected: widget.open,
+          // Son propre Material : l'encre suit l'icône quand on la fait
+          // glisser hors de la barre.
+          child: Material(
+            type: MaterialType.transparency,
+            child: Tooltip(
+              message: widget.name,
+              child: InkResponse(
+                onTap: widget.onTap,
+                radius: 18,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Center(
+                    child: _LayerIcon(
+                      rank: widget.rank,
+                      color: widget.visible
+                          ? color
+                          : color.withValues(alpha: 0.3),
+                      selected: widget.open,
+                    ),
                   ),
                 ),
               ),
