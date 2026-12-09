@@ -41,8 +41,8 @@ SceneSpec sketchScene(TripId tripId) => SceneSpec(
     (ref, cam) => _drawsLive(ref)
         ? ref.watch(sketchTraceItemsProvider(ref.watch(modeBusyProvider), cam))
         : const [],
-    // Leurs bouts, devant eux : on les prolonge.
-    (ref, cam) => planTipItems(
+    // Leurs nœuds, et leurs bouts, d'où on les prolonge.
+    (ref, cam) => planNodeItems(
       ref,
       tripId,
       cam,

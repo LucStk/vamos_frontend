@@ -39,7 +39,7 @@ SceneSpec tripEditScene(TripId tripId) => SceneSpec(
     (ref, cam) => visibleWaypointAnchors(ref, tripId, cam),
     // Les plans non validés : on les voit sans être dans l'outil, donc on sait
     // ce qui reste à décider.
-    (ref, cam) => planTipItems(ref, tripId, cam),
+    (ref, cam) => planNodeItems(ref, tripId, cam),
     (ref, cam) => storedPlanItems(ref, tripId, cam),
     (ref, cam) => ref.watch(allSegmentItemProvider(tripId, cam)),
   ],

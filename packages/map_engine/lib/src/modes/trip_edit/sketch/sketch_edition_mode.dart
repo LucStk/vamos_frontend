@@ -255,21 +255,6 @@ class SketchEdition extends SketchToolMode {
     directRoute: true,
   ).clearSlot(searchResultMarkerSlot);
 
-  /// Itinéraire calculé de la pointe du crayon jusqu'au curseur : ce qui est
-  /// déjà tracé devient des passages, le crayon se pose sur le curseur.
-  /// L'arrivée accrochée à la route est abandonnée : le tracé va au curseur.
-  static Transition routeFromPencil(
-    TripId tripId,
-    SketchDraft draft,
-    WorldOffset cursor,
-    MobilityType mobilityType,
-  ) => previewingTrace(
-    tripId,
-    draft.detached().appending([cursor], mobilityType),
-    mobilityType,
-    directRoute: true,
-  ).clearSlot(searchResultMarkerSlot);
-
   /// Ligne droite de [from] jusqu'au curseur, écrite directement.
   static Transition straightToCursor(
     TripId tripId,

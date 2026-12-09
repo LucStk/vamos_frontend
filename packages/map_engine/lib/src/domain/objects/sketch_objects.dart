@@ -99,6 +99,36 @@ final class MapPlanTip extends MapObject {
   int get hashCode => Object.hash(tripId, edgeId, MapPlanTip);
 }
 
+/// Un nœud d'un plan gardé (départ libre, fourche, bout) : seulement montré,
+/// pour voir comment le tracé est fait. Il ne se touche pas.
+final class MapPlanNode extends MapObject {
+  const MapPlanNode({
+    required this.tripId,
+    required this.planId,
+    required this.nodeId,
+  });
+
+  final TripId tripId;
+  final Id<StoredSketch> planId;
+  final Id<StoredNode> nodeId;
+
+  @override
+  bool get isHitTestable => false;
+
+  @override
+  bool get isDropTarget => false;
+
+  @override
+  bool operator ==(Object other) =>
+      other is MapPlanNode &&
+      other.planId == planId &&
+      other.nodeId == nodeId &&
+      other.tripId == tripId;
+
+  @override
+  int get hashCode => Object.hash(tripId, planId, nodeId, MapPlanNode);
+}
+
 /// La gomme, sous le doigt : en gommant, un tracé gardé se saisit comme elle.
 ///
 /// Le test de toucher la rend à la place du tracé touché tant que la gomme

@@ -134,10 +134,10 @@ final class SketchSegmentItem extends LineItem {
   /// D'où vient la géométrie de cette portion : le motif de tirets le dit.
   final GeometrySource source;
 
-  /// Demi-largeur du trait (10 px au total) : il faut un peu de place
-  /// pour que les hachures se lisent.
+  /// Largeur du trait : fin, comme les plans gardés. Plus large pendant un
+  /// calcul, pour que les hachures se lisent.
   @override
-  ScreenLength get visualRadius => 5.px;
+  ScreenLength get visualRadius => pending ? 5.px : 3.px;
 
   @override
   ScreenLength get hitRadius => 14.px;

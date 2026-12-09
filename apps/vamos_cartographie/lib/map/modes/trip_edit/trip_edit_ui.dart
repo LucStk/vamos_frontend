@@ -9,6 +9,7 @@ import 'package:vamos_cartographie/map/modes/shared/search_top_sheet.dart';
 import 'package:vamos_cartographie/map/modes/trip/ui/trip_chrome_visibility.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/trip_edit_toolbar.dart';
 import 'package:vamos_cartographie/map/ui/chrome/dock/edit_dock.dart';
+import 'package:vamos_cartographie/map/ui/shared/menus/map_point_menu.dart';
 
 /// Le panneau du dock et la clé qui l'identifie : changer la clé l'échange en
 /// fondu, la garder le met seulement à jour (voir [EditDock]).
@@ -73,6 +74,24 @@ class TripEditUi extends ConsumerWidget {
           KeyedSubtree(
             key: const ValueKey('search'),
             child: SearchTopSheet(onPicked: onSearchPicked),
+          ),
+        // Le curseur posé : son menu, au-dessus de lui. Toucher la carte
+        // ailleurs le déplace, la croix ou le retour le retire.
+        if (slots.cursor case final cursor? when !hideChrome)
+          KeyedSubtree(
+            key: const ValueKey('cursor'),
+            child: MapPointMenu(
+              at: cursor.point,
+              actions: [
+                MapMenuAction(
+                  icon: Icons.push_pin_outlined,
+                  label: 'Placer un pin',
+                  onTap: () => ref.applyTransition(
+                    CursorActions.createPin(mode.tripId, cursor.point),
+                  ),
+                ),
+              ],
+            ),
           ),
         KeyedSubtree(
           key: const ValueKey('dock'),

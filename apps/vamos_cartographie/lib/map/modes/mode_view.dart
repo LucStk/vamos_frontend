@@ -63,11 +63,11 @@ ModeView viewFor(AppMode mode) => switch (mode) {
   ),
   // Outils. Dans « Tracer », le point cherché devient le curseur, d'où l'on
   // génère une route.
-  // Le crayon n'a de panneau que pour le curseur, ou un calcul en cours.
+  // Le crayon n'a de panneau que pendant un calcul.
   SketchEdition m => tripEditView(
     m,
     sketchScene(m.tripId),
-    panel: (slots) => slots.cursor != null || slots.busy
+    panel: (slots) => slots.busy
         ? (key: 'sketch', panel: SketchEditionPanel(m))
         : null,
     onSearchPicked: CursorActions.place,

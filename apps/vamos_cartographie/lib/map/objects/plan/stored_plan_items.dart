@@ -6,6 +6,8 @@ import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/route_store.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/stored_sketches_store.dart';
 import 'package:vamos_cartographie/map/engine/plan_store.dart';
+import 'package:map_canvas/map_canvas.dart';
+import 'package:vamos_cartographie/map/objects/plan/plan_node_item.dart';
 import 'package:vamos_cartographie/map/objects/plan/plan_tip_item.dart';
 import 'package:vamos_cartographie/map/objects/plan/stored_plan_item.dart';
 import 'package:vamos_cartographie/map/objects/shared/mobility_runs.dart';
@@ -77,11 +79,12 @@ List<StoredPlanItem> storedPlanItems(
   return items;
 }
 
-/// Les bouts libres des plans gardés, d'où le crayon prolonge un tracé.
+/// Les nœuds des plans gardés, montrés, et leurs bouts libres, d'où le crayon
+/// prolonge un tracé.
 ///
 /// Mêmes plans que [storedPlanItems], et même arête retirée ([except]) : son
 /// bout est la pointe du crayon.
-List<PlanTipItem> planTipItems(
+List<SceneItem> planNodeItems(
   Ref ref,
   TripId tripId,
   MapCameraReader camera, {
@@ -95,24 +98,36 @@ List<PlanTipItem> planTipItems(
   final plans = rubbed ?? ref.watch(storedSketchesProvider(tripId)).value;
   if (plans == null) return const [];
 
-  return [
-    for (final plan in plans)
-      for (final edge in plan.edges)
-        if (plan.endsFree(edge) &&
-            !(except != null &&
-                plan.id == except.planId &&
-                edge.id == except.edgeId))
-          PlanTipItem(
-            object: MapPlanTip(
-              tripId: tripId,
-              planId: plan.id,
-              edgeId: edge.id,
-            ),
-            worldPosition: camera.latLngToWorldOffset(
-              plan.node(edge.to).point!,
-            ),
-          ),
-  ];
+  final tips = <SceneItem>[];
+  final nodes = <SceneItem>[];
+  for (final plan in plans) {
+    // Le bout de l'arête en cours d'édition bouge avec le crayon : ni rond ni
+    // poignée à l'endroit où il était.
+    final edited = except != null && plan.id == except.planId
+        ? plan.edges.where((e) => e.id == except.edgeId).firstOrNull
+        : null;
+    for (final node in plan.nodes) {
+      final point = node.point;
+      if (point == null || node.id == edited?.to) continue;
+      nodes.add(
+        PlanNodeItem(
+          object: MapPlanNode(tripId: tripId, planId: plan.id, nodeId: node.id),
+          worldPosition: camera.latLngToWorldOffset(point),
+        ),
+      );
+    }
+    for (final edge in plan.edges) {
+      if (edge == edited || !plan.endsFree(edge)) continue;
+      tips.add(
+        PlanTipItem(
+          object: MapPlanTip(tripId: tripId, planId: plan.id, edgeId: edge.id),
+          worldPosition: camera.latLngToWorldOffset(plan.node(edge.to).point!),
+        ),
+      );
+    }
+  }
+  // Les poignées d'abord : elles passent devant au toucher.
+  return [...tips, ...nodes];
 }
 
 /// La polyligne complète d'une arête de plan, en coordonnées monde.

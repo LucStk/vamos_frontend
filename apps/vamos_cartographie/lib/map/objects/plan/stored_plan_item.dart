@@ -43,7 +43,7 @@ final class StoredPlanItem extends LineItem {
   DragDetail? dragDetail(WorldOffset p) => RouteDragDetail(polyline.project(p));
 
   @override
-  ScreenLength get visualRadius => 4.px;
+  ScreenLength get visualRadius => 2.5.px;
 
   /// Large : on la désigne au doigt, et elle est fine.
   @override
@@ -55,7 +55,7 @@ final class StoredPlanItem extends LineItem {
   }) => SketchSegmentStyle.build(
     path,
     // Le moteur a déjà lissé le poids : il n'y a qu'à composer.
-    radius: (4 + 2 * context.weights[VisualTrait.selected]).px,
+    radius: (2.5 + 2 * context.weights[VisualTrait.selected]).px,
     time: context.time,
     tint: MobilityAppearances.of(mobility).color,
     source: source,
