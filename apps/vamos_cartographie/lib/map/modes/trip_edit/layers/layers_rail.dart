@@ -18,7 +18,7 @@ import 'package:vamos_cartographie/map/objects/route/segment/appearance/mobility
 /// Chaque calque est une icône numérotée. La toucher ouvre sa fiche à côté
 /// de la barre : son nom, ce à quoi il tient, et de quoi le masquer, le
 /// fondre ou le supprimer. La fiche se ferme quand on touche ailleurs ou que
-/// la souris la quitte. Un appui long sur une icône la fait glisser pour
+/// la souris la quitte. Une icône glisse dès qu.on la prend, pour
 /// ranger les calques. Pendant que la carte bouge, la barre s'efface presque.
 class LayersRail extends ConsumerStatefulWidget {
   const LayersRail({super.key, required this.tripId});
@@ -143,7 +143,7 @@ class _LayersRailState extends ConsumerState<LayersRail> {
                       onReorderItem: (from, to) => _reorder(layers, from, to),
                       itemBuilder: (context, i) {
                         final plan = layers[i];
-                        return ReorderableDelayedDragStartListener(
+                        return ReorderableDragStartListener(
                           key: ValueKey(plan.id),
                           index: i,
                           child: _LayerEntry(
