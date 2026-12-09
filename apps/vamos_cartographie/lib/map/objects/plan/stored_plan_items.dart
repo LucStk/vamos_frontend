@@ -43,8 +43,11 @@ List<StoredPlanItem> storedPlanItems(
 
   // Un calque masqué ne se dessine pas, et ne se touche pas.
   final hidden = ref.watch(hiddenLayersProvider(tripId));
+  final order = ref.watch(layerOrderProvider(tripId));
   final items = <StoredPlanItem>[];
-  for (final plan in plans) {
+  // Du dessous au dessus : le calque du haut de la barre se dessine en
+  // dernier.
+  for (final plan in orderedLayers(plans, order).reversed) {
     if (hidden.contains(plan.id)) continue;
     for (final edge in plan.edges) {
       // L'arête en cours d'édition est dessinée par l'outil, depuis l'engine :

@@ -1,45 +1,95 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'dart:async';
+
 import 'package:domain_core/domain_core.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:map_engine/map_engine.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/stored_sketches_store.dart';
+import 'package:vamos_cartographie/map/camera/map_camera_provider.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/layers/hidden_layers.dart';
 import 'package:vamos_cartographie/map/objects/route/segment/appearance/mobility_appearance.dart';
 
-/// Les calques du voyage, dans une barre verticale au milieu à gauche de la
-/// carte, du plus ancien en haut au plus récent en bas.
+/// Les calques du voyage, dans une barre fine au milieu à droite de la carte,
+/// du dessus en haut au dessous en bas.
 ///
-/// Chaque calque est une pastille. La toucher la déplie vers la droite : son
-/// nom, ce à quoi il tient, et de quoi le masquer, le fondre ou le
-/// supprimer. La toucher de nouveau la replie.
+/// Chaque calque est une icône numérotée. La toucher ouvre sa fiche à côté
+/// de la barre : son nom, ce à quoi il tient, et de quoi le masquer, le
+/// fondre ou le supprimer. La fiche se ferme quand on touche ailleurs ou que
+/// la souris la quitte. Un appui long sur une icône la fait glisser pour
+/// ranger les calques. Pendant que la carte bouge, la barre s'efface presque.
 class LayersRail extends ConsumerStatefulWidget {
   const LayersRail({super.key, required this.tripId});
 
   final TripId tripId;
-
-  /// Le nom d'un calque : son titre, ou son rang.
-  static String nameOf(StoredSketch plan, List<StoredSketch> all) =>
-      plan.title ?? 'Calque ${all.indexOf(plan) + 1}';
 
   @override
   ConsumerState<LayersRail> createState() => _LayersRailState();
 }
 
 class _LayersRailState extends ConsumerState<LayersRail> {
-  /// Le calque déplié, s'il y en a un.
+  /// Le calque dont la fiche est ouverte, s'il y en a un.
   Id<StoredSketch>? _open;
+
+  /// La carte bouge sous la main de l'utilisateur.
+  bool _moving = false;
+  StreamSubscription<MapEvent>? _events;
+  Timer? _still;
 
   TripId get _tripId => widget.tripId;
 
-  void _edit(void Function(PlanEditor s) intent) =>
-      ref.applyTransition(editingPlan(_tripId, intent));
+  @override
+  void initState() {
+    super.initState();
+    _events = ref.read(mapCameraProvider).events.listen(_onMapEvent);
+  }
+
+  @override
+  void dispose() {
+    _events?.cancel();
+    _still?.cancel();
+    super.dispose();
+  }
+
+  void _onMapEvent(MapEvent e) {
+    if (!_byUser(e.source)) return;
+    if (!_moving) setState(() => _moving = true);
+    _still?.cancel();
+    _still = Timer(const Duration(milliseconds: 350), () {
+      if (mounted) setState(() => _moving = false);
+    });
+  }
+
+  static bool _byUser(MapEventSource source) => switch (source) {
+    MapEventSource.onDrag ||
+    MapEventSource.onMultiFinger ||
+    MapEventSource.scrollWheel ||
+    MapEventSource.flingAnimationController => true,
+    _ => false,
+  };
+
+  void _edit(void Function(PlanEditor s) intent) {
+    setState(() => _open = null);
+    ref.applyTransition(editingPlan(_tripId, intent));
+  }
+
+  void _reorder(List<StoredSketch> layers, int from, int to) {
+    final ids = [for (final l in layers) l.id];
+    final id = ids.removeAt(from);
+    ids.insert(to, id);
+    ref.read(layerOrderProvider(_tripId).notifier).set(ids);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final plans = [...?ref.watch(storedSketchesProvider(_tripId)).value]
-      ..sort((a, b) => a.id.value.compareTo(b.id.value));
+    final plans = ref.watch(storedSketchesProvider(_tripId)).value ?? const [];
+    final layers = orderedLayers(plans, ref.watch(layerOrderProvider(_tripId)));
+    // Le numéro d'un calque suit sa naissance, pas sa place : il ne change
+    // pas quand on le range.
+    final born = [...plans]..sort((a, b) => a.id.value.compareTo(b.id.value));
+    String nameOf(StoredSketch p) => p.title ?? 'Calque ${born.indexOf(p) + 1}';
     final hidden = ref.watch(hiddenLayersProvider(_tripId));
     final scheme = Theme.of(context).colorScheme;
 
@@ -48,74 +98,90 @@ class _LayersRailState extends ConsumerState<LayersRail> {
       final edge = plan.edges.firstOrNull;
       final on = edge == null ? null : plan.node(edge.from).on;
       final host = plans.where((p) => p.id == on).firstOrNull;
-      return host == null
-          ? 'Ne tient à rien'
-          : 'Tient à ${LayersRail.nameOf(host, plans)}';
+      return host == null ? 'Ne tient à rien' : 'Tient à ${nameOf(host)}';
     }
 
     return Align(
-      alignment: Alignment.centerLeft,
+      alignment: Alignment.centerRight,
       child: Padding(
-        padding: const EdgeInsets.only(left: 12),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxHeight: MediaQuery.sizeOf(context).height * 0.6,
-          ),
-          child: Material(
-            elevation: 4,
-            color: scheme.surface,
-            borderRadius: BorderRadius.circular(28),
-            clipBehavior: Clip.antiAlias,
-            child: plans.isEmpty
-                ? Padding(
-                    padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.only(right: 12),
+        child: AnimatedOpacity(
+          opacity: _moving ? 0.25 : 1,
+          duration: const Duration(milliseconds: 200),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(context).height * 0.5,
+              maxWidth: 40,
+            ),
+            child: Material(
+              elevation: 3,
+              color: scheme.surface,
+              borderRadius: BorderRadius.circular(20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8, bottom: 4),
                     child: Tooltip(
-                      message:
-                          'Aucun calque : tracez au crayon pour en '
-                          'créer un.',
-                      child: Icon(Icons.layers_clear, color: scheme.outline),
-                    ),
-                  )
-                : SingleChildScrollView(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    child: IntrinsicWidth(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          for (final (i, plan) in plans.indexed)
-                            _LayerEntry(
-                              rank: i + 1,
-                              name: LayersRail.nameOf(plan, plans),
-                              attachment: attachment(plan),
-                              mobility: plan
-                                  .edges
-                                  .firstOrNull
-                                  ?.mobilities
-                                  .first
-                                  .value,
-                              open: _open == plan.id,
-                              visible: !hidden.contains(plan.id),
-                              onTap: () => setState(
-                                () => _open = _open == plan.id ? null : plan.id,
-                              ),
-                              onToggle: () => ref
-                                  .read(hiddenLayersProvider(_tripId).notifier)
-                                  .toggle(plan.id),
-                              onMerge:
-                                  plans.any(
-                                    (p) =>
-                                        p.id == plan.mergesInto &&
-                                        p.edges.length == 1,
-                                  )
-                                  ? () => _edit((s) => s.mergeLayer(plan.id))
-                                  : null,
-                              onDelete: () => _edit((s) => s.dropPlan(plan.id)),
-                            ),
-                        ],
+                      message: layers.isEmpty
+                          ? 'Aucun calque : tracez au crayon pour en créer un.'
+                          : 'Calques',
+                      child: Icon(
+                        Icons.layers,
+                        size: 20,
+                        color: scheme.onSurfaceVariant,
                       ),
                     ),
                   ),
+                  if (layers.isNotEmpty) const Divider(height: 1, indent: 8),
+                  Flexible(
+                    child: ReorderableListView.builder(
+                      shrinkWrap: true,
+                      buildDefaultDragHandles: false,
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      itemCount: layers.length,
+                      onReorderItem: (from, to) => _reorder(layers, from, to),
+                      itemBuilder: (context, i) {
+                        final plan = layers[i];
+                        return ReorderableDelayedDragStartListener(
+                          key: ValueKey(plan.id),
+                          index: i,
+                          child: _LayerEntry(
+                            rank: born.indexOf(plan) + 1,
+                            name: nameOf(plan),
+                            attachment: attachment(plan),
+                            mobility:
+                                plan.edges.firstOrNull?.mobilities.first.value,
+                            open: _open == plan.id,
+                            visible: !hidden.contains(plan.id),
+                            onTap: () => setState(
+                              () => _open = _open == plan.id ? null : plan.id,
+                            ),
+                            onClose: () {
+                              if (_open == plan.id) {
+                                setState(() => _open = null);
+                              }
+                            },
+                            onToggle: () => ref
+                                .read(hiddenLayersProvider(_tripId).notifier)
+                                .toggle(plan.id),
+                            onMerge:
+                                plans.any(
+                                  (p) =>
+                                      p.id == plan.mergesInto &&
+                                      p.edges.length == 1,
+                                )
+                                ? () => _edit((s) => s.mergeLayer(plan.id))
+                                : null,
+                            onDelete: () => _edit((s) => s.dropPlan(plan.id)),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -123,8 +189,8 @@ class _LayersRailState extends ConsumerState<LayersRail> {
   }
 }
 
-/// Un calque de la barre : sa pastille, et, déplié, ce qu'on en sait.
-class _LayerEntry extends StatelessWidget {
+/// Un calque de la barre : son icône et, ouverte, sa fiche à sa gauche.
+class _LayerEntry extends StatefulWidget {
   const _LayerEntry({
     required this.rank,
     required this.name,
@@ -133,6 +199,7 @@ class _LayerEntry extends StatelessWidget {
     required this.open,
     required this.visible,
     required this.onTap,
+    required this.onClose,
     required this.onToggle,
     required this.onMerge,
     required this.onDelete,
@@ -145,90 +212,210 @@ class _LayerEntry extends StatelessWidget {
   final bool open;
   final bool visible;
   final VoidCallback onTap;
+
+  /// La fiche perd la main : touche ailleurs, souris qui s'en va.
+  final VoidCallback onClose;
   final VoidCallback onToggle;
 
   /// Null : ce calque ne tient pas au même calque par ses deux bouts.
   final VoidCallback? onMerge;
   final VoidCallback onDelete;
 
-  static const _duration = Duration(milliseconds: 220);
+  @override
+  State<_LayerEntry> createState() => _LayerEntryState();
+}
+
+class _LayerEntryState extends State<_LayerEntry> {
+  final _link = LayerLink();
+  final _portal = OverlayPortalController();
+  final _group = Object();
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.open) _portal.show();
+  }
+
+  @override
+  void didUpdateWidget(_LayerEntry old) {
+    super.didUpdateWidget(old);
+    if (widget.open && !_portal.isShowing) _portal.show();
+    if (!widget.open && _portal.isShowing) _portal.hide();
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final color = mobility == null
-        ? scheme.outline
-        : MobilityAppearances.of(mobility).color;
+    final color = widget.mobility == null
+        ? scheme.onSurfaceVariant
+        : MobilityAppearances.of(widget.mobility).color;
 
-    return AnimatedContainer(
-      duration: _duration,
-      curve: Curves.easeOutCubic,
-      margin: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-      decoration: BoxDecoration(
-        color: open
-            ? scheme.secondaryContainer.withValues(alpha: 0.6)
-            : scheme.secondaryContainer.withValues(alpha: 0),
-        borderRadius: BorderRadius.circular(22),
-      ),
-      child: AnimatedSize(
-        duration: _duration,
-        curve: Curves.easeOutCubic,
-        alignment: Alignment.centerLeft,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Tooltip(
-              message: name,
-              child: InkResponse(
-                onTap: onTap,
-                radius: 24,
-                child: Padding(
-                  padding: const EdgeInsets.all(4),
-                  child: CircleAvatar(
-                    radius: 18,
-                    backgroundColor: visible
-                        ? color
-                        : color.withValues(alpha: 0.25),
-                    foregroundColor: Colors.white,
-                    child: Text(
-                      '$rank',
-                      style: theme.textTheme.labelLarge?.copyWith(
-                        color: Colors.white,
-                      ),
-                    ),
+    return TapRegion(
+      groupId: _group,
+      onTapOutside: (_) => widget.onClose(),
+      child: CompositedTransformTarget(
+        link: _link,
+        child: OverlayPortal(
+          controller: _portal,
+          overlayChildBuilder: (_) => CompositedTransformFollower(
+            link: _link,
+            targetAnchor: Alignment.centerLeft,
+            followerAnchor: Alignment.centerRight,
+            offset: const Offset(-10, 0),
+            child: Align(
+              alignment: Alignment.topLeft,
+              child: TapRegion(
+                groupId: _group,
+                child: MouseRegion(
+                  onExit: (_) => widget.onClose(),
+                  child: _LayerCard(
+                    name: widget.name,
+                    attachment: widget.attachment,
+                    visible: widget.visible,
+                    onToggle: widget.onToggle,
+                    onMerge: widget.onMerge,
+                    onDelete: widget.onDelete,
                   ),
                 ),
               ),
             ),
-            if (open) ...[
-              const SizedBox(width: 6),
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(name, style: theme.textTheme.labelLarge),
-                  Text(attachment, style: theme.textTheme.bodySmall),
-                ],
-              ),
-              const SizedBox(width: 4),
-              IconButton(
-                tooltip: visible ? 'Masquer' : 'Afficher',
-                icon: Icon(visible ? Icons.visibility : Icons.visibility_off),
-                onPressed: onToggle,
-              ),
-              if (onMerge != null)
-                IconButton(
-                  tooltip: 'Fusionner dans le calque auquel il tient',
-                  icon: const Icon(Icons.merge),
-                  onPressed: onMerge,
+          ),
+          child: Tooltip(
+            message: widget.name,
+            child: InkResponse(
+              onTap: widget.onTap,
+              radius: 18,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Center(
+                  child: _LayerIcon(
+                    rank: widget.rank,
+                    color: widget.visible
+                        ? color
+                        : color.withValues(alpha: 0.3),
+                    selected: widget.open,
+                  ),
                 ),
-              IconButton(
-                tooltip: 'Supprimer',
-                icon: const Icon(Icons.delete_outline),
-                onPressed: onDelete,
               ),
-            ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// L'icône d'un calque : une feuille, son numéro en bas à gauche.
+class _LayerIcon extends StatelessWidget {
+  const _LayerIcon({
+    required this.rank,
+    required this.color,
+    required this.selected,
+  });
+
+  final int rank;
+  final Color color;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      width: 30,
+      height: 30,
+      decoration: BoxDecoration(
+        color: selected ? scheme.secondaryContainer : null,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Stack(
+        children: [
+          Positioned(
+            right: 2,
+            top: 2,
+            child: Icon(Icons.layers_outlined, size: 20, color: color),
+          ),
+          Positioned(
+            left: 1,
+            bottom: 1,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 3),
+              decoration: BoxDecoration(
+                color: color,
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Text(
+                '$rank',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 9,
+                  height: 1.3,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// La fiche d'un calque, ouverte à côté de la barre.
+class _LayerCard extends StatelessWidget {
+  const _LayerCard({
+    required this.name,
+    required this.attachment,
+    required this.visible,
+    required this.onToggle,
+    required this.onMerge,
+    required this.onDelete,
+  });
+
+  final String name;
+  final String attachment;
+  final bool visible;
+  final VoidCallback onToggle;
+  final VoidCallback? onMerge;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Material(
+      elevation: 4,
+      color: theme.colorScheme.surface,
+      borderRadius: BorderRadius.circular(14),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(name, style: theme.textTheme.labelLarge),
+                Text(attachment, style: theme.textTheme.bodySmall),
+              ],
+            ),
+            const SizedBox(width: 4),
+            IconButton(
+              tooltip: visible ? 'Masquer' : 'Afficher',
+              icon: Icon(visible ? Icons.visibility : Icons.visibility_off),
+              onPressed: onToggle,
+            ),
+            if (onMerge != null)
+              IconButton(
+                tooltip: 'Fusionner dans le calque auquel il tient',
+                icon: const Icon(Icons.merge),
+                onPressed: onMerge,
+              ),
+            IconButton(
+              tooltip: 'Supprimer',
+              icon: const Icon(Icons.delete_outline),
+              onPressed: onDelete,
+            ),
           ],
         ),
       ),

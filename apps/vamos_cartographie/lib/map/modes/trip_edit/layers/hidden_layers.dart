@@ -20,11 +20,31 @@ class HiddenLayers extends _$HiddenLayers {
       : {...state, id};
 }
 
-/// La barre des calques est ouverte, à gauche de la carte.
+/// L'ordre des calques d'un voyage que l'utilisateur a choisi, du dessus au
+/// dessous, sur cet appareil seulement.
 @Riverpod(keepAlive: true)
-class LayersRailOpen extends _$LayersRailOpen {
+class LayerOrder extends _$LayerOrder {
   @override
-  bool build() => false;
+  List<Id<StoredSketch>> build(TripId tripId) => const [];
 
-  void toggle() => state = !state;
+  /// Range les calques dans l'ordre [ids], du dessus au dessous.
+  void set(List<Id<StoredSketch>> ids) => state = ids;
+}
+
+/// [plans] du dessus au dessous : ceux que l'utilisateur n'a pas encore
+/// rangés, du plus récent au plus ancien, puis les autres, dans son [order].
+List<StoredSketch> orderedLayers(
+  List<StoredSketch> plans,
+  List<Id<StoredSketch>> order,
+) {
+  final rank = {for (final (i, id) in order.indexed) id: i};
+  final unranked = [
+    for (final p in plans)
+      if (!rank.containsKey(p.id)) p,
+  ]..sort((a, b) => b.id.value.compareTo(a.id.value));
+  final ranked = [
+    for (final p in plans)
+      if (rank.containsKey(p.id)) p,
+  ]..sort((a, b) => rank[a.id]!.compareTo(rank[b.id]!));
+  return [...unranked, ...ranked];
 }

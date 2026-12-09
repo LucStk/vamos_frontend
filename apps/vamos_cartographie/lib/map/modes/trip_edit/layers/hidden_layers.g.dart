@@ -121,60 +121,116 @@ abstract class _$HiddenLayers extends $Notifier<Set<Id<StoredSketch>>> {
   }
 }
 
-/// La barre des calques est ouverte, à gauche de la carte.
+/// L'ordre des calques d'un voyage que l'utilisateur a choisi, du dessus au
+/// dessous, sur cet appareil seulement.
 
-@ProviderFor(LayersRailOpen)
-final layersRailOpenProvider = LayersRailOpenProvider._();
+@ProviderFor(LayerOrder)
+final layerOrderProvider = LayerOrderFamily._();
 
-/// La barre des calques est ouverte, à gauche de la carte.
-final class LayersRailOpenProvider
-    extends $NotifierProvider<LayersRailOpen, bool> {
-  /// La barre des calques est ouverte, à gauche de la carte.
-  LayersRailOpenProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'layersRailOpenProvider',
-        isAutoDispose: false,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
+/// L'ordre des calques d'un voyage que l'utilisateur a choisi, du dessus au
+/// dessous, sur cet appareil seulement.
+final class LayerOrderProvider
+    extends $NotifierProvider<LayerOrder, List<Id<StoredSketch>>> {
+  /// L'ordre des calques d'un voyage que l'utilisateur a choisi, du dessus au
+  /// dessous, sur cet appareil seulement.
+  LayerOrderProvider._({
+    required LayerOrderFamily super.from,
+    required TripId super.argument,
+  }) : super(
+         retry: null,
+         name: r'layerOrderProvider',
+         isAutoDispose: false,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
 
   @override
-  String debugGetCreateSourceHash() => _$layersRailOpenHash();
+  String debugGetCreateSourceHash() => _$layerOrderHash();
+
+  @override
+  String toString() {
+    return r'layerOrderProvider'
+        ''
+        '($argument)';
+  }
 
   @$internal
   @override
-  LayersRailOpen create() => LayersRailOpen();
+  LayerOrder create() => LayerOrder();
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(bool value) {
+  Override overrideWithValue(List<Id<StoredSketch>> value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<bool>(value),
+      providerOverride: $SyncValueProvider<List<Id<StoredSketch>>>(value),
     );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is LayerOrderProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
   }
 }
 
-String _$layersRailOpenHash() => r'6ebb884cb8029ef12d25357f085cfba60c6ac74e';
+String _$layerOrderHash() => r'c8f84d6502b346abbc70e9101cff65ee9057553c';
 
-/// La barre des calques est ouverte, à gauche de la carte.
+/// L'ordre des calques d'un voyage que l'utilisateur a choisi, du dessus au
+/// dessous, sur cet appareil seulement.
 
-abstract class _$LayersRailOpen extends $Notifier<bool> {
-  bool build();
+final class LayerOrderFamily extends $Family
+    with
+        $ClassFamilyOverride<
+          LayerOrder,
+          List<Id<StoredSketch>>,
+          List<Id<StoredSketch>>,
+          List<Id<StoredSketch>>,
+          TripId
+        > {
+  LayerOrderFamily._()
+    : super(
+        retry: null,
+        name: r'layerOrderProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: false,
+      );
+
+  /// L'ordre des calques d'un voyage que l'utilisateur a choisi, du dessus au
+  /// dessous, sur cet appareil seulement.
+
+  LayerOrderProvider call(TripId tripId) =>
+      LayerOrderProvider._(argument: tripId, from: this);
+
+  @override
+  String toString() => r'layerOrderProvider';
+}
+
+/// L'ordre des calques d'un voyage que l'utilisateur a choisi, du dessus au
+/// dessous, sur cet appareil seulement.
+
+abstract class _$LayerOrder extends $Notifier<List<Id<StoredSketch>>> {
+  late final _$args = ref.$arg as TripId;
+  TripId get tripId => _$args;
+
+  List<Id<StoredSketch>> build(TripId tripId);
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref as $Ref<bool, bool>;
+    final ref =
+        this.ref as $Ref<List<Id<StoredSketch>>, List<Id<StoredSketch>>>;
     final element =
         ref.element
             as $ClassProviderElement<
-              AnyNotifier<bool, bool>,
-              bool,
+              AnyNotifier<List<Id<StoredSketch>>, List<Id<StoredSketch>>>,
+              List<Id<StoredSketch>>,
               Object?,
               Object?
             >;
-    return element.handleCreate(ref, build);
+    return element.handleCreate(ref, () => build(_$args));
   }
 }
