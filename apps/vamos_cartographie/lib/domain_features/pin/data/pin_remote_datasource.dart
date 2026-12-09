@@ -7,6 +7,7 @@ import 'package:vamos_cartographie/core/network/ferry_client_x.dart';
 import 'package:vamos_cartographie/domain_features/pin/data/graphql/__generated__/pin_fields.data.gql.dart';
 import 'package:vamos_cartographie/domain_features/pin/data/graphql/__generated__/pin_mutations.req.gql.dart';
 import 'package:vamos_cartographie/domain_features/pin/data/graphql/__generated__/pin_mutations.var.gql.dart';
+import 'package:vamos_cartographie/domain_features/waypoint/data/mappers/waypoint_enum_mapper.dart';
 
 /// Datasource distant des pins : types GQL bruts, que le repository convertit
 /// en modèles du domaine.
@@ -43,6 +44,25 @@ class PinRemoteDatasource {
           location: Value.present(
             GLatLngInput(lat: latLng.latitude, lng: latLng.longitude),
           ),
+        ),
+      ),
+    );
+    return data.updatePin;
+  }
+
+  Future<GPinDetails> editPin({
+    required PinId id,
+    required String title,
+    required String description,
+    required WaypointKind? kind,
+  }) async {
+    final data = await ferryClient.execute(
+      GUpdatePinReq(
+        vars: GUpdatePinVars(
+          id: id.value,
+          title: Value.present(title),
+          description: Value.present(description),
+          kind: Value.present(kind?.toGQL()),
         ),
       ),
     );

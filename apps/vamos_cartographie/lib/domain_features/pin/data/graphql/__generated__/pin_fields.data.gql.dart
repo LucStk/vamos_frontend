@@ -4,13 +4,16 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
 import 'package:vamos_cartographie/core/graphql/__generated__/geo_fields.data.gql.dart'
+    as _i2;
+import 'package:vamos_cartographie/core/graphql/__generated__/schema.schema.gql.dart'
     as _i1;
 
 abstract class GPinDetails {
   String get id;
   String get title;
+  _i1.GWaypointKind? get kind;
   String get description;
-  _i1.GLatLng get location;
+  _i2.GLatLng get location;
   String get G__typename;
 }
 
@@ -18,6 +21,7 @@ class GPinDetailsData implements GPinDetails {
   const GPinDetailsData({
     required this.id,
     required this.title,
+    this.kind,
     required this.description,
     required this.location,
     this.G__typename = 'PinType',
@@ -27,9 +31,12 @@ class GPinDetailsData implements GPinDetails {
     return GPinDetailsData(
       id: (json['id'] as String),
       title: (json['title'] as String),
+      kind: json['kind'] == null
+          ? null
+          : _i1.GWaypointKind.fromJson((json['kind'] as String)),
       description: (json['description'] as String),
       location:
-          _i1.GLatLngData.fromJson((json['location'] as Map<String, dynamic>)),
+          _i2.GLatLngData.fromJson((json['location'] as Map<String, dynamic>)),
       G__typename: (json['__typename'] as String),
     );
   }
@@ -38,9 +45,11 @@ class GPinDetailsData implements GPinDetails {
 
   final String title;
 
+  final _i1.GWaypointKind? kind;
+
   final String description;
 
-  final _i1.GLatLngData location;
+  final _i2.GLatLngData location;
 
   final String G__typename;
 
@@ -48,6 +57,8 @@ class GPinDetailsData implements GPinDetails {
     final _$result = <String, dynamic>{};
     _$result['id'] = this.id;
     _$result['title'] = this.title;
+    final _$kindValue = this.kind;
+    _$result['kind'] = _$kindValue == null ? null : _$kindValue.toJson();
     _$result['description'] = this.description;
     _$result['location'] = this.location.toJson();
     _$result['__typename'] = this.G__typename;
@@ -57,13 +68,16 @@ class GPinDetailsData implements GPinDetails {
   GPinDetailsData copyWith({
     String? id,
     String? title,
+    _i1.GWaypointKind? kind,
+    bool kindIsSet = false,
     String? description,
-    _i1.GLatLngData? location,
+    _i2.GLatLngData? location,
     String? G__typename,
   }) {
     return GPinDetailsData(
       id: id ?? this.id,
       title: title ?? this.title,
+      kind: kind != null || kindIsSet ? kind : this.kind,
       description: description ?? this.description,
       location: location ?? this.location,
       G__typename: G__typename ?? this.G__typename,
@@ -76,6 +90,7 @@ class GPinDetailsData implements GPinDetails {
         (other is GPinDetailsData &&
             id == other.id &&
             title == other.title &&
+            kind == other.kind &&
             description == other.description &&
             location == other.location &&
             G__typename == other.G__typename);
@@ -84,11 +99,11 @@ class GPinDetailsData implements GPinDetails {
   @override
   int get hashCode {
     return Object.hash(
-        runtimeType, id, title, description, location, G__typename);
+        runtimeType, id, title, kind, description, location, G__typename);
   }
 
   @override
   String toString() {
-    return 'GPinDetailsData(id: $id, title: $title, description: $description, location: $location, G__typename: $G__typename)';
+    return 'GPinDetailsData(id: $id, title: $title, kind: $kind, description: $description, location: $location, G__typename: $G__typename)';
   }
 }

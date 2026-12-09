@@ -5,6 +5,7 @@ import 'package:trip_application/src/pin/application/pin_repository.dart';
 import 'package:trip_application/src/pin/application/pin_store.dart';
 import 'package:trip_application/src/pin/domain/pin_model.dart';
 import 'package:trip_application/src/trip/domain/trip.dart';
+import 'package:trip_application/src/waypoint/domain/waypoint_kind.dart';
 
 mixin PinEditor on OptimisticRunner<PinStore> {
   PinRepository get pinRepo;
@@ -50,6 +51,35 @@ mixin PinEditor on OptimisticRunner<PinStore> {
     patchPinPosition(id, latLng);
     return commitPin(id);
   }
+
+  /// Donne au pin [id] ce titre, cette description et cette nature : tout de
+  /// suite à l'écran, puis au serveur. Refusé, le pin revient comme avant.
+  Future<Either<Failure, PinRemoteModel>> editPin(
+    PinId id, {
+    required String title,
+    required String description,
+    required WaypointKind? kind,
+  }) => run(
+    entityKey: id,
+    onApply: (gs) =>
+        gs.patchPin(
+          id,
+          (p) => p.copyWith(
+            title: title,
+            description: description,
+            kind: () => kind,
+          ),
+        ) ??
+        gs,
+    remote: (_) => pinRepo.editPin(
+      id: id,
+      title: title,
+      description: description,
+      kind: kind,
+    ),
+    onSuccess: (gs, PinRemoteModel serverValue) => gs.setPin(serverValue),
+    onError: (gs, _) => gs.rollbackPin(id),
+  );
 
   /// Supprime le pin [id].
   Future<Either<Failure, void>> deletePin(PinId id) => run(

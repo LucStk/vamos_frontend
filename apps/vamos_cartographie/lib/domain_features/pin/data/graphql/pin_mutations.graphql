@@ -6,8 +6,20 @@ mutation CreatePin($tripId: UUID!, $latLng: LatLngInput!, $title: String! = "") 
     }
 }
 
-mutation UpdatePin($id: UUID!, $title: String, $location: LatLngInput) {
-    updatePin(id: $id, title: $title, location: $location) {
+mutation UpdatePin(
+    $id: UUID!
+    $title: String
+    $location: LatLngInput
+    $description: String
+    $kind: WaypointKind
+) {
+    updatePin(
+        id: $id
+        title: $title
+        location: $location
+        description: $description
+        kind: $kind
+    ) {
         ...PinDetails
     }
 }

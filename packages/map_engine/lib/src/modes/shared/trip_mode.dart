@@ -3,6 +3,7 @@ import 'package:map_engine/src/mode_engine/mode_engine.dart';
 import 'package:map_engine/src/modes/app_mode.dart';
 import 'package:map_engine/src/modes/shared/commands/camera_command.dart';
 import 'package:map_engine/src/modes/shared/commands/trip_entry.dart';
+import 'package:map_engine/src/modes/shared/slots/lifted_point_slot.dart';
 import 'package:map_engine/src/modes/shared/slots/pending_waypoint_slot.dart';
 import 'package:map_engine/src/modes/shared/slots/search_result_marker_slot.dart';
 import 'package:map_engine/src/modes/shared/slots/selection_slot.dart';
@@ -24,6 +25,8 @@ abstract class TripMode extends AppMode {
     // être perdu de vue en passant par un outil et en revenant.
     pendingWaypointSlot,
     tripReturnViewSlot,
+    // Un pin saisi en lecture passe en édition pendant le geste.
+    liftedPointSlot,
   };
 
   /// Retour à la lecture du trip (modifiable), sans outil ni panneau ouvert :

@@ -19,6 +19,7 @@ PinItem pinItem(
   return PinItem(
     worldPosition: position,
     object: MapPin(tripId: tripId, id: id),
+    kind: d.kind,
   );
 }
 

@@ -3,6 +3,7 @@
 fragment PinDetails on PinType {
     id
     title
+    kind
     description
     location {
         ...LatLng

@@ -3,12 +3,18 @@ import 'dart:ui';
 import 'package:domain_core/domain_core.dart';
 import 'package:map_engine/map_engine.dart';
 import 'package:map_canvas/map_canvas.dart';
+import 'package:trip_application/trip_application.dart';
+import 'package:vamos_cartographie/domain_features/waypoint/presentation/waypoint_kind_display.dart';
 import 'package:vamos_cartographie/map/objects/shared/pin/push_pin_style.dart';
 
-/// Un pin du voyage : une punaise rouge plantée librement sur la carte, non
-/// liée à la route. Elle se déplace au doigt.
+/// Un pin du voyage : une épingle plantée librement sur la carte, non liée à
+/// la route. Rouge, ou de la couleur de sa nature, dont l'icône orne alors
+/// la tête. Elle se déplace au doigt.
 final class PinItem extends PointItem {
-  PinItem({required this.object, required this.worldPosition});
+  PinItem({required this.object, required this.worldPosition, this.kind});
+
+  /// La nature du pin ; null : une épingle rouge, tête nue.
+  final WaypointKind? kind;
 
   @override
   final MapPin object;
@@ -39,5 +45,12 @@ final class PinItem extends PointItem {
   @override
   DrawCommand toDrawCommand({
     MapPaintContext context = const MapPaintContext(),
-  }) => PushPinStyle.build(anchor: worldPosition, color: _color);
+  }) {
+    final style = kind?.display;
+    return PushPinStyle.build(
+      anchor: worldPosition,
+      color: style?.color ?? _color,
+      glyph: style?.svgPath,
+    );
+  }
 }

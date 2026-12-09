@@ -77,6 +77,8 @@ class GUpdatePinVars {
     required this.id,
     this.title = const Value.absent(),
     this.location = const Value.absent(),
+    this.description = const Value.absent(),
+    this.kind = const Value.absent(),
   });
 
   factory GUpdatePinVars.fromJson(Map<String, dynamic> json) {
@@ -92,6 +94,16 @@ class GUpdatePinVars {
               : _i1.GLatLngInput.fromJson(
                   (json['location'] as Map<String, dynamic>)))
           : Value.absent(),
+      description: json.containsKey('description')
+          ? Value.present(json['description'] == null
+              ? null
+              : (json['description'] as String))
+          : Value.absent(),
+      kind: json.containsKey('kind')
+          ? Value.present(json['kind'] == null
+              ? null
+              : _i1.GWaypointKind.fromJson((json['kind'] as String)))
+          : Value.absent(),
     );
   }
 
@@ -100,6 +112,10 @@ class GUpdatePinVars {
   final Value<String> title;
 
   final Value<_i1.GLatLngInput> location;
+
+  final Value<String> description;
+
+  final Value<_i1.GWaypointKind> kind;
 
   Map<String, dynamic> toJson() {
     final _$result = <String, dynamic>{};
@@ -116,6 +132,18 @@ class GUpdatePinVars {
       _$result['location'] =
           _$locationRequired == null ? null : _$locationRequired.toJson();
     }
+    final _$descriptionValue = this.description;
+    if (_$descriptionValue.isPresent) {
+      final _$descriptionRequired = _$descriptionValue.requireValue;
+      _$result['description'] =
+          _$descriptionRequired == null ? null : _$descriptionRequired;
+    }
+    final _$kindValue = this.kind;
+    if (_$kindValue.isPresent) {
+      final _$kindRequired = _$kindValue.requireValue;
+      _$result['kind'] =
+          _$kindRequired == null ? null : _$kindRequired.toJson();
+    }
     return _$result;
   }
 
@@ -123,11 +151,15 @@ class GUpdatePinVars {
     String? id,
     Value<String>? title,
     Value<_i1.GLatLngInput>? location,
+    Value<String>? description,
+    Value<_i1.GWaypointKind>? kind,
   }) {
     return GUpdatePinVars(
       id: id ?? this.id,
       title: title ?? this.title,
       location: location ?? this.location,
+      description: description ?? this.description,
+      kind: kind ?? this.kind,
     );
   }
 
@@ -145,7 +177,7 @@ class GUpdatePinVars {
 
   @override
   String toString() {
-    return 'GUpdatePinVars(id: $id, title: $title, location: $location)';
+    return 'GUpdatePinVars(id: $id, title: $title, location: $location, description: $description, kind: $kind)';
   }
 }
 

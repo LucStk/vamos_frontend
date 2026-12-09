@@ -7,6 +7,7 @@ import 'package:map_engine/src/mode_engine/mode_engine.dart';
 import 'package:map_engine/src/mode_engine/mode_state.dart';
 import 'package:map_engine/src/modes/shared/commands/pin_command.dart';
 import 'package:map_engine/src/modes/shared/cursor_actions.dart';
+import 'package:map_engine/src/modes/shared/slots/lifted_point_slot.dart';
 import 'package:map_engine/src/modes/shared/slots/search_result_marker_slot.dart';
 import 'package:map_engine/src/modes/shared/slots/selection_slot.dart';
 import 'package:map_engine/src/modes/shared/trip_mode.dart';
@@ -155,7 +156,10 @@ final class TripEditMode extends TripMode {
       // Une portion de tracé gardé, ou un pin : le toucher les désigne, et
       // leur menu s'ouvre.
       final MapPlanEdge edge => _select(edge),
-      final MapPin pin => _select(pin),
+      // Toucher le pin dont le menu est ouvert le referme.
+      final MapPin pin => Transition.withState(
+        (st) => st.slots.get(selectionSlot) == pin ? deselect : _select(pin),
+      ),
       // Le bout d'un tracé gardé prend le crayon, pour le prolonger.
       MapPlanTip() => SketchEdition.takePencil(tripId),
       // L'ancre d'une étape et le curseur se manipulent en les glissant.
@@ -180,8 +184,12 @@ final class TripEditMode extends TripMode {
       tip,
     ),
     HitObject(object: final MapWaypoint waypoint) => _select(waypoint),
-    // Un pin se déplace au doigt ; voir [onDragging] et [onDragEnd].
-    HitObject(object: MapPin()) => Transition.stay(),
+    // Un pin, ou le curseur, se déplace au doigt ; son menu se retire
+    // jusqu'au lâcher. Voir [onDragging] et [onDragEnd].
+    HitObject(object: MapPin() || MapSearchResult()) => Transition.set(
+      liftedPointSlot,
+      true,
+    ),
     HitObject(object: MapWaypointAnchor(:final waypointId)) => _select(
       MapWaypoint(id: waypointId, tripId: tripId),
     ),
@@ -226,12 +234,15 @@ final class TripEditMode extends TripMode {
     _ => Transition.stay(),
   };
 
-  /// Relâcher une étape ou son ancre : on enregistre côté serveur.
+  /// Relâcher une étape ou son ancre : on enregistre côté serveur. Un pin
+  /// lâché est désigné : son menu revient, comme celui du curseur.
   @override
   Transition onDragEnd(DragEndGesture g) => switch (g.source.object) {
-    MapPin(:final id) => Transition.run(
-      CommitPinMove(tripId: tripId, pinId: id),
-    ),
+    final MapPin pin => Transition.set<MapObject>(selectionSlot, pin)
+        .clearSlot(searchResultMarkerSlot)
+        .clearSlot(liftedPointSlot)
+        .running(CommitPinMove(tripId: tripId, pinId: pin.id)),
+    MapSearchResult() => Transition.set(liftedPointSlot, null),
     MapWaypoint(:final id) => Transition.run(
       CommitWaypoint(tripId: tripId, waypointId: id),
     ),
@@ -240,6 +251,10 @@ final class TripEditMode extends TripMode {
     ),
     _ => Transition.stay(),
   };
+
+  @override
+  Transition onDragCancel(DragCancelGesture g) =>
+      Transition.set(liftedPointSlot, null);
 
   /// Où une étape glissée se pose : sur l'objet survolé, sauf un tracé
   /// gardé — il n'est cible que pour le crayon.

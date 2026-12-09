@@ -1,5 +1,6 @@
 import 'package:domain_core/domain_core.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:trip_application/src/waypoint/domain/waypoint_kind.dart';
 
 /// Épingle flottante : un marqueur posé librement sur la carte, non ancré
 /// à la route.
@@ -8,6 +9,9 @@ sealed class PinFields implements HasId {
   PinId get id;
   String get title;
   String get description;
+
+  /// La nature du lieu, comme celle d'un waypoint. Facultative.
+  WaypointKind? get kind;
   LatLng get position;
 }
 
@@ -20,6 +24,7 @@ final class PinRemoteModel implements PinFields {
     required this.position,
     this.title = '',
     this.description = '',
+    this.kind,
   });
 
   @override
@@ -29,17 +34,21 @@ final class PinRemoteModel implements PinFields {
   @override
   final String description;
   @override
+  final WaypointKind? kind;
+  @override
   final LatLng position;
 
   PinRemoteModel copyWith({
     PinId? id,
     String? title,
     String? description,
+    WaypointKind? Function()? kind,
     LatLng? position,
   }) => PinRemoteModel(
     id: id ?? this.id,
     title: title ?? this.title,
     description: description ?? this.description,
+    kind: kind == null ? this.kind : kind(),
     position: position ?? this.position,
   );
 }
@@ -51,6 +60,7 @@ final class PinPatchModel implements Patch<PinRemoteModel>, PinFields {
     required this.position,
     this.title = '',
     this.description = '',
+    this.kind,
     this.recomputing = false,
     this.error,
   });
@@ -63,6 +73,7 @@ final class PinPatchModel implements Patch<PinRemoteModel>, PinFields {
     id: fields.id,
     title: fields.title,
     description: fields.description,
+    kind: fields.kind,
     position: fields.position,
     recomputing: recomputing,
     error: error,
@@ -75,6 +86,8 @@ final class PinPatchModel implements Patch<PinRemoteModel>, PinFields {
   @override
   final String description;
   @override
+  final WaypointKind? kind;
+  @override
   final LatLng position;
   @override
   final bool recomputing;
@@ -85,6 +98,7 @@ final class PinPatchModel implements Patch<PinRemoteModel>, PinFields {
     PinId? id,
     String? title,
     String? description,
+    WaypointKind? Function()? kind,
     LatLng? position,
     bool? recomputing,
     Object? error,
@@ -92,6 +106,7 @@ final class PinPatchModel implements Patch<PinRemoteModel>, PinFields {
     id: id ?? this.id,
     title: title ?? this.title,
     description: description ?? this.description,
+    kind: kind == null ? this.kind : kind(),
     position: position ?? this.position,
     recomputing: recomputing ?? this.recomputing,
     error: error ?? this.error,

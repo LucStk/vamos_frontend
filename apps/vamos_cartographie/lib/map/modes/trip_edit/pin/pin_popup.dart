@@ -3,13 +3,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:map_engine/map_engine.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/experimental/scope.dart';
+import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/domain_features/pin/injection/pin_store.dart';
+import 'package:vamos_cartographie/domain_features/waypoint/presentation/waypoint_kind_display.dart';
 import 'package:vamos_cartographie/map/camera/map_camera_provider.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/ui/shared/menus/map_point_menu.dart';
 
-/// Le menu d'un pin touché, au-dessus de lui : son titre, sa description, et
-/// de quoi le supprimer — après confirmation.
+/// Le menu d'un pin touché, au-dessus de lui : son titre, sa description, de
+/// quoi les modifier avec sa nature, et de quoi le supprimer — après
+/// confirmation.
 @Dependencies([modeSelection, ModeMachine])
 class PinPopup extends ConsumerWidget {
   const PinPopup({super.key, required this.pin, required this.remove});
@@ -36,12 +39,37 @@ class PinPopup extends ConsumerWidget {
       description: fields.description.isEmpty ? null : fields.description,
       actions: [
         MapMenuAction(
+          icon: Icons.edit_outlined,
+          label: 'Modifier',
+          onTap: () => _edit(context, ref, fields),
+        ),
+        MapMenuAction(
           icon: Icons.delete_outline,
           label: 'Supprimer le pin',
           onTap: () => _confirmDelete(context, ref),
         ),
       ],
     );
+  }
+
+  Future<void> _edit(
+    BuildContext context,
+    WidgetRef ref,
+    PinFields fields,
+  ) async {
+    final edited = await showDialog<_PinEdit>(
+      context: context,
+      builder: (_) => _PinEditDialog(fields),
+    );
+    if (edited == null) return;
+    await ref
+        .read(pinStoreProvider(pin.tripId).notifier)
+        .editPin(
+          pin.id,
+          title: edited.title,
+          description: edited.description,
+          kind: edited.kind,
+        );
   }
 
   Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {
@@ -64,4 +92,85 @@ class PinPopup extends ConsumerWidget {
     );
     if (confirmed ?? false) ref.applyTransition(remove);
   }
+}
+
+typedef _PinEdit = ({String title, String description, WaypointKind? kind});
+
+/// Le titre, la description et la nature d'un pin, à modifier.
+class _PinEditDialog extends StatefulWidget {
+  const _PinEditDialog(this.fields);
+
+  final PinFields fields;
+
+  @override
+  State<_PinEditDialog> createState() => _PinEditDialogState();
+}
+
+class _PinEditDialogState extends State<_PinEditDialog> {
+  late final _title = TextEditingController(text: widget.fields.title);
+  late final _description = TextEditingController(
+    text: widget.fields.description,
+  );
+  late WaypointKind? _kind = widget.fields.kind;
+
+  @override
+  void dispose() {
+    _title.dispose();
+    _description.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: const Text('Modifier le pin'),
+    content: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: [
+          TextField(
+            controller: _title,
+            autofocus: true,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: const InputDecoration(labelText: 'Titre'),
+          ),
+          TextField(
+            controller: _description,
+            minLines: 2,
+            maxLines: 6,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: const InputDecoration(labelText: 'Description'),
+          ),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final style in WaypointKindStyle.selectable)
+                ChoiceChip(
+                  avatar: Icon(style.icon, color: style.color, size: 18),
+                  label: Text(style.label),
+                  selected: style.kind == _kind,
+                  onSelected: (_) => setState(() => _kind = style.kind),
+                ),
+            ],
+          ),
+        ],
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.of(context).pop(),
+        child: const Text('Annuler'),
+      ),
+      FilledButton(
+        onPressed: () => Navigator.of(context).pop<_PinEdit>((
+          title: _title.text.trim(),
+          description: _description.text.trim(),
+          kind: _kind,
+        )),
+        child: const Text('Enregistrer'),
+      ),
+    ],
+  );
 }

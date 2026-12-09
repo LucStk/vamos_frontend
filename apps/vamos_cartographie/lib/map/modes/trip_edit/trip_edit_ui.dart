@@ -66,6 +66,8 @@ class TripEditUi extends ConsumerWidget {
     );
     final dock = panel?.call(slots);
     final hideChrome = ref.watch(tripDialogHidesChromeProvider);
+    // Un pin ou le curseur porté au doigt : son menu revient au lâcher.
+    final lifted = ref.watch(modeSlotProvider(liftedPointSlot)) ?? false;
 
     return Stack(
       fit: StackFit.expand,
@@ -78,7 +80,7 @@ class TripEditUi extends ConsumerWidget {
           ),
         // Le curseur posé : son menu, au-dessus de lui. Toucher la carte
         // ailleurs le déplace, la croix ou le retour le retire.
-        if (slots.cursor case final cursor? when !hideChrome)
+        if (slots.cursor case final cursor? when !hideChrome && !lifted)
           KeyedSubtree(
             key: const ValueKey('cursor'),
             child: MapPointMenu(
@@ -96,7 +98,7 @@ class TripEditUi extends ConsumerWidget {
           ),
         // Un pin désigné : son menu, au-dessus de lui.
         if (slots.selection case final MapPin pin
-            when !hideChrome && mode is TripEditMode)
+            when !hideChrome && !lifted && mode is TripEditMode)
           KeyedSubtree(
             key: ValueKey(('pin', pin.id)),
             child: PinPopup(

@@ -37,6 +37,22 @@ class PinRepositoryImpl extends PinRepository {
   });
 
   @override
+  Future<Either<Failure, PinRemoteModel>> editPin({
+    required PinId id,
+    required String title,
+    required String description,
+    required WaypointKind? kind,
+  }) => guard(() async {
+    final gqlResult = await remote.editPin(
+      id: id,
+      title: title,
+      description: description,
+      kind: kind,
+    );
+    return gqlResult.toDomain();
+  });
+
+  @override
   Future<Either<Failure, void>> deletePin(PinId id) =>
       guard(() => remote.deletePin(id));
 }

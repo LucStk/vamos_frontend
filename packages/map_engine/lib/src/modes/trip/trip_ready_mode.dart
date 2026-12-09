@@ -17,6 +17,7 @@ import 'package:map_engine/src/modes/trip_edit/route/commands/route_command.dart
 import 'package:map_engine/src/modes/trip_edit/route/select_route_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/sketch/sketch_edition_mode.dart';
 import 'package:map_engine/src/modes/trip_edit/trip_edit_mode.dart';
+import 'package:map_engine/src/modes/shared/slots/lifted_point_slot.dart';
 import 'package:trip_application/trip_application.dart';
 
 final class TripReadyMode extends TripMode {
@@ -354,7 +355,9 @@ final class TripReadyMode extends TripMode {
         tip,
       ),
       // Un pin se déplace en édition, où le geste s'annule.
-      HitObject(object: MapPin()) => Transition.to(TripEditMode(tripId)),
+      HitObject(object: MapPin()) => Transition.to(
+        TripEditMode(tripId),
+      ).and(liftedPointSlot, true),
       HitObject(
         object:
             MapMobilitySpan() ||
