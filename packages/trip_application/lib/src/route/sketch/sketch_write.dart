@@ -26,8 +26,8 @@ final class RouteOrigin extends SketchOrigin {
   final RouteAnchor anchor;
 }
 
-/// D'un sommet d'une arête de plan : le tracé est une branche, et son
-/// enregistrement coupera l'arête dont il part.
+/// D'un sommet d'une arête de plan : le tracé est un nouveau calque, qui
+/// tient au plan dont il part sans le couper.
 final class ForkOrigin extends SketchOrigin {
   const ForkOrigin({
     required this.planId,
@@ -108,8 +108,8 @@ final class SketchWrite {
 ///   arête, sans toucher au reste du plan ;
 /// - elle part de la route → un plan neuf, d'une seule arête, sous
 ///   [newPlanId] ;
-/// - elle part d'un tracé → on coupe l'arête dont elle part et on l'y
-///   accroche.
+/// - elle part d'un tracé → un calque neuf, d'une seule arête, qui tient à
+///   ce tracé : plus de fourche, le tracé d'origine ne change pas.
 ///
 /// [plans] sont ceux déjà gardés pour le voyage. Si la cible a disparu entre
 /// deux gestes — le plan effacé ailleurs — le tracé repart dans un plan neuf
@@ -139,7 +139,7 @@ final class SketchWrite {
 
   return switch (write.origin) {
     RouteOrigin(:final anchor) => _asNewPlan(write, anchor, newPlanId),
-    ForkOrigin origin => _asBranch(plans, write, origin),
+    ForkOrigin origin => _asLayer(write, origin, newPlanId),
     // Une branche reprise dont l'arête a disparu entre-temps : il n'y a plus
     // rien où l'accrocher, et refourcher n'aurait pas de sens.
     NodeOrigin() => throw const FormatException(
@@ -170,33 +170,25 @@ final class SketchWrite {
   return (plan: plan, at: (planId: plan.id, edgeId: plan.edges.single.id));
 }
 
-/// Une branche accrochée au tracé dont elle part.
-({StoredSketch plan, SketchTarget at}) _asBranch(
-  List<StoredSketch> plans,
+/// Un calque neuf, qui part d'un point du tracé [origin] et y tient.
+({StoredSketch plan, SketchTarget at}) _asLayer(
   SketchWrite write,
   ForkOrigin origin,
+  Id<StoredSketch> newPlanId,
 ) {
-  final found = _edgeOf(plans, origin.planId, origin.edgeId);
-  if (found == null) {
-    // Sans l'arête dont elle part, une branche n'est rien : elle n'a pas
-    // d'ancre de route par où exister seule.
-    throw FormatException(
-      'branche sans son arête : ${origin.edgeId.value} a disparu',
-    );
-  }
-  final forked = found.plan.forkedAt(
-    found.edge,
-    origin.vertex,
-    points: write.line,
-    sources: write.edgeSources,
-    mobilities: write.edgeMobilities,
+  final plan = StoredSketch.singleEdge(
+    id: newPlanId,
+    points: write.points,
+    sources: write.sources,
+    mobilities: write.mobilities,
+    start: null,
+    startOn: origin.planId,
+    startPoint: origin.point,
     end: write.end,
     title: write.title,
+    updatedAt: DateTime.now(),
   );
-  return (
-    plan: forked.plan,
-    at: (planId: forked.plan.id, edgeId: forked.branch),
-  );
+  return (plan: plan, at: (planId: plan.id, edgeId: plan.edges.single.id));
 }
 
 ({StoredSketch plan, StoredEdge edge})? _edgeOf(

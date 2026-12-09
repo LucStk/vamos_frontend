@@ -83,7 +83,8 @@ void main() {
       expect(out.at.planId, _p('plan-2'));
     });
 
-    test('depuis un tracé : une branche, et la cible la désigne', () {
+    test('depuis un tracé : un calque neuf qui y tient, et la cible le '
+        'désigne', () {
       final kept = _kept();
       final host = kept.edges.single;
 
@@ -97,20 +98,16 @@ void main() {
             point: _drawn()[1],
           ),
         ),
-        newPlanId: _p('jamais-utilisé'),
+        newPlanId: _p('calque'),
       );
 
-      // La branche vit dans le plan hôte, pas dans un plan à elle.
-      expect(out.plan.id, kept.id);
-      expect(out.at.planId, kept.id);
-      expect(out.at.edgeId, isNot(host.id));
-      // L'arête coupée en deux, plus la branche.
-      expect(out.plan.edges.length, 3);
-      expect(
-        out.plan.edges.any((e) => e.id == out.at.edgeId),
-        isTrue,
-        reason: 'la cible rendue doit désigner une arête du plan',
-      );
+      // Un plan à lui : l'hôte n'est pas coupé.
+      expect(out.plan.id, _p('calque'));
+      expect(out.at.planId, _p('calque'));
+      expect(out.at.edgeId, out.plan.edges.single.id);
+      final start = out.plan.node(out.plan.edges.single.from);
+      expect(start.on, kept.id);
+      expect(start.point, _drawn()[1]);
     });
 
     test('la branche réécrite ensuite n\'en ajoute pas une deuxième', () {
@@ -149,22 +146,24 @@ void main() {
       expect(second.at, first.at);
     });
 
-    test('une branche dont l\'arête a disparu est refusée', () {
-      expect(
-        () => writeSketch(
-          plans: const [],
-          write: _write(
-            origin: ForkOrigin(
-              planId: _p('absent'),
-              edgeId: _e('absent-e'),
-              vertex: 1,
-              point: _origin,
-            ),
+    test('un calque tient à son hôte même absent : le lien ne se suit pas',
+        () {
+      final out = writeSketch(
+        plans: const [],
+        write: _write(
+          origin: ForkOrigin(
+            planId: _p('absent'),
+            edgeId: _e('absent-e'),
+            vertex: 1,
+            point: _origin,
           ),
-          newPlanId: _p('plan-3'),
         ),
-        throwsA(isA<FormatException>()),
+        newPlanId: _p('plan-3'),
       );
+      expect(out.plan.node(out.plan.edges.single.from).on, _p('absent'));
+      // Le lien survit à l'écriture.
+      final read = StoredSketch.fromJson(out.plan.toJson());
+      expect(read.node(read.edges.single.from).on, _p('absent'));
     });
 
     test('les portions passent du repère du tampon à celui de l\'arête', () {

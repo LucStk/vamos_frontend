@@ -37,9 +37,10 @@ final class StoredSpan<T extends Object> {
 /// seul domicile, et jamais deux vérités à garder d'accord.
 ///
 /// Exactement l'un des deux : [anchor] si le nœud est sur la route existante,
-/// [point] s'il est un point libre du plan.
+/// [point] s'il est un point libre du plan. Un point libre peut tenir à un
+/// autre calque ([on]).
 final class StoredNode {
-  const StoredNode({required this.id, this.anchor, this.point});
+  const StoredNode({required this.id, this.anchor, this.point, this.on});
 
   final Id<StoredNode> id;
 
@@ -50,13 +51,22 @@ final class StoredNode {
   /// Le nœud est un point libre, qui n'appartient pas à la route.
   final LatLng? point;
 
+  /// Le calque auquel ce point libre tient : un calque peut partir d'un
+  /// autre, ou s'y arrêter. Le lien ne se suit pas : si ce calque change, le
+  /// point reste où il est.
+  final Id<StoredSketch>? on;
+
   bool get isOnRoute => anchor != null;
+
+  /// Le plan s'y raccroche : la route, ou un autre calque.
+  bool get holds => anchor != null || on != null;
 
   Map<String, Object?> toJson() => {
     'id': id.value,
     if (anchor != null) 'anchor': _anchorToJson(anchor!),
     if (point != null)
       'point': {'lat': point!.latitude, 'lng': point!.longitude},
+    if (on != null) 'on': on!.value,
   };
 
   static StoredNode fromJson(Map<String, Object?> json) => StoredNode(
@@ -70,6 +80,10 @@ final class StoredNode {
         (p['lat']! as num).toDouble(),
         (p['lng']! as num).toDouble(),
       ),
+      _ => null,
+    },
+    on: switch (json['on']) {
+      final String id => Id<StoredSketch>(id),
       _ => null,
     },
   );
@@ -216,11 +230,13 @@ final class StoredSketch {
     required List<LatLng> points,
     required List<StoredSpan<GeometrySource>> sources,
     required List<StoredSpan<MobilityType>> mobilities,
-    required RouteAnchor start,
+    required RouteAnchor? start,
     required LatLng startPoint,
     required DateTime updatedAt,
     bool opensAtAnchor = false,
     RouteAnchor? end,
+    Id<StoredSketch>? startOn,
+    Id<StoredSketch>? endOn,
     String? title,
   }) {
     final full = opensAtAnchor ? points : [startPoint, ...points];
@@ -228,11 +244,19 @@ final class StoredSketch {
       _refuse('un tracé sans segment ne fait pas un plan');
     }
 
-    final from = StoredNode(id: Id<StoredNode>('${id.value}-from'), anchor: start);
+    // Sans ancre de route, le départ est un point libre qui tient à un autre
+    // calque ([startOn]).
+    final from = StoredNode(
+      id: Id<StoredNode>('${id.value}-from'),
+      anchor: start,
+      point: start == null ? startPoint : null,
+      on: start == null ? startOn : null,
+    );
     final to = StoredNode(
       id: Id<StoredNode>('${id.value}-to'),
       anchor: end,
       point: end == null ? full.last : null,
+      on: end == null ? endOn : null,
     );
 
     return _validated(
@@ -279,7 +303,7 @@ final class StoredSketch {
     // part.
     final reached = {
       for (final n in nodes)
-        if (n.isOnRoute) n.id,
+        if (n.holds) n.id,
     };
     for (var grown = true; grown;) {
       grown = false;
@@ -641,9 +665,9 @@ final class StoredSketch {
   /// le trait prend sa place, dans son sens. Une fourche qu'il traversait
   /// glisse sur le sommet du trait le plus proche, avec ses branches.
   ///
-  /// Sans chemin d'origine qui suive un seul sens entre les deux, ou sans
-  /// [replacing], le trait est un détour : les deux restent, rattachés aux
-  /// mêmes bouts, et supprimer l'un laisse l'autre porter la suite.
+  /// Sans chemin d'origine qui suive un seul sens entre les deux, le trait
+  /// est un détour : les deux restent, rattachés aux mêmes bouts, et
+  /// supprimer l'un laisse l'autre porter la suite.
   ///
   /// [to] peut être [from] elle-même.
   StoredSketch withDetour({
@@ -653,7 +677,6 @@ final class StoredSketch {
     required int toVertex,
     required List<LatLng> points,
     required MobilityType mobility,
-    bool replacing = true,
   }) {
     final (cut, start) = _splitAt(from, fromVertex);
     // Sur la même arête, après la coupe : la fin est sur sa seconde moitié.
@@ -701,7 +724,7 @@ final class StoredSketch {
     // Où chaque fourche traversée se pose sur le trait : le sommet le plus
     // proche, dans l'ordre du trait.
     final moved = <Id<StoredNode>, int>{};
-    var replaces = replacing && (forward || backward);
+    var replaces = forward || backward;
     var after = -1;
     for (final n in passed) {
       final point = both.node(n).point;
@@ -784,87 +807,6 @@ final class StoredSketch {
     } on FormatException {
       return joined(reversed: true);
     }
-  }
-
-  /// Le sommet de [edge] en [position] sur sa polyligne : le plus proche
-  /// s'il y est presque, sinon [point], posé là comme un sommet neuf. Rend le
-  /// plan, et l'indice du sommet.
-  (StoredSketch, int) _withVertexAt(
-    StoredEdge edge,
-    double position,
-    LatLng point,
-  ) {
-    final last = edge.pointCount - 1;
-    final at = position.clamp(0, last).toDouble();
-    final near = at.round();
-    if ((at - near).abs() < 0.2) return (this, near);
-    final i = at.floor();
-    return (
-      withSplicedEdge(
-        edge,
-        from: i,
-        to: i + 1,
-        points: [point],
-        sources: [StoredSpan(0, _valueAt(edge.sources, i))],
-        mobilities: [StoredSpan(0, _valueAt(edge.mobilities, i))],
-      ),
-      i + 1,
-    );
-  }
-
-  /// Le plan avec une ligne tirée de [start], en [startPosition] sur sa
-  /// polyligne (au point [startPoint]), par les jointures [joints].
-  ///
-  /// Avec [end], elle s'arrête sur cette arête du plan et s'y rattache : le
-  /// tracé d'origine reste, la ligne s'y ajoute. Sans lui, son dernier point
-  /// est la dernière jointure, un bout libre.
-  StoredSketch withLine({
-    required StoredEdge start,
-    required double startPosition,
-    required LatLng startPoint,
-    required List<LatLng> joints,
-    required MobilityType mobility,
-    ({Id<StoredEdge> edge, double position, LatLng point})? end,
-  }) {
-    final (withStart, first) = _withVertexAt(start, startPosition, startPoint);
-    final startEdge = withStart.edges.firstWhere((e) => e.id == start.id);
-    if (end == null) {
-      if (joints.isEmpty) _refuse('une ligne sans segment');
-      return withStart
-          .forkedAt(
-            startEdge,
-            first,
-            points: [startPoint, ...joints],
-            sources: const [StoredSpan(0, GeometrySource.drawn)],
-            mobilities: [StoredSpan(0, mobility)],
-          )
-          .plan;
-    }
-
-    final sameEdge = end.edge == start.id;
-    final added = !identical(withStart, this);
-    final endEdge = withStart.edges.firstWhere((e) => e.id == end.edge);
-    final (both, last) = withStart._withVertexAt(
-      endEdge,
-      sameEdge && added && end.position > startPosition
-          ? end.position + 1
-          : end.position,
-      end.point,
-    );
-    // Un sommet neuf posé avant le départ, sur la même arête, le décale.
-    final from = sameEdge && !identical(both, withStart) && last <= first
-        ? first + 1
-        : first;
-    if (sameEdge && from == last) _refuse('une ligne revient à son départ');
-    return both.withDetour(
-      from: both.edges.firstWhere((e) => e.id == start.id),
-      fromVertex: from,
-      to: end.edge,
-      toVertex: last,
-      points: joints,
-      mobility: mobility,
-      replacing: false,
-    );
   }
 
   static double _distance2(LatLng a, LatLng b) {
@@ -1167,8 +1109,14 @@ StoredSketch _validated(StoredSketch sketch) {
       _refuse('un nœud est sur la route OU libre, jamais les deux ni aucun');
     }
   }
-  if (sketch.routeNodes.isEmpty) {
-    _refuse('aucun nœud sur la route : le plan ne s\'y raccroche pas');
+  for (final n in sketch.nodes) {
+    if (n.anchor != null && n.on != null) {
+      _refuse('un nœud sur la route ne tient pas à un calque');
+    }
+  }
+  if (!sketch.nodes.any((n) => n.holds)) {
+    _refuse('aucun nœud sur la route ni sur un calque : le plan ne se '
+        'raccroche à rien');
   }
 
   for (final e in sketch.edges) {
