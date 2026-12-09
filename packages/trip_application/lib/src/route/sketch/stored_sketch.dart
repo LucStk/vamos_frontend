@@ -809,6 +809,100 @@ final class StoredSketch {
     }
   }
 
+  /// Le calque auquel ce calque tient à ses deux bouts, s'il tient au même :
+  /// c'est là qu'il peut se fondre ([mergedWith]). Null sinon.
+  Id<StoredSketch>? get mergesInto {
+    if (edges.length != 1) return null;
+    final edge = edges.single;
+    final host = node(edge.from).on;
+    return host != null && node(edge.to).on == host ? host : null;
+  }
+
+  /// Ce calque, où [layer] — qui tient à lui à ses deux bouts — a remplacé
+  /// la portion entre ses deux points d'attache, dans un sens ou dans
+  /// l'autre. Les points d'attache deviennent des sommets s'ils n'en
+  /// étaient pas. [onRoute] situe un nœud ancré à la route.
+  StoredSketch mergedWith(
+    StoredSketch layer, {
+    required LatLng Function(RouteAnchor anchor) onRoute,
+  }) {
+    if (edges.length != 1 || layer.mergesInto != id) {
+      _refuse('un calque se fond dans celui auquel il tient à ses deux bouts');
+    }
+    final other = layer.edges.single;
+    final a = layer.node(other.from).point!;
+    final b = layer.node(other.to).point!;
+
+    // Chaque point d'attache, posé sur la polyligne comme un sommet.
+    var plan = this;
+    final (withA, va) = plan._vertexOn(a, onRoute);
+    plan = withA;
+    final (withB, vb) = plan._vertexOn(b, onRoute);
+    plan = withB;
+    // Un sommet posé avant le premier le décale.
+    final added = !identical(withB, withA);
+    final vaShifted = added && vb <= va ? va + 1 : va;
+    if (vaShifted == vb) _refuse('les deux bouts tombent au même endroit');
+
+    final edge = plan.edges.single;
+    final forward = vaShifted < vb;
+    return plan.withSplicedEdge(
+      edge,
+      from: forward ? vaShifted : vb,
+      to: forward ? vb : vaShifted,
+      points: forward ? other.points : other.points.reversed.toList(),
+      sources: forward
+          ? other.sources
+          : [StoredSpan(0, other.sources.last.value)],
+      mobilities: forward
+          ? other.mobilities
+          : [StoredSpan(0, other.mobilities.last.value)],
+    );
+  }
+
+  /// [point], posé sur l'unique arête : le sommet le plus proche s'il y est
+  /// presque, sinon un sommet neuf, sur le segment le plus proche.
+  (StoredSketch, int) _vertexOn(
+    LatLng point,
+    LatLng Function(RouteAnchor anchor) onRoute,
+  ) {
+    final edge = edges.single;
+    final line = lineOf(edge, onRoute: onRoute);
+    var best = 0;
+    var bestT = 0.0;
+    var bestD = double.infinity;
+    for (var i = 0; i + 1 < line.length; i++) {
+      final (p, q) = (line[i], line[i + 1]);
+      final dx = q.longitude - p.longitude;
+      final dy = q.latitude - p.latitude;
+      final len2 = dx * dx + dy * dy;
+      final t = len2 == 0
+          ? 0.0
+          : (((point.longitude - p.longitude) * dx +
+                        (point.latitude - p.latitude) * dy) /
+                    len2)
+                .clamp(0.0, 1.0);
+      final on = LatLng(p.latitude + dy * t, p.longitude + dx * t);
+      final d = _distance2(on, point);
+      if (d < bestD) {
+        (best, bestT, bestD) = (i, t, d);
+      }
+    }
+    if (bestT < 0.02) return (this, best);
+    if (bestT > 0.98) return (this, best + 1);
+    return (
+      withSplicedEdge(
+        edge,
+        from: best,
+        to: best + 1,
+        points: [point],
+        sources: [StoredSpan(0, _valueAt(edge.sources, best))],
+        mobilities: [StoredSpan(0, _valueAt(edge.mobilities, best))],
+      ),
+      best + 1,
+    );
+  }
+
   static double _distance2(LatLng a, LatLng b) {
     final dx = a.longitude - b.longitude;
     final dy = a.latitude - b.latitude;

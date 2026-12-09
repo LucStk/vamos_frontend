@@ -407,6 +407,45 @@ mixin PlanEditor implements StateWriter<PlanStore> {
     );
   }
 
+  /// Supprime le calque [planId] en entier. Un pas de l'historique.
+  void dropPlan(Id<StoredSketch> planId) {
+    if (state.target?.planId == planId) _apply(state.cleared());
+    _after(
+      () => _recording(() async {
+        await plansRepo.remove(tripId, planId);
+        plansChanged();
+      }),
+    );
+  }
+
+  /// Fond le calque [planId] dans celui auquel il tient à ses deux bouts
+  /// ([StoredSketch.mergesInto]) : il y remplace la portion entre ses deux
+  /// points d'attache, puis disparaît. Un pas de l'historique.
+  void mergeLayer(Id<StoredSketch> planId) {
+    final current = route;
+    if (current == null) return;
+    final into = _planOf(keptPlans, planId)?.mergesInto;
+    final target = state.target?.planId;
+    if (target == planId || (target != null && target == into)) {
+      _apply(state.cleared());
+    }
+    _after(
+      () => _recording(() async {
+        final plans = await plansRepo.load(tripId);
+        final layer = _planOf(plans, planId);
+        final hostId = layer?.mergesInto;
+        final host = hostId == null ? null : _planOf(plans, hostId);
+        if (layer == null || host == null) return;
+        await plansRepo.save(
+          tripId,
+          host.mergedWith(layer, onRoute: (a) => routePointOf(a, current)),
+        );
+        await plansRepo.remove(tripId, planId);
+        plansChanged();
+      }),
+    );
+  }
+
   // --- La gomme ------------------------------------------------------------
 
   /// Le doigt de la gomme passe par [points], dans l'ordre : ce qui est à

@@ -740,6 +740,81 @@ void main() {
     });
   });
 
+  group('calques', () {
+    Future<StoredSketch> kept() async {
+      editor.start(_anchor);
+      _stroke(editor, [_w(1, 0), _w(2, 0), _w(3, 0), _w(4, 0)]);
+      await editor.writes;
+      editor.forgetInMemory();
+      return repo.plans.single;
+    }
+
+    test('un calque qui tient à son hôte par ses deux bouts s\'y fond',
+        () async {
+      final host = await kept();
+      editor.drawLine(
+        planId: host.id,
+        from: _w(1.5, 0),
+        joints: [_w(2, 2), _w(3, 2)],
+        end: (planId: host.id, point: _w(3, 0)),
+      );
+      await editor.writes;
+      final layer = repo.plans.firstWhere((p) => p.id != host.id);
+      expect(layer.mergesInto, host.id);
+
+      editor.mergeLayer(layer.id);
+      await editor.writes;
+
+      expect(repo.plans, hasLength(1));
+      final points = repo.plans.single.edges.single.points;
+      // De 1.5 à 3, la ligne remplace l'original : le sommet 2 est parti.
+      expect(points, [
+        const LatLng(0, 1),
+        const LatLng(0, 1.5),
+        const LatLng(2, 2),
+        const LatLng(2, 3),
+        const LatLng(0, 3),
+      ]);
+
+      editor.undo();
+      await editor.writes;
+      expect(repo.plans, hasLength(2));
+    });
+
+    test('à rebours, le calque est retourné dans le sens de son hôte',
+        () async {
+      final host = await kept();
+      editor.drawLine(
+        planId: host.id,
+        from: _w(3, 0),
+        joints: [_w(2, 2)],
+        end: (planId: host.id, point: _w(1.5, 0)),
+      );
+      await editor.writes;
+      final layer = repo.plans.firstWhere((p) => p.id != host.id);
+
+      editor.mergeLayer(layer.id);
+      await editor.writes;
+      expect(repo.plans.single.edges.single.points, [
+        const LatLng(0, 1),
+        const LatLng(0, 1.5),
+        const LatLng(2, 2),
+        const LatLng(0, 3),
+      ]);
+    });
+
+    test('supprimer un calque le retire en entier, et s\'annule', () async {
+      final host = await kept();
+      editor.dropPlan(host.id);
+      await editor.writes;
+      expect(repo.plans, isEmpty);
+
+      editor.undo();
+      await editor.writes;
+      expect(repo.plans, hasLength(1));
+    });
+  });
+
   group('pins et arêtes désignées', () {
     test("un pin déplacé s'annule et se rétablit", () async {
       final pin = PinId('p');

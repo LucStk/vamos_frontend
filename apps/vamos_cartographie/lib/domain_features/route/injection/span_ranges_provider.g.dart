@@ -8,12 +8,12 @@ part of 'span_ranges_provider.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Vertex de début et de fin de chaque span du calque modalité.
+/// Vertex de début et de fin de chaque span de la piste modalité.
 
 @ProviderFor(mobilitySpanRanges)
 final mobilitySpanRangesProvider = MobilitySpanRangesFamily._();
 
-/// Vertex de début et de fin de chaque span du calque modalité.
+/// Vertex de début et de fin de chaque span de la piste modalité.
 
 final class MobilitySpanRangesProvider
     extends
@@ -23,7 +23,7 @@ final class MobilitySpanRangesProvider
           Map<SpanId, VertexRange>
         >
     with $Provider<Map<SpanId, VertexRange>> {
-  /// Vertex de début et de fin de chaque span du calque modalité.
+  /// Vertex de début et de fin de chaque span de la piste modalité.
   MobilitySpanRangesProvider._({
     required MobilitySpanRangesFamily super.from,
     required TripId super.argument,
@@ -79,7 +79,7 @@ final class MobilitySpanRangesProvider
 String _$mobilitySpanRangesHash() =>
     r'a994451320909e334e7805bcb6b15e1161ff1138';
 
-/// Vertex de début et de fin de chaque span du calque modalité.
+/// Vertex de début et de fin de chaque span de la piste modalité.
 
 final class MobilitySpanRangesFamily extends $Family
     with $FunctionalFamilyOverride<Map<SpanId, VertexRange>, TripId> {
@@ -92,7 +92,7 @@ final class MobilitySpanRangesFamily extends $Family
         isAutoDispose: false,
       );
 
-  /// Vertex de début et de fin de chaque span du calque modalité.
+  /// Vertex de début et de fin de chaque span de la piste modalité.
 
   MobilitySpanRangesProvider call(TripId tripId) =>
       MobilitySpanRangesProvider._(argument: tripId, from: this);
@@ -101,12 +101,12 @@ final class MobilitySpanRangesFamily extends $Family
   String toString() => r'mobilitySpanRangesProvider';
 }
 
-/// Étendue de chaque span du calque modalité.
+/// Étendue de chaque span de la piste modalité.
 
 @ProviderFor(mobilitySpanExtents)
 final mobilitySpanExtentsProvider = MobilitySpanExtentsFamily._();
 
-/// Étendue de chaque span du calque modalité.
+/// Étendue de chaque span de la piste modalité.
 
 final class MobilitySpanExtentsProvider
     extends
@@ -116,7 +116,7 @@ final class MobilitySpanExtentsProvider
           Map<SpanId, SpanExtent>
         >
     with $Provider<Map<SpanId, SpanExtent>> {
-  /// Étendue de chaque span du calque modalité.
+  /// Étendue de chaque span de la piste modalité.
   MobilitySpanExtentsProvider._({
     required MobilitySpanExtentsFamily super.from,
     required TripId super.argument,
@@ -172,7 +172,7 @@ final class MobilitySpanExtentsProvider
 String _$mobilitySpanExtentsHash() =>
     r'5d0ef082bd4a89ede374af7e187ce5544f0b3fbb';
 
-/// Étendue de chaque span du calque modalité.
+/// Étendue de chaque span de la piste modalité.
 
 final class MobilitySpanExtentsFamily extends $Family
     with $FunctionalFamilyOverride<Map<SpanId, SpanExtent>, TripId> {
@@ -185,7 +185,7 @@ final class MobilitySpanExtentsFamily extends $Family
         isAutoDispose: false,
       );
 
-  /// Étendue de chaque span du calque modalité.
+  /// Étendue de chaque span de la piste modalité.
 
   MobilitySpanExtentsProvider call(TripId tripId) =>
       MobilitySpanExtentsProvider._(argument: tripId, from: this);
@@ -194,12 +194,12 @@ final class MobilitySpanExtentsFamily extends $Family
   String toString() => r'mobilitySpanExtentsProvider';
 }
 
-/// Vertex de début et de fin de chaque span du calque d'édition.
+/// Vertex de début et de fin de chaque span de la piste d'édition.
 
 @ProviderFor(editSpanRanges)
 final editSpanRangesProvider = EditSpanRangesFamily._();
 
-/// Vertex de début et de fin de chaque span du calque d'édition.
+/// Vertex de début et de fin de chaque span de la piste d'édition.
 
 final class EditSpanRangesProvider
     extends
@@ -209,7 +209,7 @@ final class EditSpanRangesProvider
           Map<SpanId, VertexRange>
         >
     with $Provider<Map<SpanId, VertexRange>> {
-  /// Vertex de début et de fin de chaque span du calque d'édition.
+  /// Vertex de début et de fin de chaque span de la piste d'édition.
   EditSpanRangesProvider._({
     required EditSpanRangesFamily super.from,
     required TripId super.argument,
@@ -264,7 +264,7 @@ final class EditSpanRangesProvider
 
 String _$editSpanRangesHash() => r'0f6a002915ed7bd640f707b5a527484836add64c';
 
-/// Vertex de début et de fin de chaque span du calque d'édition.
+/// Vertex de début et de fin de chaque span de la piste d'édition.
 
 final class EditSpanRangesFamily extends $Family
     with $FunctionalFamilyOverride<Map<SpanId, VertexRange>, TripId> {
@@ -277,7 +277,7 @@ final class EditSpanRangesFamily extends $Family
         isAutoDispose: false,
       );
 
-  /// Vertex de début et de fin de chaque span du calque d'édition.
+  /// Vertex de début et de fin de chaque span de la piste d'édition.
 
   EditSpanRangesProvider call(TripId tripId) =>
       EditSpanRangesProvider._(argument: tripId, from: this);

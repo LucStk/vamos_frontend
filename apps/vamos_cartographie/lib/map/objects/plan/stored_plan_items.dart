@@ -6,6 +6,7 @@ import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/route_store.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/stored_sketches_store.dart';
 import 'package:vamos_cartographie/map/engine/plan_store.dart';
+import 'package:vamos_cartographie/map/modes/trip_edit/layers/hidden_layers.dart';
 import 'package:map_canvas/map_canvas.dart';
 import 'package:vamos_cartographie/map/objects/plan/plan_node_item.dart';
 import 'package:vamos_cartographie/map/objects/plan/plan_tip_item.dart';
@@ -40,8 +41,11 @@ List<StoredPlanItem> storedPlanItems(
   final plans = rubbed ?? ref.watch(storedSketchesProvider(tripId)).value;
   if (plans == null) return const [];
 
+  // Un calque masqué ne se dessine pas, et ne se touche pas.
+  final hidden = ref.watch(hiddenLayersProvider(tripId));
   final items = <StoredPlanItem>[];
   for (final plan in plans) {
+    if (hidden.contains(plan.id)) continue;
     for (final edge in plan.edges) {
       // L'arête en cours d'édition est dessinée par l'outil, depuis l'engine :
       // la version vivante, pas celle du disque.
@@ -98,9 +102,11 @@ List<SceneItem> planNodeItems(
   final plans = rubbed ?? ref.watch(storedSketchesProvider(tripId)).value;
   if (plans == null) return const [];
 
+  final hidden = ref.watch(hiddenLayersProvider(tripId));
   final tips = <SceneItem>[];
   final nodes = <SceneItem>[];
   for (final plan in plans) {
+    if (hidden.contains(plan.id)) continue;
     // Le bout de l'arête en cours d'édition bouge avec le crayon : ni rond ni
     // poignée à l'endroit où il était.
     final edited = except != null && plan.id == except.planId
