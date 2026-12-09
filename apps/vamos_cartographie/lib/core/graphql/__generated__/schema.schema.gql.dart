@@ -1214,6 +1214,90 @@ enum GRouteEndpoint {
   }
 }
 
+class GRouteSketchInput {
+  const GRouteSketchInput({
+    required this.id,
+    this.title = const Value.absent(),
+    required this.updatedAt,
+    required this.nodes,
+    required this.edges,
+  });
+
+  factory GRouteSketchInput.fromJson(Map<String, dynamic> json) {
+    return GRouteSketchInput(
+      id: (json['id'] as String),
+      title: json.containsKey('title')
+          ? Value.present(
+              json['title'] == null ? null : (json['title'] as String))
+          : Value.absent(),
+      updatedAt: (json['updatedAt'] as String),
+      nodes: (json['nodes'] as Object),
+      edges: (json['edges'] as Object),
+    );
+  }
+
+  final String id;
+
+  final Value<String> title;
+
+  final String updatedAt;
+
+  final Object nodes;
+
+  final Object edges;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    final _$idValue = this.id;
+    _$result['id'] = _$idValue;
+    final _$titleValue = this.title;
+    if (_$titleValue.isPresent) {
+      final _$titleRequired = _$titleValue.requireValue;
+      _$result['title'] = _$titleRequired == null ? null : _$titleRequired;
+    }
+    final _$updatedAtValue = this.updatedAt;
+    _$result['updatedAt'] = _$updatedAtValue;
+    final _$nodesValue = this.nodes;
+    _$result['nodes'] = _$nodesValue;
+    final _$edgesValue = this.edges;
+    _$result['edges'] = _$edgesValue;
+    return _$result;
+  }
+
+  GRouteSketchInput copyWith({
+    String? id,
+    Value<String>? title,
+    String? updatedAt,
+    Object? nodes,
+    Object? edges,
+  }) {
+    return GRouteSketchInput(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      updatedAt: updatedAt ?? this.updatedAt,
+      nodes: nodes ?? this.nodes,
+      edges: edges ?? this.edges,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GRouteSketchInput &&
+            _gqlUtils.deepEquals(toJson(), other.toJson()));
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(runtimeType, _gqlUtils.deepHash(toJson()));
+  }
+
+  @override
+  String toString() {
+    return 'GRouteSketchInput(id: $id, title: $title, updatedAt: $updatedAt, nodes: $nodes, edges: $edges)';
+  }
+}
+
 enum GSearchMode {
   AUTO,
   PLACE,

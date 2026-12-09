@@ -1202,5 +1202,48 @@ void main() {
         expect(_throughDisk(plan).toJson(), equals(plan.toJson()));
       });
     });
+
+    group('valeurs des portions', () {
+      StoredSketch recorded() => StoredSketch(
+        id: Id<StoredSketch>('01JF-gps'),
+        nodes: _single().nodes,
+        edges: [
+          _edge(
+            'only',
+            'a',
+            'b',
+            sources: const [
+              StoredSpan(0, GeometrySource.drawn),
+              StoredSpan(2, GeometrySource.gpsRecorded),
+            ],
+          ),
+        ],
+        updatedAt: _updatedAt,
+      );
+
+      List<Object?> sourceValues(Map<String, Object?> json) => [
+        for (final s in ((json['edges']! as List).first
+                as Map<String, Object?>)['sources']! as List)
+          (s as Map<String, Object?>)['value'],
+      ];
+
+      test('s\'écrivent comme les calques de la route au serveur', () {
+        expect(sourceValues(recorded().toJson()), ['drawn', 'gps_recorded']);
+      });
+
+      test('l\'ancienne écriture de l\'appareil se relit', () {
+        final json =
+            jsonDecode(jsonEncode(recorded().toJson())) as Map<String, Object?>;
+        final edge = (json['edges']! as List).first as Map<String, Object?>;
+        edge['sources'] = [
+          {'at': 0, 'value': 'drawn'},
+          {'at': 2, 'value': 'gpsRecorded'},
+        ];
+        expect(
+          StoredSketch.fromJson(json).edges.single.sources,
+          recorded().edges.single.sources,
+        );
+      });
+    });
   });
 }

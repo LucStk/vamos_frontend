@@ -37,7 +37,7 @@ class PlanStoreNotifier extends _$PlanStoreNotifier with PlanEditor {
 
   @override
   StoredSketchesRepository get plansRepo =>
-      ref.read(storedSketchesStoreProvider);
+      ref.read(routeSketchesRepositoryProvider);
 
   @override
   SketchProjector get projector => _CameraProjector(ref.read(mapCameraProvider));

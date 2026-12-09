@@ -6,21 +6,18 @@ import 'package:riverpod/riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:trip_application/trip_application.dart';
+import 'package:vamos_cartographie/core/injection/client_provider.dart';
+import 'package:vamos_cartographie/domain_features/route/data/route_sketches_repository_impl.dart';
 
 part 'stored_sketches_store.g.dart';
 
-/// Les tracés non validés d'un voyage, gardés **sur l'appareil**.
+/// Les tracés non validés d'un voyage, tels qu'ils étaient gardés **sur
+/// l'appareil** avant de l'être au serveur.
 ///
-/// Comme les voyages récents : une commodité locale, qui marche donc sans
-/// compte, et qui ne suit pas l'utilisateur d'un appareil à l'autre. Le serveur
-/// ne porte qu'une proposition par voyage (`RouteProposal` est unique et
-/// expire) : des variantes que l'on garde pour les comparer ne peuvent vivre
-/// qu'ici.
+/// Ne sert plus qu'à les relire une fois, pour que
+/// [RouteSketchesRepositoryImpl] les monte au serveur puis les efface d'ici.
 ///
-/// `shared_preferences` tant qu'il n'y a que quelques tracés par voyage : c'est
-/// un blob unique, relu et réécrit en entier à chaque fois. Le jour où l'on en
-/// gardera beaucoup, ou de très longs, il faudra un fichier par tracé
-/// (`path_provider`) — le format JSON, lui, ne changera pas.
+/// `shared_preferences` : un blob unique par voyage, relu et réécrit en entier.
 final class StoredSketchesStore implements StoredSketchesRepository {
   const StoredSketchesStore();
 
@@ -96,14 +93,17 @@ final class StoredSketchesStore implements StoredSketchesRepository {
   }
 }
 
+/// Les plans, gardés au serveur. Gardé en vie : il tient en mémoire les plans
+/// déjà lus, pour qu'un geste n'attende pas une lecture réseau.
 @Riverpod(keepAlive: true)
-StoredSketchesStore storedSketchesStore(Ref ref) =>
-    const StoredSketchesStore();
+StoredSketchesRepository routeSketchesRepository(Ref ref) =>
+    RouteSketchesRepositoryImpl(ref.watch(clientProvider));
 
-/// Les tracés gardés pour ce voyage, relus depuis l'appareil.
+/// Les tracés gardés pour ce voyage.
 ///
 /// Invalidé par les écritures du tracé (voir `PlanEditor`), pour que la carte
-/// montre ce que le disque contient sans qu'on ait à le lui dire deux fois.
+/// montre ce qui est gardé sans qu'on ait à le lui dire deux fois. La relecture
+/// vient de la mémoire du dépôt, pas du réseau.
 @Riverpod(keepAlive: true)
 Future<List<StoredSketch>> storedSketches(Ref ref, TripId tripId) =>
-    ref.watch(storedSketchesStoreProvider).load(tripId);
+    ref.watch(routeSketchesRepositoryProvider).load(tripId);
