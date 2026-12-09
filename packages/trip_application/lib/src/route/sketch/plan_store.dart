@@ -154,7 +154,7 @@ final class PlanStore {
   // --- Historique et gomme -------------------------------------------------
 
   /// Retient un geste sur les plans gardés.
-  PlanStore recorded(PlanStep step) => _withHistory(history.recorded(step));
+  PlanStore recorded(EditStep step) => _withHistory(history.recorded(step));
 
   /// Oublie ce qu'on pouvait annuler : les plans ont changé autrement que par
   /// le crayon ou la gomme, et revenir à une photo d'avant défairait ce

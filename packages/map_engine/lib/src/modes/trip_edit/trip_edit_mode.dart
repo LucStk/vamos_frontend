@@ -5,6 +5,7 @@ import 'package:map_engine/src/domain/objects/objects.dart';
 import 'package:map_engine/src/gesture_engine/gesture_engine.dart';
 import 'package:map_engine/src/mode_engine/mode_engine.dart';
 import 'package:map_engine/src/mode_engine/mode_state.dart';
+import 'package:map_engine/src/modes/shared/commands/pin_command.dart';
 import 'package:map_engine/src/modes/shared/cursor_actions.dart';
 import 'package:map_engine/src/modes/shared/slots/search_result_marker_slot.dart';
 import 'package:map_engine/src/modes/shared/slots/selection_slot.dart';
@@ -31,7 +32,9 @@ final class TripEditMode extends TripMode {
   /// Un panneau est ouvert (curseur ou étape sélectionnée) ?
   static bool _hasPanel(ModeState st) =>
       st.slots.get(searchResultMarkerSlot) != null ||
-      st.slots.get(selectionSlot) is MapWaypoint;
+      st.slots.get(selectionSlot) is MapWaypoint ||
+      st.slots.get(selectionSlot) is MapPlanEdge ||
+      st.slots.get(selectionSlot) is MapPin;
 
   /// Retour : d'abord refermer le panneau ouvert, ensuite seulement quitter
   /// l'édition pour la lecture.
@@ -99,16 +102,40 @@ final class TripEditMode extends TripMode {
     then: (_, _) => Transition.set<MapObject>(selectionSlot, null),
   );
 
+  /// Supprime l'arête de plan désignée, puis la désélectionne. Annuler la
+  /// rend.
+  Transition removePlanEdge(MapPlanEdge edge) =>
+      Transition.set<MapObject>(selectionSlot, null).running(
+        DropPlanEdge(
+          tripId: tripId,
+          planId: edge.planId,
+          edgeId: edge.edgeId,
+        ),
+      );
+
+  /// Supprime le pin désigné, puis le désélectionne.
+  Transition removePin(MapPin pin) => Transition.set<MapObject>(
+    selectionSlot,
+    null,
+  ).running(DeletePin(tripId: tripId, pinId: pin.id));
+
+  /// Abandonne la sélection (« Annuler » de la mini-barre).
+  Transition get deselect => Transition.set<MapObject>(selectionSlot, null);
+
   /// Toucher autre chose qu'une étape (ou son ancre) l'abandonne : on
   /// désélectionne dès le contact, avant même de savoir si c'est un tap, un
   /// glissé de carte ou un début de tracé.
   @override
   Transition onPointerDown(PressGesture g) => switch (g.element) {
-    MapWaypoint() || MapWaypointAnchor() => Transition.stay(),
+    MapWaypoint() || MapWaypointAnchor() || MapPin() => Transition.stay(),
     _ => Transition.withState(
-      (st) => st.slots.get(selectionSlot) is MapWaypoint
-          ? Transition.set<MapObject>(selectionSlot, null)
-          : null,
+      (st) => switch (st.slots.get(selectionSlot)) {
+        MapWaypoint() || MapPin() => Transition.set<MapObject>(
+          selectionSlot,
+          null,
+        ),
+        _ => null,
+      },
     ),
   };
 
@@ -125,8 +152,12 @@ final class TripEditMode extends TripMode {
 
     return switch (g.element) {
       final MapWaypoint waypoint => _select(waypoint),
-      // Un tracé gardé : le toucher prend le crayon, pour repasser dessus.
-      MapPlanEdge() || MapPlanTip() => SketchEdition.takePencil(tripId),
+      // Une portion de tracé gardé, ou un pin : le toucher les désigne, et
+      // leur menu s'ouvre.
+      final MapPlanEdge edge => _select(edge),
+      final MapPin pin => _select(pin),
+      // Le bout d'un tracé gardé prend le crayon, pour le prolonger.
+      MapPlanTip() => SketchEdition.takePencil(tripId),
       // L'ancre d'une étape et le curseur se manipulent en les glissant.
       MapWaypointAnchor() || MapSearchResult() => Transition.stay(),
       _ => _placeCursor(g.hit?.point ?? g.world),
@@ -149,6 +180,8 @@ final class TripEditMode extends TripMode {
       tip,
     ),
     HitObject(object: final MapWaypoint waypoint) => _select(waypoint),
+    // Un pin se déplace au doigt ; voir [onDragging] et [onDragEnd].
+    HitObject(object: MapPin()) => Transition.stay(),
     HitObject(object: MapWaypointAnchor(:final waypointId)) => _select(
       MapWaypoint(id: waypointId, tripId: tripId),
     ),
@@ -170,6 +203,9 @@ final class TripEditMode extends TripMode {
     g.detail,
   )) {
     (MapSearchResult(), _) => _dragCursor(g),
+    (MapPin(:final id), _) => Transition.run(
+      PatchPinPosition(tripId: tripId, pinId: id, position: g.position.world),
+    ),
     // Étape déplacée librement, ou accrochée à l'objet survolé.
     (MapWaypoint(:final id), _) => Transition.run(
       PatchWaypointPosition(
@@ -193,6 +229,9 @@ final class TripEditMode extends TripMode {
   /// Relâcher une étape ou son ancre : on enregistre côté serveur.
   @override
   Transition onDragEnd(DragEndGesture g) => switch (g.source.object) {
+    MapPin(:final id) => Transition.run(
+      CommitPinMove(tripId: tripId, pinId: id),
+    ),
     MapWaypoint(:final id) => Transition.run(
       CommitWaypoint(tripId: tripId, waypointId: id),
     ),

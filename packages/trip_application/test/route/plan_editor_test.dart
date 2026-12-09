@@ -79,6 +79,10 @@ final class _Editor with PlanEditor {
   @override
   void plansChanged() => changes++;
 
+  final movedPins = <(PinId, LatLng)>[];
+  @override
+  Future<void> movePin(PinId pin, LatLng to) async => movedPins.add((pin, to));
+
   final failures = <String>[];
   @override
   void reportFailure(String what, Object error, StackTrace stack) =>
@@ -536,6 +540,43 @@ void main() {
       editor.clear();
       await editor.writes;
       expect(editor.state.history.canUndo, isFalse);
+    });
+  });
+
+  group('pins et arêtes désignées', () {
+    test("un pin déplacé s'annule et se rétablit", () async {
+      final pin = PinId('p');
+      editor.recordPinMove(
+        pin,
+        from: const LatLng(0, 0),
+        to: const LatLng(1, 1),
+      );
+      await editor.writes;
+      expect(editor.state.history.canUndo, isTrue);
+
+      editor.undo();
+      await editor.writes;
+      expect(editor.movedPins.last, (pin, const LatLng(0, 0)));
+
+      editor.redo();
+      await editor.writes;
+      expect(editor.movedPins.last, (pin, const LatLng(1, 1)));
+    });
+
+    test("supprimer une arête s'annule", () async {
+      editor.start(_anchor);
+      _stroke(editor, [_w(1, 0), _w(2, 0)]);
+      await editor.writes;
+      editor.forgetInMemory();
+      final plan = repo.plans.single;
+
+      editor.dropEdge(plan.id, plan.edges.single.id);
+      await editor.writes;
+      expect(repo.plans, isEmpty);
+
+      editor.undo();
+      await editor.writes;
+      expect(repo.plans, hasLength(1));
     });
   });
 }

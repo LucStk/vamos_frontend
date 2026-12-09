@@ -14,6 +14,7 @@ class MapPointMenu extends ConsumerWidget {
     required this.at,
     required this.actions,
     this.title,
+    this.description,
   });
 
   /// Le point désigné, pointe de la goutte.
@@ -21,6 +22,9 @@ class MapPointMenu extends ConsumerWidget {
 
   /// Ce que désigne le menu, en tête ; null : rien à en dire.
   final String? title;
+
+  /// Ce qu'on en sait, sous le titre ; null : rien.
+  final String? description;
 
   final List<MapMenuAction> actions;
 
@@ -47,7 +51,7 @@ class MapPointMenu extends ConsumerWidget {
           ),
         );
       },
-      child: _Card(title: title, actions: actions),
+      child: _Card(title: title, description: description, actions: actions),
     );
   }
 }
@@ -99,15 +103,21 @@ class MapMenuAction extends StatelessWidget {
 }
 
 class _Card extends StatelessWidget {
-  const _Card({required this.title, required this.actions});
+  const _Card({
+    required this.title,
+    required this.description,
+    required this.actions,
+  });
 
   final String? title;
+  final String? description;
   final List<MapMenuAction> actions;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final title = this.title;
+    final description = this.description;
 
     return Material(
       elevation: 6,
@@ -127,6 +137,14 @@ class _Card extends StatelessWidget {
                   style: theme.textTheme.labelMedium?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
+                ),
+              ),
+            if (description != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 260),
+                  child: Text(description, style: theme.textTheme.bodySmall),
                 ),
               ),
             ...actions,

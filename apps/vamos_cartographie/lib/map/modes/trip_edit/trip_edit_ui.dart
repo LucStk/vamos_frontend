@@ -7,6 +7,7 @@ import 'package:riverpod_annotation/experimental/scope.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/modes/shared/search_top_sheet.dart';
 import 'package:vamos_cartographie/map/modes/trip/ui/trip_chrome_visibility.dart';
+import 'package:vamos_cartographie/map/modes/trip_edit/pin/pin_popup.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/trip_edit_toolbar.dart';
 import 'package:vamos_cartographie/map/ui/chrome/dock/edit_dock.dart';
 import 'package:vamos_cartographie/map/ui/shared/menus/map_point_menu.dart';
@@ -91,6 +92,16 @@ class TripEditUi extends ConsumerWidget {
                   ),
                 ),
               ],
+            ),
+          ),
+        // Un pin désigné : son menu, au-dessus de lui.
+        if (slots.selection case final MapPin pin
+            when !hideChrome && mode is TripEditMode)
+          KeyedSubtree(
+            key: ValueKey(('pin', pin.id)),
+            child: PinPopup(
+              pin: pin,
+              remove: (mode as TripEditMode).removePin(pin),
             ),
           ),
         KeyedSubtree(

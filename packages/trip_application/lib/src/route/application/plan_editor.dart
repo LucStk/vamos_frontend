@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:latlong2/latlong.dart';
 
 import 'package:domain_core/domain_core.dart';
+import 'package:trip_application/src/pin/domain/pin_model.dart';
 import 'package:trip_application/src/route/application/sketch_projector.dart';
 import 'package:trip_application/src/route/application/stored_sketches_repository.dart';
 import 'package:trip_application/src/route/domain/mobility_types.dart';
@@ -53,6 +54,10 @@ mixin PlanEditor implements StateWriter<PlanStore> {
 
   /// L'appareil a changé : ce qui lit les plans gardés doit les relire.
   void plansChanged();
+
+  /// Pose le pin [pin] en [to], ici et au serveur : Annuler et Rétablir
+  /// rejouent ainsi les déplacements de pins.
+  Future<void> movePin(PinId pin, LatLng to);
 
   // --- Ce que les gestes veulent dire -------------------------------------
 
@@ -275,6 +280,33 @@ mixin PlanEditor implements StateWriter<PlanStore> {
     if (state.draft != null) state = state.cleared();
   }
 
+  // --- Les pins et les arêtes désignées -------------------------------------
+
+  /// Le pin [pin] a été déplacé de [from] à [to] : un pas de l'historique,
+  /// après les écritures en cours.
+  void recordPinMove(PinId pin, {required LatLng from, required LatLng to}) {
+    if (from == to) return;
+    _after(() async {
+      _apply(state.recorded(PinMoveStep(pin: pin, from: from, to: to)));
+    });
+  }
+
+  /// Supprime l'arête désignée [edgeId] : celle qu'on a touchée sur la carte,
+  /// pas forcément celle du tracé en cours. Un pas de l'historique.
+  ///
+  /// L'arête seule, et non tout son plan : une branche se supprime sans
+  /// emporter son hôte (voir [StoredSketch.withoutEdge]).
+  void dropEdge(Id<StoredSketch> planId, Id<StoredEdge> edgeId) {
+    final at = (planId: planId, edgeId: edgeId);
+    if (state.target == at) _apply(state.cleared());
+    _after(
+      () => _recording(() async {
+        await _dropping(at);
+        plansChanged();
+      }),
+    );
+  }
+
   // --- La gomme ------------------------------------------------------------
 
   /// Le doigt de la gomme passe par [points], dans l'ordre : ce qui est à
@@ -418,15 +450,17 @@ mixin PlanEditor implements StateWriter<PlanStore> {
     final history = state.history;
     final step = back ? history.toUndo : history.toRedo;
     if (step == null) return;
-    final plans = back ? step.before : step.after;
-    await _replace(plans);
-    _apply(
-      state.travelled(
-        back ? history.undone() : history.redone(),
-        resumed: _resumedOn(plans),
-      ),
-    );
-    plansChanged();
+    final next = back ? history.undone() : history.redone();
+    switch (step) {
+      case PlanStep():
+        final plans = back ? step.before : step.after;
+        await _replace(plans);
+        _apply(state.travelled(next, resumed: _resumedOn(plans)));
+        plansChanged();
+      case PinMoveStep(:final pin, :final from, :final to):
+        await movePin(pin, back ? from : to);
+        _apply(state.travelled(next, resumed: state.draft));
+    }
   }
 
   /// Le tracé en mémoire, tel que [plans] le gardent : relu de son arête,

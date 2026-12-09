@@ -4,6 +4,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:map_engine/map_engine.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:trip_application/trip_application.dart';
+import 'package:vamos_cartographie/domain_features/pin/injection/pin_store.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/route_store.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/stored_sketches_store.dart';
 import 'package:vamos_cartographie/map/camera/map_camera_provider.dart';
@@ -60,6 +61,10 @@ class PlanStoreNotifier extends _$PlanStoreNotifier with PlanEditor {
 
   @override
   void plansChanged() => ref.invalidate(storedSketchesProvider(tripId));
+
+  @override
+  Future<void> movePin(PinId pin, LatLng to) =>
+      ref.read(pinStoreProvider(tripId).notifier).movePin(pin, to);
 
   @override
   void reportFailure(String what, Object error, StackTrace stack) =>

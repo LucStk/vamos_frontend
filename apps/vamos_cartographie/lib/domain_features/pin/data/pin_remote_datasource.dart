@@ -1,4 +1,5 @@
 import 'package:ferry/ferry.dart';
+import 'package:gql_tristate_value/gql_tristate_value.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/core/graphql/graphql.dart';
@@ -29,5 +30,29 @@ class PinRemoteDatasource {
       ),
     );
     return data.createPin;
+  }
+
+  Future<GPinDetails> movePin({
+    required PinId id,
+    required LatLng latLng,
+  }) async {
+    final data = await ferryClient.execute(
+      GUpdatePinReq(
+        vars: GUpdatePinVars(
+          id: id.value,
+          location: Value.present(
+            GLatLngInput(lat: latLng.latitude, lng: latLng.longitude),
+          ),
+        ),
+      ),
+    );
+    return data.updatePin;
+  }
+
+  Future<bool> deletePin(PinId id) async {
+    final data = await ferryClient.execute(
+      GDeletePinReq(vars: GDeletePinVars(id: id.value)),
+    );
+    return data.deletePin;
   }
 }

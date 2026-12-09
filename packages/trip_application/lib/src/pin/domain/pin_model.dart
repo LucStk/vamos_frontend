@@ -7,6 +7,7 @@ sealed class PinFields implements HasId {
   @override
   PinId get id;
   String get title;
+  String get description;
   LatLng get position;
 }
 
@@ -18,6 +19,7 @@ final class PinRemoteModel implements PinFields {
     required this.id,
     required this.position,
     this.title = '',
+    this.description = '',
   });
 
   @override
@@ -25,15 +27,19 @@ final class PinRemoteModel implements PinFields {
   @override
   final String title;
   @override
+  final String description;
+  @override
   final LatLng position;
 
   PinRemoteModel copyWith({
     PinId? id,
     String? title,
+    String? description,
     LatLng? position,
   }) => PinRemoteModel(
     id: id ?? this.id,
     title: title ?? this.title,
+    description: description ?? this.description,
     position: position ?? this.position,
   );
 }
@@ -44,6 +50,7 @@ final class PinPatchModel implements Patch<PinRemoteModel>, PinFields {
     required this.id,
     required this.position,
     this.title = '',
+    this.description = '',
     this.recomputing = false,
     this.error,
   });
@@ -55,6 +62,7 @@ final class PinPatchModel implements Patch<PinRemoteModel>, PinFields {
   }) => PinPatchModel(
     id: fields.id,
     title: fields.title,
+    description: fields.description,
     position: fields.position,
     recomputing: recomputing,
     error: error,
@@ -65,6 +73,8 @@ final class PinPatchModel implements Patch<PinRemoteModel>, PinFields {
   @override
   final String title;
   @override
+  final String description;
+  @override
   final LatLng position;
   @override
   final bool recomputing;
@@ -74,12 +84,14 @@ final class PinPatchModel implements Patch<PinRemoteModel>, PinFields {
   PinPatchModel copyWith({
     PinId? id,
     String? title,
+    String? description,
     LatLng? position,
     bool? recomputing,
     Object? error,
   }) => PinPatchModel(
     id: id ?? this.id,
     title: title ?? this.title,
+    description: description ?? this.description,
     position: position ?? this.position,
     recomputing: recomputing ?? this.recomputing,
     error: error ?? this.error,

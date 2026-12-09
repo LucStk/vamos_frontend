@@ -1,19 +1,34 @@
+import 'package:latlong2/latlong.dart';
+import 'package:trip_application/src/pin/domain/pin_model.dart';
 import 'package:trip_application/src/route/sketch/stored_sketch.dart';
 
-/// Un geste sur les plans gardés, tel qu'Annuler et Rétablir le voient : les
-/// plans du voyage avant, et après.
+/// Un geste de l'édition, tel qu'Annuler et Rétablir le voient.
+sealed class EditStep {
+  const EditStep();
+}
+
+/// Un geste sur les plans gardés : les plans du voyage avant, et après.
 ///
 /// Des photos plutôt que des actions à rejouer : le crayon et la gomme
 /// touchent le même graphe de façons très différentes, et revenir en arrière
 /// n'a alors qu'à remettre une photo sur l'appareil.
-final class PlanStep {
+final class PlanStep extends EditStep {
   const PlanStep({required this.before, required this.after});
 
   final List<StoredSketch> before;
   final List<StoredSketch> after;
 }
 
-/// L'historique commun du crayon et de la gomme.
+/// Un pin déplacé : où il était, où il est.
+final class PinMoveStep extends EditStep {
+  const PinMoveStep({required this.pin, required this.from, required this.to});
+
+  final PinId pin;
+  final LatLng from;
+  final LatLng to;
+}
+
+/// L'historique commun du crayon, de la gomme et des pins déplacés.
 ///
 /// Immutable : chaque mutation rend une nouvelle instance.
 final class PlanHistory {
@@ -25,20 +40,20 @@ final class PlanHistory {
   /// plans du voyage, deux fois.
   static const limit = 50;
 
-  final List<PlanStep> _done;
-  final List<PlanStep> _undone;
+  final List<EditStep> _done;
+  final List<EditStep> _undone;
 
   bool get canUndo => _done.isNotEmpty;
   bool get canRedo => _undone.isNotEmpty;
 
   /// Le pas qu'Annuler défera, null s'il n'y en a pas.
-  PlanStep? get toUndo => _done.lastOrNull;
+  EditStep? get toUndo => _done.lastOrNull;
 
   /// Le pas que Rétablir refera, null s'il n'y en a pas.
-  PlanStep? get toRedo => _undone.lastOrNull;
+  EditStep? get toRedo => _undone.lastOrNull;
 
   /// Retient un geste. Ce qui avait été annulé est perdu.
-  PlanHistory recorded(PlanStep step) {
+  PlanHistory recorded(EditStep step) {
     final done = [..._done, step];
     return PlanHistory._(
       done.length > limit ? done.sublist(done.length - limit) : done,

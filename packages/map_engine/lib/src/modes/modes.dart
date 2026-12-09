@@ -15,3 +15,4 @@ export 'trip/slots/route_frontier_slot.dart';
 export 'shared/cursor_actions.dart';
 
 export 'shared/overlays/context_menu.dart';
+export 'shared/commands/pin_command.dart';

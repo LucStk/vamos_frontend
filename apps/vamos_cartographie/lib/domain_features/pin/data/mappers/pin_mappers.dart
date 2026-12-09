@@ -6,6 +6,7 @@ extension GPinFieldsMapper on GPinDetails {
   PinRemoteModel toDomain() => PinRemoteModel(
     id: PinId(id),
     title: title,
+    description: description,
     position: location.toLatLng(),
   );
 }

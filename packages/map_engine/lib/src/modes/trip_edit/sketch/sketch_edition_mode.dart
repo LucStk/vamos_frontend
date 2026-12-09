@@ -69,6 +69,7 @@ class SketchEdition extends SketchToolMode {
   /// étape passe à l'édition.
   @override
   Transition onTap(TapGesture g) =>
+      _designating(g) ??
       CursorActions.onTap(g) ??
       withPlan(
         tripId,
@@ -76,6 +77,17 @@ class SketchEdition extends SketchToolMode {
             ? TripEditMode.leavingToTap(tripId, g)
             : null,
       );
+
+  /// Toucher une portion de tracé gardé ou un pin repose le crayon : on passe
+  /// à l'édition, où il est désigné et son menu ouvert.
+  Transition? _designating(TapGesture g) => switch (g.element) {
+    final MapPlanEdge o => _designate(o),
+    final MapPin o => _designate(o),
+    _ => null,
+  };
+
+  Transition _designate(MapObject o) =>
+      Transition.to(TripEditMode(tripId)).and<MapObject>(selectionSlot, o);
 
   /// Drag depuis un élément de route : le tracé naît ici, au point saisi.
   /// Drag depuis un tracé gardé : le tracé part de lui (voir [drawFromPlan]).

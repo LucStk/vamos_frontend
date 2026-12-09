@@ -3,11 +3,10 @@ import 'dart:ui';
 import 'package:domain_core/domain_core.dart';
 import 'package:map_engine/map_engine.dart';
 import 'package:map_canvas/map_canvas.dart';
-import 'package:vamos_cartographie/map/objects/shared/pin/pin_shape.dart';
-import 'package:vamos_cartographie/map/objects/shared/pin/pin_style.dart';
+import 'package:vamos_cartographie/map/objects/shared/pin/push_pin_style.dart';
 
-/// Une épingle flottante : une goutte colorée posée librement sur la carte,
-/// non liée à la route.
+/// Un pin du voyage : une punaise rouge plantée librement sur la carte, non
+/// liée à la route. Elle se déplace au doigt.
 final class PinItem extends PointItem {
   PinItem({required this.object, required this.worldPosition});
 
@@ -16,11 +15,12 @@ final class PinItem extends PointItem {
   @override
   final WorldOffset worldPosition;
 
-  static const _color = Color(0xFFE53935); // rouge vif, distinctif des waypoints
-  static const _radius = PinStyle.defaultRadius;
+  static const _color = Color(
+    0xFFE53935,
+  ); // rouge vif, distinctif des waypoints
 
   @override
-  ScreenLength get visualRadius => _radius.px;
+  ScreenLength get visualRadius => 9.px;
 
   @override
   ScreenLength get hitRadius => 20.px;
@@ -29,20 +29,15 @@ final class PinItem extends PointItem {
   int get zIndex => ZIndex.marker;
 
   @override
-  bool isHitAt(WorldOffset p, double zoomScale) => PinShape.isHitAt(
+  bool isHitAt(WorldOffset p, double zoomScale) => PushPinStyle.isHitAt(
     p,
-    tip: worldPosition.value,
-    headOffset: PinShape.head(_radius),
+    tip: worldPosition,
     zoomScale: zoomScale,
-    hitRadius: hitRadius.toWorld(zoomScale),
+    padPx: hitRadius.value / 2,
   );
 
   @override
   DrawCommand toDrawCommand({
     MapPaintContext context = const MapPaintContext(),
-  }) => PinStyle.build(
-    anchor: worldPosition,
-    color: _color,
-    radius: _radius,
-  );
+  }) => PushPinStyle.build(anchor: worldPosition, color: _color);
 }

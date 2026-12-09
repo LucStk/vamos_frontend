@@ -10,4 +10,12 @@ abstract class PinRepository {
     required LatLng latLng,
     String title = '',
   });
+
+  /// Déplace le pin [id] en [latLng].
+  Future<Either<Failure, PinRemoteModel>> movePin({
+    required PinId id,
+    required LatLng latLng,
+  });
+
+  Future<Either<Failure, void>> deletePin(PinId id);
 }

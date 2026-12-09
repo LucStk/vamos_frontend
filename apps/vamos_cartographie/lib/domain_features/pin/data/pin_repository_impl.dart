@@ -26,4 +26,17 @@ class PinRepositoryImpl extends PinRepository {
       return gqlResult.toDomain();
     });
   }
+
+  @override
+  Future<Either<Failure, PinRemoteModel>> movePin({
+    required PinId id,
+    required LatLng latLng,
+  }) => guard(() async {
+    final gqlResult = await remote.movePin(id: id, latLng: latLng);
+    return gqlResult.toDomain();
+  });
+
+  @override
+  Future<Either<Failure, void>> deletePin(PinId id) =>
+      guard(() => remote.deletePin(id));
 }

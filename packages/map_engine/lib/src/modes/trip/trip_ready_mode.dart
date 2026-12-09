@@ -143,9 +143,14 @@ final class TripReadyMode extends TripMode {
       if (e is MapSearchResult) return Transition.stay();
       // Un tracé non validé : le toucher prend le crayon, pour repasser
       // dessus.
-      if (e is MapPlanEdge || e is MapPlanTip) {
-        return SketchEdition.takePencil(tripId);
+      // Une portion de tracé gardé, ou un pin : le toucher passe en édition,
+      // où il est désigné et son menu ouvert.
+      if (e is MapPlanEdge || e is MapPin) {
+        return Transition.to(
+          TripEditMode(tripId),
+        ).and<MapObject>(selectionSlot, e);
       }
+      if (e is MapPlanTip) return SketchEdition.takePencil(tripId);
       final end = g.hit?.narrow<RouteElements>();
       if (end != null && (e is MapTripStart || e is MapTripEnd)) {
         return _placeCursor(end.point, anchor: end);
@@ -348,6 +353,8 @@ final class TripReadyMode extends TripMode {
       HitObject(object: final MapPlanTip tip) => SketchEdition.continueFromTip(
         tip,
       ),
+      // Un pin se déplace en édition, où le geste s'annule.
+      HitObject(object: MapPin()) => Transition.to(TripEditMode(tripId)),
       HitObject(
         object:
             MapMobilitySpan() ||
