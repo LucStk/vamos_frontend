@@ -15,4 +15,8 @@ abstract interface class StoredSketchesRepository {
   Future<void> save(TripId tripId, StoredSketch plan);
 
   Future<void> remove(TripId tripId, Id<StoredSketch> planId);
+
+  /// Les plans de ce voyage ont changé ailleurs (avec la route, au serveur) :
+  /// ce qui en est tenu en mémoire est périmé, la lecture suivante les relit.
+  void forget(TripId tripId);
 }

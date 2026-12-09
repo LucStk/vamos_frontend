@@ -236,4 +236,49 @@ mixin RouteEditor on OptimisticRunner<RouteStore> {
       onError: (_, failure) => null, // le logger de run() a déjà tracé l'erreur
     );
   }
+
+  /// Légitime le début d'une arête de plan : voir
+  /// [RouteRepository.promoteSketch]. Les plans changent au serveur avec la
+  /// route : c'est à l'appelant de les relire.
+  Future<Either<Failure, EditRoutePayload>> promoteSketch({
+    required String sketchId,
+    required String edgeId,
+    required int upTo,
+  }) {
+    return run<EditRoutePayload, TripId>(
+      entityKey: tripId,
+      onApply: (_) => null,
+      remote: (_) => routeRepo.promoteSketch(
+        tripId: tripId,
+        sketchId: sketchId,
+        edgeId: edgeId,
+        upTo: upTo,
+      ),
+      onSuccess: (gs, payload) => gs.replacedByServer(
+        remoteRoute: payload.route,
+        remoteMobilitySpans: payload.mobilitySpans,
+        remoteEditSpans: payload.editSpans,
+      ),
+      onError: (_, failure) => null,
+    );
+  }
+
+  /// Dé-légitime la fin de la route : voir [RouteRepository.demoteRoute].
+  Future<Either<Failure, EditRoutePayload>> demoteRoute({
+    required int cut,
+    String? sketchId,
+  }) {
+    return run<EditRoutePayload, TripId>(
+      entityKey: tripId,
+      onApply: (_) => null,
+      remote: (_) =>
+          routeRepo.demoteRoute(tripId: tripId, cut: cut, sketchId: sketchId),
+      onSuccess: (gs, payload) => gs.replacedByServer(
+        remoteRoute: payload.route,
+        remoteMobilitySpans: payload.mobilitySpans,
+        remoteEditSpans: payload.editSpans,
+      ),
+      onError: (_, failure) => null,
+    );
+  }
 }

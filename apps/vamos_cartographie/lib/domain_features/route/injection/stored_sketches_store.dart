@@ -67,6 +67,10 @@ final class StoredSketchesStore implements StoredSketchesRepository {
     await _write(prefs, tripId, kept);
   }
 
+  /// Rien n'est tenu en mémoire : chaque lecture relit l'appareil.
+  @override
+  void forget(TripId tripId) {}
+
   List<Map<String, Object?>> _decode(String raw) {
     try {
       return (jsonDecode(raw) as List).cast<Map<String, Object?>>();

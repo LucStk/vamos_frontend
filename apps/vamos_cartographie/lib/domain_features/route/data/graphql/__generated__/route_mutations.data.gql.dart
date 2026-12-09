@@ -436,3 +436,111 @@ class GTrimRouteData {
     return 'GTrimRouteData(trimRoute: $trimRoute, G__typename: $G__typename)';
   }
 }
+
+class GPromoteSketchData {
+  const GPromoteSketchData({
+    required this.promoteSketch,
+    this.G__typename = 'Mutation',
+  });
+
+  factory GPromoteSketchData.fromJson(Map<String, dynamic> json) {
+    return GPromoteSketchData(
+      promoteSketch: _i1.GEditRouteResultData.fromJson(
+          (json['promoteSketch'] as Map<String, dynamic>)),
+      G__typename: (json['__typename'] as String),
+    );
+  }
+
+  final _i1.GEditRouteResultData promoteSketch;
+
+  final String G__typename;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    _$result['promoteSketch'] = this.promoteSketch.toJson();
+    _$result['__typename'] = this.G__typename;
+    return _$result;
+  }
+
+  GPromoteSketchData copyWith({
+    _i1.GEditRouteResultData? promoteSketch,
+    String? G__typename,
+  }) {
+    return GPromoteSketchData(
+      promoteSketch: promoteSketch ?? this.promoteSketch,
+      G__typename: G__typename ?? this.G__typename,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GPromoteSketchData &&
+            promoteSketch == other.promoteSketch &&
+            G__typename == other.G__typename);
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(runtimeType, promoteSketch, G__typename);
+  }
+
+  @override
+  String toString() {
+    return 'GPromoteSketchData(promoteSketch: $promoteSketch, G__typename: $G__typename)';
+  }
+}
+
+class GDemoteRouteData {
+  const GDemoteRouteData({
+    required this.demoteRoute,
+    this.G__typename = 'Mutation',
+  });
+
+  factory GDemoteRouteData.fromJson(Map<String, dynamic> json) {
+    return GDemoteRouteData(
+      demoteRoute: _i1.GEditRouteResultData.fromJson(
+          (json['demoteRoute'] as Map<String, dynamic>)),
+      G__typename: (json['__typename'] as String),
+    );
+  }
+
+  final _i1.GEditRouteResultData demoteRoute;
+
+  final String G__typename;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    _$result['demoteRoute'] = this.demoteRoute.toJson();
+    _$result['__typename'] = this.G__typename;
+    return _$result;
+  }
+
+  GDemoteRouteData copyWith({
+    _i1.GEditRouteResultData? demoteRoute,
+    String? G__typename,
+  }) {
+    return GDemoteRouteData(
+      demoteRoute: demoteRoute ?? this.demoteRoute,
+      G__typename: G__typename ?? this.G__typename,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GDemoteRouteData &&
+            demoteRoute == other.demoteRoute &&
+            G__typename == other.G__typename);
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(runtimeType, demoteRoute, G__typename);
+  }
+
+  @override
+  String toString() {
+    return 'GDemoteRouteData(demoteRoute: $demoteRoute, G__typename: $G__typename)';
+  }
+}

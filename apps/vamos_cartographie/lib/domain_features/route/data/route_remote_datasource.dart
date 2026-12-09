@@ -1,6 +1,7 @@
 import 'package:latlong2/latlong.dart';
 
 import 'package:ferry/ferry.dart';
+import 'package:gql_tristate_value/gql_tristate_value.dart';
 import 'package:domain_core/domain_core.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/core/mappers/geometry_mappers/position_mapper.dart';
@@ -205,6 +206,48 @@ class RouteRemoteDatasource {
       ),
     );
     return data.trimRoute;
+  }
+
+  Future<GEditRouteResult> promoteSketch({
+    required Id<Trip> tripId,
+    required String sketchId,
+    required String edgeId,
+    required int upTo,
+  }) async {
+    final data = await ferryClient.execute(
+      GPromoteSketchReq(
+        vars: GPromoteSketchVars(
+          tripId: tripId.value,
+          input: GPromoteSketchInput(
+            sketchId: sketchId,
+            edgeId: edgeId,
+            upTo: upTo,
+            updatedAt: Value.present(DateTime.now().toUtc().toIso8601String()),
+          ),
+        ),
+      ),
+    );
+    return data.promoteSketch;
+  }
+
+  Future<GEditRouteResult> demoteRoute({
+    required Id<Trip> tripId,
+    required int cut,
+    String? sketchId,
+  }) async {
+    final data = await ferryClient.execute(
+      GDemoteRouteReq(
+        vars: GDemoteRouteVars(
+          tripId: tripId.value,
+          input: GDemoteRouteInput(
+            cut: cut,
+            sketchId: Value.present(sketchId),
+            updatedAt: Value.present(DateTime.now().toUtc().toIso8601String()),
+          ),
+        ),
+      ),
+    );
+    return data.demoteRoute;
   }
 
   Future<GRoutePreviewResult> previewRouteEdit({

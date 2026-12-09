@@ -68,6 +68,24 @@ abstract class RouteRepository {
     required EndpointAnchor end,
     required double lengthM,
   });
+
+  /// La route avance sur l'arête [edgeId] du plan [sketchId], qui part de son
+  /// arrivée, jusqu'au sommet [upTo] de la polyligne de l'arête. Le plan perd
+  /// ce que la route gagne, dans la même écriture.
+  Future<Either<Failure, EditRoutePayload>> promoteSketch({
+    required TripId tripId,
+    required String sketchId,
+    required String edgeId,
+    required int upTo,
+  });
+
+  /// La route recule jusqu'à son sommet [cut]. Ce qu'elle abandonne rejoint
+  /// le plan [sketchId] qui la prolonge, ou en fait un neuf.
+  Future<Either<Failure, EditRoutePayload>> demoteRoute({
+    required TripId tripId,
+    required int cut,
+    String? sketchId,
+  });
   Future<Either<Failure, PreviewRoutePayload>> previewRouteEdit({
     required Id<Trip> tripId,
     required List<LatLng> geometry,

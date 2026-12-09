@@ -24,6 +24,9 @@ final class _Repo implements StoredSketchesRepository {
   @override
   Future<void> remove(TripId tripId, Id<StoredSketch> planId) async =>
       plans.removeWhere((p) => p.id == planId);
+
+  @override
+  void forget(TripId tripId) {}
 }
 
 /// Un plan cartésien : la longitude est x, la latitude y. Les tests n'ont pas

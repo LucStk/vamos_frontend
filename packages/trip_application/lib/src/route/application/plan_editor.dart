@@ -1,13 +1,11 @@
 import 'dart:convert';
 
 import 'package:domain_core/domain_core.dart';
-import 'package:latlong2/latlong.dart';
 import 'package:trip_application/src/route/application/sketch_projector.dart';
 import 'package:trip_application/src/route/application/stored_sketches_repository.dart';
 import 'package:trip_application/src/route/domain/mobility_types.dart';
 import 'package:trip_application/src/route/domain/route.dart';
 import 'package:trip_application/src/route/domain/route_points.dart';
-import 'package:trip_application/src/route/domain/spans/edit_span.dart';
 import 'package:trip_application/src/route/sketch/plan_history.dart';
 import 'package:trip_application/src/route/sketch/plan_restore.dart';
 import 'package:trip_application/src/route/sketch/plan_rub.dart';
@@ -358,61 +356,10 @@ mixin PlanEditor implements StateWriter<PlanStore> {
     );
   }
 
-  /// Retire du plan ce que la route vient d'absorber. Le plan qui n'a plus
-  /// rien à garder est oublié.
-  Future<void> cutPlan(SketchTarget at, int upTo) async {
-    try {
-      final (plan, edge) = _edgeOf(await plansRepo.load(tripId), at);
-      if (plan == null || edge == null) return;
-      final rest = plan.withoutPrefix(edge, upTo);
-      await (rest == null
-          ? plansRepo.remove(tripId, plan.id)
-          : plansRepo.save(tripId, rest));
-    } on Object catch (e, stack) {
-      // La route a bien avancé : échouer ici laisse le plan tel quel, donc
-      // dessiné par-dessus elle. Mieux que de perdre ce que l'utilisateur
-      // avait prévu après la coupe.
-      reportFailure('Plan non recoupé', e, stack);
-    }
-    _changedElsewhere();
-  }
-
-  /// Garde la portion que la route vient d'abandonner : elle prolonge le plan
-  /// gardé en [at] s'il y en a un, sinon elle en fait un.
-  Future<void> keepReturned({
-    required SketchTarget? at,
-    required List<LatLng> points,
-    required List<StoredSpan<GeometrySource>> sources,
-    required List<StoredSpan<MobilityType>> mobilities,
-  }) async {
-    try {
-      final (plan, edge) = at == null
-          ? (null, null)
-          : _edgeOf(await plansRepo.load(tripId), at);
-      await plansRepo.save(
-        tripId,
-        plan == null || edge == null
-            // Rien ne prolongeait la route : la portion rendue fait le plan.
-            ? StoredSketch.fromRoutePortion(
-                id: await _freePlanId(),
-                points: points,
-                sources: sources,
-                mobilities: mobilities,
-                updatedAt: DateTime.now(),
-              )
-            : plan.withPrefix(
-                edge,
-                points: points,
-                sources: sources,
-                mobilities: mobilities,
-              ),
-      );
-    } on Object catch (e, stack) {
-      // La route a bien reculé : échouer ici perd la portion rendue, alors
-      // qu'elle n'est plus de la route. C'est le seul endroit où la frontière
-      // peut faire disparaître quelque chose.
-      reportFailure('Portion rendue non gardée', e, stack);
-    }
+  /// La route a avancé sur un plan, ou reculé dans un : le serveur a écrit
+  /// les plans avec elle, ceux d'ici sont à relire.
+  void routeMovedPlans() {
+    plansRepo.forget(tripId);
     _changedElsewhere();
   }
 

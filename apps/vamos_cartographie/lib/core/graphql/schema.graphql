@@ -137,6 +137,13 @@ The `JSON` scalar type represents JSON values as specified by [ECMA-404](https:/
 """
 scalar JSON @specifiedBy(url: "https://ecma-international.org/wp-content/uploads/ECMA-404_2nd_edition_december_2017.pdf")
 
+input DemoteRouteInput {
+  cut: Int!
+  sketchId: String = null
+  basedOn: DateTime = null
+  updatedAt: DateTime = null
+}
+
 type DayNoteType {
   id: UUID!
   offset: Int!
@@ -347,6 +354,19 @@ type Mutation {
 
   """Oublie l'esquisse. Vrai si elle existait."""
   deleteRouteSketch(tripId: UUID!, sketchId: String!): Boolean!
+
+  """
+  La route avance sur une arête d'esquisse qui part de son arrivée.
+  Ce qu'elle dépasse devient de la route, modalités et provenance
+  comprises ; l'esquisse garde le reste, ou disparaît.
+  """
+  promoteSketch(tripId: UUID!, input: PromoteSketchInput!): EditRoutePayload!
+
+  """
+  La route recule jusqu'à un de ses sommets. Ce qu'elle abandonne
+  redevient de l'esquisse, modalités et provenance comprises.
+  """
+  demoteRoute(tripId: UUID!, input: DemoteRouteInput!): EditRoutePayload!
 }
 
 type PinType {
@@ -420,6 +440,14 @@ type Query {
   Les esquisses du voyage, de la plus récemment modifiée à la plus ancienne.
   """
   routeSketches(tripId: UUID!): [RouteSketch!]!
+}
+
+input PromoteSketchInput {
+  sketchId: String!
+  edgeId: String!
+  upTo: Int!
+  basedOn: DateTime = null
+  updatedAt: DateTime = null
 }
 
 input RangeMobilityInput {

@@ -62,3 +62,15 @@ mutation TrimRoute($tripId: UUID!, $input: TrimRouteInput!) {
         ...EditRouteResult
     }
 }
+
+mutation PromoteSketch($tripId: UUID!, $input: PromoteSketchInput!) {
+    promoteSketch(tripId: $tripId, input: $input) {
+        ...EditRouteResult
+    }
+}
+
+mutation DemoteRoute($tripId: UUID!, $input: DemoteRouteInput!) {
+    demoteRoute(tripId: $tripId, input: $input) {
+        ...EditRouteResult
+    }
+}

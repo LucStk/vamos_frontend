@@ -472,3 +472,113 @@ class GTrimRouteVars {
     return 'GTrimRouteVars(tripId: $tripId, input: $input)';
   }
 }
+
+class GPromoteSketchVars {
+  const GPromoteSketchVars({
+    required this.tripId,
+    required this.input,
+  });
+
+  factory GPromoteSketchVars.fromJson(Map<String, dynamic> json) {
+    return GPromoteSketchVars(
+      tripId: (json['tripId'] as String),
+      input: _i1.GPromoteSketchInput.fromJson(
+          (json['input'] as Map<String, dynamic>)),
+    );
+  }
+
+  final String tripId;
+
+  final _i1.GPromoteSketchInput input;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    final _$tripIdValue = this.tripId;
+    _$result['tripId'] = _$tripIdValue;
+    final _$inputValue = this.input;
+    _$result['input'] = _$inputValue.toJson();
+    return _$result;
+  }
+
+  GPromoteSketchVars copyWith({
+    String? tripId,
+    _i1.GPromoteSketchInput? input,
+  }) {
+    return GPromoteSketchVars(
+      tripId: tripId ?? this.tripId,
+      input: input ?? this.input,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GPromoteSketchVars &&
+            _gqlUtils.deepEquals(toJson(), other.toJson()));
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(runtimeType, _gqlUtils.deepHash(toJson()));
+  }
+
+  @override
+  String toString() {
+    return 'GPromoteSketchVars(tripId: $tripId, input: $input)';
+  }
+}
+
+class GDemoteRouteVars {
+  const GDemoteRouteVars({
+    required this.tripId,
+    required this.input,
+  });
+
+  factory GDemoteRouteVars.fromJson(Map<String, dynamic> json) {
+    return GDemoteRouteVars(
+      tripId: (json['tripId'] as String),
+      input: _i1.GDemoteRouteInput.fromJson(
+          (json['input'] as Map<String, dynamic>)),
+    );
+  }
+
+  final String tripId;
+
+  final _i1.GDemoteRouteInput input;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    final _$tripIdValue = this.tripId;
+    _$result['tripId'] = _$tripIdValue;
+    final _$inputValue = this.input;
+    _$result['input'] = _$inputValue.toJson();
+    return _$result;
+  }
+
+  GDemoteRouteVars copyWith({
+    String? tripId,
+    _i1.GDemoteRouteInput? input,
+  }) {
+    return GDemoteRouteVars(
+      tripId: tripId ?? this.tripId,
+      input: input ?? this.input,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GDemoteRouteVars &&
+            _gqlUtils.deepEquals(toJson(), other.toJson()));
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(runtimeType, _gqlUtils.deepHash(toJson()));
+  }
+
+  @override
+  String toString() {
+    return 'GDemoteRouteVars(tripId: $tripId, input: $input)';
+  }
+}

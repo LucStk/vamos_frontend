@@ -311,74 +311,6 @@ final class StoredSketch {
     );
   }
 
-  /// Le plan après que la route a absorbé le début de [edge], jusqu'au sommet
-  /// [upTo] de sa polyligne (repère de [lineOf] : 0 est le nœud de départ).
-  ///
-  /// Le nœud de départ ne bouge pas : il est ancré à l'arrivée de la route,
-  /// qui vient précisément d'avancer jusqu'à la coupe. L'arête ne garde que
-  /// ce qui est après, et ses portions se décalent d'autant ; celle qui
-  /// couvrait la coupe commence maintenant au premier point.
-  ///
-  /// Le reste du plan ne bouge pas non plus : une arête peut être absorbée
-  /// dans un plan qui en a d'autres, et ses branches restent.
-  ///
-  /// `null` quand il ne reste rien : l'arête a été absorbée en entier et rien
-  /// d'autre ne tenait à la route. L'appelant oublie alors l'enregistrement.
-  StoredSketch? withoutPrefix(StoredEdge edge, int upTo) {
-    if (upTo < 1) _refuse('une coupe doit laisser la route avancer');
-    if (upTo > edge.pointCount - 1) _refuse('coupe au-delà de l\'arête');
-
-    // Toute l'arête est passée à la route : il ne reste pas de segment, donc
-    // pas d'arête.
-    //
-    // Son nœud d'arrivée est alors exactement là où la route s'arrête : il
-    // devient l'arrivée de la route, et ce qui en partait part donc d'elle.
-    // Sans ça, une branche greffée au bout du tracé absorbé se retrouverait
-    // détachée, et [withoutEdge] l'emporterait.
-    if (upTo == edge.pointCount - 1) {
-      return StoredSketch(
-        id: id,
-        title: title,
-        nodes: [
-          for (final n in nodes)
-            if (n.id == edge.to)
-              StoredNode(id: n.id, anchor: const EndRouteAnchor())
-            else
-              n,
-        ],
-        edges: edges,
-        updatedAt: DateTime.now(),
-      ).withoutEdge(edge);
-    }
-
-    return _validated(
-      StoredSketch(
-        id: id,
-        title: title,
-        nodes: nodes,
-        edges: [
-          for (final e in edges)
-            if (e.id != edge.id)
-              e
-            else
-              StoredEdge(
-                id: edge.id,
-                title: edge.title,
-                from: edge.from,
-                to: edge.to,
-                points: edge.points.sublist(upTo),
-                sources: spansAfterCut(edge.sources, upTo),
-                mobilities: spansAfterCut(edge.mobilities, upTo),
-                // La route a maintenant des points : ce qui reste du tracé ne
-                // l'ouvre plus.
-                opensAtAnchor: false,
-              ),
-        ],
-        updatedAt: DateTime.now(),
-      ),
-    );
-  }
-
   /// Le plan après que [edge] a reçu une nouvelle géométrie et de nouveaux
   /// calques, [points] allant de son nœud de départ à son nœud d'arrivée.
   ///
@@ -660,52 +592,6 @@ final class StoredSketch {
   Id<StoredEdge> _freeEdgeId(String base) =>
       Id<StoredEdge>(_free(base, {for (final e in edges) e.id.value}));
 
-  /// Le plan après que la route a rendu au tracé la portion qu'elle
-  /// abandonne : [points] va de la coupe à son ancienne arrivée, et les
-  /// portions sont indexées sur elle.
-  ///
-  /// Le nœud de départ reste ancré à l'arrivée — qui vient précisément de
-  /// reculer jusqu'à la coupe — donc c'est l'arête qui s'allonge par l'avant :
-  /// elle reprend les points rendus, puis les siens.
-  StoredSketch withPrefix(
-    StoredEdge edge, {
-    required List<LatLng> points,
-    required List<StoredSpan<GeometrySource>> sources,
-    required List<StoredSpan<MobilityType>> mobilities,
-  }) {
-    if (edges.length > 1) {
-      _refuse('allonger une arête dans un plan qui en a plusieurs');
-    }
-    if (points.length < 2) _refuse('une portion rendue sans segment');
-
-    // Les points rendus comptent un sommet de plus que de segments, et c'est
-    // de ce nombre de segments que l'arête se décale.
-    final shift = points.length - 1;
-
-    return _validated(
-      StoredSketch(
-        id: id,
-        title: title,
-        nodes: nodes,
-        edges: [
-          StoredEdge(
-            id: edge.id,
-            title: edge.title,
-            from: edge.from,
-            to: edge.to,
-            // La coupe devient le nœud de départ : l'arête garde le reste des
-            // points rendus, l'ancienne arrivée comprise.
-            points: [...points.sublist(1), ...edge.points],
-            sources: _joined(sources, edge.sources, shift),
-            mobilities: _joined(mobilities, edge.mobilities, shift),
-            opensAtAnchor: false,
-          ),
-        ],
-        updatedAt: DateTime.now(),
-      ),
-    );
-  }
-
   /// Le même plan sous un autre nom. Null l'efface : il n'a alors plus que son
   /// tracé pour se distinguer des autres.
   StoredSketch renamed(String? title) => StoredSketch(
@@ -863,51 +749,6 @@ final class StoredSketch {
       if (e.to == id) arriving++;
     }
     return arriving == 1;
-  }
-
-  /// Le plan que fait une portion rendue par la route quand aucun tracé ne la
-  /// prolongeait : une arête de la coupe à l'ancienne arrivée.
-  ///
-  /// Pas [singleEdge] : sa convention de tampon d'édition ne sait pas dire
-  /// qu'une portion commence au deuxième sommet, ce qu'un calque de route
-  /// peut parfaitement faire.
-  factory StoredSketch.fromRoutePortion({
-    required Id<StoredSketch> id,
-    required List<LatLng> points,
-    required List<StoredSpan<GeometrySource>> sources,
-    required List<StoredSpan<MobilityType>> mobilities,
-    required DateTime updatedAt,
-    String? title,
-  }) {
-    if (points.length < 2) _refuse('une portion rendue sans segment');
-
-    final from = StoredNode(
-      id: Id<StoredNode>('${id.value}-from'),
-      anchor: const EndRouteAnchor(),
-    );
-    final to = StoredNode(
-      id: Id<StoredNode>('${id.value}-to'),
-      point: points.last,
-    );
-
-    return _validated(
-      StoredSketch(
-        id: id,
-        title: title,
-        nodes: [from, to],
-        edges: [
-          StoredEdge(
-            id: Id<StoredEdge>('${id.value}-edge'),
-            from: from.id,
-            to: to.id,
-            points: points.sublist(1, points.length - 1),
-            sources: sources,
-            mobilities: mobilities,
-          ),
-        ],
-        updatedAt: updatedAt,
-      ),
-    );
   }
 
   StoredNode node(Id<StoredNode> id) => nodes.firstWhere((n) => n.id == id);
@@ -1245,29 +1086,6 @@ String _free(String base, Set<String> taken) {
   for (var n = 2; ; n++) {
     if (!taken.contains('$base$n')) return '$base$n';
   }
-}
-
-/// Les portions d'une arête allongée par l'avant : celles de la portion rendue
-/// (déjà à partir de 0), puis les siennes décalées de [shift].
-///
-/// Une portion de l'arête qui reprend la valeur de celle qui la précède
-/// maintenant n'a plus de raison d'être : les deux n'en font qu'une.
-List<StoredSpan<T>> _joined<T extends Object>(
-  List<StoredSpan<T>> prefix,
-  List<StoredSpan<T>> rest,
-  int shift,
-) {
-  // Une portion rendue qui commencerait à la coupure elle-même ne couvre
-  // aucun segment : celle de l'arête prend la suite.
-  final out = [
-    for (final s in prefix)
-      if (s.startIndex < shift) s,
-  ];
-  for (final s in rest) {
-    if (out.isNotEmpty && out.last.value == s.value) continue;
-    out.add(StoredSpan(s.startIndex + shift, s.value));
-  }
-  return out;
 }
 
 /// Le décalage de [_shifted], à l'envers.

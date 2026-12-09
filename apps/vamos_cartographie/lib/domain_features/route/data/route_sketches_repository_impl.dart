@@ -77,6 +77,9 @@ final class RouteSketchesRepositoryImpl implements StoredSketchesRepository {
     );
   }
 
+  @override
+  void forget(TripId tripId) => _loaded.remove(tripId);
+
   /// Les écritures d'un voyage partent l'une après l'autre. Un échec est rendu
   /// à celui qui écrivait, mais ne bloque pas les suivantes.
   Future<void> _send(TripId tripId, Future<Object?> Function() write) {
