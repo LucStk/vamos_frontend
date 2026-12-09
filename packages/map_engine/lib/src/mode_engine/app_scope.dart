@@ -40,7 +40,7 @@ abstract class TripScope {
   /// absorbe le début du tracé gardé, qui ne garde que le reste.
   ///
   /// Le point exact est arrondi au sommet le plus proche du tracé : ses
-  /// calques (provenance, mobilité) sont indexés par sommet, et couper entre
+  /// pistes (provenance, mobilité) sont indexées par sommet, et couper entre
   /// deux obligerait à les ré-interpoler.
   Future<Either<Failure, EditRoutePayload>> moveRouteFrontier(double to);
 

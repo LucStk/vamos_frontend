@@ -7,7 +7,7 @@ import 'package:trip_application/src/route/domain/spans/route_span.dart';
 
 /// Début d'une portion homogène dans la polyligne d'une arête.
 ///
-/// Même convention que les calques de la route côté serveur : la portion court
+/// Même convention que les pistes de la route côté serveur : la portion court
 /// de [startIndex] au début de la suivante, et la première commence à 0. Deux
 /// portions voisines n'ont jamais la même valeur.
 final class StoredSpan<T extends Object> {
@@ -144,10 +144,10 @@ final class StoredEdge {
       for (final p in points) {'lat': p.latitude, 'lng': p.longitude},
     ],
     'sources': [
-      for (final s in sources) {'at': s.startIndex, 'value': _layerValue(s.value)},
+      for (final s in sources) {'at': s.startIndex, 'value': _trackValue(s.value)},
     ],
     'mobilities': [
-      for (final s in mobilities) {'at': s.startIndex, 'value': _layerValue(s.value)},
+      for (final s in mobilities) {'at': s.startIndex, 'value': _trackValue(s.value)},
     ],
   };
 
@@ -314,7 +314,7 @@ final class StoredSketch {
   }
 
   /// Le plan après que [edge] a reçu une nouvelle géométrie et de nouveaux
-  /// calques, [points] allant de son nœud de départ à son nœud d'arrivée.
+  /// pistes, [points] allant de son nœud de départ à son nœud d'arrivée.
   ///
   /// Le reste du plan ne bouge pas : les autres arêtes, et le nœud de départ
   /// — qui est l'ancre, donc l'affaire de personne d'autre. Le nœud d'arrivée
@@ -912,7 +912,7 @@ final class StoredSketch {
   /// dernier point gardé de son arête. L'arête dont il ne reste que le nœud
   /// de départ s'en va, et ce nœud aussi si plus rien ne le touche.
   ///
-  /// Le segment recousu garde la valeur, dans chaque calque, de celui d'où il
+  /// Le segment recousu garde la valeur, dans chaque piste, de celui d'où il
   /// part : comme pour une portion effacée ([withSplicedEdge]).
   ///
   /// `this` si rien n'est gommé, `null` s'il ne reste rien.
@@ -1082,7 +1082,7 @@ Never _refuse(String why) => throw FormatException('plan illisible : $why');
 /// d'exister, et ses deux arêtes n'en font plus qu'une.
 ///
 /// L'arête fusionnée garde l'id, le départ et le titre de la première ; ses
-/// calques mettent bout à bout ceux des deux.
+/// pistes mettent bout à bout celles des deux.
 StoredSketch _withoutPassThroughs(StoredSketch sketch) {
   var nodes = sketch.nodes;
   var edges = sketch.edges;
@@ -1186,12 +1186,12 @@ StoredSketch _validated(StoredSketch sketch) {
 }
 
 void _validSpans<T extends Object>(
-  String layer,
+  String track,
   List<StoredSpan<T>> spans,
   int pointCount,
   Id<StoredEdge> edge,
 ) {
-  void refuse(String why) => _refuse('portions de $layer, arête $edge : $why');
+  void refuse(String why) => _refuse('portions de $track, arête $edge : $why');
 
   // Une arête a toujours au moins ses deux nœuds, donc au moins une portion.
   if (spans.isEmpty) refuse('aucune portion');
@@ -1391,10 +1391,10 @@ List<StoredSpan<T>> _unshifted<T extends Object>(
   return out;
 }
 
-/// La valeur d'une portion telle que les calques de la route l'écrivent au
+/// La valeur d'une portion telle que les pistes de la route l'écrivent au
 /// serveur : `gps_recorded`, pas `gpsRecorded`. Le plan y est gardé, et une
 /// arête validée doit devenir de la route sans traduction.
-String _layerValue(Enum value) => value.name.replaceAllMapped(
+String _trackValue(Enum value) => value.name.replaceAllMapped(
   RegExp('[A-Z]'),
   (m) => '_${m[0]!.toLowerCase()}',
 );
@@ -1409,7 +1409,7 @@ List<StoredSpan<T>> _spansFromJson<T extends Enum>(
     StoredSpan<T>(
       s['at']! as int,
       values.firstWhere(
-        (v) => _layerValue(v) == s['value'] || v.name == s['value'],
+        (v) => _trackValue(v) == s['value'] || v.name == s['value'],
         orElse: () => throw FormatException('valeur inconnue : ${s['value']}'),
       ),
     ),

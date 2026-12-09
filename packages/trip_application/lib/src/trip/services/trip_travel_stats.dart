@@ -76,7 +76,7 @@ class TripTravelStats {
 ///
 /// [geometry] : la polyline. [days] : ses journées (`computeRouteDays`), de
 /// même repère que les spans (indices de sommets, fractions comprises).
-/// [mobilitySpans] et [editSpans] : les calques de la route ; un calque vide
+/// [mobilitySpans] et [editSpans] : les pistes de la route ; une piste vide
 /// vaut « modalité par défaut » / « tracé calculé ».
 TripTravelStats computeTripTravelStats({
   required List<LatLng> geometry,

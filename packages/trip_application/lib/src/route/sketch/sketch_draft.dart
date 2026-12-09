@@ -47,7 +47,7 @@ final class SketchDraft {
     // Le point d'ouverture fait la base : l'historique ne le raconte pas, donc
     // tout effacer ne doit pas le perdre.
     //
-    // Sans calque de mobilité, et c'est voulu : ce point appartient au premier
+    // Sans piste de mobilité, et c'est voulu : ce point appartient au premier
     // geste, donc c'est la mobilité de ce geste qui couvre l'indice 0. Lui en
     // semer une ici ouvrirait une portion fantôme d'un seul segment, qui se
     // verrait — l'origine d'un voyage serait reliée à pied à un tracé fait à
@@ -77,7 +77,7 @@ final class SketchDraft {
     );
   }
 
-  /// Tracé rechargé depuis le disque : ses points et ses deux calques sont
+  /// Tracé rechargé depuis le disque : ses points et ses deux pistes sont
   /// donnés, pas rejoués.
   ///
   /// Ils deviennent la base du tracé — ce dont l'historique part sans le
@@ -167,7 +167,7 @@ final class SketchDraft {
       ? _resolved.points
       : [..._resolved.points, ...stroke];
 
-  /// Les deux calques, geste en cours compris : il est dessiné à main levée,
+  /// Les deux pistes, geste en cours compris : il est dessiné à main levée,
   /// dans [strokeMobility].
   late final ResolvedSketch _live = stroke.isEmpty
       ? _resolved

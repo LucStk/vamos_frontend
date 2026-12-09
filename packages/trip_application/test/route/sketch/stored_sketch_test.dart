@@ -921,7 +921,7 @@ void main() {
           (s as Map<String, Object?>)['value'],
       ];
 
-      test('s\'écrivent comme les calques de la route au serveur', () {
+      test('s\'écrivent comme les pistes de la route au serveur', () {
         expect(sourceValues(recorded().toJson()), ['drawn', 'gps_recorded']);
       });
 

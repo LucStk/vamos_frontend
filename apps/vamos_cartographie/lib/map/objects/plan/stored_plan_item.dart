@@ -33,7 +33,7 @@ final class StoredPlanItem extends LineItem {
   final GeometrySource source;
 
   /// L'arête entière, pas seulement cette portion : les positions que le doigt
-  /// vise doivent être celles qu'indexent les calques.
+  /// vise doivent être celles qu'indexent les pistes.
   final RoutePolyline polyline;
 
   @override

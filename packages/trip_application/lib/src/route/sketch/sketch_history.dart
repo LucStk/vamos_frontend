@@ -7,7 +7,7 @@ import 'package:trip_application/src/route/sketch/sketch_action.dart';
 
 /// Début d'une portion homogène dans une liste de points.
 ///
-/// Même convention que les calques de la route côté serveur : la portion court
+/// Même convention que les pistes de la route côté serveur : la portion court
 /// de [startIndex] au début de la suivante, et la première commence à 0.
 final class SketchSpan<T extends Object> {
   const SketchSpan(this.startIndex, this.value);
@@ -30,7 +30,7 @@ final class SketchSpan<T extends Object> {
 
 /// Tracé rejoué : ses points, la provenance et la mobilité de chaque portion.
 ///
-/// Deux calques sur la même liste de points, comme la route côté serveur.
+/// Deux pistes sur la même liste de points, comme la route côté serveur.
 final class ResolvedSketch {
   const ResolvedSketch({
     required this.points,
@@ -53,7 +53,7 @@ final class ResolvedSketch {
   /// Dans quelle mobilité chaque portion a été dessinée. Mêmes règles.
   final List<SketchSpan<MobilityType>> mobilities;
 
-  /// Les deux calques tels qu'ils seraient si l'on prolongeait le tracé dans
+  /// Les deux pistes telles qu'elles seraient si l'on prolongeait le tracé dans
   /// [source] et [mobility] : une portion ouverte au bout des points.
   ResolvedSketch opening(GeometrySource source, MobilityType mobility) =>
       ResolvedSketch(
@@ -66,7 +66,7 @@ final class ResolvedSketch {
 /// [spans] avec une portion de [value] ouverte à [at].
 ///
 /// Deux portions voisines de même valeur n'en font qu'une, comme le `merges`
-/// des calques côté serveur.
+/// des pistes côté serveur.
 List<SketchSpan<T>> _opened<T extends Object>(
   List<SketchSpan<T>> spans,
   int at,

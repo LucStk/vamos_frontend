@@ -2,20 +2,20 @@ import 'package:domain_core/domain_core.dart';
 import 'package:trip_application/src/route/domain/route.dart';
 import 'package:trip_application/src/route/domain/spans/spans.dart';
 
-/// La route d'un trip et ses calques, dans UNE seule valeur immuable.
+/// La route d'un trip et ses pistes, dans UNE seule valeur immuable.
 ///
-/// Les `startIndex` de tous les calques sont des indices dans `route` : ils ne
+/// Les `startIndex` de toutes les pistes sont des indices dans `route` : ils ne
 /// sont cohérents qu'ensemble. D'où un seul store, remplacé d'un bloc par le
-/// serveur, plutôt qu'un store par calque qui pourrait exposer une route à la
-/// version N et un calque à la version N-1.
+/// serveur, plutôt qu'un store par piste qui pourrait exposer une route à la
+/// version N et une piste à la version N-1.
 class RouteStore {
   final GraphNode<RouteFields>? route;
 
-  /// Calque modalité. Modifiable de façon optimiste (modalité, recalcul) :
+  /// Piste modalité. Modifiable de façon optimiste (modalité, recalcul) :
   /// d'où les nœuds révisés de GraphCollectionStore.
   final GraphCollectionStore<MobilitySpanFields> mobilitySpans;
 
-  /// Calque d'édition. Jamais modifié côté client, remplacé en bloc par le
+  /// Piste d'édition. Jamais modifié côté client, remplacé en bloc par le
   /// serveur : une liste suffit, triée par `startIndex` dès la construction.
   final List<EditSpan> editSpans;
 
@@ -54,7 +54,7 @@ class RouteStore {
     editSpans: editSpans,
   );
 
-  /// Après une édition : remplace la route et TOUS ses calques d'un coup, en
+  /// Après une édition : remplace la route et TOUTES ses pistes d'un coup, en
   /// gardant la révision des nœuds existants.
   RouteStore replacedByServer({
     required RouteRemoteModel remoteRoute,
@@ -100,7 +100,7 @@ class RouteStore {
   );
 }
 
-/// Modifications optimistes. Seul le calque modalité en a : créer ou supprimer
+/// Modifications optimistes. Seule la piste modalité en a : créer ou supprimer
 /// un span est toujours une décision du serveur (découpe, fusion), qui revient
 /// par `replacedByServer`.
 extension RouteStoreActions on RouteStore {

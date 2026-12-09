@@ -525,7 +525,7 @@ mixin PlanEditor implements StateWriter<PlanStore> {
   /// Le sommet de l'arête [edgeId] le plus proche de [position] sur sa
   /// polyligne, prêt à ancrer une branche. Null si l'arête n'est plus là.
   ///
-  /// Un sommet, et non le point exact du doigt : les deux calques d'une arête
+  /// Un sommet, et non le point exact du doigt : les deux pistes d'une arête
   /// sont indexés par sommet, et fourcher entre deux obligerait à les
   /// ré-interpoler. C'est la même règle que la frontière route / tracé.
   ///

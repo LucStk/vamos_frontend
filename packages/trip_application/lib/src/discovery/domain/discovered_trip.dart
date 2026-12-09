@@ -29,7 +29,7 @@ final class DiscoveredTrip {
   final double lengthM;
 
   /// Modalité la plus longue sur la route ; `null` si le voyage n'a aucun
-  /// calque de mobilité.
+  /// piste de mobilité.
   final MobilityType? mainMobility;
 
   /// Pertinence à l'échelle de la tuile ; comparable d'une tuile à l'autre.

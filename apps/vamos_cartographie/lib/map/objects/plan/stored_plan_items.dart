@@ -132,7 +132,7 @@ List<SceneItem> planNodeItems(
 
 /// La polyligne complète d'une arête de plan, en coordonnées monde.
 ///
-/// C'est le repère commun du doigt et des calques : une position dessus se
+/// C'est le repère commun du doigt et des pistes : une position dessus se
 /// ramène aux sommets qu'indexent les portions. Null si l'arête n'est plus là.
 RoutePolyline? planEdgePolyline(
   Ref ref,

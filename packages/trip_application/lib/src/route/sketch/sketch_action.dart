@@ -7,7 +7,7 @@ import 'package:trip_application/src/route/domain/spans/edit_span.dart';
 /// Un recalage (`sketch_matching`) produit des portions alternées :
 /// [GeometrySource.matched] là où le tracé suit une voie connue du client,
 /// [GeometrySource.drawn] là où il garde le dessin. C'est la même découpe que
-/// le calque d'édition côté serveur, à un décalage d'indices près.
+/// la piste d'édition côté serveur, à un décalage d'indices près.
 final class SketchSection {
   const SketchSection({required this.points, required this.source});
 

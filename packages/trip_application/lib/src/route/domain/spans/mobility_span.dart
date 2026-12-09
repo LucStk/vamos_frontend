@@ -5,13 +5,13 @@ import 'package:trip_application/src/route/domain/spans/route_span.dart';
 
 part 'mobility_span.freezed.dart';
 
-/// Calque modalité : ce que l'utilisateur appelle une section. Couvre toute la
+/// Piste modalité : ce que l'utilisateur appelle une section. Couvre toute la
 /// route. Son id sert d'ancre pour les éditions et de cible pour
 /// `refineSection` / `setSectionMobility`.
 sealed class MobilitySpanFields implements RouteSpanFields {
   MobilityType get mobilityType;
 
-  /// Plus précis que `SpanId` : c'est la clé de la collection du calque.
+  /// Plus précis que `SpanId` : c'est la clé de la collection de la piste.
   /// Reste utilisable partout où un `SpanId` est attendu (ancres), car
   /// `Id<MobilitySpanFields>` est un sous-type de `Id<RouteSpanFields>`.
   @override
@@ -27,7 +27,7 @@ abstract class MobilitySpanRemoteModel
   const factory MobilitySpanRemoteModel({
     required MobilitySpanId id,
     required int startIndex,
-    // Pas de valeur par défaut : le calque est total, le serveur envoie
+    // Pas de valeur par défaut : la piste est totale, le serveur envoie
     // toujours une modalité. Un défaut masquerait un mapping oublié.
     required MobilityType mobilityType,
     double? lengthM,

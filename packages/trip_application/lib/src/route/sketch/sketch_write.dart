@@ -58,7 +58,7 @@ final class NodeOrigin extends SketchOrigin {
 
 /// Ce qu'une session d'édition veut garder.
 ///
-/// [points] et les deux calques sont dans le repère du tampon d'édition :
+/// [points] et les deux pistes sont dans le repère du tampon d'édition :
 /// l'ancre n'en fait pas partie, sauf si le tracé s'ouvre sur elle
 /// ([opensAtAnchor]). C'est [line] et les deux getters qui les ramènent au
 /// repère d'une arête — un seul endroit sait ce décalage.

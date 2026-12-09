@@ -56,7 +56,7 @@ final class TripEndItem extends PointItem {
     final frontier = this.frontier;
     if (frontier != null) {
       return FrontierDragDetail(
-        // Arrondi au sommet : la coupe tombera là, parce que les calques
+        // Arrondi au sommet : la coupe tombera là, parce que les pistes
         // (provenance, mobilité) indexent par sommet, des deux côtés.
         //
         // La route garde au moins son premier segment : la vider est l'affaire

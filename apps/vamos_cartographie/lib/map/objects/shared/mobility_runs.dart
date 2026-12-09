@@ -4,7 +4,7 @@ import 'package:trip_application/trip_application.dart';
 /// de provenance.
 ///
 /// Un trait recalé sur une voie ne se dessine pas comme un trait à main levée,
-/// même dans la même mobilité : les deux calques coupent donc ensemble.
+/// même dans la même mobilité : les deux pistes coupent donc ensemble.
 Iterable<(List<T>, MobilityType, GeometrySource)> styledRuns<T>(
   List<T> line,
   List<(int, MobilityType)> mobilities,

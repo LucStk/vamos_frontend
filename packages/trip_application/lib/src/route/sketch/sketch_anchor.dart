@@ -97,7 +97,7 @@ final class PlanVertexSpot extends PlanSpot {
   final Id<StoredEdge> edgeId;
 
   /// Sommet visé, dans le repère de la polyligne de l'arête — celui
-  /// qu'indexent ses calques.
+  /// qu'indexent ses pistes.
   final int vertex;
 
   @override

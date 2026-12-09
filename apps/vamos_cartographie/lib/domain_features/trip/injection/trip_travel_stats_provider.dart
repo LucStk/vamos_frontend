@@ -5,7 +5,7 @@ import 'package:vamos_cartographie/domain_features/route/injection/route_store.d
 import 'package:vamos_cartographie/domain_features/route/injection/span_queries.dart';
 
 /// Les chiffres du trip (distance, jours, répartition des modalités),
-/// recalculés quand la route, ses calques ou ses haltes changent.
+/// recalculés quand la route, ses pistes ou ses haltes changent.
 final tripTravelStatsProvider = Provider.family<TripTravelStats, TripId>((ref, tripId) {
   final geometry = ref.watch(
     routeStoreProvider(tripId).select((s) => s.route?.current.geometry),

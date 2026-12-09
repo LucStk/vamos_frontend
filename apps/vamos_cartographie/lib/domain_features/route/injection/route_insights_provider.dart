@@ -7,7 +7,7 @@ import 'package:vamos_cartographie/domain_features/route/injection/route_store.d
 /// calculées).
 ///
 /// Le serveur les recalcule à chaque édition de la route : on relit dès que la
-/// route ou ses calques changent, et à chaque ouverture (autoDispose).
+/// route ou ses pistes changent, et à chaque ouverture (autoDispose).
 final routeInsightsProvider = FutureProvider.autoDispose
     .family<RouteInsights?, TripId>((ref, tripId) async {
       ref.watch(

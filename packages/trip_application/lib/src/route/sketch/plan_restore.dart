@@ -70,7 +70,7 @@ RouteSketchAnchor _anchorHit(
   spot: switch (anchor) {
     StartRouteAnchor() => const RouteStartSpot(),
     EndRouteAnchor() => const RouteEndSpot(),
-    // `SpanId` est plus large que la clé du calque de modalité : on la
+    // `SpanId` est plus large que la clé de la piste de modalité : on la
     // resserre, la section visée étant une section de modalité.
     SectionAnchor(:final sectionId) => RouteSectionSpot(
       MobilitySpanId(sectionId.value),

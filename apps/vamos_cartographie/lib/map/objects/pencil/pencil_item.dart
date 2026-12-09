@@ -36,7 +36,7 @@ final class PencilItem extends PointItem {
   static final double _cosTilt = cos(_tilt);
   static final double _sinTilt = sin(_tilt);
 
-  /// Calques du crayon, du dessous vers le dessus.
+  /// Pistes du crayon, du dessous vers le dessus.
   /// Le crayon est construit à la verticale, pointe en (0,0), corps vers y < 0,
   /// puis tourné une seule fois d'un angle [_tilt].
   static final List<(Path, Color)> _layers = _buildLayers();

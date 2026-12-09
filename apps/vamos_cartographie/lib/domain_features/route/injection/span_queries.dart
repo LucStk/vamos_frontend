@@ -6,7 +6,7 @@ import 'package:vamos_cartographie/domain_features/route/injection/route_store.d
 
 part 'span_queries.g.dart';
 
-// --- Calque modalité -----------------------------------------------------------
+// --- Piste modalité -----------------------------------------------------------
 
 @Riverpod(keepAlive: true)
 GraphNode<MobilitySpanFields> mobilitySpanNode(
@@ -54,7 +54,7 @@ List<MobilitySpanFields> mobilitySpans(Ref ref, TripId tripId) {
 MobilityType? lastRouteMobility(Ref ref, TripId tripId) =>
     ref.watch(mobilitySpansProvider(tripId)).lastOrNull?.mobilityType;
 
-// --- Calque d'édition ----------------------------------------------------------
+// --- Piste d'édition ----------------------------------------------------------
 
 /// Spans d'édition, déjà triés par `RouteStore`. Mode édition seulement.
 @Riverpod(keepAlive: true)

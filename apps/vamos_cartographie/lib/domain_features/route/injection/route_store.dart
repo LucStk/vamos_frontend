@@ -19,8 +19,8 @@ RouteRepository routeRepository(Ref ref) {
   return RouteRepositoryImpl(ref.watch(routeRemoteDatasourceProvider));
 }
 
-/// La route d'un trip et tous ses calques, dans un seul état : les
-/// `startIndex` des calques ne sont cohérents qu'avec la géométrie de la même
+/// La route d'un trip et toutes ses pistes, dans un seul état : les
+/// `startIndex` des pistes ne sont cohérents qu'avec la géométrie de la même
 /// version (voir `RouteStore`).
 @Riverpod(keepAlive: true)
 class RouteStoreNotifier extends _$RouteStoreNotifier
