@@ -230,17 +230,14 @@ class _LayerEntryState extends State<_LayerEntry> {
   final _portal = OverlayPortalController();
   final _group = Object();
 
+  /// Le portail reste montré : la fiche, elle, n'y est que si le calque est
+  /// ouvert. Le montrer ou le cacher pendant un build est interdit.
   @override
   void initState() {
     super.initState();
-    if (widget.open) _portal.show();
-  }
-
-  @override
-  void didUpdateWidget(_LayerEntry old) {
-    super.didUpdateWidget(old);
-    if (widget.open && !_portal.isShowing) _portal.show();
-    if (!widget.open && _portal.isShowing) _portal.hide();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _portal.show();
+    });
   }
 
   @override
@@ -262,29 +259,31 @@ class _LayerEntryState extends State<_LayerEntry> {
         child: OverlayPortal(
           overlayLocation: OverlayChildLocation.rootOverlay,
           controller: _portal,
-          overlayChildBuilder: (_) => Align(
-            alignment: Alignment.topLeft,
-            child: CompositedTransformFollower(
-              link: _link,
-              targetAnchor: Alignment.centerLeft,
-              followerAnchor: Alignment.centerRight,
-              offset: const Offset(-10, 0),
-              child: TapRegion(
-                groupId: _group,
-                child: MouseRegion(
-                  onExit: (_) => widget.onClose(),
-                  child: _LayerCard(
-                    name: widget.name,
-                    attachment: widget.attachment,
-                    visible: widget.visible,
-                    onToggle: widget.onToggle,
-                    onMerge: widget.onMerge,
-                    onDelete: widget.onDelete,
+          overlayChildBuilder: (_) => !widget.open
+              ? const SizedBox.shrink()
+              : Align(
+                  alignment: Alignment.topLeft,
+                  child: CompositedTransformFollower(
+                    link: _link,
+                    targetAnchor: Alignment.centerLeft,
+                    followerAnchor: Alignment.centerRight,
+                    offset: const Offset(-10, 0),
+                    child: TapRegion(
+                      groupId: _group,
+                      child: MouseRegion(
+                        onExit: (_) => widget.onClose(),
+                        child: _LayerCard(
+                          name: widget.name,
+                          attachment: widget.attachment,
+                          visible: widget.visible,
+                          onToggle: widget.onToggle,
+                          onMerge: widget.onMerge,
+                          onDelete: widget.onDelete,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
-              ),
-            ),
-          ),
           // Son propre Material : l'encre suit l'icône quand on la fait
           // glisser hors de la barre.
           child: Material(
