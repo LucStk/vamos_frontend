@@ -133,3 +133,37 @@ List<SketchSection> sketchSectionsOf(
   }
   return out;
 }
+
+/// Les segments droits laissés par la gomme, recalés un à un sur les voies
+/// de leur mobilité. Pour chacun, les points à poser entre ses deux bouts ;
+/// un segment que rien ne recale est laissé de côté.
+Future<List<(RubSeam, List<LatLng>)>> matchSeams(
+  MatchTileLoader loader,
+  List<RubSeam> seams, {
+  required double drawZoom,
+}) async {
+  final out = <(RubSeam, List<LatLng>)>[];
+  for (final seam in seams) {
+    final line = [seam.from, seam.to];
+    final mobility = matchMobilityOf(seam.mobility);
+    final tiles = await loader.load(
+      tilesFor(line, drawZoom, mobility: mobility),
+    );
+    final result = await compute(
+      runMatchJob,
+      MatchJob(
+        sketch: line,
+        drawZoom: drawZoom,
+        mobility: mobility,
+        tiles: tiles,
+      ),
+    );
+    if (result.stats.matchedLength <= 0) continue;
+    final points = [
+      for (final p in result.path)
+        if (p != seam.from && p != seam.to) p,
+    ];
+    if (points.isNotEmpty) out.add((seam, points));
+  }
+  return out;
+}

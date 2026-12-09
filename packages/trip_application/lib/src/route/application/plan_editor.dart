@@ -334,9 +334,53 @@ mixin PlanEditor implements StateWriter<PlanStore> {
     if (!rub.changed) return;
     _after(() async {
       await _replace(rub.shown);
-      _apply(state.recorded(PlanStep(before: rub.before, after: rub.shown)));
+      _apply(
+        state
+            .recorded(PlanStep(before: rub.before, after: rub.shown))
+            .withSeams(seamsBetween(rub.before, rub.shown)),
+      );
       plansChanged();
     });
+  }
+
+  /// Remplace des segments laissés par la gomme ([PlanStore.seams]) par leur
+  /// recalage sur les voies : [matched] donne, pour chacun, les points à
+  /// poser entre ses deux bouts. Un seul pas de l'historique.
+  ///
+  /// Les segments d'une même arête se recousent du dernier au premier : les
+  /// sommets d'avant ne bougent pas.
+  void snapSeams(List<(RubSeam, List<LatLng>)> matched) {
+    final todo = [
+      for (final (seam, points) in matched)
+        if (points.isNotEmpty) (seam, points),
+    ]..sort((a, b) => b.$1.vertex.compareTo(a.$1.vertex));
+    if (todo.isEmpty) return;
+    _apply(state.withSeams(const []));
+    _after(
+      () => _recording(() async {
+        final plans = {for (final p in await plansRepo.load(tripId)) p.id: p};
+        final touched = <Id<StoredSketch>>{};
+        for (final (seam, points) in todo) {
+          final plan = plans[seam.planId];
+          final edge = plan?.edges.where((e) => e.id == seam.edgeId).firstOrNull;
+          if (plan == null || edge == null) continue;
+          if (seam.vertex + 1 > edge.pointCount - 1) continue;
+          plans[plan.id] = plan.withSplicedEdge(
+            edge,
+            from: seam.vertex,
+            to: seam.vertex + 1,
+            points: points,
+            sources: const [StoredSpan(0, GeometrySource.matched)],
+            mobilities: [StoredSpan(0, seam.mobility)],
+          );
+          touched.add(plan.id);
+        }
+        for (final id in touched) {
+          await plansRepo.save(tripId, plans[id]!);
+        }
+        if (touched.isNotEmpty) plansChanged();
+      }),
+    );
   }
 
   /// Le système a repris le doigt : rien de ce coup de gomme ne reste.

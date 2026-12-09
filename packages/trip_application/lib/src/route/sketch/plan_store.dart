@@ -30,6 +30,7 @@ final class PlanStore {
     this.chosen,
     this.history = PlanHistory.empty,
     this.rub,
+    this.seams = const [],
   });
 
   /// Rien en cours, aucune mobilité choisie.
@@ -70,6 +71,11 @@ final class PlanStore {
   /// laisse plutôt que le disque. Null hors de la gomme.
   final PlanRub? rub;
 
+  /// Les segments droits que le dernier coup de gomme a laissés en recousant
+  /// les trous : la baguette peut les recaler sur les voies. Vide dès que les
+  /// plans changent par un autre geste.
+  final List<RubSeam> seams;
+
   // --- Ce que veulent dire les gestes --------------------------------------
 
   /// Ouvre un tracé à [anchor], et abandonne celui d'avant s'il y en avait un.
@@ -102,14 +108,14 @@ final class PlanStore {
   /// pas effacer un choix fait entre-temps.
   PlanStore seeded(MobilityType? type) => chosen != null || type == null
       ? this
-      : PlanStore(draft: draft, chosen: type, history: history, rub: rub);
+      : PlanStore(draft: draft, chosen: type, history: history, rub: rub, seams: seams);
 
   /// Oublie le tracé. La mobilité choisie reste : elle appartient au crayon,
   /// pas au tracé. L'historique aussi : il raconte les plans gardés, et eux
   /// restent.
   PlanStore cleared() => draft == null
       ? this
-      : PlanStore(chosen: chosen, history: history, rub: rub);
+      : PlanStore(chosen: chosen, history: history, rub: rub, seams: seams);
 
   /// Retient où le pointeur a saisi le crayon, par rapport à sa pointe.
   PlanStore grabbedAt(WorldOffset pointer) =>
@@ -149,7 +155,7 @@ final class PlanStore {
   /// Choisit la mobilité des gestes à venir.
   PlanStore choosing(MobilityType type) => type == chosen
       ? this
-      : PlanStore(draft: draft, chosen: type, history: history, rub: rub);
+      : PlanStore(draft: draft, chosen: type, history: history, rub: rub, seams: seams);
 
   // --- Historique et gomme -------------------------------------------------
 
@@ -171,12 +177,21 @@ final class PlanStore {
   /// Le coup de gomme devient [next]. Null rend la carte au disque.
   PlanStore rubbing(PlanRub? next) => identical(next, rub)
       ? this
-      : PlanStore(draft: draft, chosen: chosen, history: history, rub: next);
+      : PlanStore(draft: draft, chosen: chosen, history: history, rub: next, seams: seams);
+
+  /// Retient les segments recousus par le dernier coup de gomme.
+  PlanStore withSeams(List<RubSeam> next) => PlanStore(
+    draft: draft,
+    chosen: chosen,
+    history: history,
+    rub: rub,
+    seams: next,
+  );
 
   // --- Copies --------------------------------------------------------------
 
   PlanStore _with(SketchDraft? next) =>
-      PlanStore(draft: next, chosen: chosen, history: history, rub: rub);
+      PlanStore(draft: next, chosen: chosen, history: history, rub: rub, seams: seams);
 
   PlanStore _withHistory(PlanHistory next) =>
       PlanStore(draft: draft, chosen: chosen, history: next, rub: rub);

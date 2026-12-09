@@ -11,6 +11,7 @@ import 'package:vamos_cartographie/map/camera/map_camera_provider.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/engine/plan_store.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/sketch/local_match/local_sketch_match.dart';
+import 'package:vamos_cartographie/map/modes/trip_edit/sketch/local_match/match_tile_loader.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/sketch/providers/sketch_mobility_type_provider.dart';
 import 'package:vamos_cartographie/map/ui/chrome/sheets/sheet_metrics.dart';
 
@@ -20,7 +21,8 @@ import 'package:vamos_cartographie/map/ui/chrome/sheets/sheet_metrics.dart';
 /// - **le crayon** se pose au bout de la route (sur le départ s'il n'y en a
 ///   pas encore) et ouvre le choix de la mobilité ;
 /// - **la baguette**, à côté du crayon tant qu'il est en main : elle recale
-///   la dernière portion du tracé sur les voies ;
+///   la dernière portion du tracé sur les voies. Avec la gomme, elle recale
+///   les segments droits que la gomme a tirés ;
 /// - **la gomme** efface les tracés gardés là où l'on frotte ; la reprendre
 ///   la repose ;
 /// - **Annuler / Rétablir**, sur ce qu'ont fait le crayon et la gomme.
@@ -119,6 +121,33 @@ class _TripEditToolbarState extends ConsumerState<TripEditToolbar> {
     );
   }
 
+  /// Un recalage des coutures de la gomme est en cours : la baguette attend.
+  bool _snappingSeams = false;
+
+  /// Les segments droits laissés par la gomme : la baguette les recale.
+  /// Null s'il n'y en a pas.
+  VoidCallback? _snapSeams() {
+    final seams = ref.watch(currentPlanProvider.select((s) => s.seams));
+    if (seams.isEmpty || _snappingSeams) return null;
+    return () async {
+      setState(() => _snappingSeams = true);
+      try {
+        final matched = await matchSeams(
+          ref.read(matchTileLoaderProvider),
+          seams,
+          drawZoom: ref.read(mapCameraProvider).pose.zoom,
+        );
+        ref.applyTransition(
+          editingPlan(_tripId, (s) => s.snapSeams(matched)),
+        );
+      } catch (e, stack) {
+        debugPrint('Recalage des coutures : échec ($e)\n$stack');
+      } finally {
+        if (mounted) setState(() => _snappingSeams = false);
+      }
+    };
+  }
+
   void _chooseMobility(MobilityType type) {
     ref.applyTransition(editingPlan(_tripId, (s) => s.chooseMobility(type)));
     _closeBox();
@@ -192,6 +221,12 @@ class _TripEditToolbarState extends ConsumerState<TripEditToolbar> {
                 icon: Icons.auto_fix_high,
                 tooltip: 'Recaler sur les voies',
                 onPressed: _snap(pencil),
+              ),
+            if (widget.mode is SketchErasing)
+              tool(
+                icon: Icons.auto_fix_high,
+                tooltip: 'Recaler les traits de la gomme',
+                onPressed: _snapSeams(),
               ),
             tool(
               // Les icônes Material n'ont pas de gomme.

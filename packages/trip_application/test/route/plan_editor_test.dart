@@ -544,6 +544,47 @@ void main() {
     });
   });
 
+  group('recaler les coutures de la gomme', () {
+    test('la gomme retient le segment droit qu\'elle a tiré', () async {
+      editor.start(_anchor);
+      _stroke(editor, [_w(1, 0), _w(2, 0), _w(3, 0)]);
+      await editor.writes;
+      editor.forgetInMemory();
+
+      editor.rubThrough([_w(2, 0)], radius: 0.1);
+      editor.endRub();
+      await editor.writes;
+
+      final seam = editor.state.seams.single;
+      expect(seam.from, const LatLng(0, 1));
+      expect(seam.to, const LatLng(0, 3));
+    });
+
+    test('la baguette remplace la couture, et s\'annule', () async {
+      editor.start(_anchor);
+      _stroke(editor, [_w(1, 0), _w(2, 0), _w(3, 0)]);
+      await editor.writes;
+      editor.forgetInMemory();
+      editor.rubThrough([_w(2, 0)], radius: 0.1);
+      editor.endRub();
+      await editor.writes;
+
+      final seam = editor.state.seams.single;
+      editor.snapSeams([
+        (seam, const [LatLng(1, 2)]),
+      ]);
+      await editor.writes;
+      expect(editor.state.seams, isEmpty);
+      final edge = repo.plans.single.edges.single;
+      expect(edge.points, [const LatLng(0, 1), const LatLng(1, 2)]);
+      expect(repo.plans.single.node(edge.to).point, const LatLng(0, 3));
+
+      editor.undo();
+      await editor.writes;
+      expect(repo.plans.single.edges.single.points, [const LatLng(0, 1)]);
+    });
+  });
+
   group('pins et arêtes désignées', () {
     test("un pin déplacé s'annule et se rétablit", () async {
       final pin = PinId('p');
