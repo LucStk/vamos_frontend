@@ -641,9 +641,11 @@ final class StoredSketch {
   /// le trait prend sa place, dans son sens. Une fourche qu'il traversait
   /// glisse sur le sommet du trait le plus proche, avec ses branches.
   ///
-  /// Sans chemin d'origine qui suive un seul sens entre les deux, le trait
-  /// est un détour : les deux restent, rattachés aux mêmes bouts, et
-  /// supprimer l'un laisse l'autre porter la suite.
+  /// Sans chemin d'origine qui suive un seul sens entre les deux, ou sans
+  /// [replacing], le trait est un détour : les deux restent, rattachés aux
+  /// mêmes bouts, et supprimer l'un laisse l'autre porter la suite.
+  ///
+  /// [to] peut être [from] elle-même.
   StoredSketch withDetour({
     required StoredEdge from,
     required int fromVertex,
@@ -651,10 +653,22 @@ final class StoredSketch {
     required int toVertex,
     required List<LatLng> points,
     required MobilityType mobility,
+    bool replacing = true,
   }) {
     final (cut, start) = _splitAt(from, fromVertex);
-    final target = cut.edges.firstWhere((e) => e.id == to);
-    final (both, end) = cut._splitAt(target, toVertex);
+    // Sur la même arête, après la coupe : la fin est sur sa seconde moitié.
+    final onSecondHalf =
+        to == from.id &&
+        toVertex > fromVertex &&
+        fromVertex > 0 &&
+        fromVertex < from.pointCount - 1;
+    final target = onSecondHalf
+        ? cut.edges.firstWhere((e) => e.from == start && e.id != from.id)
+        : cut.edges.firstWhere((e) => e.id == to);
+    final (both, end) = cut._splitAt(
+      target,
+      onSecondHalf ? toVertex - fromVertex : toVertex,
+    );
     if (start == end) _refuse('un détour revient à son point de départ');
 
     // Le chemin d'origine entre les deux bouts, sans tenir compte du sens.
@@ -687,7 +701,7 @@ final class StoredSketch {
     // Où chaque fourche traversée se pose sur le trait : le sommet le plus
     // proche, dans l'ordre du trait.
     final moved = <Id<StoredNode>, int>{};
-    var replaces = forward || backward;
+    var replaces = replacing && (forward || backward);
     var after = -1;
     for (final n in passed) {
       final point = both.node(n).point;
@@ -770,6 +784,87 @@ final class StoredSketch {
     } on FormatException {
       return joined(reversed: true);
     }
+  }
+
+  /// Le sommet de [edge] en [position] sur sa polyligne : le plus proche
+  /// s'il y est presque, sinon [point], posé là comme un sommet neuf. Rend le
+  /// plan, et l'indice du sommet.
+  (StoredSketch, int) _withVertexAt(
+    StoredEdge edge,
+    double position,
+    LatLng point,
+  ) {
+    final last = edge.pointCount - 1;
+    final at = position.clamp(0, last).toDouble();
+    final near = at.round();
+    if ((at - near).abs() < 0.2) return (this, near);
+    final i = at.floor();
+    return (
+      withSplicedEdge(
+        edge,
+        from: i,
+        to: i + 1,
+        points: [point],
+        sources: [StoredSpan(0, _valueAt(edge.sources, i))],
+        mobilities: [StoredSpan(0, _valueAt(edge.mobilities, i))],
+      ),
+      i + 1,
+    );
+  }
+
+  /// Le plan avec une ligne tirée de [start], en [startPosition] sur sa
+  /// polyligne (au point [startPoint]), par les jointures [joints].
+  ///
+  /// Avec [end], elle s'arrête sur cette arête du plan et s'y rattache : le
+  /// tracé d'origine reste, la ligne s'y ajoute. Sans lui, son dernier point
+  /// est la dernière jointure, un bout libre.
+  StoredSketch withLine({
+    required StoredEdge start,
+    required double startPosition,
+    required LatLng startPoint,
+    required List<LatLng> joints,
+    required MobilityType mobility,
+    ({Id<StoredEdge> edge, double position, LatLng point})? end,
+  }) {
+    final (withStart, first) = _withVertexAt(start, startPosition, startPoint);
+    final startEdge = withStart.edges.firstWhere((e) => e.id == start.id);
+    if (end == null) {
+      if (joints.isEmpty) _refuse('une ligne sans segment');
+      return withStart
+          .forkedAt(
+            startEdge,
+            first,
+            points: [startPoint, ...joints],
+            sources: const [StoredSpan(0, GeometrySource.drawn)],
+            mobilities: [StoredSpan(0, mobility)],
+          )
+          .plan;
+    }
+
+    final sameEdge = end.edge == start.id;
+    final added = !identical(withStart, this);
+    final endEdge = withStart.edges.firstWhere((e) => e.id == end.edge);
+    final (both, last) = withStart._withVertexAt(
+      endEdge,
+      sameEdge && added && end.position > startPosition
+          ? end.position + 1
+          : end.position,
+      end.point,
+    );
+    // Un sommet neuf posé avant le départ, sur la même arête, le décale.
+    final from = sameEdge && !identical(both, withStart) && last <= first
+        ? first + 1
+        : first;
+    if (sameEdge && from == last) _refuse('une ligne revient à son départ');
+    return both.withDetour(
+      from: both.edges.firstWhere((e) => e.id == start.id),
+      fromVertex: from,
+      to: end.edge,
+      toVertex: last,
+      points: joints,
+      mobility: mobility,
+      replacing: false,
+    );
   }
 
   static double _distance2(LatLng a, LatLng b) {

@@ -26,6 +26,9 @@ import 'package:vamos_cartographie/map/ui/chrome/sheets/sheet_metrics.dart';
 /// - **la gomme** efface les tracés gardés là où l'on frotte. Sa boîte porte
 ///   la baguette, qui recale les segments droits que la gomme a tirés. La
 ///   reprendre la repose ;
+/// - **les lignes** tirent une ligne droite depuis un sketch, jointure après
+///   jointure. Leur boîte porte de quoi arrêter la ligne là où elle est. Les
+///   reprendre les repose ;
 /// - **Annuler / Rétablir**, sur ce qu'ont fait le crayon et la gomme.
 class TripEditToolbar extends ConsumerStatefulWidget {
   const TripEditToolbar(this.mode, {super.key});
@@ -122,6 +125,16 @@ class _TripEditToolbarState extends ConsumerState<TripEditToolbar> {
       widget.mode is SketchErasing
           ? Transition.to(TripEditMode(_tripId))
           : Transition.to(SketchErasing(_tripId)),
+    );
+  }
+
+  /// L'outil Lignes : pris, ou reposé s'il est déjà en main.
+  void _lines() {
+    _closeBox();
+    ref.applyTransition(
+      widget.mode is SketchLining
+          ? Transition.to(TripEditMode(_tripId))
+          : Transition.to(SketchLining(_tripId)),
     );
   }
 
@@ -270,6 +283,26 @@ class _TripEditToolbarState extends ConsumerState<TripEditToolbar> {
                   tooltip: 'Recaler les traits de la gomme',
                   onPressed: _snapSeams(),
                 ),
+              ],
+            ),
+            _ToolBox(
+              open: widget.mode is SketchLining,
+              tool: tool(
+                icon: Icons.polyline,
+                tooltip: 'Lignes',
+                active: widget.mode is SketchLining,
+                onPressed: _lines,
+              ),
+              extras: [
+                if (widget.mode case final SketchLining lining)
+                  tool(
+                    icon: Icons.check,
+                    tooltip: 'Arrêter la ligne ici',
+                    onPressed:
+                        ref.watch(modeSlotProvider(lineDraftSlot)) == null
+                        ? null
+                        : () => ref.applyTransition(lining.finish),
+                  ),
               ],
             ),
             const Spacer(),

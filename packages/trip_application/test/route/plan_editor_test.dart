@@ -675,6 +675,79 @@ void main() {
     });
   });
 
+  group('lignes', () {
+    Future<StoredSketch> kept() async {
+      editor.start(_anchor);
+      _stroke(editor, [_w(1, 0), _w(2, 0), _w(3, 0), _w(4, 0)]);
+      await editor.writes;
+      editor.forgetInMemory();
+      return repo.plans.single;
+    }
+
+    test('une ligne libre part du sketch, par ses jointures', () async {
+      final plan = await kept();
+      final edge = plan.edges.single.id;
+      editor.drawLine(
+        planId: plan.id,
+        edgeId: edge,
+        position: 1.5,
+        from: _w(1.5, 0),
+        joints: [_w(1.5, 2), _w(3, 3)],
+      );
+      await editor.writes;
+
+      final after = repo.plans.single;
+      // L'hôte coupé au point neuf, et la ligne.
+      expect(after.edges, hasLength(3));
+      final line = after.edges.firstWhere(
+        (e) => e.points.any((p) => p.latitude > 0),
+      );
+      expect(line.points, [const LatLng(2, 1.5)]);
+      expect(after.node(line.to).point, const LatLng(3, 3));
+      expect(after.node(line.from).point, const LatLng(0, 1.5));
+
+      editor.undo();
+      await editor.writes;
+      expect(repo.plans.single.edges, hasLength(1));
+    });
+
+    test('une ligne rattachée au sketch garde le tracé et le relie', () async {
+      final plan = await kept();
+      final edge = plan.edges.single.id;
+      editor.drawLine(
+        planId: plan.id,
+        edgeId: edge,
+        position: 1,
+        from: _w(1, 0),
+        joints: [_w(2, 2)],
+        end: (edge: edge, position: 3.5, point: _w(3.5, 0)),
+      );
+      await editor.writes;
+
+      final after = repo.plans.single;
+      final all = [
+        for (final e in after.edges) ...e.points,
+        for (final n in after.nodes)
+          if (n.point case final p?) p,
+      ];
+      // Rien de l'original n'est parti, la ligne s'y ajoute.
+      expect(
+        all,
+        containsAll(const [
+          LatLng(0, 2),
+          LatLng(0, 3),
+          LatLng(0, 3.5),
+          LatLng(2, 2),
+        ]),
+      );
+      final line = after.edges.firstWhere(
+        (e) => e.points.contains(const LatLng(2, 2)),
+      );
+      expect(after.node(line.from).point, const LatLng(0, 1));
+      expect(after.node(line.to).point, const LatLng(0, 3.5));
+    });
+  });
+
   group('pins et arêtes désignées', () {
     test("un pin déplacé s'annule et se rétablit", () async {
       final pin = PinId('p');

@@ -20,10 +20,10 @@ import 'package:trip_application/trip_application.dart';
 /// Édition du trip, aucun outil actif : les gestes agissent sur les objets
 /// existants de la carte.
 ///
-/// - Carte : toucher un endroit libre y pose le curseur (qui se glisse). Sur
-///   la route, ou sur son départ / son arrivée, il s'y accroche : le panneau
-///   propose de tracer à partir de là. Ailleurs : créer une étape, ou tracer
-///   jusque-là.
+/// - Carte : un appui long ou un clic droit y pose le curseur (qui se
+///   glisse), dont le menu propose d'y placer un pin. Sur la route, ou sur
+///   son départ / son arrivée, il s'y accroche. Un simple toucher retire le
+///   curseur posé.
 /// - Étape : la toucher ou la glisser la sélectionne (halo et ancre
 ///   apparaissent) ; la glisser la déplace (ou glisse son ancre le long de la
 ///   route), relâcher enregistre. Tout autre geste sur la carte la désélectionne.
@@ -76,8 +76,8 @@ final class TripEditMode extends TripMode {
   Transition placeCursorAt(WorldOffset point) => _placeCursor(point);
 
   /// Depuis un outil : toucher une étape ou la carte quitte l'outil pour la
-  /// lecture du trip, avec cette étape sélectionnée ou le curseur posé à cet
-  /// endroit. Null pour tout autre toucher, que l'outil traite lui-même.
+  /// lecture du trip, avec cette étape sélectionnée. Null pour tout autre
+  /// toucher, que l'outil traite lui-même.
   static Transition? leavingToTap(TripId tripId, TapGesture g) {
     final edit = Transition.to(TripReadyMode(tripId, readOnly: false));
     return switch (g.element) {
@@ -85,14 +85,9 @@ final class TripEditMode extends TripMode {
         selectionSlot,
         waypoint,
       ),
-      MapLocalization(:final position) => edit.and(
-        searchResultMarkerSlot,
-        SearchResultMarker(point: position),
-      ),
-      null => edit.and(
-        searchResultMarkerSlot,
-        SearchResultMarker(point: g.world),
-      ),
+      // Le curseur ne se pose plus d'un toucher : on quitte l'outil, rien de
+      // plus.
+      MapLocalization() || null => edit,
       _ => null,
     };
   }
@@ -140,16 +135,37 @@ final class TripEditMode extends TripMode {
     ),
   };
 
+  /// Le curseur se pose en tenant l'appui, ou d'un clic droit : là où l'on
+  /// appuie, sur la position de l'utilisateur, ou accroché à la route.
   @override
-  Transition onTap(TapGesture g) {
-    // La position de l'utilisateur : le curseur s'y pose.
+  bool get actsOnLongPress => true;
+
+  @override
+  Transition onLongPress(LongPressGesture g) => _pressCursor(g);
+
+  @override
+  Transition onSecondaryTap(SecondaryTapGesture g) => _pressCursor(g);
+
+  Transition _pressCursor(PointGesture g) {
     if (g.element case MapLocalization(:final position)) {
       return _placeCursor(position);
     }
-
-    // Route, départ ou arrivée : le curseur s'y accroche.
     final onRoute = g.hit?.narrow<RouteElements>();
     if (onRoute != null) return _placeCursor(onRoute.point, anchor: onRoute);
+    return switch (g.element) {
+      null => _placeCursor(g.world),
+      _ => Transition.stay(),
+    };
+  }
+
+  @override
+  Transition onTap(TapGesture g) {
+    // La carte, la route ou la position de l'utilisateur : un toucher retire
+    // le curseur posé, et ferme ce qui était ouvert. C'est l'appui long qui
+    // le pose.
+    if (g.element case null || MapLocalization() || RouteElements()) {
+      return closeTool;
+    }
 
     return switch (g.element) {
       final MapWaypoint waypoint => _select(waypoint),
@@ -164,7 +180,7 @@ final class TripEditMode extends TripMode {
       MapPlanTip() => SketchEdition.takePencil(tripId),
       // L'ancre d'une étape et le curseur se manipulent en les glissant.
       MapWaypointAnchor() || MapSearchResult() => Transition.stay(),
-      _ => _placeCursor(g.hit?.point ?? g.world),
+      _ => closeTool,
     };
   }
 

@@ -74,6 +74,8 @@ ModeView viewFor(AppMode mode) => switch (mode) {
   ),
   // La gomme : la carte de l'édition, sans panneau.
   SketchErasing m => tripEditView(m, erasingScene(m.tripId)),
+  // Les lignes : la carte de l'édition et la ligne en cours, sans panneau.
+  SketchLining m => tripEditView(m, liningScene(m.tripId)),
   SketchPreviewing m => tripEditView(
     m,
     sketchPreviewScene(m),

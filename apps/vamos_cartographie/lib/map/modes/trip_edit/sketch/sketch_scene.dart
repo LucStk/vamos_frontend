@@ -10,6 +10,7 @@ import 'package:vamos_cartographie/map/modes/trip_edit/sketch/local_match/local_
 import 'package:vamos_cartographie/map/objects/annotations/providers/localization_item_provider.dart';
 import 'package:vamos_cartographie/map/objects/annotations/providers/search_result_item_provider.dart';
 import 'package:vamos_cartographie/map/objects/pencil/eraser_item.dart';
+import 'package:vamos_cartographie/map/objects/plan/line_draft_items.dart';
 import 'package:vamos_cartographie/map/objects/pencil/providers/pencil_item_provider.dart';
 import 'package:vamos_cartographie/map/objects/route/segment/appearance/mobility_appearance.dart';
 import 'package:vamos_cartographie/map/objects/sketch_trace/sketch_trace.dart';
@@ -76,6 +77,14 @@ SceneSpec erasingScene(TripId tripId) => SceneSpec(
           case final at?)
         EraserItem(worldPosition: at),
     ],
+    ...tripEditScene(tripId).layers,
+  ],
+);
+
+/// L'outil Lignes en main : la carte de l'édition, et la ligne en cours.
+SceneSpec liningScene(TripId tripId) => SceneSpec(
+  layers: [
+    (ref, cam) => lineDraftItems(ref.watch(modeSlotProvider(lineDraftSlot))),
     ...tripEditScene(tripId).layers,
   ],
 );

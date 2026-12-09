@@ -158,3 +158,21 @@ final class MapEraser extends MapObject {
   @override
   int get hashCode => (MapEraser).hashCode;
 }
+
+/// La ligne que l'outil Lignes est en train de tirer, et ses jointures :
+/// seulement montrée, elle ne se touche pas.
+final class MapLineDraft extends MapObject {
+  const MapLineDraft();
+
+  @override
+  bool get isHitTestable => false;
+
+  @override
+  bool get isDropTarget => false;
+
+  @override
+  bool operator ==(Object other) => other is MapLineDraft;
+
+  @override
+  int get hashCode => (MapLineDraft).hashCode;
+}

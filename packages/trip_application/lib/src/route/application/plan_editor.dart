@@ -306,6 +306,54 @@ mixin PlanEditor implements StateWriter<PlanStore> {
     );
   }
 
+  // --- L'outil Lignes ------------------------------------------------------
+
+  /// Tire une ligne droite, ou une multiligne, depuis l'arête gardée
+  /// [edgeId] du plan [planId] : de [from], en [position] sur sa polyligne,
+  /// par les jointures [joints]. Avec [end], elle s'arrête sur une arête du
+  /// même plan et s'y rattache ; sinon la dernière jointure est un bout
+  /// libre. Un pas de l'historique.
+  void drawLine({
+    required Id<StoredSketch> planId,
+    required Id<StoredEdge> edgeId,
+    required double position,
+    required WorldOffset from,
+    required List<WorldOffset> joints,
+    ({Id<StoredEdge> edge, double position, WorldOffset point})? end,
+  }) {
+    final mobility = state.mobility;
+    final startPoint = projector.toLatLng(from);
+    final points = [for (final p in joints) projector.toLatLng(p)];
+    final endAt = end == null
+        ? null
+        : (
+            edge: end.edge,
+            position: end.position,
+            point: projector.toLatLng(end.point),
+          );
+    _after(
+      () => _recording(() async {
+        final (plan, edge) = _edgeOf(await plansRepo.load(tripId), (
+          planId: planId,
+          edgeId: edgeId,
+        ));
+        if (plan == null || edge == null) return;
+        await plansRepo.save(
+          tripId,
+          plan.withLine(
+            start: edge,
+            startPosition: position,
+            startPoint: startPoint,
+            joints: points,
+            mobility: mobility,
+            end: endAt,
+          ),
+        );
+        plansChanged();
+      }),
+    );
+  }
+
   /// Défait le dernier geste du crayon ou de la gomme. Après les écritures en
   /// cours : c'est sur ce qu'elles laissent qu'il revient.
   void undo() => _after(() => _travel(back: true));
