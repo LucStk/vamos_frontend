@@ -851,4 +851,41 @@ void main() {
       expect(repo.plans, hasLength(1));
     });
   });
+
+  group('une mobilité par calque', () {
+    test('changer de mobilité en cours de tracé ouvre un calque neuf au bout',
+        () async {
+      editor.chooseMobility(MobilityType.bike);
+      editor.start(_anchor);
+      _stroke(editor, [_w(1, 0), _w(2, 0)]);
+      await editor.writes;
+      final first = repo.plans.single;
+
+      editor.chooseMobility(MobilityType.train);
+      await editor.writes;
+      _stroke(editor, [_w(3, 0), _w(4, 0)]);
+      await editor.writes;
+
+      expect(repo.plans, hasLength(2));
+      final host = repo.plans.firstWhere((p) => p.id == first.id);
+      expect(host.edges.single.mobilities.map((s) => s.value),
+          [MobilityType.bike]);
+      final next = repo.plans.firstWhere((p) => p.id != first.id);
+      final edge = next.edges.single;
+      expect(next.node(edge.from).on, first.id);
+      expect(next.node(edge.from).point, const LatLng(0, 2));
+      expect(edge.mobilities.map((s) => s.value), [MobilityType.train]);
+    });
+
+    test('choisir la même mobilité ne coupe rien', () async {
+      editor.chooseMobility(MobilityType.bike);
+      editor.start(_anchor);
+      _stroke(editor, [_w(1, 0)]);
+      await editor.writes;
+      editor.chooseMobility(MobilityType.bike);
+      _stroke(editor, [_w(2, 0)]);
+      await editor.writes;
+      expect(repo.plans, hasLength(1));
+    });
+  });
 }

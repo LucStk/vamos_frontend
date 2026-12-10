@@ -369,7 +369,33 @@ mixin PlanEditor implements StateWriter<PlanStore> {
   void fail(Failure failure) => _apply(state.failing(failure));
 
   /// Choisit la mobilité des gestes à venir.
-  void chooseMobility(MobilityType type) => _apply(state.choosing(type));
+  ///
+  /// Un calque n'a qu'une mobilité : changer de mobilité au milieu d'un
+  /// tracé déjà gardé le ferme, et la suite part dans un calque neuf,
+  /// accroché à son bout. On reprend le dessin là où on l'avait laissé.
+  void chooseMobility(MobilityType type) {
+    final draft = state.draft;
+    if (draft == null || !draft.hasSegment || draft.lastRun.mobility == type) {
+      _apply(state.choosing(type));
+      return;
+    }
+    // Après les écritures en cours : la cible du tracé en vient.
+    _after(() async {
+      final at = state.draft?.target;
+      final end = at == null
+          ? null
+          : planAnchorAt(
+              planId: at.planId,
+              edgeId: at.edgeId,
+              position: 1e9,
+            );
+      _apply(
+        end == null
+            ? state.choosing(type)
+            : state.cleared().startedAt(end).choosing(type),
+      );
+    });
+  }
 
   /// Sème [type] comme mobilité du crayon, à défaut de choix déjà fait.
   void seedMobility(MobilityType? type) => _apply(state.seeded(type));

@@ -857,6 +857,7 @@ enum GMobilityType {
   WALK,
   TRAIN,
   BUS,
+  UNKNOWN,
   gUnknownEnumValue;
 
   static GMobilityType fromJson(String value) {
@@ -873,6 +874,8 @@ enum GMobilityType {
         return GMobilityType.TRAIN;
       case r'BUS':
         return GMobilityType.BUS;
+      case r'UNKNOWN':
+        return GMobilityType.UNKNOWN;
       default:
         return GMobilityType.gUnknownEnumValue;
     }
@@ -892,6 +895,8 @@ enum GMobilityType {
         return r'TRAIN';
       case GMobilityType.BUS:
         return r'BUS';
+      case GMobilityType.UNKNOWN:
+        return r'UNKNOWN';
       case GMobilityType.gUnknownEnumValue:
         return r'gUnknownEnumValue';
     }

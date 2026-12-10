@@ -4,6 +4,8 @@ fragment RouteSketchFields on RouteSketch {
     updatedAt
     nodes
     edges
+    rank
+    hidden
 }
 
 query FetchRouteSketches($tripId: UUID!) {
@@ -15,6 +17,12 @@ query FetchRouteSketches($tripId: UUID!) {
 mutation SaveRouteSketch($tripId: UUID!, $sketch: RouteSketchInput!) {
     saveRouteSketch(tripId: $tripId, sketch: $sketch) {
         ...RouteSketchFields
+    }
+}
+
+mutation ArrangeRouteSketches($tripId: UUID!, $order: [String!]!, $hidden: [String!]!) {
+    arrangeRouteSketches(tripId: $tripId, order: $order, hidden: $hidden) {
+        id
     }
 }
 

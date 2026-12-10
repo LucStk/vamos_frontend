@@ -277,6 +277,7 @@ enum MobilityType {
   WALK
   TRAIN
   BUS
+  UNKNOWN
 }
 
 input MoveMobilityBoundaryInput {
@@ -329,6 +330,7 @@ type Mutation {
   updateMapAnnotation(id: UUID!, annotationType: AnnotationType, description: String): MapAnnotationType!
   deleteMapAnnotation(id: UUID!): Boolean!
   saveRouteSketch(tripId: UUID!, sketch: RouteSketchInput!): RouteSketch!
+  arrangeRouteSketches(tripId: UUID!, order: [String!]!, hidden: [String!]!): [RouteSketch!]!
   deleteRouteSketch(tripId: UUID!, sketchId: String!): Boolean!
   promoteSketch(tripId: UUID!, input: PromoteSketchInput!): EditRoutePayload!
   demoteRoute(tripId: UUID!, input: DemoteRouteInput!): EditRoutePayload!
@@ -483,6 +485,8 @@ type RouteSketch {
   updatedAt: DateTime!
   nodes: JSON!
   edges: JSON!
+  rank: Int
+  hidden: Boolean!
 }
 
 input RouteSketchInput {

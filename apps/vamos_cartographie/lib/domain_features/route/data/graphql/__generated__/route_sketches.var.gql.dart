@@ -101,6 +101,68 @@ class GSaveRouteSketchVars {
   }
 }
 
+class GArrangeRouteSketchesVars {
+  const GArrangeRouteSketchesVars({
+    required this.tripId,
+    required this.order,
+    required this.hidden,
+  });
+
+  factory GArrangeRouteSketchesVars.fromJson(Map<String, dynamic> json) {
+    return GArrangeRouteSketchesVars(
+      tripId: (json['tripId'] as String),
+      order: List<String>.from((json['order'] as List<dynamic>)),
+      hidden: List<String>.from((json['hidden'] as List<dynamic>)),
+    );
+  }
+
+  final String tripId;
+
+  final List<String> order;
+
+  final List<String> hidden;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    final _$tripIdValue = this.tripId;
+    _$result['tripId'] = _$tripIdValue;
+    final _$orderValue = this.order;
+    _$result['order'] = _$orderValue.map((_$e) => _$e).toList();
+    final _$hiddenValue = this.hidden;
+    _$result['hidden'] = _$hiddenValue.map((_$e) => _$e).toList();
+    return _$result;
+  }
+
+  GArrangeRouteSketchesVars copyWith({
+    String? tripId,
+    List<String>? order,
+    List<String>? hidden,
+  }) {
+    return GArrangeRouteSketchesVars(
+      tripId: tripId ?? this.tripId,
+      order: order ?? this.order,
+      hidden: hidden ?? this.hidden,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GArrangeRouteSketchesVars &&
+            _gqlUtils.deepEquals(toJson(), other.toJson()));
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(runtimeType, _gqlUtils.deepHash(toJson()));
+  }
+
+  @override
+  String toString() {
+    return 'GArrangeRouteSketchesVars(tripId: $tripId, order: $order, hidden: $hidden)';
+  }
+}
+
 class GDeleteRouteSketchVars {
   const GDeleteRouteSketchVars({
     required this.tripId,

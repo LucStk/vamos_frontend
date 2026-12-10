@@ -8,18 +8,18 @@ part of 'hidden_layers.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Les calques masqués d'un voyage, sur cet appareil seulement : la carte ne
-/// les dessine pas, et on ne peut pas les toucher.
+/// Les calques masqués d'un voyage : la carte ne les dessine pas, et on ne
+/// peut pas les toucher. Gardés au serveur, avec leur ordre.
 
 @ProviderFor(HiddenLayers)
 final hiddenLayersProvider = HiddenLayersFamily._();
 
-/// Les calques masqués d'un voyage, sur cet appareil seulement : la carte ne
-/// les dessine pas, et on ne peut pas les toucher.
+/// Les calques masqués d'un voyage : la carte ne les dessine pas, et on ne
+/// peut pas les toucher. Gardés au serveur, avec leur ordre.
 final class HiddenLayersProvider
     extends $NotifierProvider<HiddenLayers, Set<Id<StoredSketch>>> {
-  /// Les calques masqués d'un voyage, sur cet appareil seulement : la carte ne
-  /// les dessine pas, et on ne peut pas les toucher.
+  /// Les calques masqués d'un voyage : la carte ne les dessine pas, et on ne
+  /// peut pas les toucher. Gardés au serveur, avec leur ordre.
   HiddenLayersProvider._({
     required HiddenLayersFamily super.from,
     required TripId super.argument,
@@ -64,10 +64,10 @@ final class HiddenLayersProvider
   }
 }
 
-String _$hiddenLayersHash() => r'8ae250432ce9875ec3708fcf4d4364de4a3f7d4f';
+String _$hiddenLayersHash() => r'05d6353470e194a81e691f42815595ea1eefcf35';
 
-/// Les calques masqués d'un voyage, sur cet appareil seulement : la carte ne
-/// les dessine pas, et on ne peut pas les toucher.
+/// Les calques masqués d'un voyage : la carte ne les dessine pas, et on ne
+/// peut pas les toucher. Gardés au serveur, avec leur ordre.
 
 final class HiddenLayersFamily extends $Family
     with
@@ -87,8 +87,8 @@ final class HiddenLayersFamily extends $Family
         isAutoDispose: false,
       );
 
-  /// Les calques masqués d'un voyage, sur cet appareil seulement : la carte ne
-  /// les dessine pas, et on ne peut pas les toucher.
+  /// Les calques masqués d'un voyage : la carte ne les dessine pas, et on ne
+  /// peut pas les toucher. Gardés au serveur, avec leur ordre.
 
   HiddenLayersProvider call(TripId tripId) =>
       HiddenLayersProvider._(argument: tripId, from: this);
@@ -97,8 +97,8 @@ final class HiddenLayersFamily extends $Family
   String toString() => r'hiddenLayersProvider';
 }
 
-/// Les calques masqués d'un voyage, sur cet appareil seulement : la carte ne
-/// les dessine pas, et on ne peut pas les toucher.
+/// Les calques masqués d'un voyage : la carte ne les dessine pas, et on ne
+/// peut pas les toucher. Gardés au serveur, avec leur ordre.
 
 abstract class _$HiddenLayers extends $Notifier<Set<Id<StoredSketch>>> {
   late final _$args = ref.$arg as TripId;
@@ -121,18 +121,18 @@ abstract class _$HiddenLayers extends $Notifier<Set<Id<StoredSketch>>> {
   }
 }
 
-/// L'ordre des calques d'un voyage que l'utilisateur a choisi, du dessus au
-/// dessous, sur cet appareil seulement.
+/// L'ordre des calques d'un voyage, du dessus au dessous. Gardé au serveur ;
+/// il règle aussi l'ordre de dessin.
 
 @ProviderFor(LayerOrder)
 final layerOrderProvider = LayerOrderFamily._();
 
-/// L'ordre des calques d'un voyage que l'utilisateur a choisi, du dessus au
-/// dessous, sur cet appareil seulement.
+/// L'ordre des calques d'un voyage, du dessus au dessous. Gardé au serveur ;
+/// il règle aussi l'ordre de dessin.
 final class LayerOrderProvider
     extends $NotifierProvider<LayerOrder, List<Id<StoredSketch>>> {
-  /// L'ordre des calques d'un voyage que l'utilisateur a choisi, du dessus au
-  /// dessous, sur cet appareil seulement.
+  /// L'ordre des calques d'un voyage, du dessus au dessous. Gardé au serveur ;
+  /// il règle aussi l'ordre de dessin.
   LayerOrderProvider._({
     required LayerOrderFamily super.from,
     required TripId super.argument,
@@ -177,10 +177,10 @@ final class LayerOrderProvider
   }
 }
 
-String _$layerOrderHash() => r'c8f84d6502b346abbc70e9101cff65ee9057553c';
+String _$layerOrderHash() => r'a40bcd7d778833e65b5bd8f0b7700c9f7df97a14';
 
-/// L'ordre des calques d'un voyage que l'utilisateur a choisi, du dessus au
-/// dessous, sur cet appareil seulement.
+/// L'ordre des calques d'un voyage, du dessus au dessous. Gardé au serveur ;
+/// il règle aussi l'ordre de dessin.
 
 final class LayerOrderFamily extends $Family
     with
@@ -200,8 +200,8 @@ final class LayerOrderFamily extends $Family
         isAutoDispose: false,
       );
 
-  /// L'ordre des calques d'un voyage que l'utilisateur a choisi, du dessus au
-  /// dessous, sur cet appareil seulement.
+  /// L'ordre des calques d'un voyage, du dessus au dessous. Gardé au serveur ;
+  /// il règle aussi l'ordre de dessin.
 
   LayerOrderProvider call(TripId tripId) =>
       LayerOrderProvider._(argument: tripId, from: this);
@@ -210,8 +210,8 @@ final class LayerOrderFamily extends $Family
   String toString() => r'layerOrderProvider';
 }
 
-/// L'ordre des calques d'un voyage que l'utilisateur a choisi, du dessus au
-/// dessous, sur cet appareil seulement.
+/// L'ordre des calques d'un voyage, du dessus au dessous. Gardé au serveur ;
+/// il règle aussi l'ordre de dessin.
 
 abstract class _$LayerOrder extends $Notifier<List<Id<StoredSketch>>> {
   late final _$args = ref.$arg as TripId;
