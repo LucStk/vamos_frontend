@@ -12,6 +12,7 @@ import 'package:vamos_cartographie/domain_features/route/injection/stored_sketch
 import 'package:vamos_cartographie/map/camera/map_camera_provider.dart';
 import 'package:vamos_cartographie/map/engine/plan_store.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
+import 'package:vamos_cartographie/map/modes/trip_edit/gps/gps_confrontation_dialog.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/layers/hidden_layers.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/sketch/local_match/local_sketch_match.dart';
 import 'package:vamos_cartographie/map/objects/route/segment/appearance/mobility_appearance.dart';
@@ -426,6 +427,17 @@ class _LayersRailState extends ConsumerState<LayersRail> {
                               _open = null;
                               _composing = [plan.id];
                             }),
+                            onConfront: _isTrace(plan)
+                                ? () {
+                                    setState(() => _open = null);
+                                    confrontGpsLayer(
+                                      ref,
+                                      context,
+                                      _tripId,
+                                      plan.id.value,
+                                    );
+                                  }
+                                : null,
                             onClose: () {
                               if (_open == plan.id) {
                                 setState(() => _open = null);
@@ -484,6 +496,11 @@ class _LayersRailState extends ConsumerState<LayersRail> {
   }
 }
 
+/// Une trace GPS : un calque d'une ligne, enregistré par la géolocalisation.
+bool _isTrace(StoredSketch plan) =>
+    plan.edges.length == 1 &&
+    plan.edges.single.sources.any((s) => s.value == GeometrySource.gpsRecorded);
+
 /// Un calque de la barre : son icône et, ouverte, sa fiche à sa gauche.
 class _LayerEntry extends StatefulWidget {
   const _LayerEntry({
@@ -499,6 +516,7 @@ class _LayerEntry extends StatefulWidget {
     this.picked,
     this.pieces,
     this.onCompose,
+    this.onConfront,
     required this.open,
     required this.visible,
     required this.onTap,
@@ -537,6 +555,9 @@ class _LayerEntry extends StatefulWidget {
 
   /// Ouvre une composition qui part de ce calque.
   final VoidCallback? onCompose;
+
+  /// Confronte cette trace GPS à l'itinéraire suivi.
+  final VoidCallback? onConfront;
   final bool open;
   final bool visible;
   final VoidCallback onTap;
@@ -614,6 +635,7 @@ class _LayerEntryState extends State<_LayerEntry> {
                         onToggle: widget.onToggle,
                         onApply: widget.onApply,
                         onCompose: widget.onCompose,
+                        onConfront: widget.onConfront,
                         onFollow: widget.onFollow,
                         followed: widget.followed,
                         pieces: widget.pieces,
@@ -783,6 +805,7 @@ class _LayerCard extends StatelessWidget {
     required this.onDelete,
     this.onApply,
     this.onCompose,
+    this.onConfront,
     this.onFollow,
     this.followed = false,
     this.pieces,
@@ -796,6 +819,7 @@ class _LayerCard extends StatelessWidget {
   final VoidCallback? onDelete;
   final VoidCallback? onApply;
   final VoidCallback? onCompose;
+  final VoidCallback? onConfront;
   final VoidCallback? onFollow;
   final bool followed;
   final Widget? pieces;
@@ -839,6 +863,12 @@ class _LayerCard extends StatelessWidget {
                 tooltip: 'Composer à partir de ce calque',
                 icon: const Icon(Icons.add_link),
                 onPressed: onCompose,
+              ),
+            if (onConfront != null)
+              IconButton(
+                tooltip: "Confronter à l'itinéraire suivi",
+                icon: const Icon(Icons.gps_fixed),
+                onPressed: onConfront,
               ),
             if (onApply != null)
               IconButton(

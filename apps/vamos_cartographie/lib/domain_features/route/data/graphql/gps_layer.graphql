@@ -1,0 +1,42 @@
+#import "/core/graphql/geo_fields.graphql"
+
+# Une trace GPS confrontée à l'itinéraire suivi : jusqu'où elle l'a suivi, et
+# où elle s'en est écartée.
+fragment GpsConfrontationFields on GpsConfrontation {
+    layerId
+    itinerary
+    reached {
+        ...LatLng
+    }
+    detours {
+        start {
+            ...LatLng
+        }
+        end {
+            ...LatLng
+        }
+        points {
+            ...LatLng
+        }
+    }
+}
+
+# La trace devient un calque géolocalisé, aussitôt confronté.
+mutation RecordGpsLayer($tripId: UUID!, $points: [LatLngInput!]!) {
+    recordGpsLayer(tripId: $tripId, points: $points) {
+        ...GpsConfrontationFields
+    }
+}
+
+query GpsConfrontation($tripId: UUID!, $layerId: String!) {
+    gpsConfrontation(tripId: $tripId, layerId: $layerId) {
+        ...GpsConfrontationFields
+    }
+}
+
+# L'écart remplace la portion prévue dans l'itinéraire suivi.
+mutation AdoptGpsDetour($tripId: UUID!, $layerId: String!, $index: Int!) {
+    adoptGpsDetour(tripId: $tripId, layerId: $layerId, index: $index) {
+        ...GpsConfrontationFields
+    }
+}

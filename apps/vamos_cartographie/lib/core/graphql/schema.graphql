@@ -287,6 +287,8 @@ input MoveMobilityBoundaryInput {
 }
 
 type Mutation {
+  recordGpsLayer(tripId: UUID!, points: [LatLngInput!]!): GpsConfrontation!
+  adoptGpsDetour(tripId: UUID!, layerId: String!, index: Int!): GpsConfrontation!
   saveTrip(tripId: UUID!): TripType!
   unsaveTrip(tripId: UUID!): TripType!
   followUser(userId: UUID!): UserProfileType!
@@ -389,6 +391,7 @@ type ProposalWaysType {
 }
 
 type Query {
+  gpsConfrontation(tripId: UUID!, layerId: String!): GpsConfrontation!
   trip(id: UUID!): TripType!
   trips: [TripType!]!
   userTrips(userId: UUID!): [TripType!]!
@@ -746,3 +749,15 @@ type WaySpanType {
   coordinates: [LatLngType!]!
 }
 
+type GpsDetour {
+  start: LatLngType!
+  end: LatLngType
+  points: [LatLngType!]!
+}
+
+type GpsConfrontation {
+  layerId: String!
+  itinerary: Boolean!
+  reached: LatLngType
+  detours: [GpsDetour!]!
+}

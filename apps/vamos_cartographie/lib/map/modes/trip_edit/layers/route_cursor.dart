@@ -1,5 +1,6 @@
 import 'package:domain_core/domain_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:map_engine/map_engine.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:trip_application/trip_application.dart';
@@ -27,9 +28,20 @@ Future<void> moveRouteEnd(
   WorldOffset at, {
   required bool forward,
 }) async {
-  final messenger = ScaffoldMessenger.maybeOf(context);
   final target = ref.read(mapCameraProvider).worldOffsetToLatLng(at);
   ref.applyTransition(CursorActions.clear());
+  return moveRouteEndTo(ref, context, tripId, target, forward: forward);
+}
+
+/// Comme [moveRouteEnd], jusqu'au plus près de [target].
+Future<void> moveRouteEndTo(
+  WidgetRef ref,
+  BuildContext context,
+  TripId tripId,
+  LatLng target, {
+  required bool forward,
+}) async {
+  final messenger = ScaffoldMessenger.maybeOf(context);
   final editor = ref.read(routeStoreProvider(tripId).notifier);
   final result = forward
       ? await editor.advanceRoute(target)
@@ -45,10 +57,16 @@ Future<void> moveRouteEnd(
       ),
     ),
     (_) {
-      ref.read(planStoreProvider(tripId).notifier).routeMovedPlans();
-      ref.invalidate(storedCompositionsProvider(tripId));
+      layersChangedOnServer(ref, tripId);
       ref.invalidate(reloadedTripProvider(tripId));
       ref.read(reloadedTripProvider(tripId).future);
     },
   );
+}
+
+/// Le serveur a changé des calques ou des compositions du voyage : on les
+/// relit.
+void layersChangedOnServer(WidgetRef ref, TripId tripId) {
+  ref.read(planStoreProvider(tripId).notifier).routeMovedPlans();
+  ref.invalidate(storedCompositionsProvider(tripId));
 }

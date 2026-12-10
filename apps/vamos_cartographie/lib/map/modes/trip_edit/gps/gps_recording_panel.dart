@@ -10,6 +10,7 @@ import 'package:vamos_cartographie/domain_features/route/injection/span_queries.
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/sketch/providers/sketch_mobility_type_provider.dart';
 import 'package:vamos_cartographie/map/modes/shared/mobility_type_menu.dart';
+import 'package:vamos_cartographie/map/modes/trip_edit/gps/gps_confrontation_dialog.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/gps/gps_location_feed.dart';
 import 'package:vamos_cartographie/map/ui/chrome/toolbox/tool_panel.dart';
 
@@ -76,6 +77,23 @@ class GpsRecordingPanel extends ConsumerWidget {
               : null,
         ),
       ],
+      // La trace en calque : la route ne change pas, la trace se confronte à
+      // l'itinéraire suivi.
+      secondary: ToolAction(
+        icon: Icons.layers_outlined,
+        label: 'En calque',
+        onPressed: canCommit
+            ? () async {
+                final kept = await recordGpsLayer(
+                  ref,
+                  context,
+                  mode.tripId,
+                  trace.points,
+                );
+                if (kept) ref.applyTransition(mode.discard());
+              }
+            : null,
+      ),
       primary: ToolAction(
         icon: Icons.check,
         label: 'Enregistrer',

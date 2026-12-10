@@ -16,3 +16,7 @@ export '__generated__/route_insights.var.gql.dart';
 export '__generated__/route_sketches.data.gql.dart';
 export '__generated__/route_sketches.req.gql.dart';
 export '__generated__/route_sketches.var.gql.dart';
+
+export '__generated__/gps_layer.data.gql.dart';
+export '__generated__/gps_layer.req.gql.dart';
+export '__generated__/gps_layer.var.gql.dart';
