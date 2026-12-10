@@ -9,17 +9,27 @@ part of 'hidden_layers.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 /// Les calques masqués d'un voyage : la carte ne les dessine pas, et on ne
-/// peut pas les toucher. Gardés au serveur, avec leur ordre.
+/// peut pas les toucher. Gardés au serveur, avec leur ordre ; ils se
+/// changent par [LayerEditor].
 
-@ProviderFor(HiddenLayers)
+@ProviderFor(hiddenLayers)
 final hiddenLayersProvider = HiddenLayersFamily._();
 
 /// Les calques masqués d'un voyage : la carte ne les dessine pas, et on ne
-/// peut pas les toucher. Gardés au serveur, avec leur ordre.
+/// peut pas les toucher. Gardés au serveur, avec leur ordre ; ils se
+/// changent par [LayerEditor].
+
 final class HiddenLayersProvider
-    extends $NotifierProvider<HiddenLayers, Set<Id<StoredSketch>>> {
+    extends
+        $FunctionalProvider<
+          Set<Id<StoredSketch>>,
+          Set<Id<StoredSketch>>,
+          Set<Id<StoredSketch>>
+        >
+    with $Provider<Set<Id<StoredSketch>>> {
   /// Les calques masqués d'un voyage : la carte ne les dessine pas, et on ne
-  /// peut pas les toucher. Gardés au serveur, avec leur ordre.
+  /// peut pas les toucher. Gardés au serveur, avec leur ordre ; ils se
+  /// changent par [LayerEditor].
   HiddenLayersProvider._({
     required HiddenLayersFamily super.from,
     required TripId super.argument,
@@ -43,7 +53,15 @@ final class HiddenLayersProvider
 
   @$internal
   @override
-  HiddenLayers create() => HiddenLayers();
+  $ProviderElement<Set<Id<StoredSketch>>> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  Set<Id<StoredSketch>> create(Ref ref) {
+    final argument = this.argument as TripId;
+    return hiddenLayers(ref, argument);
+  }
 
   /// {@macro riverpod.override_with_value}
   Override overrideWithValue(Set<Id<StoredSketch>> value) {
@@ -64,20 +82,14 @@ final class HiddenLayersProvider
   }
 }
 
-String _$hiddenLayersHash() => r'b1d1a63ac2db7908c42027dfceac8c9527c16664';
+String _$hiddenLayersHash() => r'c159fddb5f781045d3e565047882627310e5508d';
 
 /// Les calques masqués d'un voyage : la carte ne les dessine pas, et on ne
-/// peut pas les toucher. Gardés au serveur, avec leur ordre.
+/// peut pas les toucher. Gardés au serveur, avec leur ordre ; ils se
+/// changent par [LayerEditor].
 
 final class HiddenLayersFamily extends $Family
-    with
-        $ClassFamilyOverride<
-          HiddenLayers,
-          Set<Id<StoredSketch>>,
-          Set<Id<StoredSketch>>,
-          Set<Id<StoredSketch>>,
-          TripId
-        > {
+    with $FunctionalFamilyOverride<Set<Id<StoredSketch>>, TripId> {
   HiddenLayersFamily._()
     : super(
         retry: null,
@@ -88,7 +100,8 @@ final class HiddenLayersFamily extends $Family
       );
 
   /// Les calques masqués d'un voyage : la carte ne les dessine pas, et on ne
-  /// peut pas les toucher. Gardés au serveur, avec leur ordre.
+  /// peut pas les toucher. Gardés au serveur, avec leur ordre ; ils se
+  /// changent par [LayerEditor].
 
   HiddenLayersProvider call(TripId tripId) =>
       HiddenLayersProvider._(argument: tripId, from: this);
@@ -97,42 +110,20 @@ final class HiddenLayersFamily extends $Family
   String toString() => r'hiddenLayersProvider';
 }
 
-/// Les calques masqués d'un voyage : la carte ne les dessine pas, et on ne
-/// peut pas les toucher. Gardés au serveur, avec leur ordre.
-
-abstract class _$HiddenLayers extends $Notifier<Set<Id<StoredSketch>>> {
-  late final _$args = ref.$arg as TripId;
-  TripId get tripId => _$args;
-
-  Set<Id<StoredSketch>> build(TripId tripId);
-  @$mustCallSuper
-  @override
-  WhenComplete runBuild() {
-    final ref = this.ref as $Ref<Set<Id<StoredSketch>>, Set<Id<StoredSketch>>>;
-    final element =
-        ref.element
-            as $ClassProviderElement<
-              AnyNotifier<Set<Id<StoredSketch>>, Set<Id<StoredSketch>>>,
-              Set<Id<StoredSketch>>,
-              Object?,
-              Object?
-            >;
-    return element.handleCreate(ref, () => build(_$args));
-  }
-}
-
 /// L'ordre des calques d'un voyage, du dessus au dessous. Gardé au serveur ;
-/// il règle aussi l'ordre de dessin.
+/// il règle aussi l'ordre de dessin. Il se change par [LayerEditor].
 
-@ProviderFor(LayerOrder)
+@ProviderFor(layerOrder)
 final layerOrderProvider = LayerOrderFamily._();
 
 /// L'ordre des calques d'un voyage, du dessus au dessous. Gardé au serveur ;
-/// il règle aussi l'ordre de dessin.
+/// il règle aussi l'ordre de dessin. Il se change par [LayerEditor].
+
 final class LayerOrderProvider
-    extends $NotifierProvider<LayerOrder, List<String>> {
+    extends $FunctionalProvider<List<String>, List<String>, List<String>>
+    with $Provider<List<String>> {
   /// L'ordre des calques d'un voyage, du dessus au dessous. Gardé au serveur ;
-  /// il règle aussi l'ordre de dessin.
+  /// il règle aussi l'ordre de dessin. Il se change par [LayerEditor].
   LayerOrderProvider._({
     required LayerOrderFamily super.from,
     required TripId super.argument,
@@ -156,7 +147,14 @@ final class LayerOrderProvider
 
   @$internal
   @override
-  LayerOrder create() => LayerOrder();
+  $ProviderElement<List<String>> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  List<String> create(Ref ref) {
+    final argument = this.argument as TripId;
+    return layerOrder(ref, argument);
+  }
 
   /// {@macro riverpod.override_with_value}
   Override overrideWithValue(List<String> value) {
@@ -177,20 +175,13 @@ final class LayerOrderProvider
   }
 }
 
-String _$layerOrderHash() => r'5b9b39dfba61b8dd96aecaa1a23eea2485e11988';
+String _$layerOrderHash() => r'3765d0f946d6b871e27a10509ea8419bdfc1ced5';
 
 /// L'ordre des calques d'un voyage, du dessus au dessous. Gardé au serveur ;
-/// il règle aussi l'ordre de dessin.
+/// il règle aussi l'ordre de dessin. Il se change par [LayerEditor].
 
 final class LayerOrderFamily extends $Family
-    with
-        $ClassFamilyOverride<
-          LayerOrder,
-          List<String>,
-          List<String>,
-          List<String>,
-          TripId
-        > {
+    with $FunctionalFamilyOverride<List<String>, TripId> {
   LayerOrderFamily._()
     : super(
         retry: null,
@@ -201,7 +192,7 @@ final class LayerOrderFamily extends $Family
       );
 
   /// L'ordre des calques d'un voyage, du dessus au dessous. Gardé au serveur ;
-  /// il règle aussi l'ordre de dessin.
+  /// il règle aussi l'ordre de dessin. Il se change par [LayerEditor].
 
   LayerOrderProvider call(TripId tripId) =>
       LayerOrderProvider._(argument: tripId, from: this);
@@ -210,28 +201,95 @@ final class LayerOrderFamily extends $Family
   String toString() => r'layerOrderProvider';
 }
 
-/// L'ordre des calques d'un voyage, du dessus au dessous. Gardé au serveur ;
-/// il règle aussi l'ordre de dessin.
+/// La gestion des calques du voyage [tripId] : les ranger, les masquer, les
+/// composer.
 
-abstract class _$LayerOrder extends $Notifier<List<String>> {
-  late final _$args = ref.$arg as TripId;
-  TripId get tripId => _$args;
+@ProviderFor(layerEditor)
+final layerEditorProvider = LayerEditorFamily._();
 
-  List<String> build(TripId tripId);
-  @$mustCallSuper
+/// La gestion des calques du voyage [tripId] : les ranger, les masquer, les
+/// composer.
+
+final class LayerEditorProvider
+    extends $FunctionalProvider<LayerEditor, LayerEditor, LayerEditor>
+    with $Provider<LayerEditor> {
+  /// La gestion des calques du voyage [tripId] : les ranger, les masquer, les
+  /// composer.
+  LayerEditorProvider._({
+    required LayerEditorFamily super.from,
+    required TripId super.argument,
+  }) : super(
+         retry: null,
+         name: r'layerEditorProvider',
+         isAutoDispose: false,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
   @override
-  WhenComplete runBuild() {
-    final ref = this.ref as $Ref<List<String>, List<String>>;
-    final element =
-        ref.element
-            as $ClassProviderElement<
-              AnyNotifier<List<String>, List<String>>,
-              List<String>,
-              Object?,
-              Object?
-            >;
-    return element.handleCreate(ref, () => build(_$args));
+  String debugGetCreateSourceHash() => _$layerEditorHash();
+
+  @override
+  String toString() {
+    return r'layerEditorProvider'
+        ''
+        '($argument)';
   }
+
+  @$internal
+  @override
+  $ProviderElement<LayerEditor> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  LayerEditor create(Ref ref) {
+    final argument = this.argument as TripId;
+    return layerEditor(ref, argument);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(LayerEditor value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<LayerEditor>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is LayerEditorProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$layerEditorHash() => r'1677670bfe877f51b797eaa610f5752bed811e39';
+
+/// La gestion des calques du voyage [tripId] : les ranger, les masquer, les
+/// composer.
+
+final class LayerEditorFamily extends $Family
+    with $FunctionalFamilyOverride<LayerEditor, TripId> {
+  LayerEditorFamily._()
+    : super(
+        retry: null,
+        name: r'layerEditorProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: false,
+      );
+
+  /// La gestion des calques du voyage [tripId] : les ranger, les masquer, les
+  /// composer.
+
+  LayerEditorProvider call(TripId tripId) =>
+      LayerEditorProvider._(argument: tripId, from: this);
+
+  @override
+  String toString() => r'layerEditorProvider';
 }
 
 /// Le recalage du tracé en cours est masqué : la carte ne le montre plus,

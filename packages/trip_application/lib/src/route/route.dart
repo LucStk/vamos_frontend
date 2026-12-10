@@ -18,6 +18,8 @@ export 'sketch/sketch_write.dart';
 export 'sketch/stored_composition.dart';
 export 'sketch/stored_sketch.dart';
 
+export "application/layer_editor.dart";
+export "application/layers_repository.dart";
 export "application/plan_editor.dart";
 export "application/route_editor.dart";
 export "application/route_store.dart";

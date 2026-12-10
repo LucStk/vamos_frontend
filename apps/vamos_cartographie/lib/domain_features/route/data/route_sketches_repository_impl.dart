@@ -19,13 +19,11 @@ import 'package:vamos_cartographie/domain_features/route/injection/stored_sketch
 /// les écritures les changent en mémoire tout de suite et partent au serveur
 /// dans l'ordre où elles ont été faites. Le serveur garde de toute façon la
 /// modification la plus récente, même si deux écritures se croisaient.
-/// Le rangement des calques d'un voyage : leur ordre, du dessus au dessous
-/// (ceux qui n'y sont pas passent au-dessus), et ceux qui sont masqués.
 ///
-/// Par ids bruts : les calques composés s'y rangent avec les esquisses.
-typedef LayerArrangement = ({List<String> order, Set<String> hidden});
-
-final class RouteSketchesRepositoryImpl implements StoredSketchesRepository {
+/// Le rangement des calques et leurs compositions arrivent avec eux, et
+/// s'écrivent de la même façon.
+final class RouteSketchesRepositoryImpl
+    implements StoredSketchesRepository, LayersRepository {
   RouteSketchesRepositoryImpl(this._client, {StoredSketchesStore? device})
     : _device = device ?? const StoredSketchesStore();
 
@@ -95,12 +93,14 @@ final class RouteSketchesRepositoryImpl implements StoredSketchesRepository {
 
   /// Le rangement des calques du voyage, tel que lu ou dernièrement écrit.
   /// Vide tant que les plans n'ont pas été lus.
+  @override
   LayerArrangement arrangementOf(TripId tripId) =>
       _arranged[tripId] ?? const (order: [], hidden: {});
 
   /// Range les calques ([order], du dessus au dessous) et masque [hidden].
   /// Le rangement change ici tout de suite et part au serveur à la suite des
   /// écritures déjà parties.
+  @override
   Future<void> arrange(TripId tripId, LayerArrangement arrangement) {
     _arranged[tripId] = arrangement;
     return _send(
@@ -214,10 +214,12 @@ final class RouteSketchesRepositoryImpl implements StoredSketchesRepository {
 
   /// Les calques composés du voyage. Vide tant que les plans n'ont pas été
   /// lus ([load]).
+  @override
   List<StoredComposition> compositionsOf(TripId tripId) =>
       _compositions[tripId] ?? const [];
 
   /// Ajoute la composition, ou remplace celle de même id.
+  @override
   Future<void> saveComposition(TripId tripId, StoredComposition composition) {
     _compositions[tripId] = [
       composition,
@@ -244,6 +246,7 @@ final class RouteSketchesRepositoryImpl implements StoredSketchesRepository {
 
   /// Fait de [compositionId] l'itinéraire suivi, à la place de l'ancien ;
   /// null : plus d'itinéraire.
+  @override
   Future<void> follow(TripId tripId, Id<StoredComposition>? compositionId) {
     _compositions[tripId] = [
       for (final c in compositionsOf(tripId))
@@ -269,6 +272,7 @@ final class RouteSketchesRepositoryImpl implements StoredSketchesRepository {
   }
 
   /// Oublie la composition, pas ses calques.
+  @override
   Future<void> removeComposition(
     TripId tripId,
     Id<StoredComposition> compositionId,

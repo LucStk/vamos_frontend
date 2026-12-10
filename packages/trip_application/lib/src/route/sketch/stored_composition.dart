@@ -65,9 +65,8 @@ final class StoredComposition {
 /// ne se suivent pas : deux voisins dont aucun bout n'est à moins de
 /// [toleranceM] mètres de l'autre.
 ///
-/// [endsOf] : le début et la fin de chaque calque. Null pour un calque qui
-/// n'est pas une simple ligne (un ancien calque à fourche) : il ne se compose
-/// pas.
+/// [endsOf] : le début et la fin de chaque calque. Null pour un calque
+/// introuvable : il ne se compose pas.
 List<CompositionPiece>? chained(
   List<Id<StoredSketch>> layers,
   ({LatLng start, LatLng end})? Function(Id<StoredSketch> layer) endsOf, {

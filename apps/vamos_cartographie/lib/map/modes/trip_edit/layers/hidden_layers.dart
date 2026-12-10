@@ -7,102 +7,60 @@ import 'package:vamos_cartographie/domain_features/route/injection/stored_sketch
 part 'hidden_layers.g.dart';
 
 /// Les calques masqués d'un voyage : la carte ne les dessine pas, et on ne
-/// peut pas les toucher. Gardés au serveur, avec leur ordre.
+/// peut pas les toucher. Gardés au serveur, avec leur ordre ; ils se
+/// changent par [LayerEditor].
 @Riverpod(keepAlive: true)
-class HiddenLayers extends _$HiddenLayers {
-  @override
-  Set<Id<StoredSketch>> build(TripId tripId) {
-    // Relu quand les plans le sont : le rangement arrive avec eux.
-    ref.watch(storedSketchesProvider(tripId));
-    return {
-      for (final id
-          in ref
-              .read(routeSketchesRepositoryProvider)
-              .arrangementOf(tripId)
-              .hidden)
-        Id<StoredSketch>(id),
-    };
-  }
-
-  /// Masque le calque [id], ou le montre s'il l'était.
-  void toggle(Id<StoredSketch> id) {
-    state = state.contains(id)
-        ? {
-            for (final h in state)
-              if (h != id) h,
-          }
-        : {...state, id};
-    // Les autres masqués (calques composés) restent ce qu'ils étaient.
-    final others = ref
-        .read(routeSketchesRepositoryProvider)
-        .arrangementOf(tripId)
-        .hidden
-        .where((h) => h != id.value);
-    _arrange(
-      ref,
-      tripId,
-      hidden: {...others, if (state.contains(id)) id.value},
-    );
-  }
+Set<Id<StoredSketch>> hiddenLayers(Ref ref, TripId tripId) {
+  // Relu quand les plans le sont : le rangement arrive avec eux.
+  ref.watch(storedSketchesProvider(tripId));
+  return {
+    for (final id
+        in ref
+            .read(routeSketchesRepositoryProvider)
+            .arrangementOf(tripId)
+            .hidden)
+      Id<StoredSketch>(id),
+  };
 }
 
 /// L'ordre des calques d'un voyage, du dessus au dessous. Gardé au serveur ;
-/// il règle aussi l'ordre de dessin.
+/// il règle aussi l'ordre de dessin. Il se change par [LayerEditor].
 @Riverpod(keepAlive: true)
-class LayerOrder extends _$LayerOrder {
+List<String> layerOrder(Ref ref, TripId tripId) {
+  ref.watch(storedSketchesProvider(tripId));
+  return ref.read(routeSketchesRepositoryProvider).arrangementOf(tripId).order;
+}
+
+/// La gestion des calques du voyage [tripId] : les ranger, les masquer, les
+/// composer.
+@Riverpod(keepAlive: true)
+LayerEditor layerEditor(Ref ref, TripId tripId) => _AppLayerEditor(ref, tripId);
+
+final class _AppLayerEditor with LayerEditor {
+  _AppLayerEditor(this._ref, this.tripId);
+
+  final Ref _ref;
+
   @override
-  List<String> build(TripId tripId) {
-    ref.watch(storedSketchesProvider(tripId));
-    return ref
-        .read(routeSketchesRepositoryProvider)
-        .arrangementOf(tripId)
-        .order;
+  final TripId tripId;
+
+  @override
+  LayersRepository get layersRepo => _ref.read(routeSketchesRepositoryProvider);
+
+  @override
+  List<StoredSketch> get keptPlans =>
+      _ref.read(storedSketchesProvider(tripId)).value ?? const [];
+
+  @override
+  void layersChanged() {
+    _ref.invalidate(hiddenLayersProvider(tripId));
+    _ref.invalidate(layerOrderProvider(tripId));
+    _ref.invalidate(storedCompositionsProvider(tripId));
   }
 
-  /// Range les calques dans l'ordre [ids], du dessus au dessous.
-  void set(List<String> ids) {
-    state = ids;
-    _arrange(ref, tripId, order: ids);
-  }
-}
-
-/// Envoie le rangement du voyage, en ne changeant que ce qui est donné.
-void _arrange(
-  Ref ref,
-  TripId tripId, {
-  List<String>? order,
-  Set<String>? hidden,
-}) {
-  final repo = ref.read(routeSketchesRepositoryProvider);
-  final current = repo.arrangementOf(tripId);
-  repo
-      .arrange(tripId, (
-        order: order ?? current.order,
-        hidden: hidden ?? current.hidden,
-      ))
-      .catchError(
-        (Object e) => debugPrint('Rangement des calques : échec ($e)'),
-      );
-}
-
-/// [items] du dessus au dessous : ceux que l'utilisateur n'a pas encore
-/// rangés, du plus récent au plus ancien, puis les autres, dans son [order].
-/// [idOf] : l'id brut d'un calque, esquisse ou composition.
-List<T> orderedLayers<T>(
-  List<T> items,
-  List<String> order,
-  String Function(T item) idOf,
-) {
-  final rank = {for (final (i, id) in order.indexed) id: i};
-  final unranked = [
-    for (final p in items)
-      if (!rank.containsKey(idOf(p))) p,
-  ]..sort((a, b) => idOf(b).compareTo(idOf(a)));
-  final ranked = [
-    for (final p in items)
-      if (rank.containsKey(idOf(p))) p,
-  ]..sort((a, b) => rank[idOf(a)]!.compareTo(rank[idOf(b)]!));
-  return [...unranked, ...ranked];
+  @override
+  void reportFailure(String what, Object error, StackTrace stack) =>
+      debugPrint('$what : échec ($error)');
 }
 
 /// Le recalage du tracé en cours est masqué : la carte ne le montre plus,

@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:domain_core/domain_core.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:latlong2/latlong.dart';
 import 'package:map_engine/map_engine.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:trip_application/trip_application.dart';
@@ -100,7 +99,7 @@ class _LayersRailState extends ConsumerState<LayersRail> {
     final ids = [for (final l in layers) _idOf(l)];
     final id = ids.removeAt(from);
     ids.insert(to, id);
-    ref.read(layerOrderProvider(_tripId).notifier).set(ids);
+    ref.read(layerEditorProvider(_tripId)).reorder(ids);
   }
 
   /// L'id brut d'un calque de la barre : esquisse ou composition.
@@ -124,65 +123,32 @@ class _LayersRailState extends ConsumerState<LayersRail> {
 
   /// Met les calques choisis bout à bout, et garde la composition en haut de
   /// la barre. S'ils ne se suivent pas, le dit et reste en mode composition.
-  void _compose(List<StoredSketch> plans, List<Object> layers) {
-    final picked = _composing!;
-    ({LatLng start, LatLng end})? endsOf(Id<StoredSketch> id) {
-      final plan = plans.where((p) => p.id == id).firstOrNull;
-      if (plan == null) return null;
-      final line = plan.line;
-      return (start: line.first, end: line.last);
-    }
-
-    final pieces = chained(picked, endsOf);
-    if (pieces == null) {
+  void _compose() {
+    final refusal = ref.read(layerEditorProvider(_tripId)).compose(_composing!);
+    if (refusal != null) {
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
         SnackBar(
-          content: Text(
-            picked.length < 2
-                ? 'Choisissez au moins deux calques.'
-                : 'Ces calques ne se suivent pas bout à bout, dans cet ordre.',
-          ),
+          content: Text(switch (refusal) {
+            CompositionRefusal.tooFew => 'Choisissez au moins deux calques.',
+            CompositionRefusal.notChained =>
+              'Ces calques ne se suivent pas bout à bout, dans cet ordre.',
+          }),
         ),
       );
       return;
     }
-    final now = DateTime.now();
-    final composition = StoredComposition(
-      id: Id<StoredComposition>(
-        'compo-${_tripId.value}-${now.microsecondsSinceEpoch}',
-      ),
-      pieces: pieces,
-      updatedAt: now,
-    );
-    final repo = ref.read(routeSketchesRepositoryProvider);
-    repo
-        .saveComposition(_tripId, composition)
-        .catchError((Object e) => debugPrint('Composition : échec ($e)'));
-    ref.invalidate(storedCompositionsProvider(_tripId));
-    ref.read(layerOrderProvider(_tripId).notifier).set([
-      composition.id.value,
-      for (final l in layers) _idOf(l),
-    ]);
     setState(() => _composing = null);
   }
 
   /// Fait de [composition] l'itinéraire suivi, ou ne suit plus rien s'il
   /// l'était déjà.
-  void _follow(StoredComposition composition) {
-    ref
-        .read(routeSketchesRepositoryProvider)
-        .follow(_tripId, composition.followed ? null : composition.id)
-        .catchError((Object e) => debugPrint('Itinéraire : échec ($e)'));
-    ref.invalidate(storedCompositionsProvider(_tripId));
-  }
+  void _follow(StoredComposition composition) => ref
+      .read(layerEditorProvider(_tripId))
+      .follow(composition.followed ? null : composition.id);
 
   void _dropComposition(StoredComposition composition) {
     setState(() => _open = null);
-    ref
-        .read(routeSketchesRepositoryProvider)
-        .removeComposition(_tripId, composition.id)
-        .catchError((Object e) => debugPrint('Composition : échec ($e)'));
-    ref.invalidate(storedCompositionsProvider(_tripId));
+    ref.read(layerEditorProvider(_tripId)).dropComposition(composition.id);
   }
 
   @override
@@ -300,7 +266,7 @@ class _LayersRailState extends ConsumerState<LayersRail> {
                       visualDensity: VisualDensity.compact,
                       color: scheme.primary,
                       icon: const Icon(Icons.check, size: 20),
-                      onPressed: () => _compose(plans, layers),
+                      onPressed: _compose,
                     ),
                     IconButton(
                       tooltip: 'Renoncer',
@@ -434,8 +400,8 @@ class _LayersRailState extends ConsumerState<LayersRail> {
                               }
                             },
                             onToggle: () => ref
-                                .read(hiddenLayersProvider(_tripId).notifier)
-                                .toggle(plan.id),
+                                .read(layerEditorProvider(_tripId))
+                                .toggleHidden(plan.id.value),
                             onDelete: () => _edit((s) => s.dropPlan(plan.id)),
                           ),
                         );
