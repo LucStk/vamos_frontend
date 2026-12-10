@@ -9,6 +9,7 @@ import 'package:vamos_cartographie/map/modes/shared/search_top_sheet.dart';
 import 'package:vamos_cartographie/map/modes/trip/ui/trip_chrome_visibility.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/layers/layers_rail.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/layers/route_cursor.dart';
+import 'package:vamos_cartographie/map/modes/trip_edit/layers/route_end_handle.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/pin/pin_popup.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/trip_edit_toolbar.dart';
 import 'package:vamos_cartographie/map/ui/chrome/dock/edit_dock.dart';
@@ -80,6 +81,12 @@ class TripEditUi extends ConsumerWidget {
             key: const ValueKey('search'),
             child: SearchTopSheet(onPicked: onSearchPicked),
           ),
+        // La fin de la route, à glisser pour l'avancer ou la reculer.
+        if (!hideChrome && mode is TripEditMode)
+          KeyedSubtree(
+            key: const ValueKey('route-end'),
+            child: RouteEndHandle(tripId: mode.tripId),
+          ),
         // Le curseur posé : son menu, au-dessus de lui. Toucher la carte
         // ailleurs le déplace, la croix ou le retour le retire.
         if (slots.cursor case final cursor? when !hideChrome && !lifted)
@@ -88,13 +95,15 @@ class TripEditUi extends ConsumerWidget {
             child: MapPointMenu(
               at: cursor.point,
               actions: [
-                MapMenuAction(
-                  icon: Icons.push_pin_outlined,
-                  label: 'Placer un pin',
-                  onTap: () => ref.applyTransition(
-                    CursorActions.createPin(mode.tripId, cursor.point),
+                // Le crayon en main : on trace, on ne pose pas de pin.
+                if (mode is! SketchEdition)
+                  MapMenuAction(
+                    icon: Icons.push_pin_outlined,
+                    label: 'Placer un pin',
+                    onTap: () => ref.applyTransition(
+                      CursorActions.createPin(mode.tripId, cursor.point),
+                    ),
                   ),
-                ),
                 // La route effectuée : un curseur sur l'itinéraire suivi.
                 if (followsItinerary(ref, mode.tripId))
                   MapMenuAction(

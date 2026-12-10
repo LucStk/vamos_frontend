@@ -8,6 +8,7 @@ import 'package:map_engine/map_engine.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/route_store.dart';
+import 'package:vamos_cartographie/domain_features/trip/presentation/mobility_type_display.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/stored_sketches_store.dart';
 import 'package:vamos_cartographie/map/camera/map_camera_provider.dart';
 import 'package:vamos_cartographie/map/engine/plan_store.dart';
@@ -234,6 +235,8 @@ class _LayersRailState extends ConsumerState<LayersRail> {
                   rank: plan == null ? 0 : born.indexOf(plan) + 1,
                   color: plan == null ? scheme.error : colorOf(plan),
                   selected: false,
+                  mobility: plan?.edges.firstOrNull?.mobilities.first.value,
+                  source: plan?.edges.firstOrNull?.sources.first.value,
                 ),
               );
             },
@@ -334,6 +337,7 @@ class _LayersRailState extends ConsumerState<LayersRail> {
                         attachment: "Temporaire : la baguette l'applique",
                         mobility:
                             source?.edges.firstOrNull?.mobilities.first.value,
+                        source: GeometrySource.matched,
                         base: false,
                         temporary: true,
                         open: _open == _match,
@@ -413,6 +417,7 @@ class _LayersRailState extends ConsumerState<LayersRail> {
                             attachment: attachment(plan),
                             mobility:
                                 plan.edges.firstOrNull?.mobilities.first.value,
+                            source: plan.edges.firstOrNull?.sources.first.value,
                             open: _open == plan.id,
                             base: false,
                             visible: !hidden.contains(plan.id),
@@ -509,6 +514,7 @@ class _LayerEntry extends StatefulWidget {
     required this.attachment,
     required this.mobility,
     required this.base,
+    this.source,
     this.temporary = false,
     this.composite = false,
     this.followed = false,
@@ -531,6 +537,9 @@ class _LayerEntry extends StatefulWidget {
   final String name;
   final String attachment;
   final MobilityType? mobility;
+
+  /// Comment sa ligne a été faite : à la main, recalée, calculée, au GPS.
+  final GeometrySource? source;
 
   /// La route : couleur primaire, et rien à masquer, fondre ni supprimer.
   final bool base;
@@ -667,6 +676,8 @@ class _LayerEntryState extends State<_LayerEntry> {
                         ? color
                         : color.withValues(alpha: 0.3),
                     selected: widget.open || widget.picked != null,
+                    mobility: widget.base ? null : widget.mobility,
+                    source: widget.base ? null : widget.source,
                     temporary: widget.temporary,
                     composite: widget.composite,
                     followed: widget.followed,
@@ -682,12 +693,16 @@ class _LayerEntryState extends State<_LayerEntry> {
   }
 }
 
-/// L'icône d'un calque : une feuille, son numéro en bas à gauche.
+/// L'icône d'un calque : sa mobilité (une feuille si elle n'est pas dite, ou
+/// pour la route et un composé), la façon dont il a été tracé en pastille en
+/// bas à droite, son numéro en bas à gauche.
 class _LayerIcon extends StatelessWidget {
   const _LayerIcon({
     required this.rank,
     required this.color,
     required this.selected,
+    this.mobility,
+    this.source,
     this.temporary = false,
     this.composite = false,
     this.followed = false,
@@ -697,6 +712,12 @@ class _LayerIcon extends StatelessWidget {
   final int rank;
   final Color color;
   final bool selected;
+
+  /// Sa mobilité ; null ou non déclarée : la feuille.
+  final MobilityType? mobility;
+
+  /// Comment il a été tracé ; null : rien à dire (route, composé).
+  final GeometrySource? source;
 
   /// Un calque composé : la pile pleine, et une chaîne.
   final bool composite;
@@ -726,11 +747,29 @@ class _LayerIcon extends StatelessWidget {
             right: 2,
             top: 2,
             child: Icon(
-              composite ? Icons.layers : Icons.layers_outlined,
+              composite
+                  ? Icons.layers
+                  : mobility == null || mobility == MobilityType.unknown
+                  ? Icons.layers_outlined
+                  : mobility!.display.icon,
               size: 20,
               color: temporary ? color.withValues(alpha: 0.45) : color,
             ),
           ),
+          if (_sourceIcon(source) case final icon? when !composite)
+            Positioned(
+              right: 0,
+              bottom: 0,
+              child: Container(
+                padding: const EdgeInsets.all(1),
+                decoration: BoxDecoration(
+                  color: scheme.surface,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: color, width: 0.8),
+                ),
+                child: Icon(icon, size: 9, color: color),
+              ),
+            ),
           if (composite)
             Positioned(
               left: 0,
@@ -793,6 +832,15 @@ class _LayerIcon extends StatelessWidget {
     );
   }
 }
+
+/// La façon dont une ligne a été tracée, en pastille.
+IconData? _sourceIcon(GeometrySource? source) => switch (source) {
+  GeometrySource.drawn => Icons.gesture,
+  GeometrySource.matched => Icons.alt_route,
+  GeometrySource.computed => Icons.directions,
+  GeometrySource.gpsRecorded => Icons.gps_fixed,
+  null => null,
+};
 
 /// La fiche d'un calque, ouverte à côté de la barre.
 class _LayerCard extends StatelessWidget {
