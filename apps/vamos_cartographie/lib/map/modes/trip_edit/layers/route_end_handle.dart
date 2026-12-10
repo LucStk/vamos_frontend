@@ -5,13 +5,13 @@ import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/route_store.dart';
-import 'package:vamos_cartographie/domain_features/route/injection/stored_sketches_store.dart';
 import 'package:vamos_cartographie/map/camera/map_camera_provider.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/layers/route_cursor.dart';
 
 /// La fin de la route effectuée, à saisir : la glisser sur la route la fait
-/// reculer jusque-là, la glisser ailleurs la fait avancer sur l'itinéraire
-/// suivi jusqu'au plus près du lâcher.
+/// reculer jusque-là, la glisser sur un calque la fait avancer jusque-là, de
+/// calque en calque (l'itinéraire suivi d'abord, s'il y passe). Sans route,
+/// elle est au départ du voyage.
 ///
 /// À placer dans un `Stack` qui couvre la carte : il s'y positionne.
 class RouteEndHandle extends ConsumerStatefulWidget {
@@ -34,14 +34,15 @@ class _RouteEndHandleState extends ConsumerState<RouteEndHandle> {
 
   @override
   Widget build(BuildContext context) {
-    final geometry = ref.watch(
-      routeStoreProvider(
-        widget.tripId,
-      ).select((s) => s.route?.current.geometry),
+    final route = ref.watch(
+      routeStoreProvider(widget.tripId).select((s) => s.route?.current),
     );
-    if (geometry == null || geometry.length < 2) return const SizedBox.shrink();
+    if (route == null) return const SizedBox.shrink();
+    final geometry = route.geometry;
     final camera = ref.watch(mapCameraProvider);
-    final end = camera.latLngToWorldOffset(geometry.last);
+    final end = camera.latLngToWorldOffset(
+      geometry.isEmpty ? route.startPoint : geometry.last,
+    );
 
     return ListenableBuilder(
       listenable: camera.changes,
@@ -54,12 +55,12 @@ class _RouteEndHandleState extends ConsumerState<RouteEndHandle> {
             onPanStart: (_) =>
                 setState(() => _held = camera.worldToScreen(end).value),
             onPanUpdate: (d) => setState(() => _held = _held! + d.delta),
-            onPanEnd: (_) => _drop(geometry),
+            onPanEnd: (_) => _drop(geometry, end),
             onPanCancel: () => setState(() => _held = null),
             child: Tooltip(
               message:
                   'Fin de la route : glissez-la sur la route pour la '
-                  "reculer, ou sur l'itinéraire suivi pour l'avancer",
+                  "reculer, ou sur un calque pour l'avancer",
               child: _Knob(held: _held != null),
             ),
           ),
@@ -68,7 +69,7 @@ class _RouteEndHandleState extends ConsumerState<RouteEndHandle> {
     );
   }
 
-  void _drop(List<LatLng> geometry) {
+  void _drop(List<LatLng> geometry, WorldOffset end) {
     final drop = _held;
     setState(() => _held = null);
     if (drop == null) return;
@@ -77,30 +78,17 @@ class _RouteEndHandleState extends ConsumerState<RouteEndHandle> {
         camera.worldToScreen(camera.latLngToWorldOffset(p)).value;
 
     // Lâchée sur place : rien.
-    if ((screenOf(geometry.last) - drop).distance < _size / 2) return;
+    if ((camera.worldToScreen(end).value - drop).distance < _size / 2) return;
 
     final target = camera.worldOffsetToLatLng(
       camera.screenToWorld(ScreenOffset(drop)),
     );
-    final onRoute = closestPointOnPolyline(target, geometry);
-    final back = (screenOf(onRoute.point) - drop).distance < _onRoutePx;
-    if (!back) {
-      final follows =
-          (ref.read(storedCompositionsProvider(widget.tripId)).value ??
-                  const <StoredComposition>[])
-              .any((c) => c.followed);
-      if (!follows) {
-        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-          const SnackBar(
-            content: Text(
-              "Pour avancer la route, suivez d'abord un itinéraire : le "
-              'drapeau sur la fiche d’un calque composé.',
-            ),
-          ),
-        );
-        return;
-      }
-    }
+    // Sur la route, elle recule ; ailleurs, le serveur cherche le calque.
+    final back =
+        geometry.length >= 2 &&
+        (screenOf(closestPointOnPolyline(target, geometry).point) - drop)
+                .distance <
+            _onRoutePx;
     moveRouteEndTo(ref, context, widget.tripId, target, forward: !back);
   }
 }

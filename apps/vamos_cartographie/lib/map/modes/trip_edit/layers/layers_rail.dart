@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:trip_application/trip_application.dart';
-import 'package:vamos_cartographie/domain_features/route/injection/route_store.dart';
 import 'package:vamos_cartographie/domain_features/trip/presentation/mobility_type_display.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/stored_sketches_store.dart';
 import 'package:vamos_cartographie/map/camera/map_camera_provider.dart';
@@ -18,8 +17,8 @@ import 'package:vamos_cartographie/map/modes/trip_edit/sketch/local_match/local_
 import 'package:vamos_cartographie/map/objects/route/segment/appearance/mobility_appearance.dart';
 
 /// Les calques du voyage, dans une barre fine au milieu à droite de la carte,
-/// du dessus en haut au dessous en bas. Tout en bas, la route : le calque 0,
-/// verrouillé, auquel les autres s'accrochent.
+/// du dessus en haut au dessous en bas. La route n'en est pas un : c'est ce
+/// que la poignée de fin de route a parcouru sur eux.
 ///
 /// Chaque calque est une icône numérotée. La toucher ouvre sa fiche à côté
 /// de la barre : son nom, ce à quoi il tient, et de quoi le masquer, le
@@ -40,11 +39,8 @@ class LayersRail extends ConsumerStatefulWidget {
 }
 
 class _LayersRailState extends ConsumerState<LayersRail> {
-  /// Le calque dont la fiche est ouverte : un id de calque, ou [_route].
+  /// Le calque dont la fiche est ouverte : un id de calque, ou [_match].
   Object? _open;
-
-  /// La route, calque 0, en clé de [_open].
-  static const _route = #route;
 
   /// Le recalage en cours, calque temporaire, en clé de [_open].
   static const _match = #match;
@@ -206,8 +202,6 @@ class _LayersRailState extends ConsumerState<LayersRail> {
       ],
     );
     final hidden = ref.watch(hiddenLayersProvider(_tripId));
-    final hasRoute =
-        ref.watch(routeStoreProvider(_tripId)).route?.current != null;
 
     // Le recalage du tracé en cours, tant que le crayon est en main : un
     // calque temporaire, que la baguette applique.
@@ -291,7 +285,6 @@ class _LayersRailState extends ConsumerState<LayersRail> {
                         mobility:
                             source?.edges.firstOrNull?.mobilities.first.value,
                         source: GeometrySource.matched,
-                        base: false,
                         temporary: true,
                         open: _open == _match,
                         visible: !matchHidden,
@@ -336,7 +329,6 @@ class _LayersRailState extends ConsumerState<LayersRail> {
                               onFollow: () => _follow(layer),
                               pieces: piecesOf(layer),
                               mobility: null,
-                              base: false,
                               composite: true,
                               open: _open == layer.id,
                               visible: true,
@@ -370,7 +362,6 @@ class _LayersRailState extends ConsumerState<LayersRail> {
                                 plan.edges.firstOrNull?.mobilities.first.value,
                             source: plan.edges.firstOrNull?.sources.first.value,
                             open: _open == plan.id,
-                            base: false,
                             visible: !hidden.contains(plan.id),
                             onTap: composing != null
                                 ? () => _pick(plan.id)
@@ -408,31 +399,6 @@ class _LayersRailState extends ConsumerState<LayersRail> {
                       },
                     ),
                   ),
-                  // La route, calque 0 : toujours en bas, verrouillée. Les
-                  // autres calques s'y accrochent et s'y fondent.
-                  if (hasRoute) ...[
-                    const Divider(height: 1, indent: 8),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: _LayerEntry(
-                        rank: 0,
-                        name: 'Route',
-                        attachment: 'Le tracé retenu du voyage, verrouillé',
-                        mobility: null,
-                        base: true,
-                        open: _open == _route,
-                        visible: true,
-                        onTap: () => setState(
-                          () => _open = _open == _route ? null : _route,
-                        ),
-                        onClose: () {
-                          if (_open == _route) setState(() => _open = null);
-                        },
-                        onToggle: null,
-                        onDelete: null,
-                      ),
-                    ),
-                  ],
                 ],
               ),
             ),
@@ -455,7 +421,6 @@ class _LayerEntry extends StatefulWidget {
     required this.name,
     required this.attachment,
     required this.mobility,
-    required this.base,
     this.source,
     this.temporary = false,
     this.composite = false,
@@ -481,9 +446,6 @@ class _LayerEntry extends StatefulWidget {
 
   /// Comment sa ligne a été faite : à la main, recalée, calculée, au GPS.
   final GeometrySource? source;
-
-  /// La route : couleur primaire, et rien à masquer ni supprimer.
-  final bool base;
 
   /// Un calque qui n'existe pas encore : le recalage proposé par la baguette.
   final bool temporary;
@@ -544,9 +506,7 @@ class _LayerEntryState extends State<_LayerEntry> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final color = widget.base
-        ? scheme.primary
-        : widget.mobility == null
+    final color = widget.mobility == null
         ? scheme.onSurfaceVariant
         : MobilityAppearances.of(widget.mobility).color;
 
@@ -615,8 +575,8 @@ class _LayerEntryState extends State<_LayerEntry> {
                         ? color
                         : color.withValues(alpha: 0.3),
                     selected: widget.open || widget.picked != null,
-                    mobility: widget.base ? null : widget.mobility,
-                    source: widget.base ? null : widget.source,
+                    mobility: widget.mobility,
+                    source: widget.source,
                     temporary: widget.temporary,
                     composite: widget.composite,
                     followed: widget.followed,
