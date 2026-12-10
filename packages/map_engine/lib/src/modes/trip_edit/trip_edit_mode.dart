@@ -173,7 +173,7 @@ final class TripEditMode extends TripMode {
         (st) => st.slots.get(selectionSlot) == pin ? deselect : _select(pin),
       ),
       // Le bout d'un tracé gardé prend le crayon, pour le prolonger.
-      MapPlanTip() => SketchEdition.takePencil(tripId),
+      // MapPlanTip() => SketchEdition.takePencil(tripId),
       // L'ancre d'une étape et le curseur se manipulent en les glissant.
       MapWaypointAnchor() || MapSearchResult() => Transition.stay(),
       _ => closeTool,
@@ -186,9 +186,9 @@ final class TripEditMode extends TripMode {
   @override
   Transition onDragStart(DragStartGesture g) => switch (g.source) {
     // Depuis son bout, on le prolonge.
-    HitObject(object: final MapPlanTip tip) => SketchEdition.continueFromTip(
-      tip,
-    ),
+    // HitObject(object: final MapPlanTip tip) => SketchEdition.continueFromTip(
+    //   tip,
+    // ),
     HitObject(object: final MapWaypoint waypoint) => _select(waypoint),
     // Un pin, ou le curseur, se déplace au doigt ; son menu se retire
     // jusqu'au lâcher. Voir [onDragging] et [onDragEnd].
