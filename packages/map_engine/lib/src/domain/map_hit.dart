@@ -2,7 +2,6 @@
 import 'package:domain_core/domain_core.dart';
 
 import 'package:map_engine/src/domain/objects/map_objects.dart';
-import 'package:trip_application/trip_application.dart';
 
 /// Résultat d'un hit-test : l'objet touché ET l'endroit précis sur lui.
 ///
@@ -30,27 +29,10 @@ final class HitGeo extends MapHit {
   final WorldOffset point;
 }
 
-/// Information propre à l'item touché, calculée au moment du hit-test.
-sealed class HitDetail {
+/// Information propre à l'item touché, calculée au moment du hit-test. Chaque
+/// famille de modes déclare les siennes.
+abstract class HitDetail {
   const HitDetail();
-}
-
-/// Position continue sur la géométrie de la route (même repère que
-/// `MobilitySpanFields.startIndex`) : partie entière = index du point,
-/// partie décimale = avancement vers le suivant.
-final class RouteHitDetail extends HitDetail {
-  const RouteHitDetail(this.position);
-  final double position;
-}
-
-/// Touche sur un jour de la route : où, et dans quel morceau (span de
-/// mobilité) du jour.
-final class DayRunHitDetail extends HitDetail {
-  const DayRunHitDetail(this.position, this.spanId);
-
-  /// Même repère que [RouteHitDetail.position].
-  final double position;
-  final SpanId spanId;
 }
 
 final class HitObject<T extends MapObject> extends MapHit {

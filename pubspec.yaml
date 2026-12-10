@@ -12,6 +12,7 @@ workspace:
   - packages/sketch_matching
   - packages/stored_file_application
   - packages/trip_application
+  - packages/trip_map_modes
   - packages/user_profile_application
 
 dev_dependencies:

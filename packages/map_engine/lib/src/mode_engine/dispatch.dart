@@ -1,4 +1,4 @@
-import 'package:map_engine/src/mode_engine/app_scope.dart';
+import 'package:map_engine/src/mode_engine/command_scope.dart';
 import 'package:map_engine/src/mode_engine/effect/effect.dart';
 
 /// Ce qu'une transition fait dans le tour du geste, à côté de la file.
@@ -14,12 +14,12 @@ import 'package:map_engine/src/mode_engine/effect/effect.dart';
 abstract class Dispatch {
   const Dispatch();
 
-  void handle(AppCommandScope scope);
+  void handle(covariant CommandScope scope);
 
   void run(HandlerRegistry registry) {
-    final h = registry.maybeOf<AppCommandScope>();
+    final h = registry.maybeOf<CommandScope>();
     if (h == null) {
-      assert(false, '$runtimeType: AppCommandScope indisponible');
+      assert(false, '$runtimeType: CommandScope indisponible');
       return;
     }
     handle(h);

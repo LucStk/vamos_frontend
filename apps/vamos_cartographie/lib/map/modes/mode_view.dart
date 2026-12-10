@@ -1,6 +1,6 @@
 // map/modes/mode_view.dart
 import 'package:flutter/widgets.dart';
-import 'package:map_engine/map_engine.dart';
+import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:vamos_cartographie/map/modes/explore/explore_view.dart';
 import 'package:vamos_cartographie/map/modes/place_origin/place_origin_view.dart';
 import 'package:vamos_cartographie/map/modes/trip/trip_loading_view.dart';

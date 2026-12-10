@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:map_engine/map_engine.dart';
+import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/domain_features/trip/injection/recent_trips_provider.dart';
 import 'package:vamos_cartographie/domain_features/trip/injection/trip_store.dart';

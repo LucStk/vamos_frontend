@@ -1,6 +1,6 @@
 import 'package:map_engine/src/gesture_engine/hit_test.dart';
 import 'package:map_engine/src/gesture_engine/map_gesture.dart';
-import 'package:map_engine/src/mode_engine/app_scope.dart';
+import 'package:map_engine/src/mode_engine/command_scope.dart';
 import 'package:map_engine/src/mode_engine/effect/effect.dart';
 import 'package:map_engine/src/mode_engine/mode.dart';
 import 'package:map_engine/src/mode_engine/mode_state.dart';
@@ -37,7 +37,7 @@ mixin ModeMachine implements GestureSink {
   void apply(Transition? transition) {
     final reg = registry;
     final t = transition?.resolve(
-      TransitionContext(state, reg.maybeOf<AppCommandScope>()),
+      TransitionContext(state, reg.maybeOf<CommandScope>()),
     );
     if (t == null) return;
     _commit(state.after(t));

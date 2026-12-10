@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:map_engine/map_engine.dart';
+import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:vamos_cartographie/app_services/app_services.dart';
 import 'package:vamos_cartographie/map/camera/camera_director_provider.dart';
 import 'package:vamos_cartographie/map/ui/shared/controls/map_control_button_shell.dart';

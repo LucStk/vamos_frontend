@@ -2,7 +2,7 @@ import 'package:domain_core/domain_core.dart';
 // `Overlay` est ici celui du moteur (la surcouche d'un mode), pas le widget.
 import 'package:material_ui/material_ui.dart' hide Overlay;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:map_engine/map_engine.dart';
+import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:vamos_cartographie/domain_features/auth/presentation/sign_in_required_dialog.dart';
 import 'package:vamos_cartographie/domain_features/auth/providers/auth_providers.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';

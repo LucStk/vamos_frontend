@@ -1,5 +1,5 @@
 // map/modes/route_edit/sketch/sketch_view.dart
-import 'package:map_engine/map_engine.dart';
+import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:vamos_cartographie/map/modes/mode_view.dart';
 import 'package:vamos_cartographie/map/modes/trip/dim_outside_day.dart';
 import 'package:vamos_cartographie/map/modes/trip/trip_ready_points.dart';

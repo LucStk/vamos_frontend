@@ -1,4 +1,4 @@
-import 'package:map_engine/src/mode_engine/app_scope.dart';
+import 'package:map_engine/src/mode_engine/command_scope.dart';
 import 'package:map_engine/src/mode_engine/command.dart';
 import 'package:map_engine/src/mode_engine/dispatch.dart';
 import 'package:map_engine/src/mode_engine/effect/effect.dart';
@@ -17,7 +17,7 @@ part 'transition/deferred.dart';
 final class TransitionContext {
   const TransitionContext(this.state, [this.scope]);
   final ModeState state;
-  final AppCommandScope? scope;
+  final CommandScope? scope;
 }
 
 /// Ce qu'un mode ou un intent renvoie :
@@ -110,12 +110,13 @@ sealed class Transition {
 
   /// Se décide sur ce que l'application tient en ce moment, sans passer par la
   /// file : un mode y lit ce dont il a besoin pour choisir, là où un dispatch
-  /// ne ferait qu'agir. Rien si le scope n'est pas là.
-  static DeferredTransition withScope(
-    Transition? Function(AppCommandScope scope) build,
+  /// ne ferait qu'agir. Rien si le scope n'est pas là, ou pas de la forme
+  /// [S].
+  static DeferredTransition withScope<S extends CommandScope>(
+    Transition? Function(S scope) build,
   ) => DeferredTransition((c) {
     final scope = c.scope;
-    return scope == null ? null : build(scope);
+    return scope is S ? build(scope) : null;
   });
 
   static DeferredTransition withMode<S extends Mode>(

@@ -1,9 +1,5 @@
-sealed class DragDetail {
+/// Information propre à l'item glissé, calculée pendant le geste. Chaque
+/// famille de modes déclare les siennes.
+abstract class DragDetail {
   const DragDetail();
-}
-
-/// Position continue sur la géométrie de la route (même repère que `startIndex`).
-final class RouteDragDetail extends DragDetail {
-  const RouteDragDetail(this.position);
-  final double position;
 }

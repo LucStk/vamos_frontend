@@ -1,5 +1,5 @@
 // scene_composition.dart
-import 'package:map_engine/map_engine.dart';
+import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/map/modes/mode_view.dart';
 import 'package:vamos_cartographie/map/modes/place_origin/ui/place_origin_ui.dart';

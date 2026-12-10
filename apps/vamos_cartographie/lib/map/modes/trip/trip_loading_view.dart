@@ -1,4 +1,4 @@
-import 'package:map_engine/map_engine.dart';
+import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:vamos_cartographie/map/modes/mode_view.dart';
 import 'package:vamos_cartographie/map/modes/trip/trip_route_items.dart';
 import 'package:vamos_cartographie/map/modes/trip/ui/trip_loading_ui.dart';

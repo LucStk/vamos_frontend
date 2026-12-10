@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:map_engine/map_engine.dart';
+import 'package:trip_map_modes/trip_map_modes.dart';
 
 import 'package:vamos_cartographie/map/modes/explore/ui/explore_menu.dart';
 import 'package:vamos_cartographie/map/modes/shared/search_top_sheet.dart';

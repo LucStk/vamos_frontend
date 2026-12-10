@@ -1,18 +1,20 @@
 // mode_machine/command.dart
 import 'package:dartz/dartz.dart';
 import 'package:map_engine/src/mode_engine/effect/effect.dart';
-import 'package:map_engine/src/mode_engine/app_scope.dart';
+import 'package:map_engine/src/mode_engine/command_scope.dart';
 import 'package:map_engine/src/mode_engine/effect/results.dart';
 
 abstract class Command<R extends Object> {
   const Command();
 
-  Future<R?> handle(AppCommandScope handler);
+  /// [handler] est le scope que l'application prête : une commande peut le
+  /// demander sous la forme que sa famille de modes déclare.
+  Future<R?> handle(covariant CommandScope handler);
 
   Future<R?> run(HandlerRegistry registry) {
-    final h = registry.maybeOf<AppCommandScope>();
+    final h = registry.maybeOf<CommandScope>();
     if (h == null) {
-      assert(false, '$runtimeType: AppCommandScope indisponible');
+      assert(false, '$runtimeType: CommandScope indisponible');
       return Future.value(null);
     }
     return handle(h);

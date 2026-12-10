@@ -1,6 +1,6 @@
 import 'package:domain_core/domain_core.dart';
 import 'package:map_canvas/map_canvas.dart';
-import 'package:map_engine/map_engine.dart';
+import 'package:trip_map_modes/trip_map_modes.dart';
 
 /// Le bout libre d'une arête gardée : rien n'est dessiné, mais il se saisit
 /// de loin. Plus large que l'arête, il passe devant elle : glisser près du

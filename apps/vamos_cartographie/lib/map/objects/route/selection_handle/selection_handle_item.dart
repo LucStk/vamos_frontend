@@ -1,7 +1,7 @@
 import 'package:domain_core/domain_core.dart';
 import 'package:flutter/painting.dart';
 import 'package:map_canvas/map_canvas.dart';
-import 'package:map_engine/map_engine.dart';
+import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:vamos_cartographie/map/objects/route/selection_handle/appearance/selection_handle_shape.dart';
 
 final class RouteHandleItem extends PointItem {

@@ -1,5 +1,5 @@
 import 'package:flutter/gestures.dart' hide PointerEvent;
-import 'package:map_engine/map_engine.dart';
+import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vamos_cartographie/map/camera/map_camera_provider.dart';
 import 'package:vamos_cartographie/map/engine/hit_test_engine.dart';

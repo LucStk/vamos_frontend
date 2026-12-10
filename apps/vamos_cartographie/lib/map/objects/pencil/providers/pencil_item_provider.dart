@@ -1,5 +1,5 @@
 import 'package:map_canvas/map_canvas.dart';
-import 'package:map_engine/map_engine.dart';
+import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vamos_cartographie/map/engine/plan_store.dart';
 import 'package:vamos_cartographie/map/objects/pencil/pencil_anchor_item.dart';

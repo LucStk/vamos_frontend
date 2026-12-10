@@ -20,6 +20,8 @@ dependencies:
     path: ../../packages/map_canvas
   map_engine:
     path: ../../packages/map_engine
+  trip_map_modes:
+    path: ../../packages/trip_map_modes
   sketch_matching:
     path: ../../packages/sketch_matching
   domain_core:

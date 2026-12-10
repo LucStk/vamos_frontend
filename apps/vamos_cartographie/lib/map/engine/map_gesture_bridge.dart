@@ -2,7 +2,7 @@
 import 'package:flutter/gestures.dart' hide PointerEvent;
 import 'package:flutter/widgets.dart' hide PointerEvent;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:map_engine/map_engine.dart';
+import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:vamos_cartographie/map/engine/map_gesture_handler.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/engine/press_feedback.dart';

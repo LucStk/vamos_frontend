@@ -3,7 +3,7 @@ import 'dart:ui';
 
 import 'package:domain_core/domain_core.dart';
 import 'package:map_canvas/map_canvas.dart';
-import 'package:map_engine/map_engine.dart';
+import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:vamos_cartographie/map/objects/route/segment/geometry/rounded_polyline.dart';
 
 final class SelectionHighlightItem extends SceneItem {

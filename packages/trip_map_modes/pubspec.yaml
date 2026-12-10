@@ -1,0 +1,28 @@
+name: trip_map_modes
+description: "Les modes de la carte d'un voyage, sur le moteur générique map_engine"
+publish_to: "none"
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.11.4
+
+resolution: workspace
+
+dependencies:
+  latlong2: ^0.9.1
+  dartz: ^0.10.1
+  freezed_annotation: ^3.1.0
+
+  domain_core:
+    path: ../domain_core
+  map_engine:
+    path: ../map_engine
+  trip_application:
+    path: ../trip_application
+  user_profile_application:
+    path: ../user_profile_application
+
+dev_dependencies:
+  build_runner: ^2.15.0
+  freezed: ^4.0.1
