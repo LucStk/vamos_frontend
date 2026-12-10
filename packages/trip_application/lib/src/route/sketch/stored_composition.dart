@@ -45,9 +45,13 @@ final class StoredComposition {
     required this.pieces,
     required this.updatedAt,
     this.title,
+    this.followed = false,
   });
 
   final Id<StoredComposition> id;
+
+  /// L'itinéraire suivi du voyage : la route effectuée avance sur lui.
+  final bool followed;
   final String? title;
   final List<CompositionPiece> pieces;
   final DateTime updatedAt;

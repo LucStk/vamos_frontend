@@ -187,6 +187,28 @@ class RouteRepositoryImpl extends RouteRepository {
   }
 
   @override
+  Future<Either<Failure, EditRoutePayload>> advanceRoute({
+    required TripId tripId,
+    required LatLng target,
+  }) async {
+    final res = await guardRouteEdit(
+      () => remote.advanceRoute(tripId: tripId, target: target),
+    );
+    return res.flatMap((m) => m.toDomain());
+  }
+
+  @override
+  Future<Either<Failure, EditRoutePayload>> retreatRoute({
+    required TripId tripId,
+    required LatLng target,
+  }) async {
+    final res = await guardRouteEdit(
+      () => remote.retreatRoute(tripId: tripId, target: target),
+    );
+    return res.flatMap((m) => m.toDomain());
+  }
+
+  @override
   Future<Either<Failure, EditRoutePayload>> demoteRoute({
     required TripId tripId,
     required int cut,

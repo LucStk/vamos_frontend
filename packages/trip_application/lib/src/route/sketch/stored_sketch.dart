@@ -305,6 +305,15 @@ final class StoredSketch {
       for (final n in nodes)
         if (n.holds) n.id,
     };
+    // Un calque qui ne tient à rien (épinglé quand la route a avancé) part
+    // de ses nœuds sans arête entrante.
+    if (reached.isEmpty) {
+      final entered = {for (final e in kept) e.to};
+      reached.addAll([
+        for (final e in kept)
+          if (!entered.contains(e.from)) e.from,
+      ]);
+    }
     for (var grown = true; grown;) {
       grown = false;
       for (final e in kept) {
@@ -1208,11 +1217,6 @@ StoredSketch _validated(StoredSketch sketch) {
       _refuse('un nœud sur la route ne tient pas à un calque');
     }
   }
-  if (!sketch.nodes.any((n) => n.holds)) {
-    _refuse('aucun nœud sur la route ni sur un calque : le plan ne se '
-        'raccroche à rien');
-  }
-
   for (final e in sketch.edges) {
     if (!nodeIds.contains(e.from) || !nodeIds.contains(e.to)) {
       _refuse('arête ${e.id} vers un nœud inconnu');

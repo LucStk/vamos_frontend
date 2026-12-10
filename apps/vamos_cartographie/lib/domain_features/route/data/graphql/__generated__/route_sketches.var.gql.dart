@@ -3,6 +3,7 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
+import 'package:gql_tristate_value/gql_tristate_value.dart';
 import 'package:vamos_cartographie/core/graphql/__generated__/schema.schema.gql.dart'
     as _i1;
 import 'package:vamos_cartographie/core/graphql/__generated__/schema.utils.gql.dart'
@@ -361,5 +362,67 @@ class GDeleteRouteCompositionVars {
   @override
   String toString() {
     return 'GDeleteRouteCompositionVars(tripId: $tripId, compositionId: $compositionId)';
+  }
+}
+
+class GFollowRouteCompositionVars {
+  const GFollowRouteCompositionVars({
+    required this.tripId,
+    this.compositionId = const Value.absent(),
+  });
+
+  factory GFollowRouteCompositionVars.fromJson(Map<String, dynamic> json) {
+    return GFollowRouteCompositionVars(
+      tripId: (json['tripId'] as String),
+      compositionId: json.containsKey('compositionId')
+          ? Value.present(json['compositionId'] == null
+              ? null
+              : (json['compositionId'] as String))
+          : Value.absent(),
+    );
+  }
+
+  final String tripId;
+
+  final Value<String> compositionId;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    final _$tripIdValue = this.tripId;
+    _$result['tripId'] = _$tripIdValue;
+    final _$compositionIdValue = this.compositionId;
+    if (_$compositionIdValue.isPresent) {
+      final _$compositionIdRequired = _$compositionIdValue.requireValue;
+      _$result['compositionId'] =
+          _$compositionIdRequired == null ? null : _$compositionIdRequired;
+    }
+    return _$result;
+  }
+
+  GFollowRouteCompositionVars copyWith({
+    String? tripId,
+    Value<String>? compositionId,
+  }) {
+    return GFollowRouteCompositionVars(
+      tripId: tripId ?? this.tripId,
+      compositionId: compositionId ?? this.compositionId,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GFollowRouteCompositionVars &&
+            _gqlUtils.deepEquals(toJson(), other.toJson()));
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(runtimeType, _gqlUtils.deepHash(toJson()));
+  }
+
+  @override
+  String toString() {
+    return 'GFollowRouteCompositionVars(tripId: $tripId, compositionId: $compositionId)';
   }
 }

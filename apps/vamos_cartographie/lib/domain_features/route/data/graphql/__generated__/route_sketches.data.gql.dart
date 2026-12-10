@@ -130,6 +130,7 @@ abstract class GRouteCompositionFields {
   Object get pieces;
   int? get rank;
   bool get hidden;
+  bool get followed;
   String get G__typename;
 }
 
@@ -141,6 +142,7 @@ class GRouteCompositionFieldsData implements GRouteCompositionFields {
     required this.pieces,
     this.rank,
     required this.hidden,
+    required this.followed,
     this.G__typename = 'RouteComposition',
   });
 
@@ -152,6 +154,7 @@ class GRouteCompositionFieldsData implements GRouteCompositionFields {
       pieces: (json['pieces'] as Object),
       rank: json['rank'] == null ? null : (json['rank'] as int),
       hidden: (json['hidden'] as bool),
+      followed: (json['followed'] as bool),
       G__typename: (json['__typename'] as String),
     );
   }
@@ -168,6 +171,8 @@ class GRouteCompositionFieldsData implements GRouteCompositionFields {
 
   final bool hidden;
 
+  final bool followed;
+
   final String G__typename;
 
   Map<String, dynamic> toJson() {
@@ -180,6 +185,7 @@ class GRouteCompositionFieldsData implements GRouteCompositionFields {
     final _$rankValue = this.rank;
     _$result['rank'] = _$rankValue == null ? null : _$rankValue;
     _$result['hidden'] = this.hidden;
+    _$result['followed'] = this.followed;
     _$result['__typename'] = this.G__typename;
     return _$result;
   }
@@ -193,6 +199,7 @@ class GRouteCompositionFieldsData implements GRouteCompositionFields {
     int? rank,
     bool rankIsSet = false,
     bool? hidden,
+    bool? followed,
     String? G__typename,
   }) {
     return GRouteCompositionFieldsData(
@@ -202,6 +209,7 @@ class GRouteCompositionFieldsData implements GRouteCompositionFields {
       pieces: pieces ?? this.pieces,
       rank: rank != null || rankIsSet ? rank : this.rank,
       hidden: hidden ?? this.hidden,
+      followed: followed ?? this.followed,
       G__typename: G__typename ?? this.G__typename,
     );
   }
@@ -216,18 +224,19 @@ class GRouteCompositionFieldsData implements GRouteCompositionFields {
             pieces == other.pieces &&
             rank == other.rank &&
             hidden == other.hidden &&
+            followed == other.followed &&
             G__typename == other.G__typename);
   }
 
   @override
   int get hashCode {
-    return Object.hash(
-        runtimeType, id, title, updatedAt, pieces, rank, hidden, G__typename);
+    return Object.hash(runtimeType, id, title, updatedAt, pieces, rank, hidden,
+        followed, G__typename);
   }
 
   @override
   String toString() {
-    return 'GRouteCompositionFieldsData(id: $id, title: $title, updatedAt: $updatedAt, pieces: $pieces, rank: $rank, hidden: $hidden, G__typename: $G__typename)';
+    return 'GRouteCompositionFieldsData(id: $id, title: $title, updatedAt: $updatedAt, pieces: $pieces, rank: $rank, hidden: $hidden, followed: $followed, G__typename: $G__typename)';
   }
 }
 
@@ -728,5 +737,123 @@ class GDeleteRouteCompositionData {
   @override
   String toString() {
     return 'GDeleteRouteCompositionData(deleteRouteComposition: $deleteRouteComposition, G__typename: $G__typename)';
+  }
+}
+
+class GFollowRouteCompositionData {
+  const GFollowRouteCompositionData({
+    this.followRouteComposition,
+    this.G__typename = 'Mutation',
+  });
+
+  factory GFollowRouteCompositionData.fromJson(Map<String, dynamic> json) {
+    return GFollowRouteCompositionData(
+      followRouteComposition: json['followRouteComposition'] == null
+          ? null
+          : GFollowRouteCompositionData_followRouteComposition.fromJson(
+              (json['followRouteComposition'] as Map<String, dynamic>)),
+      G__typename: (json['__typename'] as String),
+    );
+  }
+
+  final GFollowRouteCompositionData_followRouteComposition?
+      followRouteComposition;
+
+  final String G__typename;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    final _$followRouteCompositionValue = this.followRouteComposition;
+    _$result['followRouteComposition'] = _$followRouteCompositionValue == null
+        ? null
+        : _$followRouteCompositionValue.toJson();
+    _$result['__typename'] = this.G__typename;
+    return _$result;
+  }
+
+  GFollowRouteCompositionData copyWith({
+    GFollowRouteCompositionData_followRouteComposition? followRouteComposition,
+    bool followRouteCompositionIsSet = false,
+    String? G__typename,
+  }) {
+    return GFollowRouteCompositionData(
+      followRouteComposition:
+          followRouteComposition != null || followRouteCompositionIsSet
+              ? followRouteComposition
+              : this.followRouteComposition,
+      G__typename: G__typename ?? this.G__typename,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GFollowRouteCompositionData &&
+            followRouteComposition == other.followRouteComposition &&
+            G__typename == other.G__typename);
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(runtimeType, followRouteComposition, G__typename);
+  }
+
+  @override
+  String toString() {
+    return 'GFollowRouteCompositionData(followRouteComposition: $followRouteComposition, G__typename: $G__typename)';
+  }
+}
+
+class GFollowRouteCompositionData_followRouteComposition {
+  const GFollowRouteCompositionData_followRouteComposition({
+    required this.id,
+    this.G__typename = 'RouteComposition',
+  });
+
+  factory GFollowRouteCompositionData_followRouteComposition.fromJson(
+      Map<String, dynamic> json) {
+    return GFollowRouteCompositionData_followRouteComposition(
+      id: (json['id'] as String),
+      G__typename: (json['__typename'] as String),
+    );
+  }
+
+  final String id;
+
+  final String G__typename;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    _$result['id'] = this.id;
+    _$result['__typename'] = this.G__typename;
+    return _$result;
+  }
+
+  GFollowRouteCompositionData_followRouteComposition copyWith({
+    String? id,
+    String? G__typename,
+  }) {
+    return GFollowRouteCompositionData_followRouteComposition(
+      id: id ?? this.id,
+      G__typename: G__typename ?? this.G__typename,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GFollowRouteCompositionData_followRouteComposition &&
+            id == other.id &&
+            G__typename == other.G__typename);
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(runtimeType, id, G__typename);
+  }
+
+  @override
+  String toString() {
+    return 'GFollowRouteCompositionData_followRouteComposition(id: $id, G__typename: $G__typename)';
   }
 }

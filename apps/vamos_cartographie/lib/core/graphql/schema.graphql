@@ -333,6 +333,9 @@ type Mutation {
   arrangeRouteSketches(tripId: UUID!, order: [String!]!, hidden: [String!]!): [RouteSketch!]!
   saveRouteComposition(tripId: UUID!, composition: RouteCompositionInput!): RouteComposition!
   deleteRouteComposition(tripId: UUID!, compositionId: String!): Boolean!
+  followRouteComposition(tripId: UUID!, compositionId: String = null): RouteComposition
+  advanceRoute(tripId: UUID!, input: MoveRouteInput!): EditRoutePayload!
+  retreatRoute(tripId: UUID!, input: MoveRouteInput!): EditRoutePayload!
   deleteRouteSketch(tripId: UUID!, sketchId: String!): Boolean!
   promoteSketch(tripId: UUID!, input: PromoteSketchInput!): EditRoutePayload!
   demoteRoute(tripId: UUID!, input: DemoteRouteInput!): EditRoutePayload!
@@ -489,6 +492,14 @@ type RouteComposition {
   pieces: JSON!
   rank: Int
   hidden: Boolean!
+  followed: Boolean!
+}
+
+input MoveRouteInput {
+  lat: Float!
+  lng: Float!
+  basedOn: DateTime = null
+  updatedAt: DateTime = null
 }
 
 input RouteCompositionInput {

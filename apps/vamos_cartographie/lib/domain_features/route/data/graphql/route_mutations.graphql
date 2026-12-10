@@ -74,3 +74,15 @@ mutation DemoteRoute($tripId: UUID!, $input: DemoteRouteInput!) {
         ...EditRouteResult
     }
 }
+
+mutation AdvanceRoute($tripId: UUID!, $input: MoveRouteInput!) {
+    advanceRoute(tripId: $tripId, input: $input) {
+        ...EditRouteResult
+    }
+}
+
+mutation RetreatRoute($tripId: UUID!, $input: MoveRouteInput!) {
+    retreatRoute(tripId: $tripId, input: $input) {
+        ...EditRouteResult
+    }
+}

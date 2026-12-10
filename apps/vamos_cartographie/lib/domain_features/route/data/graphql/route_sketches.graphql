@@ -37,6 +37,7 @@ fragment RouteCompositionFields on RouteComposition {
     pieces
     rank
     hidden
+    followed
 }
 
 query FetchRouteCompositions($tripId: UUID!) {
@@ -53,4 +54,10 @@ mutation SaveRouteComposition($tripId: UUID!, $composition: RouteCompositionInpu
 
 mutation DeleteRouteComposition($tripId: UUID!, $compositionId: String!) {
     deleteRouteComposition(tripId: $tripId, compositionId: $compositionId)
+}
+
+mutation FollowRouteComposition($tripId: UUID!, $compositionId: String) {
+    followRouteComposition(tripId: $tripId, compositionId: $compositionId) {
+        id
+    }
 }

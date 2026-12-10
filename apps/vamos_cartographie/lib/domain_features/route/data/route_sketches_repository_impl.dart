@@ -242,6 +242,32 @@ final class RouteSketchesRepositoryImpl implements StoredSketchesRepository {
     );
   }
 
+  /// Fait de [compositionId] l'itinéraire suivi, à la place de l'ancien ;
+  /// null : plus d'itinéraire.
+  Future<void> follow(TripId tripId, Id<StoredComposition>? compositionId) {
+    _compositions[tripId] = [
+      for (final c in compositionsOf(tripId))
+        StoredComposition(
+          id: c.id,
+          title: c.title,
+          pieces: c.pieces,
+          updatedAt: c.updatedAt,
+          followed: c.id == compositionId,
+        ),
+    ];
+    return _send(
+      tripId,
+      () => _client.execute(
+        GFollowRouteCompositionReq(
+          vars: GFollowRouteCompositionVars(
+            tripId: tripId.value,
+            compositionId: Value.present(compositionId?.value),
+          ),
+        ),
+      ),
+    );
+  }
+
   /// Oublie la composition, pas ses calques.
   Future<void> removeComposition(
     TripId tripId,
@@ -276,6 +302,7 @@ final class RouteSketchesRepositoryImpl implements StoredSketchesRepository {
       title: raw.title,
       updatedAt: DateTime.parse(raw.updatedAt),
       pieces: [for (final p in pieces) CompositionPiece.fromJson(p)],
+      followed: raw.followed,
     );
   }
 

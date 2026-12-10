@@ -8,6 +8,7 @@ import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/modes/shared/search_top_sheet.dart';
 import 'package:vamos_cartographie/map/modes/trip/ui/trip_chrome_visibility.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/layers/layers_rail.dart';
+import 'package:vamos_cartographie/map/modes/trip_edit/layers/route_cursor.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/pin/pin_popup.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/trip_edit_toolbar.dart';
 import 'package:vamos_cartographie/map/ui/chrome/dock/edit_dock.dart';
@@ -92,6 +93,30 @@ class TripEditUi extends ConsumerWidget {
                   label: 'Placer un pin',
                   onTap: () => ref.applyTransition(
                     CursorActions.createPin(mode.tripId, cursor.point),
+                  ),
+                ),
+                // La route effectuée : un curseur sur l'itinéraire suivi.
+                if (followsItinerary(ref, mode.tripId))
+                  MapMenuAction(
+                    icon: Icons.fast_forward,
+                    label: 'Avancer la route jusqu\'ici',
+                    onTap: () => moveRouteEnd(
+                      ref,
+                      context,
+                      mode.tripId,
+                      cursor.point,
+                      forward: true,
+                    ),
+                  ),
+                MapMenuAction(
+                  icon: Icons.fast_rewind,
+                  label: 'Reculer la route jusqu\'ici',
+                  onTap: () => moveRouteEnd(
+                    ref,
+                    context,
+                    mode.tripId,
+                    cursor.point,
+                    forward: false,
                   ),
                 ),
               ],

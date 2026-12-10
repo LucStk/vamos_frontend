@@ -169,6 +169,16 @@ class _LayersRailState extends ConsumerState<LayersRail> {
     setState(() => _composing = null);
   }
 
+  /// Fait de [composition] l'itinéraire suivi, ou ne suit plus rien s'il
+  /// l'était déjà.
+  void _follow(StoredComposition composition) {
+    ref
+        .read(routeSketchesRepositoryProvider)
+        .follow(_tripId, composition.followed ? null : composition.id)
+        .catchError((Object e) => debugPrint('Itinéraire : échec ($e)'));
+    ref.invalidate(storedCompositionsProvider(_tripId));
+  }
+
   void _dropComposition(StoredComposition composition) {
     setState(() => _open = null);
     ref
@@ -362,8 +372,11 @@ class _LayersRailState extends ConsumerState<LayersRail> {
                             child: _LayerEntry(
                               rank: composedBorn.indexOf(layer) + 1,
                               name: compositionName(layer),
-                              attachment:
-                                  '${layer.pieces.length} calques bout à bout',
+                              attachment: layer.followed
+                                  ? 'Itinéraire suivi : la route avance sur lui'
+                                  : '${layer.pieces.length} calques bout à bout',
+                              followed: layer.followed,
+                              onFollow: () => _follow(layer),
                               pieces: piecesOf(layer),
                               mobility: null,
                               base: false,
@@ -481,6 +494,8 @@ class _LayerEntry extends StatefulWidget {
     required this.base,
     this.temporary = false,
     this.composite = false,
+    this.followed = false,
+    this.onFollow,
     this.picked,
     this.pieces,
     this.onCompose,
@@ -507,6 +522,12 @@ class _LayerEntry extends StatefulWidget {
 
   /// Un calque composé de plusieurs autres.
   final bool composite;
+
+  /// L'itinéraire suivi du voyage.
+  final bool followed;
+
+  /// Le suivre, ou ne plus le suivre.
+  final VoidCallback? onFollow;
 
   /// Son rang dans la composition en cours de choix, s'il y est.
   final int? picked;
@@ -593,6 +614,8 @@ class _LayerEntryState extends State<_LayerEntry> {
                         onToggle: widget.onToggle,
                         onApply: widget.onApply,
                         onCompose: widget.onCompose,
+                        onFollow: widget.onFollow,
+                        followed: widget.followed,
                         pieces: widget.pieces,
                         onMerge: widget.onMerge,
                         onDelete: widget.onDelete,
@@ -624,6 +647,7 @@ class _LayerEntryState extends State<_LayerEntry> {
                     selected: widget.open || widget.picked != null,
                     temporary: widget.temporary,
                     composite: widget.composite,
+                    followed: widget.followed,
                     picked: widget.picked,
                   ),
                 ),
@@ -644,6 +668,7 @@ class _LayerIcon extends StatelessWidget {
     required this.selected,
     this.temporary = false,
     this.composite = false,
+    this.followed = false,
     this.picked,
   });
 
@@ -653,6 +678,9 @@ class _LayerIcon extends StatelessWidget {
 
   /// Un calque composé : la pile pleine, et une chaîne.
   final bool composite;
+
+  /// L'itinéraire suivi : un drapeau.
+  final bool followed;
 
   /// Le rang dans la composition en cours de choix.
   final int? picked;
@@ -685,7 +713,11 @@ class _LayerIcon extends StatelessWidget {
             Positioned(
               left: 0,
               top: 0,
-              child: Icon(Icons.link, size: 13, color: color),
+              child: Icon(
+                followed ? Icons.flag : Icons.link,
+                size: 13,
+                color: followed ? scheme.primary : color,
+              ),
             ),
           if (picked != null)
             Positioned(
@@ -751,6 +783,8 @@ class _LayerCard extends StatelessWidget {
     required this.onDelete,
     this.onApply,
     this.onCompose,
+    this.onFollow,
+    this.followed = false,
     this.pieces,
   });
 
@@ -762,6 +796,8 @@ class _LayerCard extends StatelessWidget {
   final VoidCallback? onDelete;
   final VoidCallback? onApply;
   final VoidCallback? onCompose;
+  final VoidCallback? onFollow;
+  final bool followed;
   final Widget? pieces;
 
   @override
@@ -790,6 +826,14 @@ class _LayerCard extends StatelessWidget {
               ],
             ),
             const SizedBox(width: 4),
+            if (onFollow != null)
+              IconButton(
+                tooltip: followed
+                    ? 'Ne plus suivre cet itinéraire'
+                    : 'Suivre cet itinéraire',
+                icon: Icon(followed ? Icons.flag : Icons.outlined_flag),
+                onPressed: onFollow,
+              ),
             if (onCompose != null)
               IconButton(
                 tooltip: 'Composer à partir de ce calque',

@@ -1402,6 +1402,90 @@ enum GRouteEndpoint {
   }
 }
 
+class GMoveRouteInput {
+  const GMoveRouteInput({
+    required this.lat,
+    required this.lng,
+    this.basedOn = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+
+  factory GMoveRouteInput.fromJson(Map<String, dynamic> json) {
+    return GMoveRouteInput(
+      lat: (json['lat'] as num).toDouble(),
+      lng: (json['lng'] as num).toDouble(),
+      basedOn: json.containsKey('basedOn')
+          ? Value.present(
+              json['basedOn'] == null ? null : (json['basedOn'] as String))
+          : Value.absent(),
+      updatedAt: json.containsKey('updatedAt')
+          ? Value.present(
+              json['updatedAt'] == null ? null : (json['updatedAt'] as String))
+          : Value.absent(),
+    );
+  }
+
+  final double lat;
+
+  final double lng;
+
+  final Value<String> basedOn;
+
+  final Value<String> updatedAt;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    final _$latValue = this.lat;
+    _$result['lat'] = _$latValue;
+    final _$lngValue = this.lng;
+    _$result['lng'] = _$lngValue;
+    final _$basedOnValue = this.basedOn;
+    if (_$basedOnValue.isPresent) {
+      final _$basedOnRequired = _$basedOnValue.requireValue;
+      _$result['basedOn'] =
+          _$basedOnRequired == null ? null : _$basedOnRequired;
+    }
+    final _$updatedAtValue = this.updatedAt;
+    if (_$updatedAtValue.isPresent) {
+      final _$updatedAtRequired = _$updatedAtValue.requireValue;
+      _$result['updatedAt'] =
+          _$updatedAtRequired == null ? null : _$updatedAtRequired;
+    }
+    return _$result;
+  }
+
+  GMoveRouteInput copyWith({
+    double? lat,
+    double? lng,
+    Value<String>? basedOn,
+    Value<String>? updatedAt,
+  }) {
+    return GMoveRouteInput(
+      lat: lat ?? this.lat,
+      lng: lng ?? this.lng,
+      basedOn: basedOn ?? this.basedOn,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GMoveRouteInput &&
+            _gqlUtils.deepEquals(toJson(), other.toJson()));
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(runtimeType, _gqlUtils.deepHash(toJson()));
+  }
+
+  @override
+  String toString() {
+    return 'GMoveRouteInput(lat: $lat, lng: $lng, basedOn: $basedOn, updatedAt: $updatedAt)';
+  }
+}
+
 class GRouteCompositionInput {
   const GRouteCompositionInput({
     required this.id,

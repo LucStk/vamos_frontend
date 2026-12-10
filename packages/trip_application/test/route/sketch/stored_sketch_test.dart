@@ -609,7 +609,8 @@ void main() {
         );
       });
 
-      test('aucun nœud sur la route', () {
+      test('un calque qui ne tient à rien est accepté', () {
+        // Épinglé quand la route a avancé : il garde sa géométrie.
         final floating = [
           {
             'id': 'n0',
@@ -621,10 +622,10 @@ void main() {
           },
         ];
         expect(
-          () => StoredSketch.fromJson(
+          StoredSketch.fromJson(
             _hacked(nodes: floating, edges: [_edge('x', 'n0', 'n1').toJson()]),
-          ),
-          _refused,
+          ).edges,
+          hasLength(1),
         );
       });
 

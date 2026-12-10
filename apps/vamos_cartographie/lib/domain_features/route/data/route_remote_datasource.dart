@@ -230,6 +230,42 @@ class RouteRemoteDatasource {
     return data.promoteSketch;
   }
 
+  Future<GEditRouteResult> advanceRoute({
+    required Id<Trip> tripId,
+    required LatLng target,
+  }) async {
+    final data = await ferryClient.execute(
+      GAdvanceRouteReq(
+        vars: GAdvanceRouteVars(
+          tripId: tripId.value,
+          input: _moveInput(target),
+        ),
+      ),
+    );
+    return data.advanceRoute;
+  }
+
+  Future<GEditRouteResult> retreatRoute({
+    required Id<Trip> tripId,
+    required LatLng target,
+  }) async {
+    final data = await ferryClient.execute(
+      GRetreatRouteReq(
+        vars: GRetreatRouteVars(
+          tripId: tripId.value,
+          input: _moveInput(target),
+        ),
+      ),
+    );
+    return data.retreatRoute;
+  }
+
+  static GMoveRouteInput _moveInput(LatLng target) => GMoveRouteInput(
+    lat: target.latitude,
+    lng: target.longitude,
+    updatedAt: Value.present(DateTime.now().toUtc().toIso8601String()),
+  );
+
   Future<GEditRouteResult> demoteRoute({
     required Id<Trip> tripId,
     required int cut,

@@ -263,6 +263,32 @@ mixin RouteEditor on OptimisticRunner<RouteStore> {
     );
   }
 
+  /// Avance la route sur l'itinéraire suivi : voir
+  /// [RouteRepository.advanceRoute]. Les bouts de calques qui tenaient à
+  /// l'arrivée de la route y sont épinglés : à l'appelant de relire les plans.
+  Future<Either<Failure, EditRoutePayload>> advanceRoute(LatLng target) =>
+      _moveEnd(() => routeRepo.advanceRoute(tripId: tripId, target: target));
+
+  /// Fait reculer la route : voir [RouteRepository.retreatRoute].
+  Future<Either<Failure, EditRoutePayload>> retreatRoute(LatLng target) =>
+      _moveEnd(() => routeRepo.retreatRoute(tripId: tripId, target: target));
+
+  Future<Either<Failure, EditRoutePayload>> _moveEnd(
+    Future<Either<Failure, EditRoutePayload>> Function() remote,
+  ) {
+    return run<EditRoutePayload, TripId>(
+      entityKey: tripId,
+      onApply: (_) => null,
+      remote: (_) => remote(),
+      onSuccess: (gs, payload) => gs.replacedByServer(
+        remoteRoute: payload.route,
+        remoteMobilitySpans: payload.mobilitySpans,
+        remoteEditSpans: payload.editSpans,
+      ),
+      onError: (_, failure) => null,
+    );
+  }
+
   /// Dé-légitime la fin de la route : voir [RouteRepository.demoteRoute].
   Future<Either<Failure, EditRoutePayload>> demoteRoute({
     required int cut,

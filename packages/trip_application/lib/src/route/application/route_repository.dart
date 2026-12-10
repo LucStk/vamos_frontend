@@ -79,6 +79,21 @@ abstract class RouteRepository {
     required int upTo,
   });
 
+  /// La route avance sur l'itinéraire suivi, de son arrivée jusqu'au plus
+  /// près de [target]. Les calques ne changent pas : leur géométrie est
+  /// copiée.
+  Future<Either<Failure, EditRoutePayload>> advanceRoute({
+    required TripId tripId,
+    required LatLng target,
+  });
+
+  /// La route recule jusqu'à son sommet le plus proche de [target]. Rien
+  /// n'est rendu aux calques : ils ont toujours la géométrie.
+  Future<Either<Failure, EditRoutePayload>> retreatRoute({
+    required TripId tripId,
+    required LatLng target,
+  });
+
   /// La route recule jusqu'à son sommet [cut]. Ce qu'elle abandonne rejoint
   /// le plan [sketchId] qui la prolonge, ou en fait un neuf.
   Future<Either<Failure, EditRoutePayload>> demoteRoute({

@@ -15,10 +15,11 @@ class HiddenLayers extends _$HiddenLayers {
     // Relu quand les plans le sont : le rangement arrive avec eux.
     ref.watch(storedSketchesProvider(tripId));
     return {
-      for (final id in ref
-          .read(routeSketchesRepositoryProvider)
-          .arrangementOf(tripId)
-          .hidden)
+      for (final id
+          in ref
+              .read(routeSketchesRepositoryProvider)
+              .arrangementOf(tripId)
+              .hidden)
         Id<StoredSketch>(id),
     };
   }
