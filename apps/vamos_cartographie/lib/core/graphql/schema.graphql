@@ -277,6 +277,7 @@ enum MobilityType {
   WALK
   TRAIN
   BUS
+  UNKNOWN
 }
 
 input MoveMobilityBoundaryInput {

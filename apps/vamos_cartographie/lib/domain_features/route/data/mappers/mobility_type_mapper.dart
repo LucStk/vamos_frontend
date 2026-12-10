@@ -10,6 +10,7 @@ extension MobilityTypeMapper on MobilityType {
     MobilityType.walk => GMobilityType.WALK,
     MobilityType.train => GMobilityType.TRAIN,
     MobilityType.bus => GMobilityType.BUS,
+    MobilityType.unknown => GMobilityType.UNKNOWN,
   };
 }
 
@@ -22,6 +23,7 @@ extension GMobilityTypeMapper on GMobilityType {
     GMobilityType.WALK => MobilityType.walk,
     GMobilityType.TRAIN => MobilityType.train,
     GMobilityType.BUS => MobilityType.bus,
+    GMobilityType.UNKNOWN => MobilityType.unknown,
     _ =>
       MobilityType.bike, // Valeur de fallback par défaut en cas de type inconnu
   };

@@ -18,14 +18,16 @@ const kLocalSketchMatchPreview = true;
 const _debounce = Duration(milliseconds: 350);
 
 /// La mobilité du recalage : elle choisit le réseau suivi (routes, voies
-/// ferrées, lignes de ferry) et le zoom des tuiles.
-MatchMobility matchMobilityOf(MobilityType type) => switch (type) {
+/// ferrées, lignes de ferry) et le zoom des tuiles. Null : mobilité non
+/// déclarée, aucun réseau à suivre, rien à recaler.
+MatchMobility? matchMobilityOf(MobilityType type) => switch (type) {
   MobilityType.walk => MatchMobility.foot,
   MobilityType.bike => MatchMobility.bike,
   MobilityType.car => MatchMobility.car,
   MobilityType.bus => MatchMobility.bus,
   MobilityType.train => MatchMobility.train,
   MobilityType.boat => MatchMobility.boat,
+  MobilityType.unknown => null,
 };
 
 /// La portion en cours du tracé, recalée localement sur les tuiles
@@ -44,6 +46,7 @@ final localSketchMatchProvider = FutureProvider.autoDispose
       if (draft == null || !draft.hasSegment) return null;
       final run = draft.lastRun;
       final mobility = matchMobilityOf(run.mobility);
+      if (mobility == null) return null;
 
       // Un nouveau point avant la fin du délai : ce calcul est abandonné.
       var cancelled = false;
@@ -146,6 +149,7 @@ Future<List<(RubSeam, List<LatLng>)>> matchSeams(
   for (final seam in seams) {
     final line = [seam.from, seam.to];
     final mobility = matchMobilityOf(seam.mobility);
+    if (mobility == null) continue;
     final tiles = await loader.load(
       tilesFor(line, drawZoom, mobility: mobility),
     );

@@ -1496,6 +1496,10 @@ const MobilityType = _i1.EnumTypeDefinitionNode(
       name: _i1.NameNode(value: 'BUS'),
       directives: [],
     ),
+    _i1.EnumValueDefinitionNode(
+      name: _i1.NameNode(value: 'UNKNOWN'),
+      directives: [],
+    ),
   ],
 );
 const MoveMobilityBoundaryInput = _i1.InputObjectTypeDefinitionNode(
