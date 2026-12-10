@@ -13,6 +13,10 @@ sealed class PinFields implements HasId {
   /// La nature du lieu, comme celle d'un waypoint. Facultative.
   WaypointKind? get kind;
   LatLng get position;
+
+  /// Le calque sur lequel le pin est posé (son id), null s'il est libre :
+  /// quand la route l'atteint, il devient une étape.
+  String? get layer;
 }
 
 typedef PinId = Id<PinFields>;
@@ -25,6 +29,7 @@ final class PinRemoteModel implements PinFields {
     this.title = '',
     this.description = '',
     this.kind,
+    this.layer,
   });
 
   @override
@@ -37,6 +42,8 @@ final class PinRemoteModel implements PinFields {
   final WaypointKind? kind;
   @override
   final LatLng position;
+  @override
+  final String? layer;
 
   PinRemoteModel copyWith({
     PinId? id,
@@ -50,6 +57,7 @@ final class PinRemoteModel implements PinFields {
     description: description ?? this.description,
     kind: kind == null ? this.kind : kind(),
     position: position ?? this.position,
+    layer: layer,
   );
 }
 
@@ -61,6 +69,7 @@ final class PinPatchModel implements Patch<PinRemoteModel>, PinFields {
     this.title = '',
     this.description = '',
     this.kind,
+    this.layer,
     this.recomputing = false,
     this.error,
   });
@@ -75,6 +84,7 @@ final class PinPatchModel implements Patch<PinRemoteModel>, PinFields {
     description: fields.description,
     kind: fields.kind,
     position: fields.position,
+    layer: fields.layer,
     recomputing: recomputing,
     error: error,
   );
@@ -89,6 +99,8 @@ final class PinPatchModel implements Patch<PinRemoteModel>, PinFields {
   final WaypointKind? kind;
   @override
   final LatLng position;
+  @override
+  final String? layer;
   @override
   final bool recomputing;
   @override
@@ -108,6 +120,7 @@ final class PinPatchModel implements Patch<PinRemoteModel>, PinFields {
     description: description ?? this.description,
     kind: kind == null ? this.kind : kind(),
     position: position ?? this.position,
+    layer: layer,
     recomputing: recomputing ?? this.recomputing,
     error: error ?? this.error,
   );

@@ -130,6 +130,7 @@ class TripEditUi extends ConsumerWidget {
             child: PinPopup(
               pin: pin,
               remove: (mode as TripEditMode).removePin(pin),
+              deselect: (mode as TripEditMode).deselect,
             ),
           ),
         // Les calques, toujours là, à droite.

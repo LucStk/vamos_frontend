@@ -8,6 +8,7 @@ import 'package:vamos_cartographie/domain_features/pin/injection/pin_store.dart'
 import 'package:vamos_cartographie/domain_features/waypoint/presentation/waypoint_kind_display.dart';
 import 'package:vamos_cartographie/map/camera/map_camera_provider.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
+import 'package:vamos_cartographie/map/modes/trip_edit/pin/pin_attachment.dart';
 import 'package:vamos_cartographie/map/ui/shared/menus/map_point_menu.dart';
 
 /// Le menu d'un pin touché, au-dessus de lui : son titre, sa description, de
@@ -15,12 +16,20 @@ import 'package:vamos_cartographie/map/ui/shared/menus/map_point_menu.dart';
 /// confirmation.
 @Dependencies([modeSelection, ModeMachine])
 class PinPopup extends ConsumerWidget {
-  const PinPopup({super.key, required this.pin, required this.remove});
+  const PinPopup({
+    super.key,
+    required this.pin,
+    required this.remove,
+    required this.deselect,
+  });
 
   final MapPin pin;
 
   /// Supprime le pin, une fois confirmé.
   final Transition remove;
+
+  /// Ferme le menu : le pin devenu étape n'est plus là.
+  final Transition deselect;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -36,8 +45,16 @@ class PinPopup extends ConsumerWidget {
     return MapPointMenu(
       at: camera.latLngToWorldOffset(fields.position),
       title: fields.title.isEmpty ? 'Pin sans titre' : fields.title,
-      description: fields.description.isEmpty ? null : fields.description,
+      description: _description(fields),
       actions: [
+        MapMenuAction(
+          icon: Icons.add_road,
+          label: 'Accrocher à la route',
+          onTap: () {
+            ref.applyTransition(deselect);
+            pinToWaypoint(ref, context, pin.tripId, pin.id);
+          },
+        ),
         MapMenuAction(
           icon: Icons.edit_outlined,
           label: 'Modifier',
@@ -50,6 +67,16 @@ class PinPopup extends ConsumerWidget {
         ),
       ],
     );
+  }
+
+  /// Sa description, et s'il est posé sur un calque, ce que ça lui promet.
+  static String? _description(PinFields fields) {
+    final lines = [
+      if (fields.description.isNotEmpty) fields.description,
+      if (fields.layer != null)
+        'Posé sur un calque : il deviendra une étape quand la route y passera.',
+    ];
+    return lines.isEmpty ? null : lines.join('\n\n');
   }
 
   Future<void> _edit(

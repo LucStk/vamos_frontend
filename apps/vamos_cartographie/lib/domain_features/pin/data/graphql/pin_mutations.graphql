@@ -27,3 +27,17 @@ mutation UpdatePin(
 mutation DeletePin($id: UUID!) {
     deletePin(id: $id)
 }
+
+# Le pin devient une étape de la route : même id, même contenu.
+mutation PinToWaypoint($id: UUID!) {
+    pinToWaypoint(id: $id) {
+        id
+    }
+}
+
+# L'étape quitte la route et redevient un pin : même id, même contenu.
+mutation WaypointToPin($id: UUID!) {
+    waypointToPin(id: $id) {
+        ...PinDetails
+    }
+}

@@ -303,6 +303,8 @@ type Mutation {
   createPin(tripId: UUID!, latLng: LatLngInput!, title: String! = ""): PinType!
   updatePin(id: UUID!, title: String, location: LatLngInput, description: String, kind: WaypointKind): PinType!
   deletePin(id: UUID!): Boolean!
+  pinToWaypoint(id: UUID!): WaypointType!
+  waypointToPin(id: UUID!): PinType!
   previewRouteEdit(tripId: UUID!, input: EditRouteInput!): RoutePreviewPayload!
   commitRouteEdit(tripId: UUID!, proposalId: UUID!): EditRoutePayload!
   discardRouteProposal(tripId: UUID!): Boolean!
@@ -345,6 +347,7 @@ type PinType {
   id: UUID!
   title: String!
   kind: WaypointKind
+  layer: String
   location: LatLngType!
   description: String!
 }

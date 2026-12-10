@@ -12,6 +12,7 @@ abstract class GPinDetails {
   String get id;
   String get title;
   _i1.GWaypointKind? get kind;
+  String? get layer;
   String get description;
   _i2.GLatLng get location;
   String get G__typename;
@@ -22,6 +23,7 @@ class GPinDetailsData implements GPinDetails {
     required this.id,
     required this.title,
     this.kind,
+    this.layer,
     required this.description,
     required this.location,
     this.G__typename = 'PinType',
@@ -34,6 +36,7 @@ class GPinDetailsData implements GPinDetails {
       kind: json['kind'] == null
           ? null
           : _i1.GWaypointKind.fromJson((json['kind'] as String)),
+      layer: json['layer'] == null ? null : (json['layer'] as String),
       description: (json['description'] as String),
       location:
           _i2.GLatLngData.fromJson((json['location'] as Map<String, dynamic>)),
@@ -47,6 +50,8 @@ class GPinDetailsData implements GPinDetails {
 
   final _i1.GWaypointKind? kind;
 
+  final String? layer;
+
   final String description;
 
   final _i2.GLatLngData location;
@@ -59,6 +64,8 @@ class GPinDetailsData implements GPinDetails {
     _$result['title'] = this.title;
     final _$kindValue = this.kind;
     _$result['kind'] = _$kindValue == null ? null : _$kindValue.toJson();
+    final _$layerValue = this.layer;
+    _$result['layer'] = _$layerValue == null ? null : _$layerValue;
     _$result['description'] = this.description;
     _$result['location'] = this.location.toJson();
     _$result['__typename'] = this.G__typename;
@@ -70,6 +77,8 @@ class GPinDetailsData implements GPinDetails {
     String? title,
     _i1.GWaypointKind? kind,
     bool kindIsSet = false,
+    String? layer,
+    bool layerIsSet = false,
     String? description,
     _i2.GLatLngData? location,
     String? G__typename,
@@ -78,6 +87,7 @@ class GPinDetailsData implements GPinDetails {
       id: id ?? this.id,
       title: title ?? this.title,
       kind: kind != null || kindIsSet ? kind : this.kind,
+      layer: layer != null || layerIsSet ? layer : this.layer,
       description: description ?? this.description,
       location: location ?? this.location,
       G__typename: G__typename ?? this.G__typename,
@@ -91,6 +101,7 @@ class GPinDetailsData implements GPinDetails {
             id == other.id &&
             title == other.title &&
             kind == other.kind &&
+            layer == other.layer &&
             description == other.description &&
             location == other.location &&
             G__typename == other.G__typename);
@@ -98,12 +109,12 @@ class GPinDetailsData implements GPinDetails {
 
   @override
   int get hashCode {
-    return Object.hash(
-        runtimeType, id, title, kind, description, location, G__typename);
+    return Object.hash(runtimeType, id, title, kind, layer, description,
+        location, G__typename);
   }
 
   @override
   String toString() {
-    return 'GPinDetailsData(id: $id, title: $title, kind: $kind, description: $description, location: $location, G__typename: $G__typename)';
+    return 'GPinDetailsData(id: $id, title: $title, kind: $kind, layer: $layer, description: $description, location: $location, G__typename: $G__typename)';
   }
 }

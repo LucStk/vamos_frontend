@@ -10,5 +10,6 @@ extension GPinFieldsMapper on GPinDetails {
     description: description,
     kind: kind?.toDomain(),
     position: location.toLatLng(),
+    layer: layer,
   );
 }

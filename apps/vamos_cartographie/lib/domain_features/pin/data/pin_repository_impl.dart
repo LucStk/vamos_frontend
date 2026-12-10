@@ -55,4 +55,12 @@ class PinRepositoryImpl extends PinRepository {
   @override
   Future<Either<Failure, void>> deletePin(PinId id) =>
       guard(() => remote.deletePin(id));
+
+  @override
+  Future<Either<Failure, void>> pinToWaypoint(PinId id) =>
+      guard(() => remote.pinToWaypoint(id));
+
+  @override
+  Future<Either<Failure, void>> waypointToPin(WaypointId id) =>
+      guard(() => remote.waypointToPin(id));
 }

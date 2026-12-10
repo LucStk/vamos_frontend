@@ -79,6 +79,95 @@ final class EnsureTripLoadedFamily extends $Family
   String toString() => r'ensureTripLoadedProvider';
 }
 
+/// Relit le voyage [tripId] au serveur et remplace ce qu'on en gardait :
+/// après une opération qui change à la fois sa route, ses étapes et ses pins.
+/// Le relire : `ref.refresh(reloadedTripProvider(tripId).future)`.
+
+@ProviderFor(reloadedTrip)
+final reloadedTripProvider = ReloadedTripFamily._();
+
+/// Relit le voyage [tripId] au serveur et remplace ce qu'on en gardait :
+/// après une opération qui change à la fois sa route, ses étapes et ses pins.
+/// Le relire : `ref.refresh(reloadedTripProvider(tripId).future)`.
+
+final class ReloadedTripProvider
+    extends
+        $FunctionalProvider<AsyncValue<Failure?>, Failure?, FutureOr<Failure?>>
+    with $FutureModifier<Failure?>, $FutureProvider<Failure?> {
+  /// Relit le voyage [tripId] au serveur et remplace ce qu'on en gardait :
+  /// après une opération qui change à la fois sa route, ses étapes et ses pins.
+  /// Le relire : `ref.refresh(reloadedTripProvider(tripId).future)`.
+  ReloadedTripProvider._({
+    required ReloadedTripFamily super.from,
+    required TripId super.argument,
+  }) : super(
+         retry: null,
+         name: r'reloadedTripProvider',
+         isAutoDispose: false,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$reloadedTripHash();
+
+  @override
+  String toString() {
+    return r'reloadedTripProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<Failure?> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<Failure?> create(Ref ref) {
+    final argument = this.argument as TripId;
+    return reloadedTrip(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ReloadedTripProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$reloadedTripHash() => r'89e1abed9c7a6b78984f7736d3f4ef2e663e6a43';
+
+/// Relit le voyage [tripId] au serveur et remplace ce qu'on en gardait :
+/// après une opération qui change à la fois sa route, ses étapes et ses pins.
+/// Le relire : `ref.refresh(reloadedTripProvider(tripId).future)`.
+
+final class ReloadedTripFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<Failure?>, TripId> {
+  ReloadedTripFamily._()
+    : super(
+        retry: null,
+        name: r'reloadedTripProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: false,
+      );
+
+  /// Relit le voyage [tripId] au serveur et remplace ce qu'on en gardait :
+  /// après une opération qui change à la fois sa route, ses étapes et ses pins.
+  /// Le relire : `ref.refresh(reloadedTripProvider(tripId).future)`.
+
+  ReloadedTripProvider call(TripId tripId) =>
+      ReloadedTripProvider._(argument: tripId, from: this);
+
+  @override
+  String toString() => r'reloadedTripProvider';
+}
+
 @ProviderFor(loadUserTrips)
 final loadUserTripsProvider = LoadUserTripsFamily._();
 

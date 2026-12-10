@@ -4,6 +4,7 @@ fragment PinDetails on PinType {
     id
     title
     kind
+    layer
     description
     location {
         ...LatLng

@@ -218,3 +218,79 @@ class GDeletePinVars {
     return 'GDeletePinVars(id: $id)';
   }
 }
+
+class GPinToWaypointVars {
+  const GPinToWaypointVars({required this.id});
+
+  factory GPinToWaypointVars.fromJson(Map<String, dynamic> json) {
+    return GPinToWaypointVars(id: (json['id'] as String));
+  }
+
+  final String id;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    final _$idValue = this.id;
+    _$result['id'] = _$idValue;
+    return _$result;
+  }
+
+  GPinToWaypointVars copyWith({String? id}) {
+    return GPinToWaypointVars(id: id ?? this.id);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GPinToWaypointVars &&
+            _gqlUtils.deepEquals(toJson(), other.toJson()));
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(runtimeType, _gqlUtils.deepHash(toJson()));
+  }
+
+  @override
+  String toString() {
+    return 'GPinToWaypointVars(id: $id)';
+  }
+}
+
+class GWaypointToPinVars {
+  const GWaypointToPinVars({required this.id});
+
+  factory GWaypointToPinVars.fromJson(Map<String, dynamic> json) {
+    return GWaypointToPinVars(id: (json['id'] as String));
+  }
+
+  final String id;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    final _$idValue = this.id;
+    _$result['id'] = _$idValue;
+    return _$result;
+  }
+
+  GWaypointToPinVars copyWith({String? id}) {
+    return GWaypointToPinVars(id: id ?? this.id);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GWaypointToPinVars &&
+            _gqlUtils.deepEquals(toJson(), other.toJson()));
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(runtimeType, _gqlUtils.deepHash(toJson()));
+  }
+
+  @override
+  String toString() {
+    return 'GWaypointToPinVars(id: $id)';
+  }
+}

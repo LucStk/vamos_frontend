@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/route_store.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/stored_sketches_store.dart';
+import 'package:vamos_cartographie/domain_features/trip/injection/trip_data_loader.dart';
 import 'package:vamos_cartographie/map/camera/map_camera_provider.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/engine/plan_store.dart';
@@ -17,7 +18,8 @@ bool followsItinerary(WidgetRef ref, TripId tripId) =>
 
 /// Déplace l'arrivée de la route jusqu'au plus près de [at] : en avant sur
 /// l'itinéraire suivi ([forward]), ou en arrière sur la route. Les calques
-/// dont un bout tenait à l'arrivée y ont été épinglés : on les relit.
+/// dont un bout tenait à l'arrivée y ont été épinglés, et les pins que la
+/// route a rejoints ou quittés ont changé de nature : on relit tout.
 Future<void> moveRouteEnd(
   WidgetRef ref,
   BuildContext context,
@@ -45,6 +47,8 @@ Future<void> moveRouteEnd(
     (_) {
       ref.read(planStoreProvider(tripId).notifier).routeMovedPlans();
       ref.invalidate(storedCompositionsProvider(tripId));
+      ref.invalidate(reloadedTripProvider(tripId));
+      ref.read(reloadedTripProvider(tripId).future);
     },
   );
 }

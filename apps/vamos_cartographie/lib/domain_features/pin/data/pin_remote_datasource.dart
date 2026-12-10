@@ -75,4 +75,17 @@ class PinRemoteDatasource {
     );
     return data.deletePin;
   }
+
+  Future<void> pinToWaypoint(PinId id) async {
+    await ferryClient.execute(
+      GPinToWaypointReq(vars: GPinToWaypointVars(id: id.value)),
+    );
+  }
+
+  Future<GPinDetails> waypointToPin(WaypointId id) async {
+    final data = await ferryClient.execute(
+      GWaypointToPinReq(vars: GWaypointToPinVars(id: id.value)),
+    );
+    return data.waypointToPin;
+  }
 }

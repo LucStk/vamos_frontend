@@ -3,6 +3,7 @@ import 'package:domain_core/domain_core.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:trip_application/src/pin/domain/pin_model.dart';
 import 'package:trip_application/src/trip/domain/trip.dart';
+import 'package:trip_application/src/waypoint/domain/waypoint_model.dart';
 import 'package:trip_application/src/waypoint/domain/waypoint_kind.dart';
 
 abstract class PinRepository {
@@ -27,4 +28,11 @@ abstract class PinRepository {
   });
 
   Future<Either<Failure, void>> deletePin(PinId id);
+
+  /// Le pin [id] devient une étape de la route, même id, même contenu.
+  Future<Either<Failure, void>> pinToWaypoint(PinId id);
+
+  /// L'étape [id] quitte la route et redevient un pin, même id, même
+  /// contenu. Refusé si elle a une nuitée.
+  Future<Either<Failure, void>> waypointToPin(WaypointId id);
 }

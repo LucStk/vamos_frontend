@@ -12,7 +12,11 @@ DockPanel? tripEditPanel(TripEditMode mode, PanelSlots slots) {
   if (slots.selection case final MapWaypoint waypoint) {
     return (
       key: ('waypoint', waypoint.id),
-      panel: SelectedWaypointPanel(remove: mode.removeWaypoint(waypoint.id)),
+      panel: SelectedWaypointPanel(
+        waypoint: waypoint,
+        remove: mode.removeWaypoint(waypoint.id),
+        deselect: mode.deselect,
+      ),
     );
   }
   return null;

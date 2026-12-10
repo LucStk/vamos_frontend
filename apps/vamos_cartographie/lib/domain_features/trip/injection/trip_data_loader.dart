@@ -100,6 +100,18 @@ Future<Failure?> ensureTripLoaded(Ref ref, TripId tripId) async {
   );
 }
 
+/// Relit le voyage [tripId] au serveur et remplace ce qu'on en gardait :
+/// après une opération qui change à la fois sa route, ses étapes et ses pins.
+/// Le relire : `ref.refresh(reloadedTripProvider(tripId).future)`.
+@Riverpod(keepAlive: true)
+Future<Failure?> reloadedTrip(Ref ref, TripId tripId) async {
+  final res = await ref.read(tripRepositoryProvider).getTripBundle(tripId);
+  return res.fold((f) => f, (bundle) {
+    ingestTrips(ref, [bundle]);
+    return null;
+  });
+}
+
 /// Le voyage [tripId] a été supprimé par son auteur : il quitte les récents et
 /// les favoris déjà chargés, où on ne pourrait plus que retomber sur cet
 /// échec. Les listes du serveur l'ignorent déjà.
