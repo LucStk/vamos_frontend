@@ -1,6 +1,6 @@
 import 'package:domain_core/domain_core.dart';
 import 'package:trip_application/src/route/sketch/stored_sketch.dart';
-import 'package:trip_application/trip_application.dart';
+import 'package:trip_application/src/trip/domain/trip.dart';
 
 /// Les plans d'un voyage, tels qu'ils sont gardés (au serveur, `RouteSketch`).
 ///

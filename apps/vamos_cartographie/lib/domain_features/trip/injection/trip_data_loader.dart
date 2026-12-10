@@ -7,7 +7,6 @@ import 'package:user_profile_application/domain/user_profile_model.dart';
 import 'package:vamos_cartographie/domain_features/domain_features.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/route_store.dart';
 import 'package:vamos_cartographie/domain_features/stored_file/helpers/bulk_upserts.dart';
-import 'package:vamos_cartographie/domain_features/auth/providers/auth_providers.dart';
 import 'package:vamos_cartographie/domain_features/trip/injection/recent_trips_provider.dart';
 import 'package:vamos_cartographie/domain_features/trip/injection/trip_store.dart';
 import 'package:vamos_cartographie/domain_features/user_profile/providers/favorite_trips_providers.dart';
@@ -120,7 +119,7 @@ void _forgetDeletedTrip(Ref ref, TripId tripId) {
 
   final me = ref.read(currentUserIdProvider);
   // Pas la peine de charger les favoris pour en retirer un voyage.
-  if (me != null && ref.exists(favoriteTripsProvider(me))) {
+  if (me != null && ref.read(favoriteTripsProvider(me).exists)) {
     ref.read(favoriteTripsProvider(me).notifier).forget(tripId);
   }
 }

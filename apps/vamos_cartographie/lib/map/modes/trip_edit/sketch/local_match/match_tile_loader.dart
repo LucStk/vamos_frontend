@@ -1,6 +1,4 @@
-import 'dart:collection';
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -25,7 +23,7 @@ class MatchTileLoader {
   /// Tuiles gardées en mémoire (~50 à 300 Ko chacune).
   final int capacity;
 
-  final _cache = LinkedHashMap<TileId, Uint8List>();
+  final _cache = <TileId, Uint8List>{};
   final _pending = <TileId, Future<Uint8List?>>{};
   Future<String>? _template;
 

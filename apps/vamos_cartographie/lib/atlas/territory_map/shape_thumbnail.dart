@@ -2,7 +2,7 @@ import 'dart:math' as math;
 // `Path` nommément : latlong2 en a un (générique, pour lisser une trace) et
 // Dart donne la priorité à un paquet sur `dart:ui`, donc sans ça c'est le sien
 // qui gagnerait — en silence.
-import 'dart:ui' show Path;
+// import 'dart:ui' show Path;
 
 import 'package:domain_core/domain_core.dart' show MapLatLngBounds;
 import 'package:flutter/foundation.dart';
