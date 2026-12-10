@@ -20,11 +20,11 @@ final routeSketchesRepositoryProvider = RouteSketchesRepositoryProvider._();
 final class RouteSketchesRepositoryProvider
     extends
         $FunctionalProvider<
-          StoredSketchesRepository,
-          StoredSketchesRepository,
-          StoredSketchesRepository
+          RouteSketchesRepositoryImpl,
+          RouteSketchesRepositoryImpl,
+          RouteSketchesRepositoryImpl
         >
-    with $Provider<StoredSketchesRepository> {
+    with $Provider<RouteSketchesRepositoryImpl> {
   /// Les plans, gardés au serveur. Gardé en vie : il tient en mémoire les plans
   /// déjà lus, pour qu'un geste n'attende pas une lecture réseau.
   RouteSketchesRepositoryProvider._()
@@ -43,26 +43,26 @@ final class RouteSketchesRepositoryProvider
 
   @$internal
   @override
-  $ProviderElement<StoredSketchesRepository> $createElement(
+  $ProviderElement<RouteSketchesRepositoryImpl> $createElement(
     $ProviderPointer pointer,
   ) => $ProviderElement(pointer);
 
   @override
-  StoredSketchesRepository create(Ref ref) {
+  RouteSketchesRepositoryImpl create(Ref ref) {
     return routeSketchesRepository(ref);
   }
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(StoredSketchesRepository value) {
+  Override overrideWithValue(RouteSketchesRepositoryImpl value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<StoredSketchesRepository>(value),
+      providerOverride: $SyncValueProvider<RouteSketchesRepositoryImpl>(value),
     );
   }
 }
 
 String _$routeSketchesRepositoryHash() =>
-    r'c782bd03ce3d324ecfdf27a552317ec13660d262';
+    r'c36c7732b9c53c97da302c9803e32903f99b96c0';
 
 /// Les tracés gardés pour ce voyage.
 ///

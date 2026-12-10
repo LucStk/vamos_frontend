@@ -12,6 +12,8 @@ abstract class GRouteSketchFields {
   String get updatedAt;
   Object get nodes;
   Object get edges;
+  int? get rank;
+  bool get hidden;
   String get G__typename;
 }
 
@@ -22,6 +24,8 @@ class GRouteSketchFieldsData implements GRouteSketchFields {
     required this.updatedAt,
     required this.nodes,
     required this.edges,
+    this.rank,
+    required this.hidden,
     this.G__typename = 'RouteSketch',
   });
 
@@ -32,6 +36,8 @@ class GRouteSketchFieldsData implements GRouteSketchFields {
       updatedAt: (json['updatedAt'] as String),
       nodes: (json['nodes'] as Object),
       edges: (json['edges'] as Object),
+      rank: json['rank'] == null ? null : (json['rank'] as int),
+      hidden: (json['hidden'] as bool),
       G__typename: (json['__typename'] as String),
     );
   }
@@ -46,6 +52,10 @@ class GRouteSketchFieldsData implements GRouteSketchFields {
 
   final Object edges;
 
+  final int? rank;
+
+  final bool hidden;
+
   final String G__typename;
 
   Map<String, dynamic> toJson() {
@@ -56,6 +66,9 @@ class GRouteSketchFieldsData implements GRouteSketchFields {
     _$result['updatedAt'] = this.updatedAt;
     _$result['nodes'] = this.nodes;
     _$result['edges'] = this.edges;
+    final _$rankValue = this.rank;
+    _$result['rank'] = _$rankValue == null ? null : _$rankValue;
+    _$result['hidden'] = this.hidden;
     _$result['__typename'] = this.G__typename;
     return _$result;
   }
@@ -67,6 +80,9 @@ class GRouteSketchFieldsData implements GRouteSketchFields {
     String? updatedAt,
     Object? nodes,
     Object? edges,
+    int? rank,
+    bool rankIsSet = false,
+    bool? hidden,
     String? G__typename,
   }) {
     return GRouteSketchFieldsData(
@@ -75,6 +91,8 @@ class GRouteSketchFieldsData implements GRouteSketchFields {
       updatedAt: updatedAt ?? this.updatedAt,
       nodes: nodes ?? this.nodes,
       edges: edges ?? this.edges,
+      rank: rank != null || rankIsSet ? rank : this.rank,
+      hidden: hidden ?? this.hidden,
       G__typename: G__typename ?? this.G__typename,
     );
   }
@@ -88,18 +106,20 @@ class GRouteSketchFieldsData implements GRouteSketchFields {
             updatedAt == other.updatedAt &&
             nodes == other.nodes &&
             edges == other.edges &&
+            rank == other.rank &&
+            hidden == other.hidden &&
             G__typename == other.G__typename);
   }
 
   @override
   int get hashCode {
-    return Object.hash(
-        runtimeType, id, title, updatedAt, nodes, edges, G__typename);
+    return Object.hash(runtimeType, id, title, updatedAt, nodes, edges, rank,
+        hidden, G__typename);
   }
 
   @override
   String toString() {
-    return 'GRouteSketchFieldsData(id: $id, title: $title, updatedAt: $updatedAt, nodes: $nodes, edges: $edges, G__typename: $G__typename)';
+    return 'GRouteSketchFieldsData(id: $id, title: $title, updatedAt: $updatedAt, nodes: $nodes, edges: $edges, rank: $rank, hidden: $hidden, G__typename: $G__typename)';
   }
 }
 
@@ -212,6 +232,120 @@ class GSaveRouteSketchData {
   @override
   String toString() {
     return 'GSaveRouteSketchData(saveRouteSketch: $saveRouteSketch, G__typename: $G__typename)';
+  }
+}
+
+class GArrangeRouteSketchesData {
+  const GArrangeRouteSketchesData({
+    required this.arrangeRouteSketches,
+    this.G__typename = 'Mutation',
+  });
+
+  factory GArrangeRouteSketchesData.fromJson(Map<String, dynamic> json) {
+    return GArrangeRouteSketchesData(
+      arrangeRouteSketches: (json['arrangeRouteSketches'] as List<dynamic>)
+          .map((_$e) => GArrangeRouteSketchesData_arrangeRouteSketches.fromJson(
+              (_$e as Map<String, dynamic>)))
+          .toList(),
+      G__typename: (json['__typename'] as String),
+    );
+  }
+
+  final List<GArrangeRouteSketchesData_arrangeRouteSketches>
+      arrangeRouteSketches;
+
+  final String G__typename;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    _$result['arrangeRouteSketches'] =
+        this.arrangeRouteSketches.map((_$e) => _$e.toJson()).toList();
+    _$result['__typename'] = this.G__typename;
+    return _$result;
+  }
+
+  GArrangeRouteSketchesData copyWith({
+    List<GArrangeRouteSketchesData_arrangeRouteSketches>? arrangeRouteSketches,
+    String? G__typename,
+  }) {
+    return GArrangeRouteSketchesData(
+      arrangeRouteSketches: arrangeRouteSketches ?? this.arrangeRouteSketches,
+      G__typename: G__typename ?? this.G__typename,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GArrangeRouteSketchesData &&
+            _gqlUtils.listEquals(
+                arrangeRouteSketches, other.arrangeRouteSketches) &&
+            G__typename == other.G__typename);
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(
+        runtimeType, _gqlUtils.listHash(arrangeRouteSketches), G__typename);
+  }
+
+  @override
+  String toString() {
+    return 'GArrangeRouteSketchesData(arrangeRouteSketches: $arrangeRouteSketches, G__typename: $G__typename)';
+  }
+}
+
+class GArrangeRouteSketchesData_arrangeRouteSketches {
+  const GArrangeRouteSketchesData_arrangeRouteSketches({
+    required this.id,
+    this.G__typename = 'RouteSketch',
+  });
+
+  factory GArrangeRouteSketchesData_arrangeRouteSketches.fromJson(
+      Map<String, dynamic> json) {
+    return GArrangeRouteSketchesData_arrangeRouteSketches(
+      id: (json['id'] as String),
+      G__typename: (json['__typename'] as String),
+    );
+  }
+
+  final String id;
+
+  final String G__typename;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    _$result['id'] = this.id;
+    _$result['__typename'] = this.G__typename;
+    return _$result;
+  }
+
+  GArrangeRouteSketchesData_arrangeRouteSketches copyWith({
+    String? id,
+    String? G__typename,
+  }) {
+    return GArrangeRouteSketchesData_arrangeRouteSketches(
+      id: id ?? this.id,
+      G__typename: G__typename ?? this.G__typename,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GArrangeRouteSketchesData_arrangeRouteSketches &&
+            id == other.id &&
+            G__typename == other.G__typename);
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(runtimeType, id, G__typename);
+  }
+
+  @override
+  String toString() {
+    return 'GArrangeRouteSketchesData_arrangeRouteSketches(id: $id, G__typename: $G__typename)';
   }
 }
 

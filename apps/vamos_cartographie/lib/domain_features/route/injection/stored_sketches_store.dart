@@ -100,7 +100,7 @@ final class StoredSketchesStore implements StoredSketchesRepository {
 /// Les plans, gardés au serveur. Gardé en vie : il tient en mémoire les plans
 /// déjà lus, pour qu'un geste n'attende pas une lecture réseau.
 @Riverpod(keepAlive: true)
-StoredSketchesRepository routeSketchesRepository(Ref ref) =>
+RouteSketchesRepositoryImpl routeSketchesRepository(Ref ref) =>
     RouteSketchesRepositoryImpl(ref.watch(clientProvider));
 
 /// Les tracés gardés pour ce voyage.

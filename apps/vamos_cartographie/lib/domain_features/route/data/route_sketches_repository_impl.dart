@@ -19,6 +19,13 @@ import 'package:vamos_cartographie/domain_features/route/injection/stored_sketch
 /// les écritures les changent en mémoire tout de suite et partent au serveur
 /// dans l'ordre où elles ont été faites. Le serveur garde de toute façon la
 /// modification la plus récente, même si deux écritures se croisaient.
+/// Le rangement des calques d'un voyage : leur ordre, du dessus au dessous
+/// (ceux qui n'y sont pas passent au-dessus), et ceux qui sont masqués.
+typedef LayerArrangement = ({
+  List<Id<StoredSketch>> order,
+  Set<Id<StoredSketch>> hidden,
+});
+
 final class RouteSketchesRepositoryImpl implements StoredSketchesRepository {
   RouteSketchesRepositoryImpl(this._client, {StoredSketchesStore? device})
     : _device = device ?? const StoredSketchesStore();
@@ -30,6 +37,10 @@ final class RouteSketchesRepositoryImpl implements StoredSketchesRepository {
   final StoredSketchesStore _device;
 
   final _loaded = <TripId, Future<List<StoredSketch>>>{};
+
+  /// Le rangement des calques de chaque voyage lu : leur ordre, du dessus au
+  /// dessous, et ceux qui sont masqués. Tenu ici, comme les plans.
+  final _arranged = <TripId, LayerArrangement>{};
 
   /// La dernière écriture partie pour chaque voyage : la suivante l'attend.
   final _pending = <TripId, Future<void>>{};
@@ -80,6 +91,30 @@ final class RouteSketchesRepositoryImpl implements StoredSketchesRepository {
   @override
   void forget(TripId tripId) => _loaded.remove(tripId);
 
+  /// Le rangement des calques du voyage, tel que lu ou dernièrement écrit.
+  /// Vide tant que les plans n'ont pas été lus.
+  LayerArrangement arrangementOf(TripId tripId) =>
+      _arranged[tripId] ?? const (order: [], hidden: {});
+
+  /// Range les calques ([order], du dessus au dessous) et masque [hidden].
+  /// Le rangement change ici tout de suite et part au serveur à la suite des
+  /// écritures déjà parties.
+  Future<void> arrange(TripId tripId, LayerArrangement arrangement) {
+    _arranged[tripId] = arrangement;
+    return _send(
+      tripId,
+      () => _client.execute(
+        GArrangeRouteSketchesReq(
+          vars: GArrangeRouteSketchesVars(
+            tripId: tripId.value,
+            order: [for (final id in arrangement.order) id.value],
+            hidden: [for (final id in arrangement.hidden) id.value],
+          ),
+        ),
+      ),
+    );
+  }
+
   /// Les écritures d'un voyage partent l'une après l'autre. Un échec est rendu
   /// à celui qui écrivait, mais ne bloque pas les suivantes.
   Future<void> _send(TripId tripId, Future<Object?> Function() write) {
@@ -97,15 +132,25 @@ final class RouteSketchesRepositoryImpl implements StoredSketchesRepository {
       ),
     );
     final plans = <StoredSketch>[];
+    final ranked = <(int, Id<StoredSketch>)>[];
+    final hidden = <Id<StoredSketch>>{};
     for (final raw in data.routeSketches) {
       try {
-        plans.add(_fromServer(raw));
+        final plan = _fromServer(raw);
+        plans.add(plan);
+        if (raw.rank case final rank?) ranked.add((rank, plan.id));
+        if (raw.hidden) hidden.add(plan.id);
       } on FormatException {
         // Le serveur vérifie ce qu'il garde : un plan qu'on ne relit pas ici
         // vient d'une autre version de l'application. On ne le devine pas.
         continue;
       }
     }
+    ranked.sort((a, b) => a.$1.compareTo(b.$1));
+    _arranged[tripId] = (
+      order: [for (final (_, id) in ranked) id],
+      hidden: hidden,
+    );
     return _adoptDevicePlans(tripId, plans);
   }
 
