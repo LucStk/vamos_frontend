@@ -9,7 +9,6 @@ import 'package:trip_map_modes/src/modes/shared/slots/selection_slot.dart';
 import 'package:trip_map_modes/src/modes/shared/trip_mode.dart';
 import 'package:trip_map_modes/src/modes/trip/commands/edit_trip_command.dart';
 import 'package:trip_map_modes/src/modes/trip/trip_ready_mode.dart';
-import 'package:trip_map_modes/src/modes/trip_edit/sketch/sketch_edition_mode.dart';
 import 'package:trip_map_modes/src/modes/trip_edit/waypoint/commands/waypoint_command.dart';
 import 'package:trip_application/trip_application.dart';
 

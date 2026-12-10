@@ -19,7 +19,6 @@ import 'package:vamos_cartographie/map/modes/trip/ui/trip_chrome_visibility.dart
 import 'package:vamos_cartographie/map/modes/trip/ui/trip_cursor_menu.dart';
 import 'package:vamos_cartographie/map/modes/trip/ui/trip_edit_menus.dart';
 import 'package:vamos_cartographie/map/modes/trip/ui/trip_info_dialog.dart';
-import 'package:vamos_cartographie/map/modes/trip/ui/trip_origin_panel.dart';
 import 'package:vamos_cartographie/map/modes/trip/ui/trip_ready_dock.dart';
 import 'package:vamos_cartographie/map/modes/trip/ui/trip_selection_camera.dart';
 import 'package:vamos_cartographie/map/ui/chrome/dialog/info_dialog.dart';

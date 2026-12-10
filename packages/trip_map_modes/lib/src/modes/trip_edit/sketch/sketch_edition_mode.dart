@@ -3,7 +3,6 @@ import 'package:map_engine/map_engine.dart';
 import 'package:trip_map_modes/src/objects/objects.dart';
 import 'package:trip_map_modes/src/modes/shared/slots/search_result_marker_slot.dart';
 import 'package:trip_map_modes/src/modes/shared/slots/selection_slot.dart';
-import 'package:trip_map_modes/src/modes/shared/cursor_actions.dart';
 import 'package:trip_map_modes/src/modes/shared/trip_mode.dart';
 import 'package:trip_map_modes/src/modes/trip_edit/sketch/commands/sketch_command.dart';
 import 'package:trip_map_modes/src/modes/trip_edit/sketch/sketch_preview_mode.dart';
