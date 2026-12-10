@@ -69,8 +69,7 @@ class SketchEdition extends SketchToolMode {
   /// étape passe à l'édition.
   @override
   Transition onTap(TapGesture g) =>
-      _designating(g) ??
-      CursorActions.onTap(g) ??
+      _designating(g) ??//CursorActions.onTap(g) ??
       withPlan(
         tripId,
         (sketch) => sketch.draft == null
