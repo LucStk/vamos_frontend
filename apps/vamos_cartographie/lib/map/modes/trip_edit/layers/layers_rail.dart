@@ -1,7 +1,9 @@
 import 'dart:async';
 
+import 'package:domain_core/domain_core.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:map_engine/map_engine.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:trip_application/trip_application.dart';
@@ -46,6 +48,10 @@ class _LayersRailState extends ConsumerState<LayersRail> {
   /// Le recalage en cours, calque temporaire, en clé de [_open].
   static const _match = #match;
 
+  /// Les calques choisis pour une composition, dans l'ordre ; null hors du
+  /// mode composition.
+  List<Id<StoredSketch>>? _composing;
+
   /// La carte bouge sous la main de l'utilisateur.
   bool _moving = false;
   StreamSubscription<MapEvent>? _events;
@@ -88,25 +94,145 @@ class _LayersRailState extends ConsumerState<LayersRail> {
     ref.applyTransition(editingPlan(_tripId, intent));
   }
 
-  void _reorder(List<StoredSketch> layers, int from, int to) {
-    final ids = [for (final l in layers) l.id];
+  void _reorder(List<Object> layers, int from, int to) {
+    final ids = [for (final l in layers) _idOf(l)];
     final id = ids.removeAt(from);
     ids.insert(to, id);
     ref.read(layerOrderProvider(_tripId).notifier).set(ids);
   }
 
+  /// L'id brut d'un calque de la barre : esquisse ou composition.
+  static String _idOf(Object layer) => switch (layer) {
+    StoredSketch p => p.id.value,
+    StoredComposition c => c.id.value,
+    _ => throw ArgumentError(layer),
+  };
+
+  /// Touche un calque en mode composition : il entre dans la composition, ou
+  /// en sort s'il y était.
+  void _pick(Id<StoredSketch> id) => setState(() {
+    final picked = _composing!;
+    _composing = picked.contains(id)
+        ? [
+            for (final p in picked)
+              if (p != id) p,
+          ]
+        : [...picked, id];
+  });
+
+  /// Met les calques choisis bout à bout, et garde la composition en haut de
+  /// la barre. S'ils ne se suivent pas, le dit et reste en mode composition.
+  void _compose(List<StoredSketch> plans, List<Object> layers) {
+    final picked = _composing!;
+    final route = ref.read(routeStoreProvider(_tripId)).route?.current;
+    ({LatLng start, LatLng end})? endsOf(Id<StoredSketch> id) {
+      final plan = plans.where((p) => p.id == id).firstOrNull;
+      if (plan == null || plan.edges.length != 1) return null;
+      if (route == null && plan.routeNodes.isNotEmpty) return null;
+      final line = plan.lineOf(
+        plan.edges.single,
+        onRoute: (a) => routePointOf(a, route!),
+      );
+      return (start: line.first, end: line.last);
+    }
+
+    final pieces = chained(picked, endsOf);
+    if (pieces == null) {
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(
+          content: Text(
+            picked.length < 2
+                ? 'Choisissez au moins deux calques.'
+                : 'Ces calques ne se suivent pas bout à bout, dans cet ordre.',
+          ),
+        ),
+      );
+      return;
+    }
+    final now = DateTime.now();
+    final composition = StoredComposition(
+      id: Id<StoredComposition>(
+        'compo-${_tripId.value}-${now.microsecondsSinceEpoch}',
+      ),
+      pieces: pieces,
+      updatedAt: now,
+    );
+    final repo = ref.read(routeSketchesRepositoryProvider);
+    repo
+        .saveComposition(_tripId, composition)
+        .catchError((Object e) => debugPrint('Composition : échec ($e)'));
+    ref.invalidate(storedCompositionsProvider(_tripId));
+    ref.read(layerOrderProvider(_tripId).notifier).set([
+      composition.id.value,
+      for (final l in layers) _idOf(l),
+    ]);
+    setState(() => _composing = null);
+  }
+
+  void _dropComposition(StoredComposition composition) {
+    setState(() => _open = null);
+    ref
+        .read(routeSketchesRepositoryProvider)
+        .removeComposition(_tripId, composition.id)
+        .catchError((Object e) => debugPrint('Composition : échec ($e)'));
+    ref.invalidate(storedCompositionsProvider(_tripId));
+  }
+
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     final plans = ref.watch(storedSketchesProvider(_tripId)).value ?? const [];
-    final layers = orderedLayers(plans, ref.watch(layerOrderProvider(_tripId)));
+    final compositions =
+        ref.watch(storedCompositionsProvider(_tripId)).value ?? const [];
+    final layers = orderedLayers<Object>(
+      [...plans, ...compositions],
+      ref.watch(layerOrderProvider(_tripId)),
+      _idOf,
+    );
+    final composedBorn = [...compositions]
+      ..sort((a, b) => a.id.value.compareTo(b.id.value));
+    final composing = _composing;
     // Le numéro d'un calque suit sa naissance, pas sa place : il ne change
     // pas quand on le range.
     final born = [...plans]..sort((a, b) => a.id.value.compareTo(b.id.value));
     String nameOf(StoredSketch p) => p.title ?? 'Calque ${born.indexOf(p) + 1}';
+    String compositionName(StoredComposition c) =>
+        c.title ?? 'Composition ${composedBorn.indexOf(c) + 1}';
+    Color colorOf(StoredSketch? p) {
+      final mobility = p?.edges.firstOrNull?.mobilities.first.value;
+      return mobility == null
+          ? scheme.onSurfaceVariant
+          : MobilityAppearances.of(mobility).color;
+    }
+
+    /// Les morceaux d'une composition, en petites icônes, pour sa fiche.
+    Widget piecesOf(StoredComposition c) => Wrap(
+      spacing: 2,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        for (final (i, piece) in c.pieces.indexed) ...[
+          if (i > 0) Icon(Icons.arrow_forward, size: 12, color: scheme.outline),
+          Builder(
+            builder: (_) {
+              final plan = plans.where((p) => p.id == piece.layer).firstOrNull;
+              return Tooltip(
+                message: plan == null
+                    ? 'Calque manquant'
+                    : '${nameOf(plan)}${piece.reversed ? ', à rebours' : ''}',
+                child: _LayerIcon(
+                  rank: plan == null ? 0 : born.indexOf(plan) + 1,
+                  color: plan == null ? scheme.error : colorOf(plan),
+                  selected: false,
+                ),
+              );
+            },
+          ),
+        ],
+      ],
+    );
     final hidden = ref.watch(hiddenLayersProvider(_tripId));
     final hasRoute =
         ref.watch(routeStoreProvider(_tripId)).route?.current != null;
-    final scheme = Theme.of(context).colorScheme;
 
     // Le recalage du tracé en cours, tant que le crayon est en main : un
     // calque temporaire, que la baguette applique.
@@ -151,19 +277,37 @@ class _LayersRailState extends ConsumerState<LayersRail> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8, bottom: 4),
-                    child: Tooltip(
-                      message: layers.isEmpty
-                          ? 'Aucun calque : tracez au crayon pour en créer un.'
-                          : 'Calques',
-                      child: Icon(
-                        Icons.layers,
-                        size: 20,
-                        color: scheme.onSurfaceVariant,
+                  if (composing == null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8, bottom: 4),
+                      child: Tooltip(
+                        message: layers.isEmpty
+                            ? 'Aucun calque : tracez au crayon pour en créer un.'
+                            : 'Calques',
+                        child: Icon(
+                          Icons.layers,
+                          size: 20,
+                          color: scheme.onSurfaceVariant,
+                        ),
                       ),
+                    )
+                  else ...[
+                    // Mode composition : on touche les calques dans l'ordre,
+                    // puis on valide.
+                    IconButton(
+                      tooltip: 'Composer ces calques',
+                      visualDensity: VisualDensity.compact,
+                      color: scheme.primary,
+                      icon: const Icon(Icons.check, size: 20),
+                      onPressed: () => _compose(plans, layers),
                     ),
-                  ),
+                    IconButton(
+                      tooltip: 'Renoncer',
+                      visualDensity: VisualDensity.compact,
+                      icon: const Icon(Icons.close, size: 20),
+                      onPressed: () => setState(() => _composing = null),
+                    ),
+                  ],
                   if (layers.isNotEmpty || matched)
                     const Divider(height: 1, indent: 8),
                   if (matched)
@@ -210,11 +354,46 @@ class _LayersRailState extends ConsumerState<LayersRail> {
                       itemCount: layers.length,
                       onReorderItem: (from, to) => _reorder(layers, from, to),
                       itemBuilder: (context, i) {
-                        final plan = layers[i];
+                        final layer = layers[i];
+                        if (layer is StoredComposition) {
+                          return ReorderableDragStartListener(
+                            key: ValueKey(layer.id),
+                            index: i,
+                            child: _LayerEntry(
+                              rank: composedBorn.indexOf(layer) + 1,
+                              name: compositionName(layer),
+                              attachment:
+                                  '${layer.pieces.length} calques bout à bout',
+                              pieces: piecesOf(layer),
+                              mobility: null,
+                              base: false,
+                              composite: true,
+                              open: _open == layer.id,
+                              visible: true,
+                              onTap: () => setState(
+                                () =>
+                                    _open = _open == layer.id ? null : layer.id,
+                              ),
+                              onClose: () {
+                                if (_open == layer.id) {
+                                  setState(() => _open = null);
+                                }
+                              },
+                              onToggle: null,
+                              onMerge: null,
+                              onDelete: () => _dropComposition(layer),
+                            ),
+                          );
+                        }
+                        final plan = layer as StoredSketch;
+                        final pickedAt = composing?.indexOf(plan.id);
                         return ReorderableDragStartListener(
                           key: ValueKey(plan.id),
                           index: i,
                           child: _LayerEntry(
+                            picked: pickedAt == null || pickedAt < 0
+                                ? null
+                                : pickedAt + 1,
                             rank: born.indexOf(plan) + 1,
                             name: nameOf(plan),
                             attachment: attachment(plan),
@@ -223,9 +402,17 @@ class _LayersRailState extends ConsumerState<LayersRail> {
                             open: _open == plan.id,
                             base: false,
                             visible: !hidden.contains(plan.id),
-                            onTap: () => setState(
-                              () => _open = _open == plan.id ? null : plan.id,
-                            ),
+                            onTap: composing != null
+                                ? () => _pick(plan.id)
+                                : () => setState(
+                                    () => _open = _open == plan.id
+                                        ? null
+                                        : plan.id,
+                                  ),
+                            onCompose: () => setState(() {
+                              _open = null;
+                              _composing = [plan.id];
+                            }),
                             onClose: () {
                               if (_open == plan.id) {
                                 setState(() => _open = null);
@@ -293,6 +480,10 @@ class _LayerEntry extends StatefulWidget {
     required this.mobility,
     required this.base,
     this.temporary = false,
+    this.composite = false,
+    this.picked,
+    this.pieces,
+    this.onCompose,
     required this.open,
     required this.visible,
     required this.onTap,
@@ -313,6 +504,18 @@ class _LayerEntry extends StatefulWidget {
 
   /// Un calque qui n'existe pas encore : le recalage proposé par la baguette.
   final bool temporary;
+
+  /// Un calque composé de plusieurs autres.
+  final bool composite;
+
+  /// Son rang dans la composition en cours de choix, s'il y est.
+  final int? picked;
+
+  /// Les morceaux d'un calque composé, pour sa fiche.
+  final Widget? pieces;
+
+  /// Ouvre une composition qui part de ce calque.
+  final VoidCallback? onCompose;
   final bool open;
   final bool visible;
   final VoidCallback onTap;
@@ -389,6 +592,8 @@ class _LayerEntryState extends State<_LayerEntry> {
                         visible: widget.visible,
                         onToggle: widget.onToggle,
                         onApply: widget.onApply,
+                        onCompose: widget.onCompose,
+                        pieces: widget.pieces,
                         onMerge: widget.onMerge,
                         onDelete: widget.onDelete,
                       ),
@@ -416,8 +621,10 @@ class _LayerEntryState extends State<_LayerEntry> {
                     color: widget.visible
                         ? color
                         : color.withValues(alpha: 0.3),
-                    selected: widget.open,
+                    selected: widget.open || widget.picked != null,
                     temporary: widget.temporary,
+                    composite: widget.composite,
+                    picked: widget.picked,
                   ),
                 ),
               ),
@@ -436,11 +643,19 @@ class _LayerIcon extends StatelessWidget {
     required this.color,
     required this.selected,
     this.temporary = false,
+    this.composite = false,
+    this.picked,
   });
 
   final int rank;
   final Color color;
   final bool selected;
+
+  /// Un calque composé : la pile pleine, et une chaîne.
+  final bool composite;
+
+  /// Le rang dans la composition en cours de choix.
+  final int? picked;
 
   /// Le recalage : l'icône de son calque, pâlie, avec la baguette.
   final bool temporary;
@@ -461,11 +676,34 @@ class _LayerIcon extends StatelessWidget {
             right: 2,
             top: 2,
             child: Icon(
-              Icons.layers_outlined,
+              composite ? Icons.layers : Icons.layers_outlined,
               size: 20,
               color: temporary ? color.withValues(alpha: 0.45) : color,
             ),
           ),
+          if (composite)
+            Positioned(
+              left: 0,
+              top: 0,
+              child: Icon(Icons.link, size: 13, color: color),
+            ),
+          if (picked != null)
+            Positioned(
+              right: 0,
+              top: 0,
+              child: CircleAvatar(
+                radius: 7,
+                backgroundColor: scheme.primary,
+                child: Text(
+                  '$picked',
+                  style: TextStyle(
+                    color: scheme.onPrimary,
+                    fontSize: 9,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ),
           if (temporary)
             Positioned(
               left: 0,
@@ -512,6 +750,8 @@ class _LayerCard extends StatelessWidget {
     required this.onMerge,
     required this.onDelete,
     this.onApply,
+    this.onCompose,
+    this.pieces,
   });
 
   final String name;
@@ -521,6 +761,8 @@ class _LayerCard extends StatelessWidget {
   final VoidCallback? onMerge;
   final VoidCallback? onDelete;
   final VoidCallback? onApply;
+  final VoidCallback? onCompose;
+  final Widget? pieces;
 
   @override
   Widget build(BuildContext context) {
@@ -540,9 +782,20 @@ class _LayerCard extends StatelessWidget {
               children: [
                 Text(name, style: theme.textTheme.labelLarge),
                 Text(attachment, style: theme.textTheme.bodySmall),
+                if (pieces != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: pieces,
+                  ),
               ],
             ),
             const SizedBox(width: 4),
+            if (onCompose != null)
+              IconButton(
+                tooltip: 'Composer à partir de ce calque',
+                icon: const Icon(Icons.add_link),
+                onPressed: onCompose,
+              ),
             if (onApply != null)
               IconButton(
                 tooltip: 'Appliquer le recalage',

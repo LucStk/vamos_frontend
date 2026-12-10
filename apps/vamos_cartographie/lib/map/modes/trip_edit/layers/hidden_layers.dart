@@ -14,10 +14,13 @@ class HiddenLayers extends _$HiddenLayers {
   Set<Id<StoredSketch>> build(TripId tripId) {
     // Relu quand les plans le sont : le rangement arrive avec eux.
     ref.watch(storedSketchesProvider(tripId));
-    return ref
-        .read(routeSketchesRepositoryProvider)
-        .arrangementOf(tripId)
-        .hidden;
+    return {
+      for (final id in ref
+          .read(routeSketchesRepositoryProvider)
+          .arrangementOf(tripId)
+          .hidden)
+        Id<StoredSketch>(id),
+    };
   }
 
   /// Masque le calque [id], ou le montre s'il l'était.
@@ -28,7 +31,17 @@ class HiddenLayers extends _$HiddenLayers {
               if (h != id) h,
           }
         : {...state, id};
-    _arrange(ref, tripId, hidden: state);
+    // Les autres masqués (calques composés) restent ce qu'ils étaient.
+    final others = ref
+        .read(routeSketchesRepositoryProvider)
+        .arrangementOf(tripId)
+        .hidden
+        .where((h) => h != id.value);
+    _arrange(
+      ref,
+      tripId,
+      hidden: {...others, if (state.contains(id)) id.value},
+    );
   }
 }
 
@@ -37,7 +50,7 @@ class HiddenLayers extends _$HiddenLayers {
 @Riverpod(keepAlive: true)
 class LayerOrder extends _$LayerOrder {
   @override
-  List<Id<StoredSketch>> build(TripId tripId) {
+  List<String> build(TripId tripId) {
     ref.watch(storedSketchesProvider(tripId));
     return ref
         .read(routeSketchesRepositoryProvider)
@@ -46,7 +59,7 @@ class LayerOrder extends _$LayerOrder {
   }
 
   /// Range les calques dans l'ordre [ids], du dessus au dessous.
-  void set(List<Id<StoredSketch>> ids) {
+  void set(List<String> ids) {
     state = ids;
     _arrange(ref, tripId, order: ids);
   }
@@ -56,8 +69,8 @@ class LayerOrder extends _$LayerOrder {
 void _arrange(
   Ref ref,
   TripId tripId, {
-  List<Id<StoredSketch>>? order,
-  Set<Id<StoredSketch>>? hidden,
+  List<String>? order,
+  Set<String>? hidden,
 }) {
   final repo = ref.read(routeSketchesRepositoryProvider);
   final current = repo.arrangementOf(tripId);
@@ -71,21 +84,23 @@ void _arrange(
       );
 }
 
-/// [plans] du dessus au dessous : ceux que l'utilisateur n'a pas encore
+/// [items] du dessus au dessous : ceux que l'utilisateur n'a pas encore
 /// rangés, du plus récent au plus ancien, puis les autres, dans son [order].
-List<StoredSketch> orderedLayers(
-  List<StoredSketch> plans,
-  List<Id<StoredSketch>> order,
+/// [idOf] : l'id brut d'un calque, esquisse ou composition.
+List<T> orderedLayers<T>(
+  List<T> items,
+  List<String> order,
+  String Function(T item) idOf,
 ) {
   final rank = {for (final (i, id) in order.indexed) id: i};
   final unranked = [
-    for (final p in plans)
-      if (!rank.containsKey(p.id)) p,
-  ]..sort((a, b) => b.id.value.compareTo(a.id.value));
+    for (final p in items)
+      if (!rank.containsKey(idOf(p))) p,
+  ]..sort((a, b) => idOf(b).compareTo(idOf(a)));
   final ranked = [
-    for (final p in plans)
-      if (rank.containsKey(p.id)) p,
-  ]..sort((a, b) => rank[a.id]!.compareTo(rank[b.id]!));
+    for (final p in items)
+      if (rank.containsKey(idOf(p))) p,
+  ]..sort((a, b) => rank[idOf(a)]!.compareTo(rank[idOf(b)]!));
   return [...unranked, ...ranked];
 }
 

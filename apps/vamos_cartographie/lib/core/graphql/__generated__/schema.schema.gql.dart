@@ -1402,6 +1402,82 @@ enum GRouteEndpoint {
   }
 }
 
+class GRouteCompositionInput {
+  const GRouteCompositionInput({
+    required this.id,
+    this.title = const Value.absent(),
+    required this.updatedAt,
+    required this.pieces,
+  });
+
+  factory GRouteCompositionInput.fromJson(Map<String, dynamic> json) {
+    return GRouteCompositionInput(
+      id: (json['id'] as String),
+      title: json.containsKey('title')
+          ? Value.present(
+              json['title'] == null ? null : (json['title'] as String))
+          : Value.absent(),
+      updatedAt: (json['updatedAt'] as String),
+      pieces: (json['pieces'] as Object),
+    );
+  }
+
+  final String id;
+
+  final Value<String> title;
+
+  final String updatedAt;
+
+  final Object pieces;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    final _$idValue = this.id;
+    _$result['id'] = _$idValue;
+    final _$titleValue = this.title;
+    if (_$titleValue.isPresent) {
+      final _$titleRequired = _$titleValue.requireValue;
+      _$result['title'] = _$titleRequired == null ? null : _$titleRequired;
+    }
+    final _$updatedAtValue = this.updatedAt;
+    _$result['updatedAt'] = _$updatedAtValue;
+    final _$piecesValue = this.pieces;
+    _$result['pieces'] = _$piecesValue;
+    return _$result;
+  }
+
+  GRouteCompositionInput copyWith({
+    String? id,
+    Value<String>? title,
+    String? updatedAt,
+    Object? pieces,
+  }) {
+    return GRouteCompositionInput(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      updatedAt: updatedAt ?? this.updatedAt,
+      pieces: pieces ?? this.pieces,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GRouteCompositionInput &&
+            _gqlUtils.deepEquals(toJson(), other.toJson()));
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(runtimeType, _gqlUtils.deepHash(toJson()));
+  }
+
+  @override
+  String toString() {
+    return 'GRouteCompositionInput(id: $id, title: $title, updatedAt: $updatedAt, pieces: $pieces)';
+  }
+}
+
 class GRouteSketchInput {
   const GRouteSketchInput({
     required this.id,

@@ -21,10 +21,9 @@ import 'package:vamos_cartographie/domain_features/route/injection/stored_sketch
 /// modification la plus récente, même si deux écritures se croisaient.
 /// Le rangement des calques d'un voyage : leur ordre, du dessus au dessous
 /// (ceux qui n'y sont pas passent au-dessus), et ceux qui sont masqués.
-typedef LayerArrangement = ({
-  List<Id<StoredSketch>> order,
-  Set<Id<StoredSketch>> hidden,
-});
+///
+/// Par ids bruts : les calques composés s'y rangent avec les esquisses.
+typedef LayerArrangement = ({List<String> order, Set<String> hidden});
 
 final class RouteSketchesRepositoryImpl implements StoredSketchesRepository {
   RouteSketchesRepositoryImpl(this._client, {StoredSketchesStore? device})
@@ -41,6 +40,9 @@ final class RouteSketchesRepositoryImpl implements StoredSketchesRepository {
   /// Le rangement des calques de chaque voyage lu : leur ordre, du dessus au
   /// dessous, et ceux qui sont masqués. Tenu ici, comme les plans.
   final _arranged = <TripId, LayerArrangement>{};
+
+  /// Les calques composés de chaque voyage lu, tenus comme les plans.
+  final _compositions = <TripId, List<StoredComposition>>{};
 
   /// La dernière écriture partie pour chaque voyage : la suivante l'attend.
   final _pending = <TripId, Future<void>>{};
@@ -107,8 +109,8 @@ final class RouteSketchesRepositoryImpl implements StoredSketchesRepository {
         GArrangeRouteSketchesReq(
           vars: GArrangeRouteSketchesVars(
             tripId: tripId.value,
-            order: [for (final id in arrangement.order) id.value],
-            hidden: [for (final id in arrangement.hidden) id.value],
+            order: arrangement.order,
+            hidden: arrangement.hidden.toList(),
           ),
         ),
       ),
@@ -131,15 +133,31 @@ final class RouteSketchesRepositoryImpl implements StoredSketchesRepository {
         vars: GFetchRouteSketchesVars(tripId: tripId.value),
       ),
     );
+    final compositions = await _client.execute(
+      GFetchRouteCompositionsReq(
+        vars: GFetchRouteCompositionsVars(tripId: tripId.value),
+      ),
+    );
     final plans = <StoredSketch>[];
-    final ranked = <(int, Id<StoredSketch>)>[];
-    final hidden = <Id<StoredSketch>>{};
+    final ranked = <(int, String)>[];
+    final hidden = <String>{};
+    final composed = <StoredComposition>[];
+    for (final raw in compositions.routeCompositions) {
+      try {
+        composed.add(_compositionFromServer(raw));
+      } on FormatException {
+        continue;
+      }
+      if (raw.rank case final rank?) ranked.add((rank, raw.id));
+      if (raw.hidden) hidden.add(raw.id);
+    }
+    _compositions[tripId] = composed;
     for (final raw in data.routeSketches) {
       try {
         final plan = _fromServer(raw);
         plans.add(plan);
-        if (raw.rank case final rank?) ranked.add((rank, plan.id));
-        if (raw.hidden) hidden.add(plan.id);
+        if (raw.rank case final rank?) ranked.add((rank, raw.id));
+        if (raw.hidden) hidden.add(raw.id);
       } on FormatException {
         // Le serveur vérifie ce qu'il garde : un plan qu'on ne relit pas ici
         // vient d'une autre version de l'application. On ne le devine pas.
@@ -191,6 +209,73 @@ final class RouteSketchesRepositoryImpl implements StoredSketchesRepository {
           ),
         ),
       ),
+    );
+  }
+
+  /// Les calques composés du voyage. Vide tant que les plans n'ont pas été
+  /// lus ([load]).
+  List<StoredComposition> compositionsOf(TripId tripId) =>
+      _compositions[tripId] ?? const [];
+
+  /// Ajoute la composition, ou remplace celle de même id.
+  Future<void> saveComposition(TripId tripId, StoredComposition composition) {
+    _compositions[tripId] = [
+      composition,
+      for (final c in compositionsOf(tripId))
+        if (c.id != composition.id) c,
+    ];
+    return _send(
+      tripId,
+      () => _client.execute(
+        GSaveRouteCompositionReq(
+          vars: GSaveRouteCompositionVars(
+            tripId: tripId.value,
+            composition: GRouteCompositionInput(
+              id: composition.id.value,
+              title: Value.present(composition.title),
+              updatedAt: composition.updatedAt.toUtc().toIso8601String(),
+              pieces: [for (final p in composition.pieces) p.toJson()],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Oublie la composition, pas ses calques.
+  Future<void> removeComposition(
+    TripId tripId,
+    Id<StoredComposition> compositionId,
+  ) {
+    _compositions[tripId] = [
+      for (final c in compositionsOf(tripId))
+        if (c.id != compositionId) c,
+    ];
+    return _send(
+      tripId,
+      () => _client.execute(
+        GDeleteRouteCompositionReq(
+          vars: GDeleteRouteCompositionVars(
+            tripId: tripId.value,
+            compositionId: compositionId.value,
+          ),
+        ),
+      ),
+    );
+  }
+
+  static StoredComposition _compositionFromServer(
+    GRouteCompositionFields raw,
+  ) {
+    final pieces = raw.pieces;
+    if (pieces is! List) {
+      throw const FormatException('composition sans morceaux');
+    }
+    return StoredComposition(
+      id: Id<StoredComposition>(raw.id),
+      title: raw.title,
+      updatedAt: DateTime.parse(raw.updatedAt),
+      pieces: [for (final p in pieces) CompositionPiece.fromJson(p)],
     );
   }
 

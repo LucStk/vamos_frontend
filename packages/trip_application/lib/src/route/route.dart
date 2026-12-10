@@ -15,6 +15,7 @@ export "sketch/sketch_anchor.dart";
 export "sketch/sketch_draft.dart";
 export "sketch/sketch_history.dart";
 export 'sketch/sketch_write.dart';
+export 'sketch/stored_composition.dart';
 export 'sketch/stored_sketch.dart';
 
 export "application/plan_editor.dart";

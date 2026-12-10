@@ -111,3 +111,12 @@ RouteSketchesRepositoryImpl routeSketchesRepository(Ref ref) =>
 @Riverpod(keepAlive: true)
 Future<List<StoredSketch>> storedSketches(Ref ref, TripId tripId) =>
     ref.watch(routeSketchesRepositoryProvider).load(tripId);
+
+/// Les calques composés de ce voyage. Lus avec les plans ; à invalider après
+/// une écriture de composition.
+@Riverpod(keepAlive: true)
+Future<List<StoredComposition>> storedCompositions(Ref ref, TripId tripId) async {
+  final repo = ref.watch(routeSketchesRepositoryProvider);
+  await ref.watch(storedSketchesProvider(tripId).future);
+  return repo.compositionsOf(tripId);
+}

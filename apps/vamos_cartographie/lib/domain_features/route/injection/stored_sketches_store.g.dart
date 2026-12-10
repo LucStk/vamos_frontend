@@ -169,3 +169,95 @@ final class StoredSketchesFamily extends $Family
   @override
   String toString() => r'storedSketchesProvider';
 }
+
+/// Les calques composés de ce voyage. Lus avec les plans ; à invalider après
+/// une écriture de composition.
+
+@ProviderFor(storedCompositions)
+final storedCompositionsProvider = StoredCompositionsFamily._();
+
+/// Les calques composés de ce voyage. Lus avec les plans ; à invalider après
+/// une écriture de composition.
+
+final class StoredCompositionsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<StoredComposition>>,
+          List<StoredComposition>,
+          FutureOr<List<StoredComposition>>
+        >
+    with
+        $FutureModifier<List<StoredComposition>>,
+        $FutureProvider<List<StoredComposition>> {
+  /// Les calques composés de ce voyage. Lus avec les plans ; à invalider après
+  /// une écriture de composition.
+  StoredCompositionsProvider._({
+    required StoredCompositionsFamily super.from,
+    required TripId super.argument,
+  }) : super(
+         retry: null,
+         name: r'storedCompositionsProvider',
+         isAutoDispose: false,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$storedCompositionsHash();
+
+  @override
+  String toString() {
+    return r'storedCompositionsProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<List<StoredComposition>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<List<StoredComposition>> create(Ref ref) {
+    final argument = this.argument as TripId;
+    return storedCompositions(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is StoredCompositionsProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$storedCompositionsHash() =>
+    r'b7301f616e8d13c0ec3802c2b1d6e53252bc51d2';
+
+/// Les calques composés de ce voyage. Lus avec les plans ; à invalider après
+/// une écriture de composition.
+
+final class StoredCompositionsFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<List<StoredComposition>>, TripId> {
+  StoredCompositionsFamily._()
+    : super(
+        retry: null,
+        name: r'storedCompositionsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: false,
+      );
+
+  /// Les calques composés de ce voyage. Lus avec les plans ; à invalider après
+  /// une écriture de composition.
+
+  StoredCompositionsProvider call(TripId tripId) =>
+      StoredCompositionsProvider._(argument: tripId, from: this);
+
+  @override
+  String toString() => r'storedCompositionsProvider';
+}

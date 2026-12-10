@@ -64,7 +64,7 @@ final class HiddenLayersProvider
   }
 }
 
-String _$hiddenLayersHash() => r'05d6353470e194a81e691f42815595ea1eefcf35';
+String _$hiddenLayersHash() => r'b1d1a63ac2db7908c42027dfceac8c9527c16664';
 
 /// Les calques masqués d'un voyage : la carte ne les dessine pas, et on ne
 /// peut pas les toucher. Gardés au serveur, avec leur ordre.
@@ -130,7 +130,7 @@ final layerOrderProvider = LayerOrderFamily._();
 /// L'ordre des calques d'un voyage, du dessus au dessous. Gardé au serveur ;
 /// il règle aussi l'ordre de dessin.
 final class LayerOrderProvider
-    extends $NotifierProvider<LayerOrder, List<Id<StoredSketch>>> {
+    extends $NotifierProvider<LayerOrder, List<String>> {
   /// L'ordre des calques d'un voyage, du dessus au dessous. Gardé au serveur ;
   /// il règle aussi l'ordre de dessin.
   LayerOrderProvider._({
@@ -159,10 +159,10 @@ final class LayerOrderProvider
   LayerOrder create() => LayerOrder();
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(List<Id<StoredSketch>> value) {
+  Override overrideWithValue(List<String> value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<List<Id<StoredSketch>>>(value),
+      providerOverride: $SyncValueProvider<List<String>>(value),
     );
   }
 
@@ -177,7 +177,7 @@ final class LayerOrderProvider
   }
 }
 
-String _$layerOrderHash() => r'a40bcd7d778833e65b5bd8f0b7700c9f7df97a14';
+String _$layerOrderHash() => r'5b9b39dfba61b8dd96aecaa1a23eea2485e11988';
 
 /// L'ordre des calques d'un voyage, du dessus au dessous. Gardé au serveur ;
 /// il règle aussi l'ordre de dessin.
@@ -186,9 +186,9 @@ final class LayerOrderFamily extends $Family
     with
         $ClassFamilyOverride<
           LayerOrder,
-          List<Id<StoredSketch>>,
-          List<Id<StoredSketch>>,
-          List<Id<StoredSketch>>,
+          List<String>,
+          List<String>,
+          List<String>,
           TripId
         > {
   LayerOrderFamily._()
@@ -213,21 +213,20 @@ final class LayerOrderFamily extends $Family
 /// L'ordre des calques d'un voyage, du dessus au dessous. Gardé au serveur ;
 /// il règle aussi l'ordre de dessin.
 
-abstract class _$LayerOrder extends $Notifier<List<Id<StoredSketch>>> {
+abstract class _$LayerOrder extends $Notifier<List<String>> {
   late final _$args = ref.$arg as TripId;
   TripId get tripId => _$args;
 
-  List<Id<StoredSketch>> build(TripId tripId);
+  List<String> build(TripId tripId);
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref =
-        this.ref as $Ref<List<Id<StoredSketch>>, List<Id<StoredSketch>>>;
+    final ref = this.ref as $Ref<List<String>, List<String>>;
     final element =
         ref.element
             as $ClassProviderElement<
-              AnyNotifier<List<Id<StoredSketch>>, List<Id<StoredSketch>>>,
-              List<Id<StoredSketch>>,
+              AnyNotifier<List<String>, List<String>>,
+              List<String>,
               Object?,
               Object?
             >;

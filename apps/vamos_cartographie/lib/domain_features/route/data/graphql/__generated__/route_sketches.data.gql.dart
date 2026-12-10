@@ -123,6 +123,114 @@ class GRouteSketchFieldsData implements GRouteSketchFields {
   }
 }
 
+abstract class GRouteCompositionFields {
+  String get id;
+  String? get title;
+  String get updatedAt;
+  Object get pieces;
+  int? get rank;
+  bool get hidden;
+  String get G__typename;
+}
+
+class GRouteCompositionFieldsData implements GRouteCompositionFields {
+  const GRouteCompositionFieldsData({
+    required this.id,
+    this.title,
+    required this.updatedAt,
+    required this.pieces,
+    this.rank,
+    required this.hidden,
+    this.G__typename = 'RouteComposition',
+  });
+
+  factory GRouteCompositionFieldsData.fromJson(Map<String, dynamic> json) {
+    return GRouteCompositionFieldsData(
+      id: (json['id'] as String),
+      title: json['title'] == null ? null : (json['title'] as String),
+      updatedAt: (json['updatedAt'] as String),
+      pieces: (json['pieces'] as Object),
+      rank: json['rank'] == null ? null : (json['rank'] as int),
+      hidden: (json['hidden'] as bool),
+      G__typename: (json['__typename'] as String),
+    );
+  }
+
+  final String id;
+
+  final String? title;
+
+  final String updatedAt;
+
+  final Object pieces;
+
+  final int? rank;
+
+  final bool hidden;
+
+  final String G__typename;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    _$result['id'] = this.id;
+    final _$titleValue = this.title;
+    _$result['title'] = _$titleValue == null ? null : _$titleValue;
+    _$result['updatedAt'] = this.updatedAt;
+    _$result['pieces'] = this.pieces;
+    final _$rankValue = this.rank;
+    _$result['rank'] = _$rankValue == null ? null : _$rankValue;
+    _$result['hidden'] = this.hidden;
+    _$result['__typename'] = this.G__typename;
+    return _$result;
+  }
+
+  GRouteCompositionFieldsData copyWith({
+    String? id,
+    String? title,
+    bool titleIsSet = false,
+    String? updatedAt,
+    Object? pieces,
+    int? rank,
+    bool rankIsSet = false,
+    bool? hidden,
+    String? G__typename,
+  }) {
+    return GRouteCompositionFieldsData(
+      id: id ?? this.id,
+      title: title != null || titleIsSet ? title : this.title,
+      updatedAt: updatedAt ?? this.updatedAt,
+      pieces: pieces ?? this.pieces,
+      rank: rank != null || rankIsSet ? rank : this.rank,
+      hidden: hidden ?? this.hidden,
+      G__typename: G__typename ?? this.G__typename,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GRouteCompositionFieldsData &&
+            id == other.id &&
+            title == other.title &&
+            updatedAt == other.updatedAt &&
+            pieces == other.pieces &&
+            rank == other.rank &&
+            hidden == other.hidden &&
+            G__typename == other.G__typename);
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(
+        runtimeType, id, title, updatedAt, pieces, rank, hidden, G__typename);
+  }
+
+  @override
+  String toString() {
+    return 'GRouteCompositionFieldsData(id: $id, title: $title, updatedAt: $updatedAt, pieces: $pieces, rank: $rank, hidden: $hidden, G__typename: $G__typename)';
+  }
+}
+
 class GFetchRouteSketchesData {
   const GFetchRouteSketchesData({
     required this.routeSketches,
@@ -399,5 +507,226 @@ class GDeleteRouteSketchData {
   @override
   String toString() {
     return 'GDeleteRouteSketchData(deleteRouteSketch: $deleteRouteSketch, G__typename: $G__typename)';
+  }
+}
+
+class GFetchRouteCompositionsData {
+  const GFetchRouteCompositionsData({
+    required this.routeCompositions,
+    this.G__typename = 'Query',
+  });
+
+  factory GFetchRouteCompositionsData.fromJson(Map<String, dynamic> json) {
+    return GFetchRouteCompositionsData(
+      routeCompositions: (json['routeCompositions'] as List<dynamic>)
+          .map((_$e) => GRouteCompositionFieldsData.fromJson(
+              (_$e as Map<String, dynamic>)))
+          .toList(),
+      G__typename: (json['__typename'] as String),
+    );
+  }
+
+  final List<GRouteCompositionFieldsData> routeCompositions;
+
+  final String G__typename;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    _$result['routeCompositions'] =
+        this.routeCompositions.map((_$e) => _$e.toJson()).toList();
+    _$result['__typename'] = this.G__typename;
+    return _$result;
+  }
+
+  GFetchRouteCompositionsData copyWith({
+    List<GRouteCompositionFieldsData>? routeCompositions,
+    String? G__typename,
+  }) {
+    return GFetchRouteCompositionsData(
+      routeCompositions: routeCompositions ?? this.routeCompositions,
+      G__typename: G__typename ?? this.G__typename,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GFetchRouteCompositionsData &&
+            _gqlUtils.listEquals(routeCompositions, other.routeCompositions) &&
+            G__typename == other.G__typename);
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(
+        runtimeType, _gqlUtils.listHash(routeCompositions), G__typename);
+  }
+
+  @override
+  String toString() {
+    return 'GFetchRouteCompositionsData(routeCompositions: $routeCompositions, G__typename: $G__typename)';
+  }
+}
+
+class GSaveRouteCompositionData {
+  const GSaveRouteCompositionData({
+    required this.saveRouteComposition,
+    this.G__typename = 'Mutation',
+  });
+
+  factory GSaveRouteCompositionData.fromJson(Map<String, dynamic> json) {
+    return GSaveRouteCompositionData(
+      saveRouteComposition:
+          GSaveRouteCompositionData_saveRouteComposition.fromJson(
+              (json['saveRouteComposition'] as Map<String, dynamic>)),
+      G__typename: (json['__typename'] as String),
+    );
+  }
+
+  final GSaveRouteCompositionData_saveRouteComposition saveRouteComposition;
+
+  final String G__typename;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    _$result['saveRouteComposition'] = this.saveRouteComposition.toJson();
+    _$result['__typename'] = this.G__typename;
+    return _$result;
+  }
+
+  GSaveRouteCompositionData copyWith({
+    GSaveRouteCompositionData_saveRouteComposition? saveRouteComposition,
+    String? G__typename,
+  }) {
+    return GSaveRouteCompositionData(
+      saveRouteComposition: saveRouteComposition ?? this.saveRouteComposition,
+      G__typename: G__typename ?? this.G__typename,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GSaveRouteCompositionData &&
+            saveRouteComposition == other.saveRouteComposition &&
+            G__typename == other.G__typename);
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(runtimeType, saveRouteComposition, G__typename);
+  }
+
+  @override
+  String toString() {
+    return 'GSaveRouteCompositionData(saveRouteComposition: $saveRouteComposition, G__typename: $G__typename)';
+  }
+}
+
+class GSaveRouteCompositionData_saveRouteComposition {
+  const GSaveRouteCompositionData_saveRouteComposition({
+    required this.id,
+    this.G__typename = 'RouteComposition',
+  });
+
+  factory GSaveRouteCompositionData_saveRouteComposition.fromJson(
+      Map<String, dynamic> json) {
+    return GSaveRouteCompositionData_saveRouteComposition(
+      id: (json['id'] as String),
+      G__typename: (json['__typename'] as String),
+    );
+  }
+
+  final String id;
+
+  final String G__typename;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    _$result['id'] = this.id;
+    _$result['__typename'] = this.G__typename;
+    return _$result;
+  }
+
+  GSaveRouteCompositionData_saveRouteComposition copyWith({
+    String? id,
+    String? G__typename,
+  }) {
+    return GSaveRouteCompositionData_saveRouteComposition(
+      id: id ?? this.id,
+      G__typename: G__typename ?? this.G__typename,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GSaveRouteCompositionData_saveRouteComposition &&
+            id == other.id &&
+            G__typename == other.G__typename);
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(runtimeType, id, G__typename);
+  }
+
+  @override
+  String toString() {
+    return 'GSaveRouteCompositionData_saveRouteComposition(id: $id, G__typename: $G__typename)';
+  }
+}
+
+class GDeleteRouteCompositionData {
+  const GDeleteRouteCompositionData({
+    required this.deleteRouteComposition,
+    this.G__typename = 'Mutation',
+  });
+
+  factory GDeleteRouteCompositionData.fromJson(Map<String, dynamic> json) {
+    return GDeleteRouteCompositionData(
+      deleteRouteComposition: (json['deleteRouteComposition'] as bool),
+      G__typename: (json['__typename'] as String),
+    );
+  }
+
+  final bool deleteRouteComposition;
+
+  final String G__typename;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    _$result['deleteRouteComposition'] = this.deleteRouteComposition;
+    _$result['__typename'] = this.G__typename;
+    return _$result;
+  }
+
+  GDeleteRouteCompositionData copyWith({
+    bool? deleteRouteComposition,
+    String? G__typename,
+  }) {
+    return GDeleteRouteCompositionData(
+      deleteRouteComposition:
+          deleteRouteComposition ?? this.deleteRouteComposition,
+      G__typename: G__typename ?? this.G__typename,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GDeleteRouteCompositionData &&
+            deleteRouteComposition == other.deleteRouteComposition &&
+            G__typename == other.G__typename);
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(runtimeType, deleteRouteComposition, G__typename);
+  }
+
+  @override
+  String toString() {
+    return 'GDeleteRouteCompositionData(deleteRouteComposition: $deleteRouteComposition, G__typename: $G__typename)';
   }
 }

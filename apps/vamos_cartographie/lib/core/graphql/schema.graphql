@@ -331,6 +331,8 @@ type Mutation {
   deleteMapAnnotation(id: UUID!): Boolean!
   saveRouteSketch(tripId: UUID!, sketch: RouteSketchInput!): RouteSketch!
   arrangeRouteSketches(tripId: UUID!, order: [String!]!, hidden: [String!]!): [RouteSketch!]!
+  saveRouteComposition(tripId: UUID!, composition: RouteCompositionInput!): RouteComposition!
+  deleteRouteComposition(tripId: UUID!, compositionId: String!): Boolean!
   deleteRouteSketch(tripId: UUID!, sketchId: String!): Boolean!
   promoteSketch(tripId: UUID!, input: PromoteSketchInput!): EditRoutePayload!
   demoteRoute(tripId: UUID!, input: DemoteRouteInput!): EditRoutePayload!
@@ -412,6 +414,7 @@ type Query {
   contentBlocks(container: ContentContainerInput!): [ContentBlockType!]!
   mapAnnotations(minLat: Float = null, minLng: Float = null, maxLat: Float = null, maxLng: Float = null, tripId: UUID = null, mine: Boolean! = false): [MapAnnotationType!]!
   routeSketches(tripId: UUID!): [RouteSketch!]!
+  routeCompositions(tripId: UUID!): [RouteComposition!]!
 }
 
 input RangeMobilityInput {
@@ -477,6 +480,22 @@ type RoutePreviewSuccess {
   mobilitySpans: [PreviewMobilitySpanType!]!
   editSpans: [PreviewEditSpanType!]!
   refinementError: RefinementFailure
+}
+
+type RouteComposition {
+  id: String!
+  title: String
+  updatedAt: DateTime!
+  pieces: JSON!
+  rank: Int
+  hidden: Boolean!
+}
+
+input RouteCompositionInput {
+  id: String!
+  title: String = null
+  updatedAt: DateTime!
+  pieces: JSON!
 }
 
 type RouteSketch {

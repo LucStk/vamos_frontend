@@ -216,3 +216,150 @@ class GDeleteRouteSketchVars {
     return 'GDeleteRouteSketchVars(tripId: $tripId, sketchId: $sketchId)';
   }
 }
+
+class GFetchRouteCompositionsVars {
+  const GFetchRouteCompositionsVars({required this.tripId});
+
+  factory GFetchRouteCompositionsVars.fromJson(Map<String, dynamic> json) {
+    return GFetchRouteCompositionsVars(tripId: (json['tripId'] as String));
+  }
+
+  final String tripId;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    final _$tripIdValue = this.tripId;
+    _$result['tripId'] = _$tripIdValue;
+    return _$result;
+  }
+
+  GFetchRouteCompositionsVars copyWith({String? tripId}) {
+    return GFetchRouteCompositionsVars(tripId: tripId ?? this.tripId);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GFetchRouteCompositionsVars &&
+            _gqlUtils.deepEquals(toJson(), other.toJson()));
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(runtimeType, _gqlUtils.deepHash(toJson()));
+  }
+
+  @override
+  String toString() {
+    return 'GFetchRouteCompositionsVars(tripId: $tripId)';
+  }
+}
+
+class GSaveRouteCompositionVars {
+  const GSaveRouteCompositionVars({
+    required this.tripId,
+    required this.composition,
+  });
+
+  factory GSaveRouteCompositionVars.fromJson(Map<String, dynamic> json) {
+    return GSaveRouteCompositionVars(
+      tripId: (json['tripId'] as String),
+      composition: _i1.GRouteCompositionInput.fromJson(
+          (json['composition'] as Map<String, dynamic>)),
+    );
+  }
+
+  final String tripId;
+
+  final _i1.GRouteCompositionInput composition;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    final _$tripIdValue = this.tripId;
+    _$result['tripId'] = _$tripIdValue;
+    final _$compositionValue = this.composition;
+    _$result['composition'] = _$compositionValue.toJson();
+    return _$result;
+  }
+
+  GSaveRouteCompositionVars copyWith({
+    String? tripId,
+    _i1.GRouteCompositionInput? composition,
+  }) {
+    return GSaveRouteCompositionVars(
+      tripId: tripId ?? this.tripId,
+      composition: composition ?? this.composition,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GSaveRouteCompositionVars &&
+            _gqlUtils.deepEquals(toJson(), other.toJson()));
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(runtimeType, _gqlUtils.deepHash(toJson()));
+  }
+
+  @override
+  String toString() {
+    return 'GSaveRouteCompositionVars(tripId: $tripId, composition: $composition)';
+  }
+}
+
+class GDeleteRouteCompositionVars {
+  const GDeleteRouteCompositionVars({
+    required this.tripId,
+    required this.compositionId,
+  });
+
+  factory GDeleteRouteCompositionVars.fromJson(Map<String, dynamic> json) {
+    return GDeleteRouteCompositionVars(
+      tripId: (json['tripId'] as String),
+      compositionId: (json['compositionId'] as String),
+    );
+  }
+
+  final String tripId;
+
+  final String compositionId;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    final _$tripIdValue = this.tripId;
+    _$result['tripId'] = _$tripIdValue;
+    final _$compositionIdValue = this.compositionId;
+    _$result['compositionId'] = _$compositionIdValue;
+    return _$result;
+  }
+
+  GDeleteRouteCompositionVars copyWith({
+    String? tripId,
+    String? compositionId,
+  }) {
+    return GDeleteRouteCompositionVars(
+      tripId: tripId ?? this.tripId,
+      compositionId: compositionId ?? this.compositionId,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GDeleteRouteCompositionVars &&
+            _gqlUtils.deepEquals(toJson(), other.toJson()));
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(runtimeType, _gqlUtils.deepHash(toJson()));
+  }
+
+  @override
+  String toString() {
+    return 'GDeleteRouteCompositionVars(tripId: $tripId, compositionId: $compositionId)';
+  }
+}

@@ -29,3 +29,28 @@ mutation ArrangeRouteSketches($tripId: UUID!, $order: [String!]!, $hidden: [Stri
 mutation DeleteRouteSketch($tripId: UUID!, $sketchId: String!) {
     deleteRouteSketch(tripId: $tripId, sketchId: $sketchId)
 }
+
+fragment RouteCompositionFields on RouteComposition {
+    id
+    title
+    updatedAt
+    pieces
+    rank
+    hidden
+}
+
+query FetchRouteCompositions($tripId: UUID!) {
+    routeCompositions(tripId: $tripId) {
+        ...RouteCompositionFields
+    }
+}
+
+mutation SaveRouteComposition($tripId: UUID!, $composition: RouteCompositionInput!) {
+    saveRouteComposition(tripId: $tripId, composition: $composition) {
+        id
+    }
+}
+
+mutation DeleteRouteComposition($tripId: UUID!, $compositionId: String!) {
+    deleteRouteComposition(tripId: $tripId, compositionId: $compositionId)
+}

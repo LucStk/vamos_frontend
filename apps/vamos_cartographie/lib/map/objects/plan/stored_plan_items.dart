@@ -47,7 +47,7 @@ List<StoredPlanItem> storedPlanItems(
   final items = <StoredPlanItem>[];
   // Du dessous au dessus : le calque du haut de la barre se dessine en
   // dernier.
-  for (final plan in orderedLayers(plans, order).reversed) {
+  for (final plan in orderedLayers(plans, order, (p) => p.id.value).reversed) {
     if (hidden.contains(plan.id)) continue;
     for (final edge in plan.edges) {
       // L'arête en cours d'édition est dessinée par l'outil, depuis l'engine :
