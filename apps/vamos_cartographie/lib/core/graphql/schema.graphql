@@ -124,13 +124,6 @@ type DayNoteType {
   stayId: UUID
 }
 
-input DemoteRouteInput {
-  cut: Int!
-  sketchId: String = null
-  basedOn: DateTime = null
-  updatedAt: DateTime = null
-}
-
 type DiscoveredTripType {
   trip: TripType!
   score: Float!
@@ -317,7 +310,6 @@ type Mutation {
   setSectionMobility(tripId: UUID!, sectionId: UUID!, mobilityType: MobilityType!, basedOn: DateTime = null): EditRoutePayload!
   trimRoute(tripId: UUID!, input: TrimRouteInput!): EditRoutePayload!
   deleteRoute(tripId: UUID!): EditRoutePayload!
-  recordGpsTrace(tripId: UUID!, points: [LatLngInput!]!, mobilityType: MobilityType!, start: RouteAnchorInput = null, end: RouteAnchorInput = null, basedOn: DateTime = null): EditRoutePayload!
   recomputeRouteInsights(tripId: UUID!): RouteInsightsType
   generateImageUploadUrl(input: ImageUploadRequest!): UploadConfigType!
   setStay(waypointId: UUID!, nights: Int! = 1): WaypointType!
@@ -341,8 +333,6 @@ type Mutation {
   advanceRoute(tripId: UUID!, input: MoveRouteInput!): EditRoutePayload!
   retreatRoute(tripId: UUID!, input: MoveRouteInput!): EditRoutePayload!
   deleteRouteSketch(tripId: UUID!, sketchId: String!): Boolean!
-  promoteSketch(tripId: UUID!, input: PromoteSketchInput!): EditRoutePayload!
-  demoteRoute(tripId: UUID!, input: DemoteRouteInput!): EditRoutePayload!
 }
 
 type PinType {
@@ -376,14 +366,6 @@ type PreviewMobilitySpanType {
   id: UUID
   startIndex: Int!
   mobilityType: MobilityType!
-}
-
-input PromoteSketchInput {
-  sketchId: String!
-  edgeId: String!
-  upTo: Int!
-  basedOn: DateTime = null
-  updatedAt: DateTime = null
 }
 
 type ProposalWaysType {

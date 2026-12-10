@@ -176,33 +176,6 @@ mixin RouteEditor on OptimisticRunner<RouteStore> {
     );
   }
 
-  /// Enregistre une trace GPS brute sur la route (source = GPS_RECORDED, pas
-  /// de routage).
-  Future<Either<Failure, EditRoutePayload>> recordGpsTrace({
-    required List<LatLng> geometry,
-    required MobilityType mobilityType,
-    RouteAnchor? startAnchor,
-    RouteAnchor? endAnchor,
-  }) {
-    return run<EditRoutePayload, TripId>(
-      entityKey: tripId,
-      onApply: (_) => null,
-      remote: (_) => routeRepo.recordGpsTrace(
-        tripId: tripId,
-        geometry: geometry,
-        mobilityType: mobilityType,
-        startAnchor: startAnchor,
-        endAnchor: endAnchor,
-      ),
-      onSuccess: (gs, payload) => RouteStore.fromRemote(
-        route: payload.route,
-        mobilitySpans: payload.mobilitySpans,
-        editSpans: payload.editSpans,
-      ),
-      onError: (_, failure) => null,
-    );
-  }
-
   Future<Either<Failure, EditRoutePayload>> deleteRoute({
     required TripId tripId,
   }) {
@@ -237,35 +210,9 @@ mixin RouteEditor on OptimisticRunner<RouteStore> {
     );
   }
 
-  /// Légitime le début d'une arête de plan : voir
-  /// [RouteRepository.promoteSketch]. Les plans changent au serveur avec la
-  /// route : c'est à l'appelant de les relire.
-  Future<Either<Failure, EditRoutePayload>> promoteSketch({
-    required String sketchId,
-    required String edgeId,
-    required int upTo,
-  }) {
-    return run<EditRoutePayload, TripId>(
-      entityKey: tripId,
-      onApply: (_) => null,
-      remote: (_) => routeRepo.promoteSketch(
-        tripId: tripId,
-        sketchId: sketchId,
-        edgeId: edgeId,
-        upTo: upTo,
-      ),
-      onSuccess: (gs, payload) => gs.replacedByServer(
-        remoteRoute: payload.route,
-        remoteMobilitySpans: payload.mobilitySpans,
-        remoteEditSpans: payload.editSpans,
-      ),
-      onError: (_, failure) => null,
-    );
-  }
-
   /// Avance la route sur l'itinéraire suivi : voir
-  /// [RouteRepository.advanceRoute]. Les bouts de calques qui tenaient à
-  /// l'arrivée de la route y sont épinglés : à l'appelant de relire les plans.
+  /// [RouteRepository.advanceRoute]. Les pins accrochés à ce qu'elle gagne
+  /// deviennent des étapes : à l'appelant de relire ce qui en dépend.
   Future<Either<Failure, EditRoutePayload>> advanceRoute(LatLng target) =>
       _moveEnd(() => routeRepo.advanceRoute(tripId: tripId, target: target));
 
@@ -280,25 +227,6 @@ mixin RouteEditor on OptimisticRunner<RouteStore> {
       entityKey: tripId,
       onApply: (_) => null,
       remote: (_) => remote(),
-      onSuccess: (gs, payload) => gs.replacedByServer(
-        remoteRoute: payload.route,
-        remoteMobilitySpans: payload.mobilitySpans,
-        remoteEditSpans: payload.editSpans,
-      ),
-      onError: (_, failure) => null,
-    );
-  }
-
-  /// Dé-légitime la fin de la route : voir [RouteRepository.demoteRoute].
-  Future<Either<Failure, EditRoutePayload>> demoteRoute({
-    required int cut,
-    String? sketchId,
-  }) {
-    return run<EditRoutePayload, TripId>(
-      entityKey: tripId,
-      onApply: (_) => null,
-      remote: (_) =>
-          routeRepo.demoteRoute(tripId: tripId, cut: cut, sketchId: sketchId),
       onSuccess: (gs, payload) => gs.replacedByServer(
         remoteRoute: payload.route,
         remoteMobilitySpans: payload.mobilitySpans,

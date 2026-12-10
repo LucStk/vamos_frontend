@@ -75,20 +75,15 @@ final class DeletePin extends Command<Done> {
   }
 }
 
-/// Supprime l'arête de plan désignée sur la carte ; Annuler la rend.
-final class DropPlanEdge extends Command<Done> {
-  const DropPlanEdge({
-    required this.tripId,
-    required this.planId,
-    required this.edgeId,
-  });
+/// Supprime le calque désigné sur la carte ; Annuler le rend.
+final class DropPlan extends Command<Done> {
+  const DropPlan({required this.tripId, required this.planId});
   final TripId tripId;
   final Id<StoredSketch> planId;
-  final Id<StoredEdge> edgeId;
 
   @override
   Future<Done?> handle(AppCommandScope h) async {
-    h.forTrip(tripId).planEditor.dropEdge(planId, edgeId);
+    h.forTrip(tripId).planEditor.dropPlan(planId);
     return const Done();
   }
 }

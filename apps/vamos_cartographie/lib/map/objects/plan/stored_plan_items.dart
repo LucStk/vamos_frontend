@@ -18,9 +18,8 @@ import 'package:vamos_cartographie/map/objects/shared/mobility_runs.dart';
 ///
 /// Montrés partout, y compris dans l'outil « Tracer » : seule l'arête qu'on y
 /// édite ([except]) en est retirée, puisque l'engine en montre la version
-/// vivante. Le reste du plan demeure — une branche se dessine à côté de son
-/// hôte, qui doit rester visible — et les autres plans aussi, sinon ils
-/// sembleraient disparaître le temps qu'on en dessine un.
+/// vivante. Les autres plans demeurent, sinon ils sembleraient disparaître le
+/// temps qu'on en dessine un.
 ///
 /// Chaque arête se désigne d'un toucher : `TripEditMode` la sélectionne, et le
 /// dock propose d'en faire quelque chose.
@@ -30,9 +29,6 @@ List<StoredPlanItem> storedPlanItems(
   MapCameraReader camera, {
   SketchTarget? except,
 }) {
-  final route = ref.watch(routeStoreProvider(tripId)).route?.current;
-  if (route == null) return const [];
-
   // La gomme montre ce qu'elle laisse avant que le disque ne l'ait. Sinon,
   // pas encore lu ou illisible : la carte montre la route seule.
   final rubbed = ref.watch(
@@ -57,7 +53,7 @@ List<StoredPlanItem> storedPlanItems(
           edge.id == except.edgeId) {
         continue;
       }
-      final line = plan.lineOf(edge, onRoute: (a) => routePointOf(a, route));
+      final line = plan.lineOf(edge);
       final world = _projectPoints(line, camera);
       // Une arête peut changer de mobilité ou de provenance en route : une
       // portion par changement, toutes désignant la même arête et la même
@@ -117,7 +113,7 @@ List<SceneItem> planNodeItems(
         : null;
     for (final node in plan.nodes) {
       final point = node.point;
-      if (point == null || node.id == edited?.to) continue;
+      if (node.id == edited?.to) continue;
       nodes.add(
         PlanNodeItem(
           object: MapPlanNode(tripId: tripId, planId: plan.id, nodeId: node.id),
@@ -130,7 +126,7 @@ List<SceneItem> planNodeItems(
       tips.add(
         PlanTipItem(
           object: MapPlanTip(tripId: tripId, planId: plan.id, edgeId: edge.id),
-          worldPosition: camera.latLngToWorldOffset(plan.node(edge.to).point!),
+          worldPosition: camera.latLngToWorldOffset(plan.node(edge.to).point),
         ),
       );
     }
@@ -148,20 +144,14 @@ RoutePolyline? planEdgePolyline(
   MapPlanEdge edge,
   MapCameraReader camera,
 ) {
-  final route = ref.watch(routeStoreProvider(edge.tripId)).route?.current;
   final plans = ref.watch(storedSketchesProvider(edge.tripId)).value;
-  if (route == null || plans == null) return null;
+  if (plans == null) return null;
 
   final plan = plans.where((p) => p.id == edge.planId).firstOrNull;
   final found = plan?.edges.where((e) => e.id == edge.edgeId).firstOrNull;
   if (plan == null || found == null) return null;
 
-  return RoutePolyline(
-    _projectPoints(
-      plan.lineOf(found, onRoute: (a) => routePointOf(a, route)),
-      camera,
-    ),
-  );
+  return RoutePolyline(_projectPoints(plan.lineOf(found), camera));
 }
 
 List<WorldOffset> _projectPoints(List<LatLng> line, MapCameraReader camera) => [

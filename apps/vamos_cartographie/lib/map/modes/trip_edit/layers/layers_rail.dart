@@ -126,15 +126,10 @@ class _LayersRailState extends ConsumerState<LayersRail> {
   /// la barre. S'ils ne se suivent pas, le dit et reste en mode composition.
   void _compose(List<StoredSketch> plans, List<Object> layers) {
     final picked = _composing!;
-    final route = ref.read(routeStoreProvider(_tripId)).route?.current;
     ({LatLng start, LatLng end})? endsOf(Id<StoredSketch> id) {
       final plan = plans.where((p) => p.id == id).firstOrNull;
-      if (plan == null || plan.edges.length != 1) return null;
-      if (route == null && plan.routeNodes.isNotEmpty) return null;
-      final line = plan.lineOf(
-        plan.edges.single,
-        onRoute: (a) => routePointOf(a, route!),
-      );
+      if (plan == null) return null;
+      final line = plan.line;
       return (start: line.first, end: line.last);
     }
 
@@ -264,14 +259,6 @@ class _LayersRailState extends ConsumerState<LayersRail> {
     final source = plans.where((p) => p.id == sourceId).firstOrNull;
     final matchHidden = ref.watch(matchPreviewHiddenProvider);
 
-    String attachment(StoredSketch plan) {
-      if (plan.routeNodes.isNotEmpty) return 'Tient à la Route';
-      final edge = plan.edges.firstOrNull;
-      final on = edge == null ? null : plan.node(edge.from).on;
-      final host = plans.where((p) => p.id == on).firstOrNull;
-      return host == null ? 'Ne tient à rien' : 'Tient à ${nameOf(host)}';
-    }
-
     return Align(
       alignment: Alignment.centerRight,
       child: Padding(
@@ -357,7 +344,6 @@ class _LayersRailState extends ConsumerState<LayersRail> {
                             pencil!.snap(sketchSectionsOf(match, camera)),
                           );
                         },
-                        onMerge: null,
                         onDelete: null,
                       ),
                     ),
@@ -398,7 +384,6 @@ class _LayersRailState extends ConsumerState<LayersRail> {
                                 }
                               },
                               onToggle: null,
-                              onMerge: null,
                               onDelete: () => _dropComposition(layer),
                             ),
                           );
@@ -414,7 +399,7 @@ class _LayersRailState extends ConsumerState<LayersRail> {
                                 : pickedAt + 1,
                             rank: born.indexOf(plan) + 1,
                             name: nameOf(plan),
-                            attachment: attachment(plan),
+                            attachment: 'Ligne libre',
                             mobility:
                                 plan.edges.firstOrNull?.mobilities.first.value,
                             source: plan.edges.firstOrNull?.sources.first.value,
@@ -451,14 +436,6 @@ class _LayersRailState extends ConsumerState<LayersRail> {
                             onToggle: () => ref
                                 .read(hiddenLayersProvider(_tripId).notifier)
                                 .toggle(plan.id),
-                            onMerge:
-                                plans.any(
-                                  (p) =>
-                                      p.id == plan.mergesInto &&
-                                      p.edges.length == 1,
-                                )
-                                ? () => _edit((s) => s.mergeLayer(plan.id))
-                                : null,
                             onDelete: () => _edit((s) => s.dropPlan(plan.id)),
                           ),
                         );
@@ -486,7 +463,6 @@ class _LayersRailState extends ConsumerState<LayersRail> {
                           if (_open == _route) setState(() => _open = null);
                         },
                         onToggle: null,
-                        onMerge: null,
                         onDelete: null,
                       ),
                     ),
@@ -529,7 +505,6 @@ class _LayerEntry extends StatefulWidget {
     required this.onClose,
     required this.onToggle,
     this.onApply,
-    required this.onMerge,
     required this.onDelete,
   });
 
@@ -541,7 +516,7 @@ class _LayerEntry extends StatefulWidget {
   /// Comment sa ligne a été faite : à la main, recalée, calculée, au GPS.
   final GeometrySource? source;
 
-  /// La route : couleur primaire, et rien à masquer, fondre ni supprimer.
+  /// La route : couleur primaire, et rien à masquer ni supprimer.
   final bool base;
 
   /// Un calque qui n'existe pas encore : le recalage proposé par la baguette.
@@ -576,7 +551,6 @@ class _LayerEntry extends StatefulWidget {
   final VoidCallback? onToggle;
 
   /// Null : ce calque ne tient pas au même calque par ses deux bouts.
-  final VoidCallback? onMerge;
   final VoidCallback? onDelete;
 
   /// Pose le calque temporaire pour de bon.
@@ -648,7 +622,6 @@ class _LayerEntryState extends State<_LayerEntry> {
                         onFollow: widget.onFollow,
                         followed: widget.followed,
                         pieces: widget.pieces,
-                        onMerge: widget.onMerge,
                         onDelete: widget.onDelete,
                       ),
                     ),
@@ -849,7 +822,6 @@ class _LayerCard extends StatelessWidget {
     required this.attachment,
     required this.visible,
     required this.onToggle,
-    required this.onMerge,
     required this.onDelete,
     this.onApply,
     this.onCompose,
@@ -863,7 +835,6 @@ class _LayerCard extends StatelessWidget {
   final String attachment;
   final bool visible;
   final VoidCallback? onToggle;
-  final VoidCallback? onMerge;
   final VoidCallback? onDelete;
   final VoidCallback? onApply;
   final VoidCallback? onCompose;
@@ -934,12 +905,6 @@ class _LayerCard extends StatelessWidget {
                 tooltip: visible ? 'Masquer' : 'Afficher',
                 icon: Icon(visible ? Icons.visibility : Icons.visibility_off),
                 onPressed: onToggle,
-              ),
-            if (onMerge != null)
-              IconButton(
-                tooltip: 'Fusionner dans le calque auquel il tient',
-                icon: const Icon(Icons.merge),
-                onPressed: onMerge,
               ),
             if (onDelete != null)
               IconButton(

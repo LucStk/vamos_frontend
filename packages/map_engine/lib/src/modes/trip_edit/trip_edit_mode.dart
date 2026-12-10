@@ -98,15 +98,11 @@ final class TripEditMode extends TripMode {
     then: (_, _) => Transition.set<MapObject>(selectionSlot, null),
   );
 
-  /// Supprime l'arête de plan désignée, puis la désélectionne. Annuler la
-  /// rend.
+  /// Supprime le calque de la ligne désignée, puis la désélectionne.
+  /// Annuler le rend.
   Transition removePlanEdge(MapPlanEdge edge) =>
       Transition.set<MapObject>(selectionSlot, null).running(
-        DropPlanEdge(
-          tripId: tripId,
-          planId: edge.planId,
-          edgeId: edge.edgeId,
-        ),
+        DropPlan(tripId: tripId, planId: edge.planId),
       );
 
   /// Supprime le pin désigné, puis le désélectionne.

@@ -18,6 +18,5 @@ export 'src/modes/modes.dart';
 export 'src/plan_editing/plan_editing.dart';
 
 export 'package:map_engine/src/geometry/polyline_dist.dart';
-export 'package:map_engine/src/modes/trip_edit/gps/gps_reconciliation_mode.dart';
 export 'package:map_engine/src/modes/trip_edit/gps/gps_trace_slot.dart';
 export 'package:map_engine/src/modes/trip_edit/gps/gps_recording_mode.dart';

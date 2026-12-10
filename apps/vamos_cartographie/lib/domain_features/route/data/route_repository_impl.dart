@@ -131,26 +131,6 @@ class RouteRepositoryImpl extends RouteRepository {
   }
 
   @override
-  Future<Either<Failure, EditRoutePayload>> recordGpsTrace({
-    required Id<Trip> tripId,
-    required List<LatLng> geometry,
-    required MobilityType mobilityType,
-    RouteAnchor? startAnchor,
-    RouteAnchor? endAnchor,
-  }) async {
-    final res = await guardRouteEdit(
-      () => remote.recordGpsTrace(
-        tripId: tripId,
-        geometry: geometry,
-        mobilityType: mobilityType,
-        startAnchor: startAnchor,
-        endAnchor: endAnchor,
-      ),
-    );
-    return res.flatMap((m) => m.toDomain());
-  }
-
-  @override
   Future<Either<Failure, EditRoutePayload>> deleteRoute(TripId tripId) async {
     final res = await guardRouteEdit(() => remote.deleteRoute(tripId: tripId));
     return res.flatMap((m) => m.toDomain());
@@ -164,24 +144,6 @@ class RouteRepositoryImpl extends RouteRepository {
   }) async {
     final res = await guardRouteEdit(
       () => remote.trimRoute(tripId: tripId, end: end, lengthM: lengthM),
-    );
-    return res.flatMap((m) => m.toDomain());
-  }
-
-  @override
-  Future<Either<Failure, EditRoutePayload>> promoteSketch({
-    required TripId tripId,
-    required String sketchId,
-    required String edgeId,
-    required int upTo,
-  }) async {
-    final res = await guardRouteEdit(
-      () => remote.promoteSketch(
-        tripId: tripId,
-        sketchId: sketchId,
-        edgeId: edgeId,
-        upTo: upTo,
-      ),
     );
     return res.flatMap((m) => m.toDomain());
   }
@@ -204,18 +166,6 @@ class RouteRepositoryImpl extends RouteRepository {
   }) async {
     final res = await guardRouteEdit(
       () => remote.retreatRoute(tripId: tripId, target: target),
-    );
-    return res.flatMap((m) => m.toDomain());
-  }
-
-  @override
-  Future<Either<Failure, EditRoutePayload>> demoteRoute({
-    required TripId tripId,
-    required int cut,
-    String? sketchId,
-  }) async {
-    final res = await guardRouteEdit(
-      () => remote.demoteRoute(tripId: tripId, cut: cut, sketchId: sketchId),
     );
     return res.flatMap((m) => m.toDomain());
   }

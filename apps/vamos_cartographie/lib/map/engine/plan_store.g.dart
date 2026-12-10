@@ -91,7 +91,7 @@ final class PlanStoreNotifierProvider
   }
 }
 
-String _$planStoreNotifierHash() => r'3868b6494edc4f1123f7e46836922812627fbc70';
+String _$planStoreNotifierHash() => r'04cb69ae5c14a841e619c2edf6d2b1be7492b25c';
 
 /// L'éditeur de plan, monté.
 ///

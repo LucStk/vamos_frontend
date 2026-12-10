@@ -1,5 +1,4 @@
 // command/scopes.dart
-import 'package:dartz/dartz.dart';
 import 'package:domain_core/domain_core.dart';
 import 'package:map_engine/map_engine.dart';
 import 'package:trip_application/trip_application.dart';
@@ -34,15 +33,6 @@ abstract class TripScope {
   /// modalité dont part un nouveau tracé, et celle que montre l'arrivée d'un
   /// voyage en cours. Les spans eux-mêmes restent hors de sa vue.
   MobilityType? get lastMobility;
-
-  /// Avance la frontière route / tracé jusqu'à [to], position sur la
-  /// polyligne continue des deux (voir `FrontierDragDetail`) : la route
-  /// absorbe le début du tracé gardé, qui ne garde que le reste.
-  ///
-  /// Le point exact est arrondi au sommet le plus proche du tracé : ses
-  /// pistes (provenance, mobilité) sont indexées par sommet, et couper entre
-  /// deux obligerait à les ré-interpoler.
-  Future<Either<Failure, EditRoutePayload>> moveRouteFrontier(double to);
 
   /// Les plans de ce voyage : le tracé en cours, et ceux qui sont gardés sur
   /// l'appareil. Tout ce qui les regarde est là-bas.

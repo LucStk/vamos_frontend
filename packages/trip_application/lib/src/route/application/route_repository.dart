@@ -69,16 +69,6 @@ abstract class RouteRepository {
     required double lengthM,
   });
 
-  /// La route avance sur l'arête [edgeId] du plan [sketchId], qui part de son
-  /// arrivée, jusqu'au sommet [upTo] de la polyligne de l'arête. Le plan perd
-  /// ce que la route gagne, dans la même écriture.
-  Future<Either<Failure, EditRoutePayload>> promoteSketch({
-    required TripId tripId,
-    required String sketchId,
-    required String edgeId,
-    required int upTo,
-  });
-
   /// La route avance sur l'itinéraire suivi, de son arrivée jusqu'au plus
   /// près de [target]. Les calques ne changent pas : leur géométrie est
   /// copiée.
@@ -94,13 +84,6 @@ abstract class RouteRepository {
     required LatLng target,
   });
 
-  /// La route recule jusqu'à son sommet [cut]. Ce qu'elle abandonne rejoint
-  /// le plan [sketchId] qui la prolonge, ou en fait un neuf.
-  Future<Either<Failure, EditRoutePayload>> demoteRoute({
-    required TripId tripId,
-    required int cut,
-    String? sketchId,
-  });
   Future<Either<Failure, PreviewRoutePayload>> previewRouteEdit({
     required Id<Trip> tripId,
     required List<LatLng> geometry,
@@ -118,13 +101,4 @@ abstract class RouteRepository {
   });
 
   Future<Failure?> discardRouteProposal({required Id<Trip> tripId});
-
-  /// Enregistre une trace GPS brute sur la route (source = GPS_RECORDED).
-  Future<Either<Failure, EditRoutePayload>> recordGpsTrace({
-    required Id<Trip> tripId,
-    required List<LatLng> geometry,
-    required MobilityType mobilityType,
-    RouteAnchor? startAnchor,
-    RouteAnchor? endAnchor,
-  });
 }

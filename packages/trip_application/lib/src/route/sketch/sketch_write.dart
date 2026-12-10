@@ -1,7 +1,6 @@
 import 'package:domain_core/domain_core.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:trip_application/src/route/domain/mobility_types.dart';
-import 'package:trip_application/src/route/domain/route_anchor.dart';
 import 'package:trip_application/src/route/domain/spans/edit_span.dart';
 import 'package:trip_application/src/route/sketch/stored_sketch.dart';
 
@@ -19,26 +18,10 @@ sealed class SketchOrigin {
   final LatLng point;
 }
 
-/// D'un endroit de la route : le tracé pourra être ajouté au voyage.
-final class RouteOrigin extends SketchOrigin {
-  const RouteOrigin(this.anchor, {required super.point});
-
-  final RouteAnchor anchor;
-}
-
-/// D'un sommet d'une arête de plan : le tracé est un nouveau calque, qui
-/// tient au plan dont il part sans le couper.
-final class ForkOrigin extends SketchOrigin {
-  const ForkOrigin({
-    required this.planId,
-    required this.edgeId,
-    required this.vertex,
-    required super.point,
-  });
-
-  final Id<StoredSketch> planId;
-  final Id<StoredEdge> edgeId;
-  final int vertex;
+/// D'un point libre — de la route ou d'un calque : le tracé est un calque
+/// neuf, qui ne tient à rien.
+final class PointOrigin extends SketchOrigin {
+  const PointOrigin({required super.point});
 }
 
 /// D'un nœud d'un plan : la branche y est déjà accrochée, et on la reprend.
@@ -68,7 +51,6 @@ final class SketchWrite {
     required this.points,
     required this.sources,
     required this.mobilities,
-    this.end,
     this.opensAtAnchor = false,
     this.target,
     this.title,
@@ -78,9 +60,6 @@ final class SketchWrite {
   final List<LatLng> points;
   final List<StoredSpan<GeometrySource>> sources;
   final List<StoredSpan<MobilityType>> mobilities;
-
-  /// Là où le tracé se rattache à la route, s'il le fait.
-  final RouteAnchor? end;
 
   final bool opensAtAnchor;
 
@@ -102,14 +81,12 @@ final class SketchWrite {
 
 /// Le plan à garder pour [write], et l'arête où la session vit désormais.
 ///
-/// Seul endroit qui décide entre les trois façons d'écrire un tracé :
+/// Seul endroit qui décide entre les façons d'écrire un tracé :
 ///
 /// - la session a déjà écrit quelque part → on remplace la géométrie de cette
 ///   arête, sans toucher au reste du plan ;
-/// - elle part de la route → un plan neuf, d'une seule arête, sous
-///   [newPlanId] ;
-/// - elle part d'un tracé → un calque neuf, d'une seule arête, qui tient à
-///   ce tracé : plus de fourche, le tracé d'origine ne change pas.
+/// - sinon → un calque neuf, d'une seule arête, sous [newPlanId] : le tracé
+///   d'où il part, s'il y en a un, ne change pas.
 ///
 /// [plans] sont ceux déjà gardés pour le voyage. Si la cible a disparu entre
 /// deux gestes — le plan effacé ailleurs — le tracé repart dans un plan neuf
@@ -129,7 +106,6 @@ final class SketchWrite {
           points: write.line,
           sources: write.edgeSources,
           mobilities: write.edgeMobilities,
-          end: write.end,
           opensAtAnchor: write.opensAtAnchor,
         ),
         at: target,
@@ -138,8 +114,7 @@ final class SketchWrite {
   }
 
   return switch (write.origin) {
-    RouteOrigin(:final anchor) => _asNewPlan(write, anchor, newPlanId),
-    ForkOrigin origin => _asLayer(write, origin, newPlanId),
+    PointOrigin() => _asNewPlan(write, newPlanId),
     // Une branche reprise dont l'arête a disparu entre-temps : il n'y a plus
     // rien où l'accrocher, et refourcher n'aurait pas de sens.
     NodeOrigin() => throw const FormatException(
@@ -151,7 +126,6 @@ final class SketchWrite {
 /// Un plan neuf, d'une seule arête.
 ({StoredSketch plan, SketchTarget at}) _asNewPlan(
   SketchWrite write,
-  RouteAnchor anchor,
   Id<StoredSketch> newPlanId,
 ) {
   final plan = StoredSketch.singleEdge(
@@ -160,31 +134,8 @@ final class SketchWrite {
     points: write.points,
     sources: write.sources,
     mobilities: write.mobilities,
-    start: anchor,
     startPoint: write.origin.point,
     opensAtAnchor: write.opensAtAnchor,
-    end: write.end,
-    title: write.title,
-    updatedAt: DateTime.now(),
-  );
-  return (plan: plan, at: (planId: plan.id, edgeId: plan.edges.single.id));
-}
-
-/// Un calque neuf, qui part d'un point du tracé [origin] et y tient.
-({StoredSketch plan, SketchTarget at}) _asLayer(
-  SketchWrite write,
-  ForkOrigin origin,
-  Id<StoredSketch> newPlanId,
-) {
-  final plan = StoredSketch.singleEdge(
-    id: newPlanId,
-    points: write.points,
-    sources: write.sources,
-    mobilities: write.mobilities,
-    start: null,
-    startOn: origin.planId,
-    startPoint: origin.point,
-    end: write.end,
     title: write.title,
     updatedAt: DateTime.now(),
   );

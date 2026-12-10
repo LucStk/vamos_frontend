@@ -39,14 +39,6 @@ final class _Projector implements SketchProjector {
   @override
   WorldOffset toWorld(LatLng point) =>
       WorldOffset(Offset(point.longitude, point.latitude));
-
-  @override
-  RouteAnchor? toRouteAnchor(SketchAnchor anchor) => switch (anchor) {
-    RouteSketchAnchor(spot: RouteStartSpot()) => const StartRouteAnchor(),
-    RouteSketchAnchor() => const EndRouteAnchor(),
-    // Une branche part d'un tracé : rien à donner au serveur.
-    PlanSketchAnchor() => null,
-  };
 }
 
 final class _Editor with PlanEditor {
@@ -66,14 +58,6 @@ final class _Editor with PlanEditor {
 
   @override
   List<StoredSketch> get keptPlans => (plansRepo as _Repo).plans;
-
-  /// `RouteFields` est scellée : on prend le modèle concret du paquet.
-  @override
-  RouteFields? get route => RouteRemoteModel(
-    id: _trip,
-    geometry: const [LatLng(0, 0), LatLng(0, 1)],
-    startPoint: const LatLng(0, 0),
-  );
 
   int changes = 0;
   @override
@@ -206,7 +190,7 @@ void main() {
       return (repo.plans.firstWhere((p) => p.id == at.planId), at.edgeId);
     }
 
-    test("s'écrit dans un calque neuf, qui tient à son hôte", () async {
+    test("s'écrit dans un calque neuf, sans toucher à son hôte", () async {
       final (plan, branch) = await branched();
       expect(repo.plans, hasLength(2));
       expect(plan.id, isNot(host.id));
@@ -217,19 +201,17 @@ void main() {
       );
       final edge = plan.edges.single;
       expect(edge.id, branch);
-      expect(plan.node(edge.from).on, host.id);
       expect(plan.node(edge.from).point, const LatLng(0, 1));
     });
 
-    test('se reprend par son départ, sur son hôte', () async {
+    test('se reprend par son départ', () async {
       final (plan, branch) = await branched();
 
       final draft = await editor.loadSketch(plan.id, branch);
       expect(draft, isNotNull);
-      // Son ancre désigne un plan, pas la route : elle ne s'ajoute pas au
-      // voyage tant que son hôte n'en est pas.
+      // Son ancre désigne son propre départ, pas la route.
       expect(draft!.startAnchor, isA<PlanSketchAnchor>());
-      // Le crayon repart de là où elle tient.
+      // Le crayon repart de là où elle commence.
       expect(draft.startAnchor.point.value, const Offset(1, 0));
     });
 
@@ -387,100 +369,6 @@ void main() {
       );
     });
 
-    test("sur un plan fourchu d'avant les calques, revenir sur une autre "
-        'arête remplace aussi, fourche comprise', () async {
-      editor.start(_anchor);
-      _stroke(editor, [_w(1, 0), _w(2, 0), _w(3, 0), _w(4, 0), _w(5, 0)]);
-      await editor.writes;
-      editor.forgetInMemory();
-      final host = repo.plans.single;
-      // Une fourche au sommet 3, comme on en gardait avant les calques.
-      await repo.save(
-        _trip,
-        host
-            .forkedAt(
-              host.edges.single,
-              3,
-              points: const [LatLng(0, 3), LatLng(3, 3), LatLng(6, 3)],
-              sources: const [StoredSpan(0, GeometrySource.drawn)],
-              mobilities: const [StoredSpan(0, MobilityType.walk)],
-            )
-            .plan,
-      );
-
-      final plan = repo.plans.single;
-      final first = plan.edges.firstWhere((e) => e.id == host.edges.single.id);
-      final second = plan.edges.firstWhere(
-        (e) => e.from == first.to && e.points.every((p) => p.latitude == 0),
-      );
-
-      // De x = 1 sur la première moitié à x = 5 sur la seconde, par en
-      // dessous.
-      editor.startOnPlan(planId: plan.id, edgeId: first.id, position: 1);
-      editor.offPlan(_w(2, -1));
-      editor.offPlan(_w(3, -1));
-      editor.offPlan(_w(4, -1));
-      editor.releaseOn(second.id, 2, planId: plan.id);
-      await editor.writes;
-
-      final after = repo.plans.single;
-      final all = [
-        for (final e in after.edges) ...e.points,
-        for (final n in after.nodes)
-          if (n.point case final p?) p,
-      ];
-      // L'ancien tracé entre x = 1 et x = 5 n'y est plus.
-      expect(all, isNot(contains(const LatLng(0, 2))));
-      expect(all, isNot(contains(const LatLng(0, 3))));
-      expect(all, isNot(contains(const LatLng(0, 4))));
-      // La fourche a glissé sur le trait, et sa branche avec elle.
-      expect(all, contains(const LatLng(-1, 3)));
-      expect(all, contains(const LatLng(6, 3)));
-      expect(after.edges, hasLength(3));
-    });
-
-    test("d'une moitié à l'autre d'une fourche, le trait remplace "
-        "l'original et garde la suite", () async {
-      final plan = StoredSketch.singleEdge(
-        id: Id<StoredSketch>('p'),
-        points: const [LatLng(0, 1), LatLng(0, 2), LatLng(0, 3), LatLng(0, 4)],
-        sources: const [StoredSpan(0, GeometrySource.drawn)],
-        mobilities: const [StoredSpan(0, MobilityType.walk)],
-        start: const EndRouteAnchor(),
-        startPoint: const LatLng(0, 0),
-        updatedAt: DateTime(2026),
-      );
-      // Une fourche en x = 2 coupe l'arête : on en part, et on revient sur
-      // l'autre moitié, en x = 3, par un détour.
-      final forked = plan.forkedAt(
-        plan.edges.single,
-        2,
-        points: const [LatLng(0, 2), LatLng(5, 2)],
-        sources: const [StoredSpan(0, GeometrySource.drawn)],
-        mobilities: const [StoredSpan(0, MobilityType.walk)],
-      ).plan;
-      final first = forked.edges.first;
-      final second = forked.edges.firstWhere((e) => e.from == first.to &&
-          e.points.every((p) => p.latitude == 0));
-      final detoured = forked.withDetour(
-        from: first,
-        fromVertex: 1,
-        to: second.id,
-        toVertex: 1,
-        points: const [LatLng(-1, 1.5), LatLng(-1, 2.5)],
-        mobility: MobilityType.walk,
-      );
-      // Le détour a remplacé l'original, la fourche a glissé dessus.
-      final all = [
-        for (final e in detoured.edges) ...e.points,
-        for (final n in detoured.nodes)
-          if (n.point case final p?) p,
-      ];
-      expect(all, isNot(contains(const LatLng(0, 2))));
-      expect(all, containsAll(const [LatLng(0, 4), LatLng(-1, 1.5)]));
-      expect(all, contains(const LatLng(5, 2)));
-    });
-
     test("un redessin s'annule d'un seul geste", () async {
       final plan = await kept();
       redraw(plan, 1, [_w(1.5, 5)], 3);
@@ -536,7 +424,7 @@ void main() {
       final plan = repo.plans.single;
       final edge = plan.edges.single;
       return [
-        for (final p in [...edge.points, plan.node(edge.to).point!])
+        for (final p in [...edge.points, plan.node(edge.to).point])
           Offset(p.longitude, p.latitude),
       ];
     }
@@ -695,10 +583,9 @@ void main() {
       return repo.plans.single;
     }
 
-    test('une ligne libre est un calque neuf qui tient au sketch', () async {
+    test('une ligne est un calque neuf, libre', () async {
       final host = await kept();
       editor.drawLine(
-        planId: host.id,
         from: _w(1.5, 0),
         joints: [_w(1.5, 2), _w(3, 3)],
       );
@@ -710,33 +597,24 @@ void main() {
           host.edges.single.points);
       final line = repo.plans.firstWhere((p) => p.id != host.id);
       final edge = line.edges.single;
-      final start = line.node(edge.from);
-      expect(start.on, host.id);
-      expect(start.point, const LatLng(0, 1.5));
+      expect(line.node(edge.from).point, const LatLng(0, 1.5));
       expect(edge.points, [const LatLng(2, 1.5)]);
       expect(line.node(edge.to).point, const LatLng(3, 3));
-      expect(line.node(edge.to).on, isNull);
 
       editor.undo();
       await editor.writes;
       expect(repo.plans, hasLength(1));
     });
 
-    test("une ligne qui s'arrête sur un sketch y tient aussi", () async {
+    test("une ligne qui s'arrête sur un sketch finit sur ce point", () async {
       final host = await kept();
-      editor.drawLine(
-        planId: host.id,
-        from: _w(1, 0),
-        joints: [_w(2, 2)],
-        end: (planId: host.id, point: _w(3.5, 0)),
-      );
+      editor.drawLine(from: _w(1, 0), joints: [_w(2, 2)], end: _w(3.5, 0));
       await editor.writes;
 
       final line = repo.plans.firstWhere((p) => p.id != host.id);
       final edge = line.edges.single;
       expect(edge.points, [const LatLng(2, 2)]);
       expect(line.node(edge.to).point, const LatLng(0, 3.5));
-      expect(line.node(edge.to).on, host.id);
     });
   });
 
@@ -748,60 +626,6 @@ void main() {
       editor.forgetInMemory();
       return repo.plans.single;
     }
-
-    test('un calque qui tient à son hôte par ses deux bouts s\'y fond',
-        () async {
-      final host = await kept();
-      editor.drawLine(
-        planId: host.id,
-        from: _w(1.5, 0),
-        joints: [_w(2, 2), _w(3, 2)],
-        end: (planId: host.id, point: _w(3, 0)),
-      );
-      await editor.writes;
-      final layer = repo.plans.firstWhere((p) => p.id != host.id);
-      expect(layer.mergesInto, host.id);
-
-      editor.mergeLayer(layer.id);
-      await editor.writes;
-
-      expect(repo.plans, hasLength(1));
-      final points = repo.plans.single.edges.single.points;
-      // De 1.5 à 3, la ligne remplace l'original : le sommet 2 est parti.
-      expect(points, [
-        const LatLng(0, 1),
-        const LatLng(0, 1.5),
-        const LatLng(2, 2),
-        const LatLng(2, 3),
-        const LatLng(0, 3),
-      ]);
-
-      editor.undo();
-      await editor.writes;
-      expect(repo.plans, hasLength(2));
-    });
-
-    test('à rebours, le calque est retourné dans le sens de son hôte',
-        () async {
-      final host = await kept();
-      editor.drawLine(
-        planId: host.id,
-        from: _w(3, 0),
-        joints: [_w(2, 2)],
-        end: (planId: host.id, point: _w(1.5, 0)),
-      );
-      await editor.writes;
-      final layer = repo.plans.firstWhere((p) => p.id != host.id);
-
-      editor.mergeLayer(layer.id);
-      await editor.writes;
-      expect(repo.plans.single.edges.single.points, [
-        const LatLng(0, 1),
-        const LatLng(0, 1.5),
-        const LatLng(2, 2),
-        const LatLng(0, 3),
-      ]);
-    });
 
     test('supprimer un calque le retire en entier, et s\'annule', () async {
       final host = await kept();
@@ -835,14 +659,14 @@ void main() {
       expect(editor.movedPins.last, (pin, const LatLng(1, 1)));
     });
 
-    test("supprimer une arête s'annule", () async {
+    test("supprimer un calque désigné s'annule", () async {
       editor.start(_anchor);
       _stroke(editor, [_w(1, 0), _w(2, 0)]);
       await editor.writes;
       editor.forgetInMemory();
       final plan = repo.plans.single;
 
-      editor.dropEdge(plan.id, plan.edges.single.id);
+      editor.dropPlan(plan.id);
       await editor.writes;
       expect(repo.plans, isEmpty);
 
@@ -872,7 +696,6 @@ void main() {
           [MobilityType.bike]);
       final next = repo.plans.firstWhere((p) => p.id != first.id);
       final edge = next.edges.single;
-      expect(next.node(edge.from).on, first.id);
       expect(next.node(edge.from).point, const LatLng(0, 2));
       expect(edge.mobilities.map((s) => s.value), [MobilityType.train]);
     });

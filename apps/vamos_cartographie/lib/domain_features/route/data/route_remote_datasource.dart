@@ -164,27 +164,6 @@ class RouteRemoteDatasource {
     return data.setRangeMobility;
   }
 
-  Future<GEditRouteResult> recordGpsTrace({
-    required Id<Trip> tripId,
-    required List<LatLng> geometry,
-    required MobilityType mobilityType,
-    RouteAnchor? startAnchor,
-    RouteAnchor? endAnchor,
-  }) async {
-    final data = await ferryClient.execute(
-      GRecordGpsTraceReq(
-        vars: GRecordGpsTraceVars(
-          tripId: tripId.value,
-          points: geometry.toGQLInput(),
-          mobilityType: mobilityType.toGQL(),
-          start: toFerryValue(startAnchor?.toGQL()),
-          end: toFerryValue(endAnchor?.toGQL()),
-        ),
-      ),
-    );
-    return data.recordGpsTrace;
-  }
-
   Future<GEditRouteResult> deleteRoute({required Id<Trip> tripId}) async {
     final data = await ferryClient.execute(
       GDeleteRouteReq(vars: GDeleteRouteVars(tripId: tripId.value)),
@@ -206,28 +185,6 @@ class RouteRemoteDatasource {
       ),
     );
     return data.trimRoute;
-  }
-
-  Future<GEditRouteResult> promoteSketch({
-    required Id<Trip> tripId,
-    required String sketchId,
-    required String edgeId,
-    required int upTo,
-  }) async {
-    final data = await ferryClient.execute(
-      GPromoteSketchReq(
-        vars: GPromoteSketchVars(
-          tripId: tripId.value,
-          input: GPromoteSketchInput(
-            sketchId: sketchId,
-            edgeId: edgeId,
-            upTo: upTo,
-            updatedAt: Value.present(DateTime.now().toUtc().toIso8601String()),
-          ),
-        ),
-      ),
-    );
-    return data.promoteSketch;
   }
 
   Future<GEditRouteResult> advanceRoute({
@@ -265,26 +222,6 @@ class RouteRemoteDatasource {
     lng: target.longitude,
     updatedAt: Value.present(DateTime.now().toUtc().toIso8601String()),
   );
-
-  Future<GEditRouteResult> demoteRoute({
-    required Id<Trip> tripId,
-    required int cut,
-    String? sketchId,
-  }) async {
-    final data = await ferryClient.execute(
-      GDemoteRouteReq(
-        vars: GDemoteRouteVars(
-          tripId: tripId.value,
-          input: GDemoteRouteInput(
-            cut: cut,
-            sketchId: Value.present(sketchId),
-            updatedAt: Value.present(DateTime.now().toUtc().toIso8601String()),
-          ),
-        ),
-      ),
-    );
-    return data.demoteRoute;
-  }
 
   Future<GRoutePreviewResult> previewRouteEdit({
     required Id<Trip> tripId,

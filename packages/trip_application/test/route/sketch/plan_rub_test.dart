@@ -16,13 +16,12 @@ WorldOffset _world(LatLng p) => WorldOffset(Offset(p.longitude, p.latitude));
 
 WorldOffset _w(double x, [double y = 0]) => WorldOffset(Offset(x, y));
 
-/// Un tracé d'un seul tenant : l'arrivée de la route, quatre points
-/// intérieurs (x = 1 à 4), un bout libre en x = 5. À vélo jusqu'au sommet 3,
-/// en train ensuite.
+/// Un calque : son départ en x = 0, quatre points intérieurs (x = 1 à 4),
+/// un bout libre en x = 5. Dessiné jusqu'au sommet 3, recalé ensuite.
 StoredSketch _line() => StoredSketch(
   id: Id<StoredSketch>('p'),
   nodes: [
-    const StoredNode(id: Id<StoredNode>('a'), anchor: EndRouteAnchor()),
+    StoredNode(id: _n('a'), point: _p(0)),
     StoredNode(id: _n('b'), point: _p(5)),
   ],
   edges: [
@@ -31,52 +30,11 @@ StoredSketch _line() => StoredSketch(
       from: _n('a'),
       to: _n('b'),
       points: [_p(1), _p(2), _p(3), _p(4)],
-      sources: const [StoredSpan(0, GeometrySource.drawn)],
-      mobilities: const [
-        StoredSpan(0, MobilityType.bike),
-        StoredSpan(3, MobilityType.train),
+      sources: const [
+        StoredSpan(0, GeometrySource.drawn),
+        StoredSpan(3, GeometrySource.matched),
       ],
-    ),
-  ],
-  updatedAt: DateTime.utc(2026, 12, 8),
-);
-
-/// Une fourche libre en x = 3, et deux bouts : en haut (y = 1) et en bas.
-///
-///   a --e1--> j --up--> t1
-///               --down--> t2
-StoredSketch _fork() => StoredSketch(
-  id: Id<StoredSketch>('f'),
-  nodes: [
-    const StoredNode(id: Id<StoredNode>('a'), anchor: EndRouteAnchor()),
-    StoredNode(id: _n('j'), point: _p(3)),
-    StoredNode(id: _n('t1'), point: _p(5, 1)),
-    StoredNode(id: _n('t2'), point: _p(5, -1)),
-  ],
-  edges: [
-    StoredEdge(
-      id: _e('e1'),
-      from: _n('a'),
-      to: _n('j'),
-      points: [_p(1), _p(2)],
-      sources: const [StoredSpan(0, GeometrySource.drawn)],
-      mobilities: const [StoredSpan(0, MobilityType.walk)],
-    ),
-    StoredEdge(
-      id: _e('up'),
-      from: _n('j'),
-      to: _n('t1'),
-      points: [_p(4, 1)],
-      sources: const [StoredSpan(0, GeometrySource.drawn)],
-      mobilities: const [StoredSpan(0, MobilityType.walk)],
-    ),
-    StoredEdge(
-      id: _e('down'),
-      from: _n('j'),
-      to: _n('t2'),
-      points: [_p(4, -1)],
-      sources: const [StoredSpan(0, GeometrySource.drawn)],
-      mobilities: const [StoredSpan(0, MobilityType.walk)],
+      mobilities: const [StoredSpan(0, MobilityType.bike)],
     ),
   ],
   updatedAt: DateTime.utc(2026, 12, 8),
@@ -91,34 +49,34 @@ void main() {
       expect(plan.rubbedOut(_only([_p(9)])), same(plan));
     });
 
-    test('ni une ancre ni une jonction ne se gomment', () {
-      expect(_fork().rubbablePoints, isNot(contains(_p(3))));
+    test('le départ ne se gomme pas', () {
+      expect(_line().rubbablePoints, isNot(contains(_p(0))));
       expect(
-        _fork().rubbablePoints,
-        containsAll([_p(1), _p(2), _p(4, 1), _p(5, 1), _p(5, -1)]),
+        _line().rubbablePoints,
+        containsAll([_p(1), _p(2), _p(3), _p(4), _p(5)]),
       );
     });
 
     test('au milieu, le trou se recoud', () {
       final edge = _line().rubbedOut(_only([_p(2)]))!.edges.single;
       expect(edge.points, [_p(1), _p(3), _p(4)]);
-      // Les sommets gardés sont 0, 1, 3, 4, 5 : le train commence à l'ancien
-      // sommet 3, devenu le 2.
-      expect(edge.mobilities, const [
-        StoredSpan(0, MobilityType.bike),
-        StoredSpan(2, MobilityType.train),
+      // Les sommets gardés sont 0, 1, 3, 4, 5 : le recalage commence à
+      // l'ancien sommet 3, devenu le 2.
+      expect(edge.sources, const [
+        StoredSpan(0, GeometrySource.drawn),
+        StoredSpan(2, GeometrySource.matched),
       ]);
     });
 
     test('le segment recousu garde la valeur de celui d\'où il part', () {
-      // Les sommets 2 à 4 s'en vont : le segment 1 → 5 part du sommet 1, à
-      // vélo, et le train disparaît avec eux.
+      // Les sommets 2 à 4 s'en vont : le segment 1 → 5 part du sommet 1,
+      // dessiné, et le recalage disparaît avec eux.
       final edge = _line()
           .rubbedOut(_only([_p(2), _p(3), _p(4)]))!
           .edges
           .single;
       expect(edge.points, [_p(1)]);
-      expect(edge.mobilities, const [StoredSpan(0, MobilityType.bike)]);
+      expect(edge.sources, const [StoredSpan(0, GeometrySource.drawn)]);
     });
 
     test('un bout libre gommé recule jusqu\'au dernier point gardé', () {
@@ -133,21 +91,6 @@ void main() {
         _line().rubbedOut(_only([_p(1), _p(2), _p(3), _p(4), _p(5)])),
         isNull,
       );
-    });
-
-    test('toute une branche gommée s\'en va, et son bout avec', () {
-      final plan = _fork().rubbedOut(_only([_p(4, 1), _p(5, 1)]))!;
-      // La fourche n'en est plus une : elle disparaît, et ses deux arêtes
-      // n'en font plus qu'une.
-      expect([for (final e in plan.edges) e.id], [_e('e1')]);
-      expect([for (final n in plan.nodes) n.id], [_n('a'), _n('t2')]);
-    });
-
-    test('une arête vidée de ses points intérieurs reste droite', () {
-      final plan = _fork().rubbedOut(_only([_p(1), _p(2)]))!;
-      final edge = plan.edges.firstWhere((e) => e.id == _e('e1'));
-      expect(edge.points, isEmpty);
-      expect(edge.pointCount, 2);
     });
   });
 

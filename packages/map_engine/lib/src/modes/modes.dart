@@ -12,7 +12,6 @@ export 'shared/slots/search_result_marker_slot.dart';
 export 'shared/slots/lifted_point_slot.dart';
 export 'shared/slots/pending_waypoint_slot.dart';
 export 'shared/slots/trip_return_view_slot.dart';
-export 'trip/slots/route_frontier_slot.dart';
 export 'shared/cursor_actions.dart';
 
 export 'shared/overlays/context_menu.dart';

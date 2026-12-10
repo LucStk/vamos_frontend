@@ -18,18 +18,16 @@ SketchWrite _write({
   SketchOrigin? origin,
   SketchTarget? target,
   List<LatLng>? points,
-  RouteAnchor? end,
   List<StoredSpan<MobilityType>>? mobilities,
 }) => SketchWrite(
-  origin: origin ?? const RouteOrigin(EndRouteAnchor(), point: _origin),
+  origin: origin ?? const PointOrigin(point: _origin),
   points: points ?? _drawn(),
   sources: const [StoredSpan(0, GeometrySource.drawn)],
   mobilities: mobilities ?? const [StoredSpan(0, MobilityType.bike)],
-  end: end,
   target: target,
 );
 
-/// Un plan déjà gardé, d'une seule arête partie de l'arrivée.
+/// Un calque déjà gardé.
 StoredSketch _kept() => writeSketch(
   plans: const [],
   write: _write(),
@@ -38,7 +36,7 @@ StoredSketch _kept() => writeSketch(
 
 void main() {
   group('writeSketch', () {
-    test('sans cible et depuis la route : un plan neuf d\'une arête', () {
+    test('sans cible : un calque neuf d\'une arête', () {
       final out = writeSketch(
         plans: const [],
         write: _write(),
@@ -50,10 +48,7 @@ void main() {
       expect(out.at.planId, _p('plan-1'));
       expect(out.at.edgeId, out.plan.edges.single.id);
       // L'ancre ouvre la polyligne sans faire partie des points dessinés.
-      expect(
-        out.plan.lineOf(out.plan.edges.single, onRoute: (_) => _origin),
-        equals([_origin, ..._drawn()]),
-      );
+      expect(out.plan.line, equals([_origin, ..._drawn()]));
     });
 
     test('avec une cible : la même arête est réécrite', () {
@@ -83,46 +78,26 @@ void main() {
       expect(out.at.planId, _p('plan-2'));
     });
 
-    test('depuis un tracé : un calque neuf qui y tient, et la cible le '
-        'désigne', () {
+    test("depuis un tracé : un calque neuf, et l'hôte ne change pas", () {
       final kept = _kept();
-      final host = kept.edges.single;
 
       final out = writeSketch(
         plans: [kept],
-        write: _write(
-          origin: ForkOrigin(
-            planId: kept.id,
-            edgeId: host.id,
-            vertex: 2,
-            point: _drawn()[1],
-          ),
-        ),
+        write: _write(origin: PointOrigin(point: _drawn()[1])),
         newPlanId: _p('calque'),
       );
 
-      // Un plan à lui : l'hôte n'est pas coupé.
       expect(out.plan.id, _p('calque'));
       expect(out.at.planId, _p('calque'));
       expect(out.at.edgeId, out.plan.edges.single.id);
-      final start = out.plan.node(out.plan.edges.single.from);
-      expect(start.on, kept.id);
-      expect(start.point, _drawn()[1]);
+      expect(out.plan.line.first, _drawn()[1]);
     });
 
-    test('la branche réécrite ensuite n\'en ajoute pas une deuxième', () {
+    test('le calque réécrit ensuite n\'en ajoute pas un deuxième', () {
       final kept = _kept();
-      final host = kept.edges.single;
       final first = writeSketch(
         plans: [kept],
-        write: _write(
-          origin: ForkOrigin(
-            planId: kept.id,
-            edgeId: host.id,
-            vertex: 2,
-            point: _drawn()[1],
-          ),
-        ),
+        write: _write(origin: PointOrigin(point: _drawn()[1])),
         newPlanId: _p('x'),
       );
 
@@ -130,12 +105,7 @@ void main() {
       final second = writeSketch(
         plans: [first.plan],
         write: _write(
-          origin: ForkOrigin(
-            planId: kept.id,
-            edgeId: host.id,
-            vertex: 2,
-            point: _drawn()[1],
-          ),
+          origin: PointOrigin(point: _drawn()[1]),
           target: first.at,
           points: [..._drawn(), const LatLng(43.9, 5.9)],
         ),
@@ -146,41 +116,24 @@ void main() {
       expect(second.at, first.at);
     });
 
-    test('un calque tient à son hôte même absent : le lien ne se suit pas',
-        () {
-      final out = writeSketch(
-        plans: const [],
-        write: _write(
-          origin: ForkOrigin(
-            planId: _p('absent'),
-            edgeId: _e('absent-e'),
-            vertex: 1,
-            point: _origin,
-          ),
-        ),
-        newPlanId: _p('plan-3'),
-      );
-      expect(out.plan.node(out.plan.edges.single.from).on, _p('absent'));
-      // Le lien survit à l'écriture.
-      final read = StoredSketch.fromJson(out.plan.toJson());
-      expect(read.node(read.edges.single.from).on, _p('absent'));
-    });
-
     test('les portions passent du repère du tampon à celui de l\'arête', () {
-      // Deux portions : vélo depuis le premier point dessiné, train depuis le
+      // Deux portions : dessiné depuis le premier point, recalé depuis le
       // troisième. Dans l'arête, tout glisse d'un cran sauf la première, qui
-      // couvre aussi le segment parti de l'ancre.
-      final write = _write(
-        mobilities: const [
-          StoredSpan(0, MobilityType.bike),
-          StoredSpan(2, MobilityType.train),
+      // couvre aussi le segment parti du départ.
+      final write = SketchWrite(
+        origin: const PointOrigin(point: _origin),
+        points: _drawn(),
+        sources: const [
+          StoredSpan(0, GeometrySource.drawn),
+          StoredSpan(2, GeometrySource.matched),
         ],
+        mobilities: const [StoredSpan(0, MobilityType.bike)],
       );
       expect(
-        write.edgeMobilities,
+        write.edgeSources,
         equals(const [
-          StoredSpan(0, MobilityType.bike),
-          StoredSpan(3, MobilityType.train),
+          StoredSpan(0, GeometrySource.drawn),
+          StoredSpan(3, GeometrySource.matched),
         ]),
       );
 
@@ -189,7 +142,7 @@ void main() {
         write: write,
         newPlanId: _p('plan-4'),
       );
-      expect(out.plan.edges.single.mobilities, equals(write.edgeMobilities));
+      expect(out.plan.edges.single.sources, equals(write.edgeSources));
     });
   });
 }

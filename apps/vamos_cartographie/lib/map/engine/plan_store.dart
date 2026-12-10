@@ -5,7 +5,6 @@ import 'package:map_engine/map_engine.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/domain_features/pin/injection/pin_store.dart';
-import 'package:vamos_cartographie/domain_features/route/injection/route_store.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/stored_sketches_store.dart';
 import 'package:vamos_cartographie/map/camera/map_camera_provider.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
@@ -57,9 +56,6 @@ class PlanStoreNotifier extends _$PlanStoreNotifier with PlanEditor {
       ref.read(storedSketchesProvider(tripId)).value ?? const [];
 
   @override
-  RouteFields? get route => ref.read(routeStoreProvider(tripId)).route?.current;
-
-  @override
   void plansChanged() => ref.invalidate(storedSketchesProvider(tripId));
 
   @override
@@ -85,10 +81,6 @@ final class _CameraProjector implements SketchProjector {
 
   @override
   WorldOffset toWorld(LatLng point) => _camera.latLngToWorldOffset(point);
-
-  @override
-  RouteAnchor? toRouteAnchor(SketchAnchor anchor) =>
-      anchor.toRouteAnchor(_camera);
 }
 
 /// L'édition de plan du voyage ouvert, pour la scène et les panneaux.
