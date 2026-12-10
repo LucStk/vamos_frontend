@@ -44,7 +44,7 @@ extension CollectionStoreGetters<T, V extends HasId> on CollectionStore<T, V> {
   // Pas de getAll, c'est géré par les providers
 }
 
-/// Store "avec état optimiste / patch" — équivalent à l'ancien CollectionStore<T>
+/// Store "avec état optimiste / patch" — équivalent à l'ancien CollectionStore/</ T/>
 typedef GraphCollectionStore<T extends HasId> =
     CollectionStore<T, GraphNode<T>>;
 

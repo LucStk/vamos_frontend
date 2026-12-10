@@ -84,7 +84,7 @@ final class ResolvedTransition extends Transition {
   }
 
   @override
-  ResolvedTransition switchingTo(Mode m) => _copy(mode: m);
+  ResolvedTransition switchingTo(Mode mode) => _copy(mode: mode);
 
   @override
   ResolvedTransition running<R extends Object>(

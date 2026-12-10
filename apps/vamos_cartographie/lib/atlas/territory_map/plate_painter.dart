@@ -1,6 +1,6 @@
 // `Path` nommément et non tout `dart:ui` : celui-ci a un `TextStyle` distinct
 // de celui de Flutter, et les importer tous les deux rendrait le nom ambigu.
-import 'dart:ui' show Path;
+// import 'dart:ui' show Path;
 
 import 'package:domain_core/domain_core.dart' show WorldOffset;
 import 'package:flutter/foundation.dart';
