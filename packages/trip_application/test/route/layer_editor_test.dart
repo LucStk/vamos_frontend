@@ -99,6 +99,14 @@ final class _History with HistoryRunner<EditStep>, TripHistory {
       layers.restoreLayers(snapshot);
 
   @override
+  Future<void> setWaypoint(WaypointFields waypoint) =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> setPinText(PinId pin, PinText text) =>
+      throw UnimplementedError();
+
+  @override
   void reportFailure(String what, Object error, StackTrace stack) =>
       fail('$what : $error');
 }

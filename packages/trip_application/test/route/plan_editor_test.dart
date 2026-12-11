@@ -63,6 +63,12 @@ final class _History with HistoryRunner<EditStep>, TripHistory {
   @override
   void reportFailure(String what, Object error, StackTrace stack) =>
       editor.failures.add(what);
+
+  @override
+  Future<void> setWaypoint(WaypointFields waypoint) async {}
+
+  @override
+  Future<void> setPinText(PinId pin, PinText text) async {}
 }
 
 final class _Editor with PlanEditor {

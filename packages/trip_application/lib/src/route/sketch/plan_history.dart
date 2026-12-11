@@ -5,6 +5,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:trip_application/src/pin/domain/pin_model.dart';
 import 'package:trip_application/src/route/sketch/stored_composition.dart';
 import 'package:trip_application/src/route/sketch/stored_sketch.dart';
+import 'package:trip_application/src/waypoint/domain/domain.dart';
 
 /// Un geste de l'édition, tel qu'Annuler et Rétablir le voient.
 sealed class EditStep {
@@ -56,6 +57,34 @@ final class PinMoveStep extends EditStep {
   final LatLng to;
 }
 
+/// Une étape modifiée — déplacée, renommée, d'une autre nature : telle
+/// qu'elle était, telle qu'elle est.
+///
+/// Pas les haltes : réduire leurs nuits supprime des notes de journée, que
+/// Rétablir ne saurait pas rendre.
+final class WaypointStep extends EditStep {
+  const WaypointStep({required this.before, required this.after});
+
+  final WaypointFields before;
+  final WaypointFields after;
+}
+
+/// Ce qu'on écrit d'un pin, hors de sa position.
+typedef PinText = ({String title, String description, WaypointKind? kind});
+
+/// Un pin réécrit : son titre, sa description et sa nature, avant et après.
+final class PinEditStep extends EditStep {
+  const PinEditStep({
+    required this.pin,
+    required this.before,
+    required this.after,
+  });
+
+  final PinId pin;
+  final PinText before;
+  final PinText after;
+}
+
 /// Ce que l'historique retient des calques pris comme un tout : leur ordre,
 /// et les compositions avec celle qui est suivie.
 ///
@@ -80,7 +109,7 @@ final class LayerStep extends EditStep {
 typedef PlanHistory = EditHistory<EditStep>;
 
 /// L'historique d'un voyage en édition : ce que tous ses éditeurs — plans,
-/// calques, pins — y rangent, et qui les rejoue.
+/// calques, pins, étapes — y rangent, et qui les rejoue.
 ///
 /// Comme les autres éditeurs, un mixin que l'application monte en lui
 /// fournissant de quoi rejouer chaque sorte de pas.
@@ -94,6 +123,24 @@ mixin TripHistory on HistoryRunner<EditStep> {
   /// Remet les calques comme [snapshot] les montre (voir `LayerEditor`).
   Future<void> restoreLayers(LayerSnapshot snapshot);
 
+  /// Redonne à l'étape [waypoint] ces champs, ici et au serveur.
+  Future<void> setWaypoint(WaypointFields waypoint);
+
+  /// Redonne au pin [pin] ce texte, ici et au serveur.
+  Future<void> setPinText(PinId pin, PinText text);
+
+  /// Retient une étape modifiée, si elle l'a vraiment été.
+  void recordWaypoint(WaypointFields before, WaypointFields after) {
+    if (WaypointChanges.between(before, after).isEmpty) return;
+    recordAfter(WaypointStep(before: before, after: after));
+  }
+
+  /// Retient un pin réécrit, s'il l'a vraiment été.
+  void recordPinText(PinId pin, PinText before, PinText after) {
+    if (before == after) return;
+    recordAfter(PinEditStep(pin: pin, before: before, after: after));
+  }
+
   @override
   Future<void> replay(EditStep step, {required bool back}) => switch (step) {
     PlanStep() => replayPlan(step, back: back),
@@ -102,6 +149,13 @@ mixin TripHistory on HistoryRunner<EditStep> {
       back ? from : to,
     ),
     LayerStep(:final before, :final after) => restoreLayers(
+      back ? before : after,
+    ),
+    WaypointStep(:final before, :final after) => setWaypoint(
+      back ? before : after,
+    ),
+    PinEditStep(:final pin, :final before, :final after) => setPinText(
+      pin,
       back ? before : after,
     ),
   };
