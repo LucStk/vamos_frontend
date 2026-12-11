@@ -13,6 +13,7 @@ import 'package:vamos_cartographie/domain_features/trip/injection/trip_store.dar
 import 'package:vamos_cartographie/map/camera/camera_director_provider.dart';
 import 'package:vamos_cartographie/map/camera/map_camera_provider.dart';
 import 'package:vamos_cartographie/map/engine/plan_store.dart';
+import 'package:vamos_cartographie/map/engine/trip_history.dart';
 
 part "mode_scope.g.dart";
 
@@ -74,4 +75,7 @@ final class _TripScope implements TripScope {
   @override
   PlanEditor get planEditor =>
       _ref.read(planStoreProvider(tripId).notifier);
+
+  @override
+  TripHistory get history => _ref.read(tripHistoryProvider(tripId).notifier);
 }

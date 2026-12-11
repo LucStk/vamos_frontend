@@ -37,5 +37,9 @@ abstract class TripScope {
   /// Les plans de ce voyage : le tracé en cours, et ceux qui sont gardés sur
   /// l'appareil. Tout ce qui les regarde est là-bas.
   PlanEditor get planEditor;
+
+  /// Ce qu'Annuler et Rétablir peuvent défaire et refaire dans ce voyage,
+  /// tous éditeurs confondus.
+  TripHistory get history;
   // RouteSpanFields? section(SpanId id);
 }

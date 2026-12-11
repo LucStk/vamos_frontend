@@ -248,54 +248,6 @@ void main() {
       expect(bare().holds(LatLng(0, 0)), isTrue);
       expect(bare().holds(LatLng(5, 5)), isFalse);
     });
-
-    group('withShapes', () {
-      test('les contours rejoignent l’ossature', () {
-        final ossature = TerritoryAtlas.of('v1', [bare()]);
-
-        final complet = ossature.withShapes((
-          version: 'v1',
-          parts: {
-            const TerritoryId('Nu'): [
-              (outline: ringOf(-1, -1, 0, 0), holes: const <List<LatLng>>[]),
-            ],
-          },
-        ));
-
-        expect(complet.find(const TerritoryId('Nu'))!.parts, hasLength(1));
-        // Le contour sert désormais le test au doigt, plus large que la boîte.
-        expect(
-          complet.find(const TerritoryId('Nu'))!.holds(LatLng(0.5, 0.5)),
-          isFalse,
-        );
-      });
-
-      test('une version qui diverge laisse l’arbre intact', () {
-        // Un réimport tombé entre les deux requêtes : les identifiants ont
-        // changé, et les contours iraient se coller sur les mauvais.
-        final ossature = TerritoryAtlas.of('v1', [bare()]);
-
-        final apres = ossature.withShapes((
-          version: 'v2',
-          parts: {
-            const TerritoryId('Nu'): [
-              (outline: ringOf(-1, -1, 0, 0), holes: const <List<LatLng>>[]),
-            ],
-          },
-        ));
-
-        expect(apres.find(const TerritoryId('Nu'))!.parts, isEmpty);
-      });
-
-      test('un territoire absent des contours garde son ossature', () {
-        final ossature = TerritoryAtlas.of('v1', [bare()]);
-
-        final apres = ossature.withShapes((version: 'v1', parts: const {}));
-
-        expect(apres.find(const TerritoryId('Nu')), isNotNull);
-        expect(apres.find(const TerritoryId('Nu'))!.parts, isEmpty);
-      });
-    });
   });
 }
 

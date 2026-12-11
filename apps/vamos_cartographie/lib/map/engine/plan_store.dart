@@ -4,10 +4,10 @@ import 'package:latlong2/latlong.dart';
 import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:trip_application/trip_application.dart';
-import 'package:vamos_cartographie/domain_features/pin/injection/pin_store.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/stored_sketches_store.dart';
 import 'package:vamos_cartographie/map/camera/map_camera_provider.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
+import 'package:vamos_cartographie/map/engine/trip_history.dart';
 
 part 'plan_store.g.dart';
 
@@ -33,13 +33,6 @@ class PlanStoreNotifier extends _$PlanStoreNotifier with PlanEditor {
       if (next is! SketchToolMode) forgetInMemory();
       // Hors de la gomme, la carte montre de nouveau le disque.
       if (next is! SketchErasing) forgetRub();
-      // Annuler / Rétablir ne valent que dans l'édition : la lecture, ou un
-      // autre voyage, ne doivent pas y revenir plus tard.
-      if (next is! TripMode ||
-          next is TripReadyMode ||
-          next is TripLoadingMode) {
-        forgetHistory();
-      }
     });
     return PlanStore.idle;
   }
@@ -59,8 +52,8 @@ class PlanStoreNotifier extends _$PlanStoreNotifier with PlanEditor {
   void plansChanged() => ref.invalidate(storedSketchesProvider(tripId));
 
   @override
-  Future<void> movePin(PinId pin, LatLng to) =>
-      ref.read(pinStoreProvider(tripId).notifier).movePin(pin, to);
+  TripHistoryNotifier get history =>
+      ref.read(tripHistoryProvider(tripId).notifier);
 
   @override
   void reportFailure(String what, Object error, StackTrace stack) =>

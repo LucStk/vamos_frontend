@@ -1,9 +1,6 @@
-import 'dart:convert';
-
 import 'package:latlong2/latlong.dart';
 
 import 'package:domain_core/domain_core.dart';
-import 'package:trip_application/src/pin/domain/pin_model.dart';
 import 'package:trip_application/src/route/application/sketch_projector.dart';
 import 'package:trip_application/src/route/application/stored_sketches_repository.dart';
 import 'package:trip_application/src/route/domain/mobility_types.dart';
@@ -27,7 +24,7 @@ import 'package:trip_application/src/trip/domain/trip.dart';
 /// lui fournissant ses dépendances. Il ne passe pas par la file de mutations :
 /// les plans ne sont pas la route, et leur dépôt ordonne ses écritures.
 ///
-/// Les gestes lui parlent par intentions — `release`, `erase`, `undo` — et non
+/// Les gestes lui parlent par intentions — `release`, `erase`, `dropPlan` — et non
 /// en lui passant un tracé : lui seul sait ce qu'il tient, et lui seul décide
 /// ce qui mérite le disque. C'est aussi pourquoi ses intentions sont
 /// synchrones et ne rendent rien : un trait doit suivre le doigt pendant qu'un
@@ -49,21 +46,25 @@ mixin PlanEditor implements StateWriter<PlanStore> {
   /// L'appareil a changé : ce qui lit les plans gardés doit les relire.
   void plansChanged();
 
-  /// Pose le pin [pin] en [to], ici et au serveur : Annuler et Rétablir
-  /// rejouent ainsi les déplacements de pins.
-  Future<void> movePin(PinId pin, LatLng to);
+  /// L'historique du voyage : le crayon et la gomme y rangent leurs pas, et
+  /// leurs écritures passent par sa file.
+  HistoryRunner<EditStep> get history;
 
   // --- Ce que les gestes veulent dire -------------------------------------
 
   /// Ouvre un tracé à [anchor], et abandonne celui d'avant.
   void start(SketchAnchor anchor, {bool opensAtAnchor = false}) {
     _onSource = null;
+    _chain = Object();
     _apply(state.startedAt(anchor, opensAtAnchor: opensAtAnchor));
   }
 
   /// Le tracé devient [draft] : un tracé repris du disque, ou celui qu'un
   /// aperçu vient de construire.
-  void adopt(SketchDraft draft) => _apply(state.adopted(draft));
+  void adopt(SketchDraft draft) {
+    _chain = Object();
+    _apply(state.adopted(draft));
+  }
 
   /// Oublie le tracé, sur l'appareil comme en mémoire.
   ///
@@ -72,10 +73,13 @@ mixin PlanEditor implements StateWriter<PlanStore> {
   void clear() {
     _onSource = null;
     final at = state.target;
-    _apply(state.cleared().forgettingHistory());
+    final chain = _chain;
+    _apply(state.cleared());
+    history.forget();
     // Le seul moment où l'on peut encore oublier ce qui était gardé : après,
-    // plus personne ne sait où il était.
-    if (at != null) _forget(at);
+    // plus personne ne sait où il était. Une écriture encore en route peut
+    // l'apprendre entre-temps : la chaîne le retrouvera.
+    _forget(at, chain);
   }
 
   /// Le doigt se lève : le geste devient une action annulable, et ce qui est
@@ -278,17 +282,6 @@ mixin PlanEditor implements StateWriter<PlanStore> {
     );
   }
 
-  /// Défait le dernier geste du crayon ou de la gomme. Après les écritures en
-  /// cours : c'est sur ce qu'elles laissent qu'il revient.
-  void undo() => _after(() => _travel(back: true));
-
-  /// Refait le dernier geste défait.
-  void redo() => _after(() => _travel(back: false));
-
-  /// Oublie ce qu'on pouvait annuler. On quitte l'édition, ou les plans ont
-  /// changé par un autre chemin.
-  void forgetHistory() => _apply(state.forgettingHistory());
-
   /// Remplace la portion en cours par le tracé recalé sur les voies.
   void snap(List<SketchSection> sections) =>
       _apply(state.snapped(sections), keeps: true);
@@ -339,15 +332,6 @@ mixin PlanEditor implements StateWriter<PlanStore> {
 
   // --- Les pins et les arêtes désignées -------------------------------------
 
-  /// Le pin [pin] a été déplacé de [from] à [to] : un pas de l'historique,
-  /// après les écritures en cours.
-  void recordPinMove(PinId pin, {required LatLng from, required LatLng to}) {
-    if (from == to) return;
-    _after(() async {
-      _apply(state.recorded(PinMoveStep(pin: pin, from: from, to: to)));
-    });
-  }
-
   /// Supprime le calque [planId] en entier. Un pas de l'historique.
   void dropPlan(Id<StoredSketch> planId) {
     if (state.target?.planId == planId) _apply(state.cleared());
@@ -385,12 +369,10 @@ mixin PlanEditor implements StateWriter<PlanStore> {
     _apply(state.rubbing(rub.lifted()));
     if (!rub.changed) return;
     _after(() async {
-      await _replace(rub.shown);
-      _apply(
-        state
-            .recorded(PlanStep(before: rub.before, after: rub.shown))
-            .withSeams(seamsBetween(rub.before, rub.shown)),
-      );
+      final step = PlanStep.between(rub.before, rub.shown);
+      await _put(step, back: false);
+      history.record(step);
+      _apply(state.withSeams(seamsBetween(rub.before, rub.shown)));
       plansChanged();
     });
   }
@@ -501,26 +483,43 @@ mixin PlanEditor implements StateWriter<PlanStore> {
   /// ni rendu à refaire, ni rien à écrire.
   void _apply(PlanStore next, {bool keeps = false}) {
     if (next == state) return;
+    // Un tracé qui ne part plus de la même ancre est un autre tracé.
+    if (!identical(next.draft?.startAnchor, state.draft?.startAnchor)) {
+      _chain = Object();
+    }
     state = next;
     if (keeps) _keep();
   }
 
-  /// Les écritures se suivent : deux gestes rapprochés ne doivent pas se
-  /// croiser, sans quoi la géométrie la plus ancienne peut arriver la
-  /// dernière.
-  Future<void> _writes = Future.value();
+  /// Les écritures en cours, dans la file de l'historique. L'édition ne les
+  /// attend pas — c'est tout l'intérêt —, mais un test, lui, doit pouvoir.
+  Future<void> get writes => history.settled;
 
-  /// Les écritures en cours. L'édition ne les attend pas — c'est tout
-  /// l'intérêt —, mais un test, lui, doit pouvoir.
-  Future<void> get writes => _writes;
+  /// Les traits d'un même tracé : ceux qui partent de la même ancre, entre
+  /// deux [start] ou [adopt].
+  ///
+  /// Un trait levé avant que l'écriture du précédent ait abouti ne sait pas
+  /// encore quelle arête elle a choisie : il la retrouve par sa chaîne, au
+  /// lieu de créer un calque de plus.
+  Object _chain = Object();
 
-  void _keep() => _after(() => _recording(_write));
+  /// L'arête que la dernière écriture de chaque chaîne a choisie.
+  final _chainTargets = Expando<SketchTarget>();
+
+  /// Garde le tracé tel qu'il est maintenant. L'écriture part après les
+  /// autres : si elle relisait l'état à ce moment-là, deux traits rapprochés
+  /// n'en feraient qu'un, et Annuler les déferait ensemble.
+  void _keep() {
+    final draft = state.draft;
+    final chain = _chain;
+    _after(() => _recording(() => _write(draft, chain)));
+  }
 
   /// Les plans ont changé hors du crayon et de la gomme : ce qui les lit doit
   /// les relire, et l'historique ne peut plus y revenir.
   void _changedElsewhere() {
     plansChanged();
-    forgetHistory();
+    history.forget();
   }
 
   /// Fait [write], et en retient un pas de l'historique s'il a changé
@@ -529,27 +528,26 @@ mixin PlanEditor implements StateWriter<PlanStore> {
     final before = await plansRepo.load(tripId);
     await write();
     final after = await plansRepo.load(tripId);
-    if (_sameContent(before, after)) return;
-    _apply(state.recorded(PlanStep(before: before, after: after)));
+    final step = PlanStep.between(before, after);
+    if (step.isEmpty) return;
+    _record(step);
+  }
+
+  /// Retient [step]. Les coutures de la gomme ne valent plus : les plans ont
+  /// changé.
+  void _record(PlanStep step) {
+    history.record(step);
+    if (state.seams.isNotEmpty) _apply(state.withSeams(const []));
   }
 
   /// Remet [step] sur l'appareil (ou le défait), puis reprend le tracé en
-  /// mémoire là où cette photo le laisse.
-  Future<void> _travel({required bool back}) async {
-    final history = state.history;
-    final step = back ? history.toUndo : history.toRedo;
-    if (step == null) return;
-    final next = back ? history.undone() : history.redone();
-    switch (step) {
-      case PlanStep():
-        final plans = back ? step.before : step.after;
-        await _replace(plans);
-        _apply(state.travelled(next, resumed: _resumedOn(plans)));
-        plansChanged();
-      case PinMoveStep(:final pin, :final from, :final to):
-        await movePin(pin, back ? from : to);
-        _apply(state.travelled(next, resumed: state.draft));
-    }
+  /// mémoire là où cette photo le laisse. C'est ce qu'Annuler et Rétablir
+  /// font d'un pas du crayon ou de la gomme (voir [TripHistory]).
+  Future<void> replayPlan(PlanStep step, {required bool back}) async {
+    await _put(step, back: back);
+    final plans = await plansRepo.load(tripId);
+    _apply(state.resumed(_resumedOn(plans)));
+    plansChanged();
   }
 
   /// Le tracé en mémoire, tel que [plans] le gardent : relu de son arête,
@@ -571,29 +569,28 @@ mixin PlanEditor implements StateWriter<PlanStore> {
     return plan.draftOf(edge, projector: projector);
   }
 
-  /// L'appareil garde exactement [plans].
-  Future<void> _replace(List<StoredSketch> plans) async {
-    final ids = {for (final p in plans) p.id};
-    for (final p in await plansRepo.load(tripId)) {
-      if (!ids.contains(p.id)) await plansRepo.remove(tripId, p.id);
-    }
-    for (final p in plans) {
-      await plansRepo.save(tripId, p);
+  /// Remet sur l'appareil les plans que [step] a touchés, tels qu'il les a
+  /// trouvés ([back]) ou laissés. Les autres ne sont pas réécrits.
+  Future<void> _put(PlanStep step, {required bool back}) async {
+    for (final change in step.changes) {
+      final plan = change.side(back: back);
+      if (plan == null) {
+        await plansRepo.remove(tripId, change.side(back: !back)!.id);
+      } else {
+        await plansRepo.save(tripId, plan);
+      }
     }
   }
 
-  void _forget(SketchTarget at) => _after(() => _forgetting(at));
+  void _forget(SketchTarget? at, Object chain) => _after(() async {
+    final target = at ?? _chainTargets[chain];
+    if (target != null) await _forgetting(target);
+  });
 
-  void _after(Future<void> Function() work) {
-    _writes = _writes.then((_) => work()).catchError((
-      Object e,
-      StackTrace stack,
-    ) {
-      // Garder un tracé est une commodité : l'échouer ne doit pas interrompre
-      // l'édition.
-      reportFailure('Tracé non gardé', e, stack);
-    });
-  }
+  /// Les écritures se suivent, dans la file de l'historique : deux gestes
+  /// rapprochés ne doivent pas se croiser, sans quoi la géométrie la plus
+  /// ancienne peut arriver la dernière.
+  void _after(Future<void> Function() work) => history.after(work);
 
   /// L'historique est oublié après coup aussi : un geste encore en cours
   /// d'écriture quand on a effacé y aurait laissé son pas.
@@ -613,11 +610,11 @@ mixin PlanEditor implements StateWriter<PlanStore> {
     }
   }
 
-  Future<void> _write() async {
-    final draft = state.draft;
+  Future<void> _write(SketchDraft? draft, Object chain) async {
+    final target = draft?.target ?? _chainTargets[chain];
     // Un tracé sans segment n'est pas un plan : ce qui était gardé est oublié.
     if (draft == null || !draft.hasSegment) {
-      final at = draft?.target;
+      final at = target;
       if (at != null) {
         await _dropping(at);
         plansChanged();
@@ -641,7 +638,7 @@ mixin PlanEditor implements StateWriter<PlanStore> {
           for (final s in draft.mobilities) StoredSpan(s.startIndex, s.value),
         ],
         opensAtAnchor: draft.opensAtAnchor,
-        target: draft.target,
+        target: target,
       ),
     );
 
@@ -649,8 +646,10 @@ mixin PlanEditor implements StateWriter<PlanStore> {
     plansChanged();
 
     // Le tracé retient l'arête que l'écriture a choisie : le geste suivant la
-    // retrouve au lieu d'en créer une autre.
-    _apply(state.targetedAt(written.at));
+    // retrouve au lieu d'en créer une autre. Un autre tracé, ouvert depuis,
+    // n'a rien à en savoir.
+    _chainTargets[chain] = written.at;
+    if (identical(chain, _chain)) _apply(state.targetedAt(written.at));
   }
 
   /// Remplace, dans l'arête telle que le disque la garde, la portion qui va
@@ -708,13 +707,6 @@ mixin PlanEditor implements StateWriter<PlanStore> {
   }
 
   /// Les mêmes plans, au moment de leur écriture près.
-  bool _sameContent(List<StoredSketch> a, List<StoredSketch> b) {
-    String text(List<StoredSketch> plans) => jsonEncode([
-      for (final p in plans) {...p.toJson()}..remove('updatedAt'),
-    ]);
-    return text(a) == text(b);
-  }
-
   StoredSketch? _planOf(List<StoredSketch> plans, Id<StoredSketch> planId) =>
       plans.where((p) => p.id == planId).firstOrNull;
 

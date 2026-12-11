@@ -41,8 +41,46 @@ final class _Projector implements SketchProjector {
       WorldOffset(Offset(point.longitude, point.latitude));
 }
 
+/// L'historique du voyage : il rejoue les plans par l'éditeur, retient les
+/// pins qu'il déplace.
+final class _History with HistoryRunner<EditStep>, TripHistory {
+  @override
+  PlanHistory state = const PlanHistory.empty();
+
+  late final _Editor editor;
+
+  @override
+  Future<void> replayPlan(PlanStep step, {required bool back}) =>
+      editor.replayPlan(step, back: back);
+
+  final movedPins = <(PinId, LatLng)>[];
+  @override
+  Future<void> movePin(PinId pin, LatLng to) async => movedPins.add((pin, to));
+
+  @override
+  Future<void> restoreLayers(LayerSnapshot snapshot) async {}
+
+  @override
+  void reportFailure(String what, Object error, StackTrace stack) =>
+      editor.failures.add(what);
+
+  @override
+  Future<void> setWaypoint(WaypointFields waypoint) async {}
+
+  @override
+  Future<void> setPinText(PinId pin, PinText text) async {}
+}
+
 final class _Editor with PlanEditor {
-  _Editor(this.plansRepo);
+  _Editor(this.plansRepo) {
+    history.editor = this;
+  }
+
+  @override
+  final _History history = _History();
+
+  void undo() => history.undo();
+  void redo() => history.redo();
 
   @override
   PlanStore state = PlanStore.idle;
@@ -62,10 +100,6 @@ final class _Editor with PlanEditor {
   int changes = 0;
   @override
   void plansChanged() => changes++;
-
-  final movedPins = <(PinId, LatLng)>[];
-  @override
-  Future<void> movePin(PinId pin, LatLng to) async => movedPins.add((pin, to));
 
   final failures = <String>[];
   @override
@@ -137,6 +171,16 @@ void main() {
 
       expect(repo.plans, isEmpty);
       expect(editor.state.mobility, MobilityType.train);
+    });
+
+    test("effacer avant que le trait soit gardé l'oublie aussi", () async {
+      editor.start(_anchor);
+      _stroke(editor, [_w(1, 0), _w(2, 0)]);
+      // Pas d'attente : l'écriture du trait est encore en route.
+      editor.clear();
+      await editor.writes;
+
+      expect(repo.plans, isEmpty);
     });
 
     test('effacer le tracé oublie ce qui était gardé', () async {
@@ -453,7 +497,7 @@ void main() {
         const Offset(5, 0),
       ]);
       // Le trait défait est perdu : rien à rétablir.
-      expect(editor.state.history.canRedo, isFalse);
+      expect(editor.history.state.canRedo, isFalse);
     });
 
     test('annuler le premier trait oublie le plan, rétablir le rend', () async {
@@ -509,7 +553,7 @@ void main() {
       await editor.writes;
       editor.redo();
       await editor.writes;
-      expect(editor.state.history.canRedo, isFalse);
+      expect(editor.history.state.canRedo, isFalse);
 
       editor.rubThrough([_w(9, 9)], radius: 0.1);
       editor.endRub();
@@ -525,11 +569,11 @@ void main() {
       editor.start(_anchor);
       _stroke(editor, [_w(1, 0), _w(2, 0)]);
       await editor.writes;
-      expect(editor.state.history.canUndo, isTrue);
+      expect(editor.history.state.canUndo, isTrue);
 
       editor.clear();
       await editor.writes;
-      expect(editor.state.history.canUndo, isFalse);
+      expect(editor.history.state.canUndo, isFalse);
     });
   });
 
@@ -642,21 +686,19 @@ void main() {
   group('pins et arêtes désignées', () {
     test("un pin déplacé s'annule et se rétablit", () async {
       final pin = PinId('p');
-      editor.recordPinMove(
-        pin,
-        from: const LatLng(0, 0),
-        to: const LatLng(1, 1),
+      editor.history.recordAfter(
+        PinMoveStep(pin: pin, from: const LatLng(0, 0), to: const LatLng(1, 1)),
       );
       await editor.writes;
-      expect(editor.state.history.canUndo, isTrue);
+      expect(editor.history.state.canUndo, isTrue);
 
       editor.undo();
       await editor.writes;
-      expect(editor.movedPins.last, (pin, const LatLng(0, 0)));
+      expect(editor.history.movedPins.last, (pin, const LatLng(0, 0)));
 
       editor.redo();
       await editor.writes;
-      expect(editor.movedPins.last, (pin, const LatLng(1, 1)));
+      expect(editor.history.movedPins.last, (pin, const LatLng(1, 1)));
     });
 
     test("supprimer un calque désigné s'annule", () async {

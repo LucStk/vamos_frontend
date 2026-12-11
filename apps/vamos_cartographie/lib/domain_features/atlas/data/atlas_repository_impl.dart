@@ -4,49 +4,17 @@ import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/core/erreur_handler.dart';
 import 'package:vamos_cartographie/domain_features/atlas/data/atlas_mappers.dart';
 import 'package:vamos_cartographie/domain_features/atlas/data/atlas_remote_datasource.dart';
+import 'package:vamos_cartographie/domain_features/atlas/data/territory_file_datasource.dart';
 
 class AtlasRepositoryImpl extends AtlasRepository {
-  AtlasRepositoryImpl(this.remote);
+  AtlasRepositoryImpl(this.remote, this.territories);
 
   final AtlasRemoteDatasource remote;
+  final TerritoryFileDatasource territories;
 
   @override
-  Future<Either<Failure, TerritoryAtlas>> territoryAtlas({String? version}) {
-    return guard(() async {
-      final data = await remote.territoryAtlas(version: version);
-      return data.toDomain();
-    });
-  }
-
-  @override
-  Future<Either<Failure, TerritoryShapes>> territoryShapes() {
-    return guard(() async {
-      final data = await remote.territoryShapes();
-      return data.toDomain();
-    });
-  }
-
-  @override
-  Future<Either<Failure, AtlasPlate?>> plate(TerritoryId? frame) {
-    return guard(() async {
-      final data = await remote.plate(frame);
-      return data?.toDomain();
-    });
-  }
-
-  @override
-  Future<Either<Failure, List<TerritoryHit>>> searchTerritories(
-    String prefix, {
-    int limit = 20,
-  }) {
-    if (prefix.trim().isEmpty) return Future.value(const Right([]));
-    return guard(() async {
-      final data = await remote.searchTerritories(
-        prefix: prefix.trim(),
-        limit: limit,
-      );
-      return [for (final hit in data) hit.toDomain()];
-    });
+  Future<Either<Failure, TerritoryAtlas>> territoryAtlas() {
+    return guard(territories.territoryAtlas);
   }
 
   @override
