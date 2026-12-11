@@ -1,3 +1,5 @@
+import 'package:dartz/dartz.dart' hide State;
+import 'package:domain_core/domain_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:trip_map_modes/trip_map_modes.dart';
@@ -7,6 +9,7 @@ import 'package:vamos_cartographie/domain_features/waypoint/injection/waypoint_s
 import 'package:vamos_cartographie/domain_features/waypoint/presentation/set_waypoint_stay.dart';
 import 'package:vamos_cartographie/domain_features/waypoint/presentation/waypoint_kind_display.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
+import 'package:vamos_cartographie/map/engine/trip_history.dart';
 import 'package:vamos_cartographie/map/entities/waypoint/menus/waypoint_kind_menu.dart';
 import 'package:vamos_cartographie/map/entities/waypoint/sheet_pages/overview/waypoint_overview_viewer.dart';
 import 'package:vamos_cartographie/map/ui/chrome/dialog/info_dialog.dart';
@@ -102,9 +105,14 @@ class WaypointInfoDialog extends ConsumerWidget {
                 selected: waypoint.kind,
                 stay: waypoint.stay != null,
                 buttonSize: 32,
-                onChanged: (kind) => ref
-                    .read(waypointStoreProvider(tripId).notifier)
-                    .updateKind(waypoint, kind),
+                onChanged: (kind) => _remembered(
+                  ref,
+                  tripId,
+                  waypoint.id,
+                  () => ref
+                      .read(waypointStoreProvider(tripId).notifier)
+                      .updateKind(waypoint, kind),
+                ),
                 onStayChanged: (on) => setWaypointStay(
                   context,
                   ref,
@@ -126,9 +134,14 @@ class WaypointInfoDialog extends ConsumerWidget {
               placeholder: style.label,
               canEdit: editable,
               onSave: (title) async {
-                ref
-                    .read(waypointStoreProvider(tripId).notifier)
-                    .updateTitle(waypoint, title);
+                _remembered(
+                  ref,
+                  tripId,
+                  waypoint.id,
+                  () => ref
+                      .read(waypointStoreProvider(tripId).notifier)
+                      .updateTitle(waypoint, title),
+                );
                 return null;
               },
               style: theme.textTheme.heading,
@@ -157,6 +170,29 @@ class WaypointInfoDialog extends ConsumerWidget {
 /// Le pied de la fiche quand la position de l'étape (ou celle de son ancre)
 /// a été posée du doigt : rien n'est parti au serveur tant que l'un des deux
 /// boutons n'a pas été touché.
+/// Fait [write] sur l'étape [id], et retient le changement pour Annuler.
+///
+/// L'avant est ce que le serveur connaissait : lu avant que [write] ne
+/// pose son changement à l'écran.
+void _remembered(
+  WidgetRef ref,
+  TripId tripId,
+  WaypointId id,
+  Future<Either<Failure, WaypointRemoteModel>> Function() write,
+) async {
+  final before = ref
+      .read(waypointStoreProvider(tripId))
+      .waypointStore
+      .get(id)
+      ?.serverValue;
+  final result = await write();
+  result.fold((_) {}, (after) {
+    if (before != null) {
+      ref.read(tripHistoryProvider(tripId).notifier).recordWaypoint(before, after);
+    }
+  });
+}
+
 class _PendingPositionBar extends StatelessWidget {
   const _PendingPositionBar({required this.onCancel, required this.onConfirm});
 

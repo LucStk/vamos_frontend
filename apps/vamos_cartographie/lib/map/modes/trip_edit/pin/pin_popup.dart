@@ -8,6 +8,7 @@ import 'package:vamos_cartographie/domain_features/pin/injection/pin_store.dart'
 import 'package:vamos_cartographie/domain_features/waypoint/presentation/waypoint_kind_display.dart';
 import 'package:vamos_cartographie/map/camera/map_camera_provider.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
+import 'package:vamos_cartographie/map/engine/trip_history.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/pin/pin_attachment.dart';
 import 'package:vamos_cartographie/map/ui/shared/menus/map_point_menu.dart';
 
@@ -89,7 +90,7 @@ class PinPopup extends ConsumerWidget {
       builder: (_) => _PinEditDialog(fields),
     );
     if (edited == null) return;
-    await ref
+    final result = await ref
         .read(pinStoreProvider(pin.tripId).notifier)
         .editPin(
           pin.id,
@@ -97,6 +98,13 @@ class PinPopup extends ConsumerWidget {
           description: edited.description,
           kind: edited.kind,
         );
+    result.fold((_) {}, (after) {
+      ref.read(tripHistoryProvider(pin.tripId).notifier).recordPinText(
+        pin.id,
+        (title: fields.title, description: fields.description, kind: fields.kind),
+        (title: after.title, description: after.description, kind: after.kind),
+      );
+    });
   }
 
   Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {

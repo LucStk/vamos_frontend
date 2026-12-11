@@ -78,9 +78,18 @@ final class CommitWaypoint extends WaypointCommand<Done> {
 
   @override
   Future<Done?> handle(AppCommandScope h) async {
-    return done(
-      () => h.forTrip(tripId).waypointEditor.commitWaypoint(waypointId),
-    );
+    final trip = h.forTrip(tripId);
+    return done(() async {
+      // Ce que le serveur connaissait avant le geste : Annuler y revient.
+      final before = trip.waypointEditor.state.waypointStore
+          .get(waypointId)
+          ?.serverValue;
+      final result = await trip.waypointEditor.commitWaypoint(waypointId);
+      result.fold((_) {}, (after) {
+        if (before != null) trip.history.recordWaypoint(before, after);
+      });
+      return result;
+    });
   }
 }
 
