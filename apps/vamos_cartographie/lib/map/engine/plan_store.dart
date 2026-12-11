@@ -8,6 +8,7 @@ import 'package:vamos_cartographie/domain_features/pin/injection/pin_store.dart'
 import 'package:vamos_cartographie/domain_features/route/injection/stored_sketches_store.dart';
 import 'package:vamos_cartographie/map/camera/map_camera_provider.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
+import 'package:vamos_cartographie/map/modes/trip_edit/layers/hidden_layers.dart';
 
 part 'plan_store.g.dart';
 
@@ -61,6 +62,10 @@ class PlanStoreNotifier extends _$PlanStoreNotifier with PlanEditor {
   @override
   Future<void> movePin(PinId pin, LatLng to) =>
       ref.read(pinStoreProvider(tripId).notifier).movePin(pin, to);
+
+  @override
+  Future<void> restoreLayers(LayerSnapshot snapshot) =>
+      ref.read(layerEditorProvider(tripId)).restoreLayers(snapshot);
 
   @override
   void reportFailure(String what, Object error, StackTrace stack) =>

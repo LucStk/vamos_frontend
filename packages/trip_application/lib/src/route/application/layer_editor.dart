@@ -1,5 +1,7 @@
 import 'package:domain_core/domain_core.dart';
 import 'package:trip_application/src/route/application/layers_repository.dart';
+import 'package:trip_application/src/route/sketch/plan_history.dart';
+import 'package:trip_application/src/route/sketch/sketch_history.dart';
 import 'package:trip_application/src/route/sketch/stored_composition.dart';
 import 'package:trip_application/src/route/sketch/stored_sketch.dart';
 import 'package:trip_application/src/trip/domain/trip.dart';
@@ -18,10 +20,12 @@ enum CompositionRefusal {
 ///
 /// Comme [PlanEditor], un mixin que l'application monte en lui fournissant
 /// ses dépendances. Ce qui se passe dans un calque — le dessiner, le gommer,
-/// le supprimer — reste à [PlanEditor], qui en tient l'historique.
+/// le supprimer — reste à [PlanEditor].
 ///
 /// Les intentions sont synchrones : la mémoire du dépôt change tout de suite,
-/// [layersChanged] le dit, et l'écriture part ensuite.
+/// [layersChanged] le dit, et l'écriture part ensuite. Sauf le masquage,
+/// chacune est un pas de l'historique de [PlanEditor], que [recordLayers] lui
+/// confie et que [restoreLayers] rejoue.
 mixin LayerEditor {
   TripId get tripId;
 
@@ -37,6 +41,9 @@ mixin LayerEditor {
   /// Signale l'échec d'une écriture, que rien n'attend.
   void reportFailure(String what, Object error, StackTrace stack);
 
+  /// Confie [step] à l'historique commun.
+  void recordLayers(LayerStep step);
+
   /// Les ids des calques — esquisses puis compositions — dans l'ordre où la
   /// barre les montre, du dessus au dessous.
   List<String> get orderedIds => orderedLayers(
@@ -49,7 +56,7 @@ mixin LayerEditor {
   );
 
   /// Range les calques dans l'ordre [ids], du dessus au dessous.
-  void reorder(List<String> ids) => _arrange(order: ids);
+  void reorder(List<String> ids) => _recording(() => _arrange(order: ids));
 
   /// Masque le calque [id], ou le montre s'il l'était.
   void toggleHidden(String id) {
@@ -77,30 +84,74 @@ mixin LayerEditor {
     });
     if (pieces == null) return CompositionRefusal.notChained;
 
-    final now = DateTime.now();
-    final composition = StoredComposition(
-      id: Id<StoredComposition>(
-        'compo-${tripId.value}-${now.microsecondsSinceEpoch}',
-      ),
-      pieces: pieces,
-      updatedAt: now,
-    );
-    final order = orderedIds;
-    _write('Composition', layersRepo.saveComposition(tripId, composition));
-    _arrange(order: [composition.id.value, ...order]);
+    _recording(() {
+      final now = DateTime.now();
+      final composition = StoredComposition(
+        id: Id<StoredComposition>(
+          'compo-${tripId.value}-${now.microsecondsSinceEpoch}',
+        ),
+        pieces: pieces,
+        updatedAt: now,
+      );
+      final order = orderedIds;
+      _write('Composition', layersRepo.saveComposition(tripId, composition));
+      _arrange(order: [composition.id.value, ...order]);
+    });
     return null;
   }
 
   /// Fait de [composition] l'itinéraire suivi ; null : plus d'itinéraire.
-  void follow(Id<StoredComposition>? composition) {
+  void follow(Id<StoredComposition>? composition) => _recording(() {
     _write('Itinéraire', layersRepo.follow(tripId, composition));
     layersChanged();
-  }
+  });
 
   /// Oublie la composition [id], pas ses calques.
-  void dropComposition(Id<StoredComposition> id) {
+  void dropComposition(Id<StoredComposition> id) => _recording(() {
     _write('Composition', layersRepo.removeComposition(tripId, id));
     layersChanged();
+  });
+
+  /// Remet les calques comme [snapshot] les montre : c'est ce qu'Annuler et
+  /// Rétablir font d'un geste sur eux. Le masquage reste tel qu'il est.
+  Future<void> restoreLayers(LayerSnapshot snapshot) async {
+    final current = [...layersRepo.compositionsOf(tripId)];
+    final followed = _followedIn(current);
+    final kept = {for (final c in snapshot.compositions) c.id};
+    final writes = <Future<void>>[
+      for (final c in current)
+        if (!kept.contains(c.id)) layersRepo.removeComposition(tripId, c.id),
+      for (final c in snapshot.compositions)
+        if (!current.any((k) => identical(k, c)))
+          layersRepo.saveComposition(tripId, c),
+      // Une composition réécrite ne dit pas au serveur qu'elle est suivie.
+      if (_followedIn(snapshot.compositions) != followed)
+        layersRepo.follow(tripId, _followedIn(snapshot.compositions)),
+      layersRepo.arrange(tripId, (
+        order: snapshot.order,
+        hidden: layersRepo.arrangementOf(tripId).hidden,
+      )),
+    ];
+    layersChanged();
+    await Future.wait(writes);
+  }
+
+  /// Ce que l'historique retient des calques, tels qu'ils sont.
+  LayerSnapshot get _snapshot => (
+    order: layersRepo.arrangementOf(tripId).order,
+    compositions: [...layersRepo.compositionsOf(tripId)],
+  );
+
+  /// Fait [change], et le confie à l'historique s'il a changé quelque chose.
+  void _recording(void Function() change) {
+    final before = _snapshot;
+    change();
+    final after = _snapshot;
+    if (sameItems(before.order, after.order) &&
+        sameItems(before.compositions, after.compositions)) {
+      return;
+    }
+    recordLayers(LayerStep(before: before, after: after));
   }
 
   /// Change le rangement, en ne touchant qu'à ce qui est donné.
@@ -120,6 +171,10 @@ mixin LayerEditor {
     (Object e, StackTrace stack) => reportFailure(what, e, stack),
   );
 }
+
+/// La composition suivie parmi [compositions], null s'il n'y en a pas.
+Id<StoredComposition>? _followedIn(List<StoredComposition> compositions) =>
+    compositions.where((c) => c.followed).firstOrNull?.id;
 
 /// [items] du dessus au dessous : ceux que l'utilisateur n'a pas encore
 /// rangés, du plus récent au plus ancien, puis les autres, dans son [order].

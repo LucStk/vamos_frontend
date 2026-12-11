@@ -53,6 +53,10 @@ mixin PlanEditor implements StateWriter<PlanStore> {
   /// rejouent ainsi les déplacements de pins.
   Future<void> movePin(PinId pin, LatLng to);
 
+  /// Remet les calques comme [snapshot] les montre : Annuler et Rétablir
+  /// rejouent ainsi les gestes sur les calques (voir `LayerEditor`).
+  Future<void> restoreLayers(LayerSnapshot snapshot);
+
   // --- Ce que les gestes veulent dire -------------------------------------
 
   /// Ouvre un tracé à [anchor], et abandonne celui d'avant.
@@ -339,6 +343,13 @@ mixin PlanEditor implements StateWriter<PlanStore> {
 
   // --- Les pins et les arêtes désignées -------------------------------------
 
+  /// Retient un geste sur les calques, que `LayerEditor` a déjà fait.
+  ///
+  /// À la suite des écritures en cours : un trait levé juste avant garde sa
+  /// place dans l'historique, avant ce geste.
+  void recordLayers(LayerStep step) =>
+      _after(() async => _apply(state.recorded(step)));
+
   /// Le pin [pin] a été déplacé de [from] à [to] : un pas de l'historique,
   /// après les écritures en cours.
   void recordPinMove(PinId pin, {required LatLng from, required LatLng to}) {
@@ -548,6 +559,9 @@ mixin PlanEditor implements StateWriter<PlanStore> {
         plansChanged();
       case PinMoveStep(:final pin, :final from, :final to):
         await movePin(pin, back ? from : to);
+        _apply(state.travelled(next, resumed: state.draft));
+      case LayerStep(:final before, :final after):
+        await restoreLayers(back ? before : after);
         _apply(state.travelled(next, resumed: state.draft));
     }
   }
