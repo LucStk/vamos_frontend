@@ -113,6 +113,11 @@ local — mais plutôt que d'éditer le `.env` à chaque bascule,
 `--dart-define=BACKEND_URL=...` au lancement prend le dessus sur lui (voir
 `Lancement`). Côté backend, la bascule symétrique est `just django-run-lan`.
 
+L'arbre des territoires de l'Atlas ne passe pas par GraphQL : l'app lit le
+fichier que publie `just territories-export` côté backend, à l'adresse
+`http://<hôte de BACKEND_URL>:8333/images-app/atlas/territories.json`. Une
+cinquième clé, facultative, `TERRITORIES_URL=...`, la remplace.
+
 Il n'y a **pas** de mode mock : l'application a besoin du backend, de
 Supabase pour l'authentification et de MapTiler pour les tuiles.
 

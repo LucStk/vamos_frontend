@@ -2,15 +2,6 @@ import 'package:latlong2/latlong.dart';
 import 'package:trip_application/src/atlas/domain/stored_territory.dart';
 import 'package:trip_application/src/atlas/domain/territory.dart';
 
-/// Les contours de tout l'arbre, et la version qu'ils décrivent.
-///
-/// Ils arrivent séparément de l'ossature, parce qu'ils sont cent fois plus
-/// lourds qu'elle : voir [TerritoryAtlas.withShapes].
-typedef TerritoryShapes = ({
-  String version,
-  Map<TerritoryId, List<TerritoryPart>> parts,
-});
-
 /// L'arbre des territoires en entier, en mémoire.
 ///
 /// Mesuré sur les contours réellement stockés, une région pèse une quarantaine
@@ -43,8 +34,7 @@ final class TerritoryAtlas {
 
   static final empty = TerritoryAtlas.of('', const []);
 
-  /// La version du serveur : elle lui est renvoyée pour demander si l'arbre a
-  /// changé, et ne change qu'à un réimport.
+  /// La date du dernier import, telle que le fichier la porte.
   final String version;
 
   final Map<TerritoryId, StoredTerritory> _byId;
@@ -97,27 +87,6 @@ final class TerritoryAtlas {
     );
   }
 
-  /// Le même arbre, ses contours posés dessus.
-  ///
-  /// L'ossature — identité, parent, nom, boîte, teinte — arrive seule et tout
-  /// de suite : elle suffit à composer une planche, à remonter les ancêtres et
-  /// à chercher par nom. Les contours sont cent fois plus lourds et suivent
-  /// derrière ; la planche se repeint à leur arrivée.
-  ///
-  /// L'arbre est rendu **inchangé** si les versions divergent : un réimport
-  /// tombé entre les deux requêtes a changé les identifiants, et les contours
-  /// iraient se coller sur les mauvais territoires.
-  TerritoryAtlas withShapes(TerritoryShapes shapes) {
-    if (shapes.version != version) return this;
-    return TerritoryAtlas.of(version, [
-      for (final territory in _byId.values)
-        if (shapes.parts[territory.id] case final parts?)
-          territory.withParts(parts)
-        else
-          territory,
-    ]);
-  }
-
   /// Le territoire de ce niveau sous [point], ou `null`.
   ///
   /// Le **plus serré** gagne quand plusieurs répondent : deux territoires ne se
@@ -135,7 +104,7 @@ final class TerritoryAtlas {
 
   /// Les territoires dont le nom commence par [prefix].
   ///
-  /// Même classement que la recherche serveur qu'elle remplace : le nom exact
+  /// Le nom exact
   /// d'abord, puis du plus large au plus fin — qui tape « Loire » cherche plus
   /// souvent la région que l'une des communes qui portent ce nom — puis
   /// l'ordre alphabétique.

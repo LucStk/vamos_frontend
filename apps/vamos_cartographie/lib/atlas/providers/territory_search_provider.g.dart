@@ -10,25 +10,25 @@ part of 'territory_search_provider.dart';
 // ignore_for_file: type=lint, type=warning
 /// Recherche d'un territoire par début de nom, pour viser une planche.
 ///
-/// Même mécanique que `UserSearch` : le debounce évite une requête par frappe,
-/// et `_requestId` invalide les réponses périmées quand une requête plus
-/// récente est partie entre-temps.
+/// **Sur l'arbre en mémoire** et non plus au serveur : chaque frappe répond
+/// tout de suite, sans debounce ni réponse périmée à écarter. Tant que l'arbre
+/// n'est pas arrivé, la recherche attend et se refait à son arrivée.
 
 @ProviderFor(TerritorySearch)
 final territorySearchProvider = TerritorySearchProvider._();
 
 /// Recherche d'un territoire par début de nom, pour viser une planche.
 ///
-/// Même mécanique que `UserSearch` : le debounce évite une requête par frappe,
-/// et `_requestId` invalide les réponses périmées quand une requête plus
-/// récente est partie entre-temps.
+/// **Sur l'arbre en mémoire** et non plus au serveur : chaque frappe répond
+/// tout de suite, sans debounce ni réponse périmée à écarter. Tant que l'arbre
+/// n'est pas arrivé, la recherche attend et se refait à son arrivée.
 final class TerritorySearchProvider
     extends $NotifierProvider<TerritorySearch, TerritorySearchState> {
   /// Recherche d'un territoire par début de nom, pour viser une planche.
   ///
-  /// Même mécanique que `UserSearch` : le debounce évite une requête par frappe,
-  /// et `_requestId` invalide les réponses périmées quand une requête plus
-  /// récente est partie entre-temps.
+  /// **Sur l'arbre en mémoire** et non plus au serveur : chaque frappe répond
+  /// tout de suite, sans debounce ni réponse périmée à écarter. Tant que l'arbre
+  /// n'est pas arrivé, la recherche attend et se refait à son arrivée.
   TerritorySearchProvider._()
     : super(
         from: null,
@@ -56,13 +56,13 @@ final class TerritorySearchProvider
   }
 }
 
-String _$territorySearchHash() => r'8064293838db01443518cd8ed5f4103b0b49cd87';
+String _$territorySearchHash() => r'1e6f26fc3c26346077b6bc4edd0372a4de0a78b5';
 
 /// Recherche d'un territoire par début de nom, pour viser une planche.
 ///
-/// Même mécanique que `UserSearch` : le debounce évite une requête par frappe,
-/// et `_requestId` invalide les réponses périmées quand une requête plus
-/// récente est partie entre-temps.
+/// **Sur l'arbre en mémoire** et non plus au serveur : chaque frappe répond
+/// tout de suite, sans debounce ni réponse périmée à écarter. Tant que l'arbre
+/// n'est pas arrivé, la recherche attend et se refait à son arrivée.
 
 abstract class _$TerritorySearch extends $Notifier<TerritorySearchState> {
   TerritorySearchState build();

@@ -1,61 +1,6 @@
 #import "/core/graphql/geo_fields.graphql"
 #import "/domain_features/trip/data/graphql/trip_fields.graphql"
 
-fragment Territory on TerritoryType {
-    id
-    name
-    level
-    parentId
-    bounds {
-        ...Bounds
-    }
-    outline
-    colorIndex
-}
-
-query TerritoryAtlas($version: String) {
-    territoryAtlas(version: $version) {
-        version
-        territories {
-            id
-            parentId
-            name
-            level
-            bounds {
-                ...Bounds
-            }
-            colorIndex
-        }
-    }
-}
-
-query TerritoryShapes {
-    territoryShapes {
-        version
-        shapes {
-            id
-            shape
-        }
-    }
-}
-
-query AtlasPlate($frame: UUID) {
-    atlasPlate(frame: $frame) {
-        frame {
-            ...Territory
-        }
-        ancestors {
-            ...Territory
-        }
-        children {
-            ...Territory
-        }
-        surroundings {
-            ...Territory
-        }
-    }
-}
-
 query TripsInTerritories(
     $territories: [UUID!]!
     $filters: TripDiscoveryFilters
@@ -82,14 +27,5 @@ query TripsInTerritories(
                 ...TripSummary
             }
         }
-    }
-}
-
-query SearchTerritories($prefix: String!, $limit: Int! = 20) {
-    searchTerritories(prefix: $prefix, limit: $limit) {
-        id
-        name
-        level
-        parentName
     }
 }

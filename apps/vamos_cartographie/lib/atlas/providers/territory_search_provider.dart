@@ -1,8 +1,6 @@
-import 'dart:async';
-
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:trip_application/trip_application.dart';
-import 'package:vamos_cartographie/domain_features/atlas/providers/atlas_repository_provider.dart';
+import 'package:vamos_cartographie/atlas/providers/atlas_providers.dart';
 
 part 'territory_search_provider.g.dart';
 
@@ -24,73 +22,50 @@ final class TerritorySearchState {
 
 /// Recherche d'un territoire par début de nom, pour viser une planche.
 ///
-/// Même mécanique que `UserSearch` : le debounce évite une requête par frappe,
-/// et `_requestId` invalide les réponses périmées quand une requête plus
-/// récente est partie entre-temps.
+/// **Sur l'arbre en mémoire** et non plus au serveur : chaque frappe répond
+/// tout de suite, sans debounce ni réponse périmée à écarter. Tant que l'arbre
+/// n'est pas arrivé, la recherche attend et se refait à son arrivée.
 @riverpod
 class TerritorySearch extends _$TerritorySearch {
-  static const _debounce = Duration(milliseconds: 250);
   static const _pageSize = 20;
-
-  Timer? _timer;
-  int _requestId = 0;
 
   @override
   TerritorySearchState build() {
-    ref.onDispose(() {
-      _timer?.cancel();
-      _requestId++; // invalide toute réponse encore en vol
-    });
+    ref.listen(territoryAtlasProvider, (_, _) => _run(state.query));
     return const TerritorySearchState();
   }
 
   /// À brancher sur `TextField.onChanged`.
-  void onQueryChanged(String text) {
-    _timer?.cancel();
-    final query = text.trim();
+  void onQueryChanged(String text) => _run(text.trim());
 
-    if (query.isEmpty) {
-      clear();
-      return;
-    }
-    // Même préfixe qu'avant (espace ajouté, frappe annulée) : rien à refaire.
-    if (query == state.query && state.status != TerritorySearchStatus.error) {
-      return;
-    }
-    _timer = Timer(_debounce, () => _run(query));
-  }
+  void clear() => state = const TerritorySearchState();
 
-  void clear() {
-    _timer?.cancel();
-    _requestId++;
-    state = const TerritorySearchState();
-  }
-
-  Future<void> _run(String query) async {
-    final id = ++_requestId;
-    // Les anciens résultats restent affichés pendant le chargement : pas de
-    // clignotement entre deux frappes.
-    state = TerritorySearchState(
-      status: TerritorySearchStatus.loading,
-      query: query,
-      hits: state.hits,
-    );
-
-    final result = await ref
-        .read(atlasRepositoryProvider)
-        .searchTerritories(query, limit: _pageSize);
-    if (id != _requestId) return;
-
-    state = result.fold(
-      (_) => TerritorySearchState(
+  void _run(String query) {
+    if (query.isEmpty) return clear();
+    state = switch (ref.read(territoryAtlasProvider)) {
+      AsyncData(value: final atlas) => TerritorySearchState(
+        status: TerritorySearchStatus.data,
+        query: query,
+        hits: [
+          for (final t in atlas.search(query, limit: _pageSize))
+            TerritoryHit(
+              id: t.id,
+              name: t.name,
+              level: t.level,
+              parentName: t.parentId == null
+                  ? null
+                  : atlas.find(t.parentId!)?.name,
+            ),
+        ],
+      ),
+      AsyncError() => TerritorySearchState(
         status: TerritorySearchStatus.error,
         query: query,
       ),
-      (hits) => TerritorySearchState(
-        status: TerritorySearchStatus.data,
+      _ => TerritorySearchState(
+        status: TerritorySearchStatus.loading,
         query: query,
-        hits: hits,
       ),
-    );
+    };
   }
 }
