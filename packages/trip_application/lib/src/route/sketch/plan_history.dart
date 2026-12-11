@@ -78,3 +78,31 @@ final class LayerStep extends EditStep {
 /// L'historique commun du crayon, de la gomme, des calques et des pins
 /// déplacés.
 typedef PlanHistory = EditHistory<EditStep>;
+
+/// L'historique d'un voyage en édition : ce que tous ses éditeurs — plans,
+/// calques, pins — y rangent, et qui les rejoue.
+///
+/// Comme les autres éditeurs, un mixin que l'application monte en lui
+/// fournissant de quoi rejouer chaque sorte de pas.
+mixin TripHistory on HistoryRunner<EditStep> {
+  /// Remet sur l'appareil les plans de [step] (voir `PlanEditor`).
+  Future<void> replayPlan(PlanStep step, {required bool back});
+
+  /// Pose le pin [pin] en [to], ici et au serveur.
+  Future<void> movePin(PinId pin, LatLng to);
+
+  /// Remet les calques comme [snapshot] les montre (voir `LayerEditor`).
+  Future<void> restoreLayers(LayerSnapshot snapshot);
+
+  @override
+  Future<void> replay(EditStep step, {required bool back}) => switch (step) {
+    PlanStep() => replayPlan(step, back: back),
+    PinMoveStep(:final pin, :final from, :final to) => movePin(
+      pin,
+      back ? from : to,
+    ),
+    LayerStep(:final before, :final after) => restoreLayers(
+      back ? before : after,
+    ),
+  };
+}

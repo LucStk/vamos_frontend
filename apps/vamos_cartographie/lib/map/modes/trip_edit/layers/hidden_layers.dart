@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/stored_sketches_store.dart';
-import 'package:vamos_cartographie/map/engine/plan_store.dart';
+import 'package:vamos_cartographie/map/engine/trip_history.dart';
 
 part 'hidden_layers.g.dart';
 
@@ -65,7 +65,7 @@ final class _AppLayerEditor with LayerEditor {
 
   @override
   void recordLayers(LayerStep step) =>
-      _ref.read(planStoreProvider(tripId).notifier).recordLayers(step);
+      _ref.read(tripHistoryProvider(tripId).notifier).recordAfter(step);
 }
 
 /// Le recalage du tracé en cours est masqué : la carte ne le montre plus,

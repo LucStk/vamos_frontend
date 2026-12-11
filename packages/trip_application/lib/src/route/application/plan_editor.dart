@@ -1,7 +1,6 @@
 import 'package:latlong2/latlong.dart';
 
 import 'package:domain_core/domain_core.dart';
-import 'package:trip_application/src/pin/domain/pin_model.dart';
 import 'package:trip_application/src/route/application/sketch_projector.dart';
 import 'package:trip_application/src/route/application/stored_sketches_repository.dart';
 import 'package:trip_application/src/route/domain/mobility_types.dart';
@@ -25,7 +24,7 @@ import 'package:trip_application/src/trip/domain/trip.dart';
 /// lui fournissant ses dépendances. Il ne passe pas par la file de mutations :
 /// les plans ne sont pas la route, et leur dépôt ordonne ses écritures.
 ///
-/// Les gestes lui parlent par intentions — `release`, `erase`, `undo` — et non
+/// Les gestes lui parlent par intentions — `release`, `erase`, `dropPlan` — et non
 /// en lui passant un tracé : lui seul sait ce qu'il tient, et lui seul décide
 /// ce qui mérite le disque. C'est aussi pourquoi ses intentions sont
 /// synchrones et ne rendent rien : un trait doit suivre le doigt pendant qu'un
@@ -47,13 +46,9 @@ mixin PlanEditor implements StateWriter<PlanStore> {
   /// L'appareil a changé : ce qui lit les plans gardés doit les relire.
   void plansChanged();
 
-  /// Pose le pin [pin] en [to], ici et au serveur : Annuler et Rétablir
-  /// rejouent ainsi les déplacements de pins.
-  Future<void> movePin(PinId pin, LatLng to);
-
-  /// Remet les calques comme [snapshot] les montre : Annuler et Rétablir
-  /// rejouent ainsi les gestes sur les calques (voir `LayerEditor`).
-  Future<void> restoreLayers(LayerSnapshot snapshot);
+  /// L'historique du voyage : le crayon et la gomme y rangent leurs pas, et
+  /// leurs écritures passent par sa file.
+  HistoryRunner<EditStep> get history;
 
   // --- Ce que les gestes veulent dire -------------------------------------
 
@@ -79,7 +74,8 @@ mixin PlanEditor implements StateWriter<PlanStore> {
     _onSource = null;
     final at = state.target;
     final chain = _chain;
-    _apply(state.cleared().forgettingHistory());
+    _apply(state.cleared());
+    history.forget();
     // Le seul moment où l'on peut encore oublier ce qui était gardé : après,
     // plus personne ne sait où il était. Une écriture encore en route peut
     // l'apprendre entre-temps : la chaîne le retrouvera.
@@ -286,17 +282,6 @@ mixin PlanEditor implements StateWriter<PlanStore> {
     );
   }
 
-  /// Défait le dernier geste du crayon ou de la gomme. Après les écritures en
-  /// cours : c'est sur ce qu'elles laissent qu'il revient.
-  void undo() => _after(() => _travel(back: true));
-
-  /// Refait le dernier geste défait.
-  void redo() => _after(() => _travel(back: false));
-
-  /// Oublie ce qu'on pouvait annuler. On quitte l'édition, ou les plans ont
-  /// changé par un autre chemin.
-  void forgetHistory() => _apply(state.forgettingHistory());
-
   /// Remplace la portion en cours par le tracé recalé sur les voies.
   void snap(List<SketchSection> sections) =>
       _apply(state.snapped(sections), keeps: true);
@@ -347,22 +332,6 @@ mixin PlanEditor implements StateWriter<PlanStore> {
 
   // --- Les pins et les arêtes désignées -------------------------------------
 
-  /// Retient un geste sur les calques, que `LayerEditor` a déjà fait.
-  ///
-  /// À la suite des écritures en cours : un trait levé juste avant garde sa
-  /// place dans l'historique, avant ce geste.
-  void recordLayers(LayerStep step) =>
-      _after(() async => _apply(state.recorded(step)));
-
-  /// Le pin [pin] a été déplacé de [from] à [to] : un pas de l'historique,
-  /// après les écritures en cours.
-  void recordPinMove(PinId pin, {required LatLng from, required LatLng to}) {
-    if (from == to) return;
-    _after(() async {
-      _apply(state.recorded(PinMoveStep(pin: pin, from: from, to: to)));
-    });
-  }
-
   /// Supprime le calque [planId] en entier. Un pas de l'historique.
   void dropPlan(Id<StoredSketch> planId) {
     if (state.target?.planId == planId) _apply(state.cleared());
@@ -402,11 +371,8 @@ mixin PlanEditor implements StateWriter<PlanStore> {
     _after(() async {
       final step = PlanStep.between(rub.before, rub.shown);
       await _put(step, back: false);
-      _apply(
-        state
-            .recorded(step)
-            .withSeams(seamsBetween(rub.before, rub.shown)),
-      );
+      history.record(step);
+      _apply(state.withSeams(seamsBetween(rub.before, rub.shown)));
       plansChanged();
     });
   }
@@ -525,14 +491,9 @@ mixin PlanEditor implements StateWriter<PlanStore> {
     if (keeps) _keep();
   }
 
-  /// Les écritures se suivent : deux gestes rapprochés ne doivent pas se
-  /// croiser, sans quoi la géométrie la plus ancienne peut arriver la
-  /// dernière.
-  Future<void> _writes = Future.value();
-
-  /// Les écritures en cours. L'édition ne les attend pas — c'est tout
-  /// l'intérêt —, mais un test, lui, doit pouvoir.
-  Future<void> get writes => _writes;
+  /// Les écritures en cours, dans la file de l'historique. L'édition ne les
+  /// attend pas — c'est tout l'intérêt —, mais un test, lui, doit pouvoir.
+  Future<void> get writes => history.settled;
 
   /// Les traits d'un même tracé : ceux qui partent de la même ancre, entre
   /// deux [start] ou [adopt].
@@ -558,7 +519,7 @@ mixin PlanEditor implements StateWriter<PlanStore> {
   /// les relire, et l'historique ne peut plus y revenir.
   void _changedElsewhere() {
     plansChanged();
-    forgetHistory();
+    history.forget();
   }
 
   /// Fait [write], et en retient un pas de l'historique s'il a changé
@@ -569,29 +530,24 @@ mixin PlanEditor implements StateWriter<PlanStore> {
     final after = await plansRepo.load(tripId);
     final step = PlanStep.between(before, after);
     if (step.isEmpty) return;
-    _apply(state.recorded(step));
+    _record(step);
+  }
+
+  /// Retient [step]. Les coutures de la gomme ne valent plus : les plans ont
+  /// changé.
+  void _record(PlanStep step) {
+    history.record(step);
+    if (state.seams.isNotEmpty) _apply(state.withSeams(const []));
   }
 
   /// Remet [step] sur l'appareil (ou le défait), puis reprend le tracé en
-  /// mémoire là où cette photo le laisse.
-  Future<void> _travel({required bool back}) async {
-    final history = state.history;
-    final step = back ? history.toUndo : history.toRedo;
-    if (step == null) return;
-    final next = back ? history.undone() : history.redone();
-    switch (step) {
-      case PlanStep():
-        await _put(step, back: back);
-        final plans = await plansRepo.load(tripId);
-        _apply(state.travelled(next, resumed: _resumedOn(plans)));
-        plansChanged();
-      case PinMoveStep(:final pin, :final from, :final to):
-        await movePin(pin, back ? from : to);
-        _apply(state.travelled(next, resumed: state.draft));
-      case LayerStep(:final before, :final after):
-        await restoreLayers(back ? before : after);
-        _apply(state.travelled(next, resumed: state.draft));
-    }
+  /// mémoire là où cette photo le laisse. C'est ce qu'Annuler et Rétablir
+  /// font d'un pas du crayon ou de la gomme (voir [TripHistory]).
+  Future<void> replayPlan(PlanStep step, {required bool back}) async {
+    await _put(step, back: back);
+    final plans = await plansRepo.load(tripId);
+    _apply(state.resumed(_resumedOn(plans)));
+    plansChanged();
   }
 
   /// Le tracé en mémoire, tel que [plans] le gardent : relu de son arête,
@@ -631,16 +587,10 @@ mixin PlanEditor implements StateWriter<PlanStore> {
     if (target != null) await _forgetting(target);
   });
 
-  void _after(Future<void> Function() work) {
-    _writes = _writes.then((_) => work()).catchError((
-      Object e,
-      StackTrace stack,
-    ) {
-      // Garder un tracé est une commodité : l'échouer ne doit pas interrompre
-      // l'édition.
-      reportFailure('Tracé non gardé', e, stack);
-    });
-  }
+  /// Les écritures se suivent, dans la file de l'historique : deux gestes
+  /// rapprochés ne doivent pas se croiser, sans quoi la géométrie la plus
+  /// ancienne peut arriver la dernière.
+  void _after(Future<void> Function() work) => history.after(work);
 
   /// L'historique est oublié après coup aussi : un geste encore en cours
   /// d'écriture quand on a effacé y aurait laissé son pas.

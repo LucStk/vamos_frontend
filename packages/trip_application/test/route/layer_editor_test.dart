@@ -80,34 +80,41 @@ final class _Editor with LayerEditor {
   void recordLayers(LayerStep step) => steps.add(step);
 }
 
-/// Les plans, en mémoire : l'historique ne les touche pas ici.
-final class _Plans implements StoredSketchesRepository {
-  _Plans(this.plans);
+/// L'historique du voyage, qui rejoue les calques par [_Both].
+final class _History with HistoryRunner<EditStep>, TripHistory {
+  @override
+  PlanHistory state = const PlanHistory.empty();
 
-  final List<StoredSketch> plans;
+  late final _Both layers;
 
   @override
-  Future<List<StoredSketch>> load(TripId tripId) async => [...plans];
+  Future<void> replayPlan(PlanStep step, {required bool back}) =>
+      throw UnimplementedError();
 
   @override
-  Future<void> save(TripId tripId, StoredSketch plan) async => plans
-    ..removeWhere((p) => p.id == plan.id)
-    ..add(plan);
+  Future<void> movePin(PinId pin, LatLng to) => throw UnimplementedError();
 
   @override
-  Future<void> remove(TripId tripId, Id<StoredSketch> planId) async =>
-      plans.removeWhere((p) => p.id == planId);
+  Future<void> restoreLayers(LayerSnapshot snapshot) =>
+      layers.restoreLayers(snapshot);
 
   @override
-  void forget(TripId tripId) {}
+  void reportFailure(String what, Object error, StackTrace stack) =>
+      fail('$what : $error');
 }
 
-/// Les deux éditeurs sur un même historique, comme l'application les monte.
-final class _Both with PlanEditor, LayerEditor {
-  _Both(this.layersRepo, List<StoredSketch> plans) : plansRepo = _Plans(plans);
+/// L'éditeur de calques branché sur l'historique, comme l'application le
+/// monte.
+final class _Both with LayerEditor {
+  _Both(this.layersRepo, this.keptPlans) {
+    history.layers = this;
+  }
 
-  @override
-  PlanStore state = PlanStore.idle;
+  final history = _History();
+
+  void undo() => history.undo();
+  void redo() => history.redo();
+  Future<void> get writes => history.settled;
 
   @override
   TripId get tripId => _trip;
@@ -116,22 +123,13 @@ final class _Both with PlanEditor, LayerEditor {
   final _Repo layersRepo;
 
   @override
-  final _Plans plansRepo;
-
-  @override
-  List<StoredSketch> get keptPlans => plansRepo.plans;
-
-  @override
-  SketchProjector get projector => throw UnimplementedError();
-
-  @override
-  void plansChanged() {}
+  final List<StoredSketch> keptPlans;
 
   @override
   void layersChanged() {}
 
   @override
-  Future<void> movePin(PinId pin, LatLng to) async {}
+  void recordLayers(LayerStep step) => history.recordAfter(step);
 
   @override
   void reportFailure(String what, Object error, StackTrace stack) =>
