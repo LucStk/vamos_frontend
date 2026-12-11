@@ -67,6 +67,9 @@ final class _Editor with PlanEditor {
   @override
   Future<void> movePin(PinId pin, LatLng to) async => movedPins.add((pin, to));
 
+  @override
+  Future<void> restoreLayers(LayerSnapshot snapshot) async {}
+
   final failures = <String>[];
   @override
   void reportFailure(String what, Object error, StackTrace stack) =>

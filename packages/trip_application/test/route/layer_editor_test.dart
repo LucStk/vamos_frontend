@@ -9,7 +9,8 @@ final _trip = TripId('t');
 final class _Repo implements LayersRepository {
   LayerArrangement arrangement = (order: const [], hidden: const {});
   final compositions = <StoredComposition>[];
-  Id<StoredComposition>? followed;
+  Id<StoredComposition>? get followed =>
+      compositions.where((c) => c.followed).firstOrNull?.id;
 
   @override
   LayerArrangement arrangementOf(TripId tripId) => arrangement;
@@ -30,8 +31,22 @@ final class _Repo implements LayersRepository {
     ..add(composition);
 
   @override
-  Future<void> follow(TripId tripId, Id<StoredComposition>? id) async =>
-      followed = id;
+  Future<void> follow(TripId tripId, Id<StoredComposition>? id) async {
+    // Comme le dépôt de l'application : chaque composition est réécrite.
+    final followed = [
+      for (final c in compositions)
+        StoredComposition(
+          id: c.id,
+          title: c.title,
+          pieces: c.pieces,
+          updatedAt: c.updatedAt,
+          followed: c.id == id,
+        ),
+    ];
+    compositions
+      ..clear()
+      ..addAll(followed);
+  }
 
   @override
   Future<void> removeComposition(
@@ -55,6 +70,68 @@ final class _Editor with LayerEditor {
   int changes = 0;
   @override
   void layersChanged() => changes++;
+
+  @override
+  void reportFailure(String what, Object error, StackTrace stack) =>
+      fail('$what : $error');
+
+  final steps = <LayerStep>[];
+  @override
+  void recordLayers(LayerStep step) => steps.add(step);
+}
+
+/// Les plans, en mémoire : l'historique ne les touche pas ici.
+final class _Plans implements StoredSketchesRepository {
+  _Plans(this.plans);
+
+  final List<StoredSketch> plans;
+
+  @override
+  Future<List<StoredSketch>> load(TripId tripId) async => [...plans];
+
+  @override
+  Future<void> save(TripId tripId, StoredSketch plan) async => plans
+    ..removeWhere((p) => p.id == plan.id)
+    ..add(plan);
+
+  @override
+  Future<void> remove(TripId tripId, Id<StoredSketch> planId) async =>
+      plans.removeWhere((p) => p.id == planId);
+
+  @override
+  void forget(TripId tripId) {}
+}
+
+/// Les deux éditeurs sur un même historique, comme l'application les monte.
+final class _Both with PlanEditor, LayerEditor {
+  _Both(this.layersRepo, List<StoredSketch> plans) : plansRepo = _Plans(plans);
+
+  @override
+  PlanStore state = PlanStore.idle;
+
+  @override
+  TripId get tripId => _trip;
+
+  @override
+  final _Repo layersRepo;
+
+  @override
+  final _Plans plansRepo;
+
+  @override
+  List<StoredSketch> get keptPlans => plansRepo.plans;
+
+  @override
+  SketchProjector get projector => throw UnimplementedError();
+
+  @override
+  void plansChanged() {}
+
+  @override
+  void layersChanged() {}
+
+  @override
+  Future<void> movePin(PinId pin, LatLng to) async {}
 
   @override
   void reportFailure(String what, Object error, StackTrace stack) =>
@@ -150,6 +227,82 @@ void main() {
 
       editor.dropComposition(id);
       expect(repo.compositions, isEmpty);
+    });
+  });
+
+  group('historique', () {
+    test('ranger, composer, suivre et oublier sont des pas ; masquer non', () {
+      editor.reorder(['c', 'b', 'a']);
+      editor.toggleHidden('a');
+      editor.compose([Id('a'), Id('b')]);
+      final id = repo.compositions.single.id;
+      editor.follow(id);
+      editor.dropComposition(id);
+
+      expect(editor.steps, hasLength(4));
+      expect(editor.steps.first.before.order, isEmpty);
+      expect(editor.steps.first.after.order, ['c', 'b', 'a']);
+    });
+
+    test('un geste qui ne change rien ne fait pas de pas', () {
+      repo.arrangement = (order: const ['c', 'b', 'a'], hidden: const {});
+      editor.reorder(['c', 'b', 'a']);
+      editor.follow(null);
+      expect(editor.steps, isEmpty);
+    });
+  });
+
+  group('annuler et rétablir', () {
+    late _Both both;
+
+    setUp(() {
+      both = _Both(repo, [_layer('a', 0, 1), _layer('b', 1, 2)]);
+    });
+
+    test('un rangement se défait et se refait, le masquage reste', () async {
+      both.reorder(['a', 'b']);
+      await both.writes;
+      both.toggleHidden('b');
+
+      both.undo();
+      await both.writes;
+      expect(repo.arrangement.order, isEmpty);
+      expect(repo.arrangement.hidden, {'b'});
+
+      both.redo();
+      await both.writes;
+      expect(repo.arrangement.order, ['a', 'b']);
+      expect(repo.arrangement.hidden, {'b'});
+    });
+
+    test('une composition suivie puis oubliée revient, suivie', () async {
+      both.compose([Id('a'), Id('b')]);
+      final id = repo.compositions.single.id;
+      both.follow(id);
+      both.dropComposition(id);
+      await both.writes;
+      expect(repo.compositions, isEmpty);
+
+      both.undo();
+      await both.writes;
+      expect(repo.compositions.single.id, id);
+      expect(repo.followed, id);
+
+      both.undo();
+      await both.writes;
+      expect(repo.compositions.single.id, id);
+      expect(repo.followed, isNull);
+
+      both.undo();
+      await both.writes;
+      expect(repo.compositions, isEmpty);
+      expect(repo.arrangement.order, isEmpty);
+
+      both.redo();
+      both.redo();
+      await both.writes;
+      expect(repo.followed, id);
+      expect(repo.arrangement.order.first, id.value);
     });
   });
 }

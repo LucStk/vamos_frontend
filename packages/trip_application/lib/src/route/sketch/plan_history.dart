@@ -1,5 +1,6 @@
 import 'package:latlong2/latlong.dart';
 import 'package:trip_application/src/pin/domain/pin_model.dart';
+import 'package:trip_application/src/route/sketch/stored_composition.dart';
 import 'package:trip_application/src/route/sketch/stored_sketch.dart';
 
 /// Un geste de l'édition, tel qu'Annuler et Rétablir le voient.
@@ -28,7 +29,27 @@ final class PinMoveStep extends EditStep {
   final LatLng to;
 }
 
-/// L'historique commun du crayon, de la gomme et des pins déplacés.
+/// Ce que l'historique retient des calques pris comme un tout : leur ordre,
+/// et les compositions avec celle qui est suivie.
+///
+/// Pas le masquage : montrer ou cacher un calque, c'est de l'affichage, et
+/// Annuler ne doit pas y revenir.
+typedef LayerSnapshot = ({
+  List<String> order,
+  List<StoredComposition> compositions,
+});
+
+/// Un geste sur les calques — les ranger, en composer, en suivre un, en
+/// oublier une composition : leur photo avant, et après.
+final class LayerStep extends EditStep {
+  const LayerStep({required this.before, required this.after});
+
+  final LayerSnapshot before;
+  final LayerSnapshot after;
+}
+
+/// L'historique commun du crayon, de la gomme, des calques et des pins
+/// déplacés.
 ///
 /// Immutable : chaque mutation rend une nouvelle instance.
 final class PlanHistory {
