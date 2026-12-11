@@ -10,6 +10,7 @@ import 'package:vamos_cartographie/domain_features/trip/presentation/mobility_ty
 import 'package:vamos_cartographie/map/camera/map_camera_provider.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/engine/plan_store.dart';
+import 'package:vamos_cartographie/map/engine/trip_history.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/sketch/local_match/local_sketch_match.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/sketch/local_match/match_tile_loader.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/sketch/providers/sketch_mobility_type_provider.dart';
@@ -184,7 +185,7 @@ class _TripEditToolbarState extends ConsumerState<TripEditToolbar> {
 
   @override
   Widget build(BuildContext context) {
-    final history = ref.watch(currentPlanProvider.select((s) => s.history));
+    final history = ref.watch(tripHistoryProvider(_tripId));
     // Pendant un aperçu, la route proposée vient du tracé tel qu'il est :
     // revenir en arrière la laisserait parler d'autre chose.
     final travels = widget.mode is! SketchPreviewing;
@@ -310,18 +311,14 @@ class _TripEditToolbarState extends ConsumerState<TripEditToolbar> {
               icon: Icons.undo,
               tooltip: 'Annuler',
               onPressed: travels && history.canUndo
-                  ? () => ref.applyTransition(
-                      editingPlan(_tripId, (s) => s.undo()),
-                    )
+                  ? ref.read(tripHistoryProvider(_tripId).notifier).undo
                   : null,
             ),
             tool(
               icon: Icons.redo,
               tooltip: 'Rétablir',
               onPressed: travels && history.canRedo
-                  ? () => ref.applyTransition(
-                      editingPlan(_tripId, (s) => s.redo()),
-                    )
+                  ? ref.read(tripHistoryProvider(_tripId).notifier).redo
                   : null,
             ),
           ],

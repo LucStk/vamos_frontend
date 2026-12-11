@@ -1,3 +1,5 @@
+import 'package:domain_core/src/runtime/state_writer.dart';
+
 /// Une entité gardée, telle qu'un geste l'a trouvée et telle qu'il l'a
 /// laissée. null : absente de ce côté-là (créée, ou supprimée).
 ///
@@ -62,4 +64,59 @@ final class EditHistory<S> {
           _undone.last,
         ], _undone.sublist(0, _undone.length - 1))
       : this;
+}
+
+/// Le moteur d'un historique : sa pile, et la file où passent les écritures
+/// des éditeurs qui l'alimentent.
+///
+/// Une seule file pour tous : Annuler attend les écritures en cours, et un
+/// pas se range à la suite de celles qui le précèdent. Le moteur ne sait pas
+/// rejouer un pas : [replay] le dit pour lui.
+mixin HistoryRunner<S> implements StateWriter<EditHistory<S>> {
+  /// Défait ([back]) ou refait [step].
+  Future<void> replay(S step, {required bool back});
+
+  /// Signale l'échec d'un travail de la file, que rien n'attend.
+  void reportFailure(String what, Object error, StackTrace stack);
+
+  Future<void> _queue = Future.value();
+
+  /// Ce qui est en file. L'édition ne l'attend pas — c'est tout l'intérêt —,
+  /// mais un test, lui, doit pouvoir.
+  Future<void> get settled => _queue;
+
+  /// Fait [work] après tout ce qui est déjà en file.
+  void after(Future<void> Function() work) {
+    _queue = _queue.then((_) => work()).catchError((
+      Object e,
+      StackTrace stack,
+    ) {
+      // Garder une édition est une commodité : l'échouer ne doit pas
+      // interrompre l'édition.
+      reportFailure('Édition non gardée', e, stack);
+    });
+  }
+
+  /// Retient [step], tout de suite. Ce qui avait été annulé est perdu.
+  void record(S step) => state = state.recorded(step);
+
+  /// Retient [step] après ce qui est en file : un geste fait juste avant
+  /// garde sa place, avant lui.
+  void recordAfter(S step) => after(() async => record(step));
+
+  /// Oublie ce qu'on pouvait annuler et rétablir.
+  void forget() {
+    if (state.canUndo || state.canRedo) state = EditHistory<S>.empty();
+  }
+
+  void undo() => after(() => _travel(back: true));
+
+  void redo() => after(() => _travel(back: false));
+
+  Future<void> _travel({required bool back}) async {
+    final step = back ? state.toUndo : state.toRedo;
+    if (step == null) return;
+    await replay(step, back: back);
+    state = back ? state.undone() : state.redone();
+  }
 }

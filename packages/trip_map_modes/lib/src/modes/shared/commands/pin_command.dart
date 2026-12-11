@@ -55,8 +55,10 @@ final class CommitPinMove extends Command<Done> {
     final from = trip.pinEditor.serverPosition(pinId);
     final result = await trip.pinEditor.commitPin(pinId);
     result.fold((_) {}, (pin) {
-      if (from != null) {
-        trip.planEditor.recordPinMove(pinId, from: from, to: pin.position);
+      if (from != null && from != pin.position) {
+        trip.history.recordAfter(
+          PinMoveStep(pin: pinId, from: from, to: pin.position),
+        );
       }
     });
     return const Done();

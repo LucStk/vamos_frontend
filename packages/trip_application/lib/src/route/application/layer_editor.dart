@@ -24,8 +24,8 @@ enum CompositionRefusal {
 ///
 /// Les intentions sont synchrones : la mémoire du dépôt change tout de suite,
 /// [layersChanged] le dit, et l'écriture part ensuite. Sauf le masquage,
-/// chacune est un pas de l'historique de [PlanEditor], que [recordLayers] lui
-/// confie et que [restoreLayers] rejoue.
+/// chacune est un pas de l'historique du voyage ([TripHistory]), que
+/// [recordLayers] lui confie et que [restoreLayers] rejoue.
 mixin LayerEditor {
   TripId get tripId;
 
@@ -41,7 +41,7 @@ mixin LayerEditor {
   /// Signale l'échec d'une écriture, que rien n'attend.
   void reportFailure(String what, Object error, StackTrace stack);
 
-  /// Confie [step] à l'historique commun.
+  /// Confie [step] à l'historique du voyage, après ses écritures en cours.
   void recordLayers(LayerStep step);
 
   /// Les ids des calques — esquisses puis compositions — dans l'ordre où la
