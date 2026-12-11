@@ -132,14 +132,13 @@ void main() {
   });
 
   group("l'historique", () {
-    PlanStep step(String name) => PlanStep(
-      before: const [],
-      after: [StoredSketch.fromJson({..._line().toJson(), 'title': name})],
-    );
+    PlanStep step(String name) => PlanStep.between(const [], [
+      StoredSketch.fromJson({..._line().toJson(), 'title': name}),
+    ]);
 
     test('annuler puis rétablir rend le même pas', () {
       final a = step('a');
-      final h = PlanHistory.empty.recorded(a);
+      final h = const PlanHistory.empty().recorded(a);
       expect(h.canUndo, isTrue);
       expect(h.toUndo, same(a));
 
@@ -149,8 +148,32 @@ void main() {
       expect(undone.redone().toUndo, same(a));
     });
 
+    test('un pas ne retient que les plans qui ont changé', () {
+      final kept = _line();
+      final retitled = StoredSketch.fromJson({...kept.toJson(), 'title': 'x'});
+      final added = StoredSketch.fromJson({
+        ...kept.toJson(),
+        'id': 'neuf',
+      });
+      // Même tracé, autre date : rien n'a changé.
+      final touched = StoredSketch.fromJson({
+        ...kept.toJson(),
+        'updatedAt': DateTime.utc(2030).toIso8601String(),
+      });
+
+      expect(PlanStep.between([kept], [touched]).isEmpty, isTrue);
+
+      final step = PlanStep.between([kept], [retitled, added]);
+      expect(step.changes, hasLength(2));
+      final created = step.changes.singleWhere((c) => c.before == null);
+      expect(created.after, same(added));
+      final edited = step.changes.singleWhere((c) => c.before != null);
+      expect(edited.side(back: true), same(kept));
+      expect(edited.side(back: false), same(retitled));
+    });
+
     test('un geste neuf efface ce qui était annulé', () {
-      final h = PlanHistory.empty
+      final h = const PlanHistory.empty()
           .recorded(step('a'))
           .undone()
           .recorded(step('b'));
@@ -158,13 +181,13 @@ void main() {
     });
 
     test('les gestes les plus anciens s\'oublient', () {
-      var h = PlanHistory.empty;
+      var h = const PlanHistory.empty();
       final first = step('premier');
       h = h.recorded(first);
-      for (var i = 0; i < PlanHistory.limit; i++) {
+      for (var i = 0; i < EditHistory.limit; i++) {
         h = h.recorded(step('$i'));
       }
-      for (var i = 0; i < PlanHistory.limit; i++) {
+      for (var i = 0; i < EditHistory.limit; i++) {
         expect(h.toUndo, isNot(same(first)));
         h = h.undone();
       }

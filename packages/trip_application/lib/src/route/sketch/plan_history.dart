@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:domain_core/domain_core.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:trip_application/src/pin/domain/pin_model.dart';
 import 'package:trip_application/src/route/sketch/stored_composition.dart';
@@ -8,16 +11,40 @@ sealed class EditStep {
   const EditStep();
 }
 
-/// Un geste sur les plans gardés : les plans du voyage avant, et après.
+/// Un geste sur les plans gardés : les seuls plans qu'il a touchés, avant
+/// et après.
 ///
 /// Des photos plutôt que des actions à rejouer : le crayon et la gomme
 /// touchent le même graphe de façons très différentes, et revenir en arrière
 /// n'a alors qu'à remettre une photo sur l'appareil.
 final class PlanStep extends EditStep {
-  const PlanStep({required this.before, required this.after});
+  const PlanStep(this.changes);
 
-  final List<StoredSketch> before;
-  final List<StoredSketch> after;
+  /// Les plans qui diffèrent entre [before] et [after], tous les plans du
+  /// voyage de part et d'autre. Vide si le geste n'a rien changé.
+  factory PlanStep.between(
+    List<StoredSketch> before,
+    List<StoredSketch> after,
+  ) {
+    final was = {for (final p in before) p.id: p};
+    final now = {for (final p in after) p.id: p};
+    return PlanStep([
+      for (final id in {...was.keys, ...now.keys})
+        if (!_sameContent(was[id], now[id])) Change(was[id], now[id]),
+    ]);
+  }
+
+  final List<Change<StoredSketch>> changes;
+
+  bool get isEmpty => changes.isEmpty;
+}
+
+/// Même tracé, à la date de modification près.
+bool _sameContent(StoredSketch? a, StoredSketch? b) {
+  if (a == null || b == null) return a == b;
+  String text(StoredSketch p) =>
+      jsonEncode({...p.toJson()}..remove('updatedAt'));
+  return text(a) == text(b);
 }
 
 /// Un pin déplacé : où il était, où il est.
@@ -50,49 +77,4 @@ final class LayerStep extends EditStep {
 
 /// L'historique commun du crayon, de la gomme, des calques et des pins
 /// déplacés.
-///
-/// Immutable : chaque mutation rend une nouvelle instance.
-final class PlanHistory {
-  const PlanHistory._(this._done, this._undone);
-
-  static const empty = PlanHistory._([], []);
-
-  /// Au-delà, les plus anciens gestes s'oublient : chaque pas garde tous les
-  /// plans du voyage, deux fois.
-  static const limit = 50;
-
-  final List<EditStep> _done;
-  final List<EditStep> _undone;
-
-  bool get canUndo => _done.isNotEmpty;
-  bool get canRedo => _undone.isNotEmpty;
-
-  /// Le pas qu'Annuler défera, null s'il n'y en a pas.
-  EditStep? get toUndo => _done.lastOrNull;
-
-  /// Le pas que Rétablir refera, null s'il n'y en a pas.
-  EditStep? get toRedo => _undone.lastOrNull;
-
-  /// Retient un geste. Ce qui avait été annulé est perdu.
-  PlanHistory recorded(EditStep step) {
-    final done = [..._done, step];
-    return PlanHistory._(
-      done.length > limit ? done.sublist(done.length - limit) : done,
-      const [],
-    );
-  }
-
-  PlanHistory undone() => canUndo
-      ? PlanHistory._(_done.sublist(0, _done.length - 1), [
-          ..._undone,
-          _done.last,
-        ])
-      : this;
-
-  PlanHistory redone() => canRedo
-      ? PlanHistory._([
-          ..._done,
-          _undone.last,
-        ], _undone.sublist(0, _undone.length - 1))
-      : this;
-}
+typedef PlanHistory = EditHistory<EditStep>;

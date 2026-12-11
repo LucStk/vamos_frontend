@@ -28,7 +28,7 @@ final class PlanStore {
   const PlanStore({
     this.draft,
     this.chosen,
-    this.history = PlanHistory.empty,
+    this.history = const PlanHistory.empty(),
     this.rub,
     this.seams = const [],
   });
@@ -166,7 +166,7 @@ final class PlanStore {
   /// le crayon ou la gomme, et revenir à une photo d'avant défairait ce
   /// changement sans le dire.
   PlanStore forgettingHistory() => history.canUndo || history.canRedo
-      ? _withHistory(PlanHistory.empty)
+      ? _withHistory(const PlanHistory.empty())
       : this;
 
   /// Les plans viennent de revenir à une photo de [next] : le tracé en

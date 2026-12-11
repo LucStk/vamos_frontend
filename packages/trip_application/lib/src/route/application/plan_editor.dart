@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:latlong2/latlong.dart';
 
 import 'package:domain_core/domain_core.dart';
@@ -396,10 +394,11 @@ mixin PlanEditor implements StateWriter<PlanStore> {
     _apply(state.rubbing(rub.lifted()));
     if (!rub.changed) return;
     _after(() async {
-      await _replace(rub.shown);
+      final step = PlanStep.between(rub.before, rub.shown);
+      await _put(step, back: false);
       _apply(
         state
-            .recorded(PlanStep(before: rub.before, after: rub.shown))
+            .recorded(step)
             .withSeams(seamsBetween(rub.before, rub.shown)),
       );
       plansChanged();
@@ -540,8 +539,9 @@ mixin PlanEditor implements StateWriter<PlanStore> {
     final before = await plansRepo.load(tripId);
     await write();
     final after = await plansRepo.load(tripId);
-    if (_sameContent(before, after)) return;
-    _apply(state.recorded(PlanStep(before: before, after: after)));
+    final step = PlanStep.between(before, after);
+    if (step.isEmpty) return;
+    _apply(state.recorded(step));
   }
 
   /// Remet [step] sur l'appareil (ou le défait), puis reprend le tracé en
@@ -553,8 +553,8 @@ mixin PlanEditor implements StateWriter<PlanStore> {
     final next = back ? history.undone() : history.redone();
     switch (step) {
       case PlanStep():
-        final plans = back ? step.before : step.after;
-        await _replace(plans);
+        await _put(step, back: back);
+        final plans = await plansRepo.load(tripId);
         _apply(state.travelled(next, resumed: _resumedOn(plans)));
         plansChanged();
       case PinMoveStep(:final pin, :final from, :final to):
@@ -585,14 +585,16 @@ mixin PlanEditor implements StateWriter<PlanStore> {
     return plan.draftOf(edge, projector: projector);
   }
 
-  /// L'appareil garde exactement [plans].
-  Future<void> _replace(List<StoredSketch> plans) async {
-    final ids = {for (final p in plans) p.id};
-    for (final p in await plansRepo.load(tripId)) {
-      if (!ids.contains(p.id)) await plansRepo.remove(tripId, p.id);
-    }
-    for (final p in plans) {
-      await plansRepo.save(tripId, p);
+  /// Remet sur l'appareil les plans que [step] a touchés, tels qu'il les a
+  /// trouvés ([back]) ou laissés. Les autres ne sont pas réécrits.
+  Future<void> _put(PlanStep step, {required bool back}) async {
+    for (final change in step.changes) {
+      final plan = change.side(back: back);
+      if (plan == null) {
+        await plansRepo.remove(tripId, change.side(back: !back)!.id);
+      } else {
+        await plansRepo.save(tripId, plan);
+      }
     }
   }
 
@@ -722,13 +724,6 @@ mixin PlanEditor implements StateWriter<PlanStore> {
   }
 
   /// Les mêmes plans, au moment de leur écriture près.
-  bool _sameContent(List<StoredSketch> a, List<StoredSketch> b) {
-    String text(List<StoredSketch> plans) => jsonEncode([
-      for (final p in plans) {...p.toJson()}..remove('updatedAt'),
-    ]);
-    return text(a) == text(b);
-  }
-
   StoredSketch? _planOf(List<StoredSketch> plans, Id<StoredSketch> planId) =>
       plans.where((p) => p.id == planId).firstOrNull;
 
