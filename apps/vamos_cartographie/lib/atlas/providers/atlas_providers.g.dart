@@ -75,24 +75,17 @@ abstract class _$AtlasFrame extends $Notifier<TerritoryId?> {
 /// Mesuré sur les contours réellement stockés, une région pèse une quarantaine
 /// de points : les 4 600 régions du monde tiennent en trois mégaoctets. Tout
 /// garder fait disparaître une requête par navigation — la planche, les
-/// ancêtres et le territoire sous le doigt se calculent ici. Il ne reste à
-/// demander que les voyages.
+/// ancêtres, le territoire sous le doigt et la recherche par nom se calculent
+/// ici. Il ne reste à demander que les voyages.
 ///
-/// **Il arrive en deux temps**, et c'est pour ça que ce flux émet deux fois :
-/// l'ossature — identité, parent, nom, boîte, teinte — pèse quelques centaines
-/// de kio et suffit à composer une planche, à remonter les ancêtres et à
-/// chercher par nom ; les contours sont cent fois plus lourds et suivent
-/// derrière. Mesuré : tout attendre d'un bloc tenait l'Atlas bloqué dix
-/// secondes à la première ouverture, pour des formes dont il n'a besoin que
-/// pour peindre.
-///
-/// Un échec des contours laisse l'ossature en place : on navigue sans voir les
-/// aplats plutôt que de ne rien voir du tout.
+/// **Un fichier statique et non une requête** : le serveur le publie à chaque
+/// import (`just territories-export`), contours compris. Il n'y a plus rien à
+/// calculer côté serveur, donc plus de raison de couper l'ossature des
+/// contours comme du temps de la requête GraphQL.
 ///
 /// **En mémoire et non sur disque** : un cache disque demanderait
 /// `path_provider` et un format à écrire, et ce qu'il économise — le
 /// téléchargement d'un démarrage à froid — se mesure avant de se construire.
-/// La version est déjà là pour ça, elle attend son cache.
 
 @ProviderFor(territoryAtlas)
 final territoryAtlasProvider = TerritoryAtlasProvider._();
@@ -102,56 +95,42 @@ final territoryAtlasProvider = TerritoryAtlasProvider._();
 /// Mesuré sur les contours réellement stockés, une région pèse une quarantaine
 /// de points : les 4 600 régions du monde tiennent en trois mégaoctets. Tout
 /// garder fait disparaître une requête par navigation — la planche, les
-/// ancêtres et le territoire sous le doigt se calculent ici. Il ne reste à
-/// demander que les voyages.
+/// ancêtres, le territoire sous le doigt et la recherche par nom se calculent
+/// ici. Il ne reste à demander que les voyages.
 ///
-/// **Il arrive en deux temps**, et c'est pour ça que ce flux émet deux fois :
-/// l'ossature — identité, parent, nom, boîte, teinte — pèse quelques centaines
-/// de kio et suffit à composer une planche, à remonter les ancêtres et à
-/// chercher par nom ; les contours sont cent fois plus lourds et suivent
-/// derrière. Mesuré : tout attendre d'un bloc tenait l'Atlas bloqué dix
-/// secondes à la première ouverture, pour des formes dont il n'a besoin que
-/// pour peindre.
-///
-/// Un échec des contours laisse l'ossature en place : on navigue sans voir les
-/// aplats plutôt que de ne rien voir du tout.
+/// **Un fichier statique et non une requête** : le serveur le publie à chaque
+/// import (`just territories-export`), contours compris. Il n'y a plus rien à
+/// calculer côté serveur, donc plus de raison de couper l'ossature des
+/// contours comme du temps de la requête GraphQL.
 ///
 /// **En mémoire et non sur disque** : un cache disque demanderait
 /// `path_provider` et un format à écrire, et ce qu'il économise — le
 /// téléchargement d'un démarrage à froid — se mesure avant de se construire.
-/// La version est déjà là pour ça, elle attend son cache.
 
 final class TerritoryAtlasProvider
     extends
         $FunctionalProvider<
           AsyncValue<TerritoryAtlas>,
           TerritoryAtlas,
-          Stream<TerritoryAtlas>
+          FutureOr<TerritoryAtlas>
         >
-    with $FutureModifier<TerritoryAtlas>, $StreamProvider<TerritoryAtlas> {
+    with $FutureModifier<TerritoryAtlas>, $FutureProvider<TerritoryAtlas> {
   /// L'arbre entier des territoires, téléchargé une fois par lancement.
   ///
   /// Mesuré sur les contours réellement stockés, une région pèse une quarantaine
   /// de points : les 4 600 régions du monde tiennent en trois mégaoctets. Tout
   /// garder fait disparaître une requête par navigation — la planche, les
-  /// ancêtres et le territoire sous le doigt se calculent ici. Il ne reste à
-  /// demander que les voyages.
+  /// ancêtres, le territoire sous le doigt et la recherche par nom se calculent
+  /// ici. Il ne reste à demander que les voyages.
   ///
-  /// **Il arrive en deux temps**, et c'est pour ça que ce flux émet deux fois :
-  /// l'ossature — identité, parent, nom, boîte, teinte — pèse quelques centaines
-  /// de kio et suffit à composer une planche, à remonter les ancêtres et à
-  /// chercher par nom ; les contours sont cent fois plus lourds et suivent
-  /// derrière. Mesuré : tout attendre d'un bloc tenait l'Atlas bloqué dix
-  /// secondes à la première ouverture, pour des formes dont il n'a besoin que
-  /// pour peindre.
-  ///
-  /// Un échec des contours laisse l'ossature en place : on navigue sans voir les
-  /// aplats plutôt que de ne rien voir du tout.
+  /// **Un fichier statique et non une requête** : le serveur le publie à chaque
+  /// import (`just territories-export`), contours compris. Il n'y a plus rien à
+  /// calculer côté serveur, donc plus de raison de couper l'ossature des
+  /// contours comme du temps de la requête GraphQL.
   ///
   /// **En mémoire et non sur disque** : un cache disque demanderait
   /// `path_provider` et un format à écrire, et ce qu'il économise — le
   /// téléchargement d'un démarrage à froid — se mesure avant de se construire.
-  /// La version est déjà là pour ça, elle attend son cache.
   TerritoryAtlasProvider._()
     : super(
         from: null,
@@ -168,17 +147,17 @@ final class TerritoryAtlasProvider
 
   @$internal
   @override
-  $StreamProviderElement<TerritoryAtlas> $createElement(
+  $FutureProviderElement<TerritoryAtlas> $createElement(
     $ProviderPointer pointer,
-  ) => $StreamProviderElement(pointer);
+  ) => $FutureProviderElement(pointer);
 
   @override
-  Stream<TerritoryAtlas> create(Ref ref) {
+  FutureOr<TerritoryAtlas> create(Ref ref) {
     return territoryAtlas(ref);
   }
 }
 
-String _$territoryAtlasHash() => r'eaac4ca2beccce3a182ea549838888a65482474d';
+String _$territoryAtlasHash() => r'375149446d7391cfeb132556e57ae9e16a7bd87b';
 
 /// La planche du cadre courant : son contour, ses enfants, ses ancêtres.
 ///

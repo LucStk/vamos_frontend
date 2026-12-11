@@ -49,4 +49,4 @@ final class AtlasRepositoryProvider
   }
 }
 
-String _$atlasRepositoryHash() => r'c5337266ce1794365bd97a4ac18b33b30d503743';
+String _$atlasRepositoryHash() => r'b96359af6a47c7d006526cefd12bbbd495b41e0f';
