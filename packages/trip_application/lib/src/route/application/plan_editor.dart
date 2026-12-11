@@ -60,12 +60,16 @@ mixin PlanEditor implements StateWriter<PlanStore> {
   /// Ouvre un tracé à [anchor], et abandonne celui d'avant.
   void start(SketchAnchor anchor, {bool opensAtAnchor = false}) {
     _onSource = null;
+    _chain = Object();
     _apply(state.startedAt(anchor, opensAtAnchor: opensAtAnchor));
   }
 
   /// Le tracé devient [draft] : un tracé repris du disque, ou celui qu'un
   /// aperçu vient de construire.
-  void adopt(SketchDraft draft) => _apply(state.adopted(draft));
+  void adopt(SketchDraft draft) {
+    _chain = Object();
+    _apply(state.adopted(draft));
+  }
 
   /// Oublie le tracé, sur l'appareil comme en mémoire.
   ///
@@ -74,10 +78,12 @@ mixin PlanEditor implements StateWriter<PlanStore> {
   void clear() {
     _onSource = null;
     final at = state.target;
+    final chain = _chain;
     _apply(state.cleared().forgettingHistory());
     // Le seul moment où l'on peut encore oublier ce qui était gardé : après,
-    // plus personne ne sait où il était.
-    if (at != null) _forget(at);
+    // plus personne ne sait où il était. Une écriture encore en route peut
+    // l'apprendre entre-temps : la chaîne le retrouvera.
+    _forget(at, chain);
   }
 
   /// Le doigt se lève : le geste devient une action annulable, et ce qui est
@@ -511,6 +517,10 @@ mixin PlanEditor implements StateWriter<PlanStore> {
   /// ni rendu à refaire, ni rien à écrire.
   void _apply(PlanStore next, {bool keeps = false}) {
     if (next == state) return;
+    // Un tracé qui ne part plus de la même ancre est un autre tracé.
+    if (!identical(next.draft?.startAnchor, state.draft?.startAnchor)) {
+      _chain = Object();
+    }
     state = next;
     if (keeps) _keep();
   }
@@ -524,7 +534,25 @@ mixin PlanEditor implements StateWriter<PlanStore> {
   /// l'intérêt —, mais un test, lui, doit pouvoir.
   Future<void> get writes => _writes;
 
-  void _keep() => _after(() => _recording(_write));
+  /// Les traits d'un même tracé : ceux qui partent de la même ancre, entre
+  /// deux [start] ou [adopt].
+  ///
+  /// Un trait levé avant que l'écriture du précédent ait abouti ne sait pas
+  /// encore quelle arête elle a choisie : il la retrouve par sa chaîne, au
+  /// lieu de créer un calque de plus.
+  Object _chain = Object();
+
+  /// L'arête que la dernière écriture de chaque chaîne a choisie.
+  final _chainTargets = Expando<SketchTarget>();
+
+  /// Garde le tracé tel qu'il est maintenant. L'écriture part après les
+  /// autres : si elle relisait l'état à ce moment-là, deux traits rapprochés
+  /// n'en feraient qu'un, et Annuler les déferait ensemble.
+  void _keep() {
+    final draft = state.draft;
+    final chain = _chain;
+    _after(() => _recording(() => _write(draft, chain)));
+  }
 
   /// Les plans ont changé hors du crayon et de la gomme : ce qui les lit doit
   /// les relire, et l'historique ne peut plus y revenir.
@@ -598,7 +626,10 @@ mixin PlanEditor implements StateWriter<PlanStore> {
     }
   }
 
-  void _forget(SketchTarget at) => _after(() => _forgetting(at));
+  void _forget(SketchTarget? at, Object chain) => _after(() async {
+    final target = at ?? _chainTargets[chain];
+    if (target != null) await _forgetting(target);
+  });
 
   void _after(Future<void> Function() work) {
     _writes = _writes.then((_) => work()).catchError((
@@ -629,11 +660,11 @@ mixin PlanEditor implements StateWriter<PlanStore> {
     }
   }
 
-  Future<void> _write() async {
-    final draft = state.draft;
+  Future<void> _write(SketchDraft? draft, Object chain) async {
+    final target = draft?.target ?? _chainTargets[chain];
     // Un tracé sans segment n'est pas un plan : ce qui était gardé est oublié.
     if (draft == null || !draft.hasSegment) {
-      final at = draft?.target;
+      final at = target;
       if (at != null) {
         await _dropping(at);
         plansChanged();
@@ -657,7 +688,7 @@ mixin PlanEditor implements StateWriter<PlanStore> {
           for (final s in draft.mobilities) StoredSpan(s.startIndex, s.value),
         ],
         opensAtAnchor: draft.opensAtAnchor,
-        target: draft.target,
+        target: target,
       ),
     );
 
@@ -665,8 +696,10 @@ mixin PlanEditor implements StateWriter<PlanStore> {
     plansChanged();
 
     // Le tracé retient l'arête que l'écriture a choisie : le geste suivant la
-    // retrouve au lieu d'en créer une autre.
-    _apply(state.targetedAt(written.at));
+    // retrouve au lieu d'en créer une autre. Un autre tracé, ouvert depuis,
+    // n'a rien à en savoir.
+    _chainTargets[chain] = written.at;
+    if (identical(chain, _chain)) _apply(state.targetedAt(written.at));
   }
 
   /// Remplace, dans l'arête telle que le disque la garde, la portion qui va

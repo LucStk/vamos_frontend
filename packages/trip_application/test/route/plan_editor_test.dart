@@ -142,6 +142,16 @@ void main() {
       expect(editor.state.mobility, MobilityType.train);
     });
 
+    test("effacer avant que le trait soit gardé l'oublie aussi", () async {
+      editor.start(_anchor);
+      _stroke(editor, [_w(1, 0), _w(2, 0)]);
+      // Pas d'attente : l'écriture du trait est encore en route.
+      editor.clear();
+      await editor.writes;
+
+      expect(repo.plans, isEmpty);
+    });
+
     test('effacer le tracé oublie ce qui était gardé', () async {
       editor.start(_anchor);
       _stroke(editor, [_w(1, 0), _w(2, 0)]);
