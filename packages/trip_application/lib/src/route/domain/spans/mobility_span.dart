@@ -6,8 +6,7 @@ import 'package:trip_application/src/route/domain/spans/route_span.dart';
 part 'mobility_span.freezed.dart';
 
 /// Piste modalité : ce que l'utilisateur appelle une section. Couvre toute la
-/// route. Son id sert d'ancre pour les éditions et de cible pour
-/// `refineSection` / `setSectionMobility`.
+/// route. Elle vient des calques dont la route est faite.
 sealed class MobilitySpanFields implements RouteSpanFields {
   MobilityType get mobilityType;
 
@@ -45,11 +44,11 @@ abstract class MobilitySpanRemoteModel
   }
 }
 
-/// Modification optimiste d'un span de modalité : changement de modalité
-/// (`setSectionMobility`) ou recalcul en cours (`refineSection`).
+/// Modification optimiste d'un span de modalité : la route suit ses calques
+/// avant le serveur (`derivedFromLayers`).
 ///
-/// Attention au recalcul : le serveur renvoie le span recalculé avec un NOUVEL
-/// id. Réconcilier par `startIndex`, pas par id.
+/// Le serveur renvoie ensuite ses spans avec de NOUVEAUX ids. Réconcilier par
+/// `startIndex`, pas par id.
 @freezed
 abstract class MobilitySpanPatchModel
     with _$MobilitySpanPatchModel

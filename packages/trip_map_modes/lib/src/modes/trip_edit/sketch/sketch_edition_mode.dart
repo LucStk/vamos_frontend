@@ -5,7 +5,6 @@ import 'package:trip_map_modes/src/modes/shared/slots/search_result_marker_slot.
 import 'package:trip_map_modes/src/modes/shared/slots/selection_slot.dart';
 import 'package:trip_map_modes/src/modes/shared/trip_mode.dart';
 import 'package:trip_map_modes/src/modes/trip_edit/sketch/commands/sketch_command.dart';
-import 'package:trip_map_modes/src/modes/trip_edit/sketch/sketch_preview_mode.dart';
 import 'package:trip_map_modes/src/modes/trip_edit/sketch/sketch_tool_mode.dart';
 import 'package:trip_map_modes/src/modes/trip_edit/trip_edit_mode.dart';
 import 'package:trip_map_modes/src/plan_editing/plan_dispatch.dart';
@@ -23,23 +22,7 @@ class SketchEdition extends SketchToolMode {
   const SketchEdition(super.tripId);
 
   @override
-  Set<Slot> get retainedSlots => {
-    searchResultMarkerSlot,
-    tripReturnViewSlot,
-  };
-
-  /// Quitter pendant un calcul : la proposition qu'il crée est abandonnée
-  /// (l'abandon passe après lui dans la file du voyage), et sa réponse sera
-  /// ignorée puisque l'attente est levée.
-  @override
-  Transition get closeTool {
-    final leave = super.closeTool;
-    return Transition.withState(
-      (st) => st.isBusy
-          ? leave.cancelling().running(DiscardSketchPreview(tripId: tripId))
-          : leave,
-    );
-  }
+  Set<Slot> get retainedSlots => {searchResultMarkerSlot, tripReturnViewSlot};
 
   /// Remplace le dessin par le tracé recalé sur les voies.
   Transition snap(List<SketchSection> sections) =>
@@ -66,12 +49,11 @@ class SketchEdition extends SketchToolMode {
   /// étape passe à l'édition.
   @override
   Transition onTap(TapGesture g) =>
-      _designating(g) ??//CursorActions.onTap(g) ??
+      _designating(g) ?? //CursorActions.onTap(g) ??
       withPlan(
         tripId,
-        (sketch) => sketch.draft == null
-            ? TripEditMode.leavingToTap(tripId, g)
-            : null,
+        (sketch) =>
+            sketch.draft == null ? TripEditMode.leavingToTap(tripId, g) : null,
       );
 
   /// Toucher une portion de tracé gardé ou un pin repose le crayon : on passe
@@ -212,83 +194,6 @@ class SketchEdition extends SketchToolMode {
       ? editingPlan(tripId, (s) => s.clear())
       : Transition.stay();
 
-  /// Écrit [draft] dans la route sans routeur, puis revient au tracé avec un
-  /// tracé vide (et, pour [consumesCursor], sans curseur).
-  static Transition _freehand(
-    TripId tripId,
-    SketchDraft draft,
-    MobilityType mobilityType, {
-    bool consumesCursor = false,
-  }) {
-    final asked = Object();
-
-    return Transition.stay().waiting(asked).running(
-      EditRoute(
-        mobilityType: mobilityType,
-        tripId: tripId,
-        sketch: draft,
-        autoRoute: false,
-      ),
-      then: (current, result) {
-        // Annulé ou remplacé entre-temps : on ignore cette réponse.
-        if (current.busy != asked) return null;
-        return result.fold(
-          // Retour au tracé, avec la raison de l'échec.
-          (failure) => Transition.to(
-            SketchEdition(tripId),
-          ).dispatching(PlanDispatch(tripId, (s) => s.fail(failure))),
-          (_) {
-            // Le tracé est devenu de la route : plus rien à garder.
-            final done = Transition.to(
-              SketchEdition(tripId),
-            ).dispatching(PlanDispatch(tripId, (s) => s.clear()));
-            return consumesCursor
-                ? done.clearSlot(searchResultMarkerSlot)
-                : done;
-          },
-        );
-      },
-    );
-  }
-
-  /// Tracé de [from] jusqu'au curseur. [from] est l'arrivée de la route, ou
-  /// l'origine d'un voyage sans route : alors l'origine fait partie du tracé.
-  static SketchDraft _draftToCursor(
-    HitObject<RouteElements> from,
-    WorldOffset cursor,
-    MobilityType mobility,
-  ) => SketchDraft(
-    startAnchor: from.toSketchAnchor(),
-    opensAtAnchor: from.object is MapTripStart,
-  ).appending([cursor], mobility);
-
-  /// Itinéraire calculé de [from] jusqu'au curseur, en aperçu à valider. C'est
-  /// un vrai calcul d'itinéraire, pas un tracé collé au réseau.
-  static Transition routeToCursor(
-    TripId tripId,
-    HitObject<RouteElements> from,
-    WorldOffset cursor,
-    MobilityType mobilityType,
-  ) => previewingTrace(
-    tripId,
-    _draftToCursor(from, cursor, mobilityType),
-    mobilityType,
-    directRoute: true,
-  ).clearSlot(searchResultMarkerSlot);
-
-  /// Ligne droite de [from] jusqu'au curseur, écrite directement.
-  static Transition straightToCursor(
-    TripId tripId,
-    HitObject<RouteElements> from,
-    WorldOffset cursor,
-    MobilityType mobilityType,
-  ) => _freehand(
-    tripId,
-    _draftToCursor(from, cursor, mobilityType),
-    mobilityType,
-    consumesCursor: true,
-  );
-
   /// Ouvre l'outil de tracé, le crayon posé sur [from] (le curseur). Si la
   /// route n'a pas encore de point ([originOnly]), l'origine ouvre le tracé,
   /// comme dans [startFromOrigin].
@@ -345,69 +250,6 @@ class SketchEdition extends SketchToolMode {
         .dispatching(PlanDispatch(edge.tripId, (s) => s.adopt(draft)))
         .and<MapObject>(selectionSlot, null),
   );
-
-  /// Calcule l'itinéraire du tracé en cours, sans toucher à la route, puis
-  /// ouvre [SketchPreviewing]. En cas d'échec, retour au tracé.
-  ///
-  /// [directRoute] : voir [previewingTrace].
-  static Transition previewing(
-    TripId tripId,
-    MobilityType mobilityType, {
-    bool directRoute = false,
-  }) => withPlan(tripId, (plan) {
-    final draft = plan.draft;
-    if (draft == null || !draft.hasSegment) return Transition.stay();
-    return previewingTrace(
-      tripId,
-      draft,
-      mobilityType,
-      directRoute: directRoute,
-    );
-  });
-
-  /// Idem pour un tracé donné, que l'engine adopte : on y revient si l'on
-  /// abandonne l'aperçu.
-  ///
-  /// [directRoute] : les points du tracé sont les passages d'un vrai calcul
-  /// d'itinéraire (route générée vers un point), et non un tracé dessiné à
-  /// coller au réseau. [SketchPreviewing] s'en souvient pour recalculer.
-  static Transition previewingTrace(
-    TripId tripId,
-    SketchDraft draft,
-    MobilityType mobilityType, {
-    bool directRoute = false,
-  }) {
-    final asked = Object();
-
-    return Transition.stay()
-        .waiting(asked)
-        .dispatching(PlanDispatch(tripId, (plan) => plan.adopt(draft)))
-        .running(
-          PreviewSketch(
-            tripId: tripId,
-            mobilityType: mobilityType,
-            sketch: draft,
-            directRoute: directRoute,
-          ),
-          then: (current, result) {
-            // Annulé ou remplacé entre-temps : on ignore cette réponse.
-            if (current.busy != asked) return null;
-            return result.fold(
-              // Retour au tracé, avec la raison de l'échec.
-              (failure) => Transition.to(SketchEdition(tripId)).dispatching(
-                PlanDispatch(tripId, (plan) => plan.fail(failure)),
-              ),
-              (preview) => Transition.to(
-                SketchPreviewing(
-                  tripId,
-                  preview: preview,
-                  directRoute: directRoute,
-                ),
-              ),
-            );
-          },
-        );
-  }
 
   static Transition stop() =>
       Transition.withMode<SketchEdition>((s) => TripMode.open((s.tripId)));

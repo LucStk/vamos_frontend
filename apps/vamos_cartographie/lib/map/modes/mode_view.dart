@@ -7,11 +7,6 @@ import 'package:vamos_cartographie/map/modes/trip/trip_loading_view.dart';
 import 'package:vamos_cartographie/map/modes/trip/trip_view.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/annotation/annotation_panel.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/annotation/annotation_scene.dart';
-import 'package:vamos_cartographie/map/modes/trip_edit/route/edit_span_panel.dart';
-import 'package:vamos_cartographie/map/modes/trip_edit/route/edit_span_scene.dart';
-import 'package:vamos_cartographie/map/modes/trip_edit/route/portion_preview_panel.dart';
-import 'package:vamos_cartographie/map/modes/trip_edit/route/select_route_panel.dart';
-import 'package:vamos_cartographie/map/modes/trip_edit/route/select_route_scene.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/sketch/sketch_panel.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/sketch/sketch_scene.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/trip_edit_panel.dart';
@@ -39,8 +34,7 @@ final class ModeView {
 /// qui garde la même UI (la boîte à outils) ; le reste change avec le mode.
 ///
 /// La clé du panneau dit au dock s'il faut l'échanger en fondu ou seulement le
-/// mettre à jour : les trois états de l'outil « Tracer » partagent donc la
-/// leur.
+/// mettre à jour.
 ModeView viewFor(AppMode mode) => switch (mode) {
   ExploreMode m => exploreView(m),
 
@@ -67,37 +61,14 @@ ModeView viewFor(AppMode mode) => switch (mode) {
   SketchEdition m => tripEditView(
     m,
     sketchScene(m.tripId),
-    panel: (slots) => slots.busy
-        ? (key: 'sketch', panel: SketchEditionPanel(m))
-        : null,
+    panel: (slots) =>
+        slots.busy ? (key: 'sketch', panel: SketchEditionPanel(m)) : null,
     onSearchPicked: CursorActions.place,
   ),
   // La gomme : la carte de l'édition, sans panneau.
   SketchErasing m => tripEditView(m, erasingScene(m.tripId)),
   // Les lignes : la carte de l'édition et la ligne en cours, sans panneau.
   SketchLining m => tripEditView(m, liningScene(m.tripId)),
-  SketchPreviewing m => tripEditView(
-    m,
-    sketchPreviewScene(m),
-    panel: (_) => (key: 'sketch', panel: SketchPreviewPanel(m)),
-    onSearchPicked: CursorActions.place,
-  ),
-  // Actions contextuelles (gestes sur la route).
-  SelectRouteMode m => tripEditView(
-    m,
-    selectRouteScene(m.tripId),
-    panel: (_) => (key: 'select-route', panel: SelectRoutePanel(m)),
-  ),
-  PortionPreviewMode m => tripEditView(
-    m,
-    portionPreviewScene(m),
-    panel: (_) => (key: 'portion', panel: PortionPreviewPanel(m)),
-  ),
-  EditSpanMode m => tripEditView(
-    m,
-    editSpanScene(m),
-    panel: (_) => (key: 'span', panel: EditSpanPanel(m)),
-  ),
   // Annotation de terrain.
   AnnotationMode m => tripEditView(
     m,

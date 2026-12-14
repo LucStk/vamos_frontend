@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:latlong2/latlong.dart';
 
 import 'package:domain_core/domain_core.dart';
 import 'package:trip_application/src/route/application/sketch_projector.dart';
 import 'package:trip_application/src/route/application/stored_sketches_repository.dart';
 import 'package:trip_application/src/route/domain/mobility_types.dart';
+import 'package:trip_application/src/route/domain/routing_failure.dart';
 import 'package:trip_application/src/route/domain/spans/edit_span.dart';
 import 'package:trip_application/src/route/sketch/plan_history.dart';
 import 'package:trip_application/src/route/sketch/plan_restore.dart';
@@ -280,6 +283,34 @@ mixin PlanEditor implements StateWriter<PlanStore> {
         plansChanged();
       }),
     );
+  }
+
+  /// Calcule l'itinéraire qui passe par [points], dans la mobilité du crayon,
+  /// et en fait un calque neuf. Un pas de l'historique, comme [drawLine].
+  ///
+  /// Rend la raison si le routeur a échoué (le calque garde alors [points]
+  /// tels quels), ou l'erreur de l'écriture.
+  Future<RoutingFailure?> computeLine(List<LatLng> points) {
+    final mobility = state.mobility;
+    final computed = Completer<RoutingFailure?>();
+    _after(
+      () => _recording(() async {
+        try {
+          computed.complete(
+            await plansRepo.compute(
+              tripId,
+              planId: await _freePlanId(),
+              points: points,
+              mobility: mobility,
+            ),
+          );
+          plansChanged();
+        } on Object catch (e, stack) {
+          computed.completeError(e, stack);
+        }
+      }),
+    );
+    return computed.future;
   }
 
   /// Remplace la portion en cours par le tracé recalé sur les voies.

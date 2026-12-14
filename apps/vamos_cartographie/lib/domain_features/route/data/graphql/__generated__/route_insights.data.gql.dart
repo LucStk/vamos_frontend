@@ -1061,46 +1061,44 @@ class GRecomputeRouteInsightsData {
   }
 }
 
-class GFetchProposalElevationData {
-  const GFetchProposalElevationData({
-    this.routeProposalElevation,
+class GFetchLayerElevationData {
+  const GFetchLayerElevationData({
+    this.layerElevation,
     this.G__typename = 'Query',
   });
 
-  factory GFetchProposalElevationData.fromJson(Map<String, dynamic> json) {
-    return GFetchProposalElevationData(
-      routeProposalElevation: json['routeProposalElevation'] == null
+  factory GFetchLayerElevationData.fromJson(Map<String, dynamic> json) {
+    return GFetchLayerElevationData(
+      layerElevation: json['layerElevation'] == null
           ? null
           : GElevationProfileFieldsData.fromJson(
-              (json['routeProposalElevation'] as Map<String, dynamic>)),
+              (json['layerElevation'] as Map<String, dynamic>)),
       G__typename: (json['__typename'] as String),
     );
   }
 
-  final GElevationProfileFieldsData? routeProposalElevation;
+  final GElevationProfileFieldsData? layerElevation;
 
   final String G__typename;
 
   Map<String, dynamic> toJson() {
     final _$result = <String, dynamic>{};
-    final _$routeProposalElevationValue = this.routeProposalElevation;
-    _$result['routeProposalElevation'] = _$routeProposalElevationValue == null
-        ? null
-        : _$routeProposalElevationValue.toJson();
+    final _$layerElevationValue = this.layerElevation;
+    _$result['layerElevation'] =
+        _$layerElevationValue == null ? null : _$layerElevationValue.toJson();
     _$result['__typename'] = this.G__typename;
     return _$result;
   }
 
-  GFetchProposalElevationData copyWith({
-    GElevationProfileFieldsData? routeProposalElevation,
-    bool routeProposalElevationIsSet = false,
+  GFetchLayerElevationData copyWith({
+    GElevationProfileFieldsData? layerElevation,
+    bool layerElevationIsSet = false,
     String? G__typename,
   }) {
-    return GFetchProposalElevationData(
-      routeProposalElevation:
-          routeProposalElevation != null || routeProposalElevationIsSet
-              ? routeProposalElevation
-              : this.routeProposalElevation,
+    return GFetchLayerElevationData(
+      layerElevation: layerElevation != null || layerElevationIsSet
+          ? layerElevation
+          : this.layerElevation,
       G__typename: G__typename ?? this.G__typename,
     );
   }
@@ -1108,61 +1106,59 @@ class GFetchProposalElevationData {
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
-        (other is GFetchProposalElevationData &&
-            routeProposalElevation == other.routeProposalElevation &&
+        (other is GFetchLayerElevationData &&
+            layerElevation == other.layerElevation &&
             G__typename == other.G__typename);
   }
 
   @override
   int get hashCode {
-    return Object.hash(runtimeType, routeProposalElevation, G__typename);
+    return Object.hash(runtimeType, layerElevation, G__typename);
   }
 
   @override
   String toString() {
-    return 'GFetchProposalElevationData(routeProposalElevation: $routeProposalElevation, G__typename: $G__typename)';
+    return 'GFetchLayerElevationData(layerElevation: $layerElevation, G__typename: $G__typename)';
   }
 }
 
-class GFetchProposalWaysData {
-  const GFetchProposalWaysData({
-    this.routeProposalWays,
+class GFetchLayerWaysData {
+  const GFetchLayerWaysData({
+    this.layerWays,
     this.G__typename = 'Query',
   });
 
-  factory GFetchProposalWaysData.fromJson(Map<String, dynamic> json) {
-    return GFetchProposalWaysData(
-      routeProposalWays: json['routeProposalWays'] == null
+  factory GFetchLayerWaysData.fromJson(Map<String, dynamic> json) {
+    return GFetchLayerWaysData(
+      layerWays: json['layerWays'] == null
           ? null
           : GProposalWaysFieldsData.fromJson(
-              (json['routeProposalWays'] as Map<String, dynamic>)),
+              (json['layerWays'] as Map<String, dynamic>)),
       G__typename: (json['__typename'] as String),
     );
   }
 
-  final GProposalWaysFieldsData? routeProposalWays;
+  final GProposalWaysFieldsData? layerWays;
 
   final String G__typename;
 
   Map<String, dynamic> toJson() {
     final _$result = <String, dynamic>{};
-    final _$routeProposalWaysValue = this.routeProposalWays;
-    _$result['routeProposalWays'] = _$routeProposalWaysValue == null
-        ? null
-        : _$routeProposalWaysValue.toJson();
+    final _$layerWaysValue = this.layerWays;
+    _$result['layerWays'] =
+        _$layerWaysValue == null ? null : _$layerWaysValue.toJson();
     _$result['__typename'] = this.G__typename;
     return _$result;
   }
 
-  GFetchProposalWaysData copyWith({
-    GProposalWaysFieldsData? routeProposalWays,
-    bool routeProposalWaysIsSet = false,
+  GFetchLayerWaysData copyWith({
+    GProposalWaysFieldsData? layerWays,
+    bool layerWaysIsSet = false,
     String? G__typename,
   }) {
-    return GFetchProposalWaysData(
-      routeProposalWays: routeProposalWays != null || routeProposalWaysIsSet
-          ? routeProposalWays
-          : this.routeProposalWays,
+    return GFetchLayerWaysData(
+      layerWays:
+          layerWays != null || layerWaysIsSet ? layerWays : this.layerWays,
       G__typename: G__typename ?? this.G__typename,
     );
   }
@@ -1170,18 +1166,18 @@ class GFetchProposalWaysData {
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
-        (other is GFetchProposalWaysData &&
-            routeProposalWays == other.routeProposalWays &&
+        (other is GFetchLayerWaysData &&
+            layerWays == other.layerWays &&
             G__typename == other.G__typename);
   }
 
   @override
   int get hashCode {
-    return Object.hash(runtimeType, routeProposalWays, G__typename);
+    return Object.hash(runtimeType, layerWays, G__typename);
   }
 
   @override
   String toString() {
-    return 'GFetchProposalWaysData(routeProposalWays: $routeProposalWays, G__typename: $G__typename)';
+    return 'GFetchLayerWaysData(layerWays: $layerWays, G__typename: $G__typename)';
   }
 }

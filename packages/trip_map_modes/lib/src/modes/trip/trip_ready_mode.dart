@@ -11,7 +11,6 @@ import 'package:trip_map_modes/src/modes/shared/slots/trip_return_view_slot.dart
 import 'package:trip_map_modes/src/modes/shared/trip_mode.dart';
 import 'package:trip_map_modes/src/modes/trip/commands/edit_trip_command.dart';
 import 'package:trip_map_modes/src/modes/trip_edit/waypoint/commands/waypoint_command.dart';
-import 'package:trip_map_modes/src/modes/trip_edit/route/select_route_mode.dart';
 import 'package:trip_map_modes/src/modes/trip_edit/sketch/sketch_edition_mode.dart';
 import 'package:trip_map_modes/src/modes/trip_edit/trip_edit_mode.dart';
 import 'package:trip_map_modes/src/modes/shared/slots/lifted_point_slot.dart';
@@ -298,9 +297,9 @@ final class TripReadyMode extends TripMode {
     });
   }
 
-  /// Glisser sur la route (propriétaire) : la sélection d'une portion commence
-  /// au point saisi. Le reste du geste est reçu par [SelectRouteMode]. En
-  /// lecture seule, rien : la carte se déplace comme d'habitude.
+  /// Glisser (propriétaire) depuis le bout d'un calque le prolonge ; depuis
+  /// un pin, le déplace. La route elle-même ne se manipule que par ses
+  /// calques. En lecture seule, rien : la carte se déplace comme d'habitude.
   @override
   Transition onDragStart(DragStartGesture g) {
     if (readOnly) return Transition.stay();
@@ -313,15 +312,6 @@ final class TripReadyMode extends TripMode {
       HitObject(object: MapPin()) => Transition.to(
         TripEditMode(tripId),
       ).and(liftedPointSlot, true),
-      HitObject(
-        object:
-            MapMobilitySpan() ||
-            MapDaySegment() ||
-            MapTripStart() ||
-            MapTripEnd(),
-        detail: RouteHitDetail(:final position) ||
-            DayRunHitDetail(:final position),
-      ) => SelectRouteMode.start(tripId, position),
       _ => Transition.stay(),
     };
   }

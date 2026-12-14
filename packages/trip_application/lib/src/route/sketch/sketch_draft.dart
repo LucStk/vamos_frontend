@@ -8,7 +8,7 @@ import 'package:trip_application/src/route/sketch/sketch_anchor.dart';
 import 'package:trip_application/src/route/sketch/sketch_history.dart';
 import 'package:trip_application/src/route/sketch/sketch_write.dart';
 
-/// Tracé en cours de saisie, destiné à `editRoute`.
+/// Tracé en cours de saisie, destiné à un calque.
 ///
 /// Seul détenteur de l'état d'édition : les actions de l'utilisateur
 /// ([history]), le geste en cours ([stroke]), les points qui en résultent

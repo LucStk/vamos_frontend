@@ -1,4 +1,7 @@
 import 'package:domain_core/domain_core.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:trip_application/src/route/domain/mobility_types.dart';
+import 'package:trip_application/src/route/domain/routing_failure.dart';
 import 'package:trip_application/src/route/sketch/stored_sketch.dart';
 import 'package:trip_application/src/trip/domain/trip.dart';
 
@@ -15,6 +18,16 @@ abstract interface class StoredSketchesRepository {
   Future<void> save(TripId tripId, StoredSketch plan);
 
   Future<void> remove(TripId tripId, Id<StoredSketch> planId);
+
+  /// Le serveur calcule l'itinéraire qui passe par [points], dans l'ordre, et
+  /// en fait le calque [planId]. Rend la raison si le routeur a échoué : le
+  /// calque garde alors [points] tels quels.
+  Future<RoutingFailure?> compute(
+    TripId tripId, {
+    required Id<StoredSketch> planId,
+    required List<LatLng> points,
+    required MobilityType mobility,
+  });
 
   /// Les plans de ce voyage ont changé ailleurs (avec la route, au serveur) :
   /// ce qui en est tenu en mémoire est périmé, la lecture suivante les relit.

@@ -413,9 +413,9 @@ const ElevationProfileFields = _i1.FragmentDefinitionNode(
     ),
   ]),
 );
-const FetchProposalElevation = _i1.OperationDefinitionNode(
+const FetchLayerElevation = _i1.OperationDefinitionNode(
   type: _i1.OperationType.query,
-  name: _i1.NameNode(value: 'FetchProposalElevation'),
+  name: _i1.NameNode(value: 'FetchLayerElevation'),
   variableDefinitions: [
     _i1.VariableDefinitionNode(
       variable: _i1.VariableNode(name: _i1.NameNode(value: 'tripId')),
@@ -427,9 +427,9 @@ const FetchProposalElevation = _i1.OperationDefinitionNode(
       directives: [],
     ),
     _i1.VariableDefinitionNode(
-      variable: _i1.VariableNode(name: _i1.NameNode(value: 'proposalId')),
+      variable: _i1.VariableNode(name: _i1.NameNode(value: 'layerId')),
       type: _i1.NamedTypeNode(
-        name: _i1.NameNode(value: 'UUID'),
+        name: _i1.NameNode(value: 'String'),
         isNonNull: true,
       ),
       defaultValue: _i1.DefaultValueNode(value: null),
@@ -439,7 +439,7 @@ const FetchProposalElevation = _i1.OperationDefinitionNode(
   directives: [],
   selectionSet: _i1.SelectionSetNode(selections: [
     _i1.FieldNode(
-      name: _i1.NameNode(value: 'routeProposalElevation'),
+      name: _i1.NameNode(value: 'layerElevation'),
       alias: null,
       arguments: [
         _i1.ArgumentNode(
@@ -447,8 +447,8 @@ const FetchProposalElevation = _i1.OperationDefinitionNode(
           value: _i1.VariableNode(name: _i1.NameNode(value: 'tripId')),
         ),
         _i1.ArgumentNode(
-          name: _i1.NameNode(value: 'proposalId'),
-          value: _i1.VariableNode(name: _i1.NameNode(value: 'proposalId')),
+          name: _i1.NameNode(value: 'layerId'),
+          value: _i1.VariableNode(name: _i1.NameNode(value: 'layerId')),
         ),
       ],
       directives: [],
@@ -548,9 +548,9 @@ const ProposalWaysFields = _i1.FragmentDefinitionNode(
     ),
   ]),
 );
-const FetchProposalWays = _i1.OperationDefinitionNode(
+const FetchLayerWays = _i1.OperationDefinitionNode(
   type: _i1.OperationType.query,
-  name: _i1.NameNode(value: 'FetchProposalWays'),
+  name: _i1.NameNode(value: 'FetchLayerWays'),
   variableDefinitions: [
     _i1.VariableDefinitionNode(
       variable: _i1.VariableNode(name: _i1.NameNode(value: 'tripId')),
@@ -562,9 +562,9 @@ const FetchProposalWays = _i1.OperationDefinitionNode(
       directives: [],
     ),
     _i1.VariableDefinitionNode(
-      variable: _i1.VariableNode(name: _i1.NameNode(value: 'proposalId')),
+      variable: _i1.VariableNode(name: _i1.NameNode(value: 'layerId')),
       type: _i1.NamedTypeNode(
-        name: _i1.NameNode(value: 'UUID'),
+        name: _i1.NameNode(value: 'String'),
         isNonNull: true,
       ),
       defaultValue: _i1.DefaultValueNode(value: null),
@@ -574,7 +574,7 @@ const FetchProposalWays = _i1.OperationDefinitionNode(
   directives: [],
   selectionSet: _i1.SelectionSetNode(selections: [
     _i1.FieldNode(
-      name: _i1.NameNode(value: 'routeProposalWays'),
+      name: _i1.NameNode(value: 'layerWays'),
       alias: null,
       arguments: [
         _i1.ArgumentNode(
@@ -582,8 +582,8 @@ const FetchProposalWays = _i1.OperationDefinitionNode(
           value: _i1.VariableNode(name: _i1.NameNode(value: 'tripId')),
         ),
         _i1.ArgumentNode(
-          name: _i1.NameNode(value: 'proposalId'),
-          value: _i1.VariableNode(name: _i1.NameNode(value: 'proposalId')),
+          name: _i1.NameNode(value: 'layerId'),
+          value: _i1.VariableNode(name: _i1.NameNode(value: 'layerId')),
         ),
       ],
       directives: [],
@@ -615,9 +615,9 @@ const document = _i1.DocumentNode(definitions: [
   FetchRouteInsights,
   RecomputeRouteInsights,
   ElevationProfileFields,
-  FetchProposalElevation,
+  FetchLayerElevation,
   ProposalWaysFields,
-  FetchProposalWays,
+  FetchLayerWays,
   _i2.LatLng,
   _i2.Bounds,
 ]);

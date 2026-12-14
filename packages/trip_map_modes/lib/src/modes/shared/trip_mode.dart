@@ -30,8 +30,7 @@ abstract class TripMode extends AppMode {
   };
 
   /// Retour à la lecture du trip (modifiable), sans outil ni panneau ouvert :
-  /// sortie de l'édition ([TripEditMode]) ou d'une sélection de portion de
-  /// route (`SelectRouteMode`, `PortionPreviewMode`), ouverte depuis la lecture.
+  /// sortie de l'édition ([TripEditMode]).
   ///
   /// En sortant de l'édition, la lecture retrouve la fiche qu'elle montrait en
   /// y entrant ([tripReturnViewSlot]).

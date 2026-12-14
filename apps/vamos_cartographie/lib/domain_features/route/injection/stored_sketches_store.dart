@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:dartz/dartz.dart';
 import 'package:domain_core/domain_core.dart';
 import 'package:flutter/foundation.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:trip_application/trip_application.dart';
@@ -72,6 +73,15 @@ final class StoredSketchesStore implements StoredSketchesRepository {
   /// Rien n'est tenu en mémoire : chaque lecture relit l'appareil.
   @override
   void forget(TripId tripId) {}
+
+  /// L'appareil ne calcule pas d'itinéraire : seul le serveur le fait.
+  @override
+  Future<RoutingFailure?> compute(
+    TripId tripId, {
+    required Id<StoredSketch> planId,
+    required List<LatLng> points,
+    required MobilityType mobility,
+  }) => throw UnsupportedError("pas d'itinéraire calculé sur l'appareil");
 
   List<Map<String, Object?>> _decode(String raw) {
     try {

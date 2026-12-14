@@ -1,5 +1,4 @@
 import 'package:dartz/dartz.dart' hide id;
-import 'package:domain_core/domain_core.dart';
 import 'package:flutter/widgets.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/core/mappers/geometry_mappers/bounds_mapper.dart';
@@ -49,42 +48,6 @@ extension GEditRouteResultMapper on GEditRouteResult {
       s.trip.toEditRoutePayload(),
     ),
     final GEditRouteResult__asEditRouteError e => Left(
-      routeEditFailureFor(e.code, e.message),
-    ),
-    _ => Left(UnknownRouteEditFailure(code: G__typename)),
-  };
-}
-
-extension GPreviewEditSpanMapper on GPreviewEditSpan {
-  PreviewEditSpan toDomain() => PreviewEditSpan(
-    isNew: isNew,
-    editId: EditId(editId),
-    id: (id != null) ? Id(id!) : null,
-    startIndex: startIndex,
-    geometrySource: geometrySource.toGeometrySourceDomain(),
-  );
-}
-
-extension GPreviewMobilitySpanMapper on GPreviewMobilitySpan {
-  PreviewMobilitySpan toDomain() => PreviewMobilitySpan(
-    id: (id != null) ? Id(id!) : null,
-    startIndex: startIndex,
-    mobilityType: mobilityType.toMobilityDomain(),
-  );
-}
-
-extension GRoutePreviewResultMapper on GRoutePreviewResult {
-  Either<RouteEditFailure, PreviewRoutePayload> toDomain() => switch (this) {
-    GRoutePreviewResultData__asRoutePreviewSuccess e => Right(
-      PreviewRoutePayload(
-        coordinates: e.coordinates.toDomain(),
-        proposalId: Id(e.proposalId),
-        editSpans: e.editSpans.map((m) => m.toDomain()),
-        mobilitySpans: e.mobilitySpans.map((m) => m.toDomain()),
-        routingFailure: e.refinementError?.toRoutingFailure(),
-      ),
-    ),
-    GRoutePreviewResultData__asEditRouteError e => Left(
       routeEditFailureFor(e.code, e.message),
     ),
     _ => Left(UnknownRouteEditFailure(code: G__typename)),

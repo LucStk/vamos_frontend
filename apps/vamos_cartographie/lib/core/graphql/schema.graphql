@@ -129,29 +129,6 @@ type EditRouteError {
   message: String!
 }
 
-"""
-Un tracé appliqué à la route. Le serveur déduit l'opération des ancres.
-
-Sans route : ni start ni end, `points` (≥ 1) et `mobilityType` obligatoires.
-Avec route, au moins une ancre :
-- start seul sur le départ de la route : le tracé est ajouté AVANT la route ;
-- start seul sur l'arrivée : la route est prolongée ;
-- start seul à l'intérieur : tout ce qui suit est remplacé (points vides : la fin est supprimée) ;
-- end seul : tout ce qui précède est remplacé (points vides : le début est
-supprimé) ; sur le départ de la route, c'est un ajout avant la route ;
-- start et end : la portion entre les deux est remplacée, quel que soit l'ordre des ancres sur la route.
-La nouvelle portion hérite de la mobilité de la section de start (à défaut de end) sauf si mobilityType est fourni.
-"""
-input EditRouteInput {
-  points: [LatLngInput!]! = []
-  start: RouteAnchorInput = null
-  end: RouteAnchorInput = null
-  mobilityType: MobilityType = null
-  autoRoute: Boolean! = true
-  directRoute: Boolean! = false
-  basedOn: DateTime = null
-}
-
 union EditRoutePayload = EditRouteSuccess | EditRouteError
 
 type EditRouteSuccess {
@@ -257,12 +234,6 @@ enum MobilityType {
   UNKNOWN
 }
 
-input MoveMobilityBoundaryInput {
-  boundaryVertex: Int!
-  to: SectionPointInput!
-  basedOn: DateTime = null
-}
-
 type Mutation {
   recordGpsLayer(tripId: UUID!, points: [LatLngInput!]!): GpsConfrontation!
   adoptGpsDetour(tripId: UUID!, layerId: String!, index: Int!): GpsConfrontation!
@@ -284,15 +255,6 @@ type Mutation {
   deletePin(id: UUID!): Boolean!
   pinToWaypoint(id: UUID!): WaypointType!
   waypointToPin(id: UUID!): PinType!
-  previewRouteEdit(tripId: UUID!, input: EditRouteInput!): RoutePreviewPayload!
-  commitRouteEdit(tripId: UUID!, proposalId: UUID!): EditRoutePayload!
-  discardRouteProposal(tripId: UUID!): Boolean!
-  setRangeMobility(tripId: UUID!, input: RangeMobilityInput!): EditRoutePayload!
-  moveMobilityBoundary(tripId: UUID!, input: MoveMobilityBoundaryInput!): EditRoutePayload!
-  editRoute(tripId: UUID!, input: EditRouteInput!): EditRoutePayload!
-  refineSection(tripId: UUID!, sectionId: UUID!, basedOn: DateTime = null): EditRoutePayload!
-  setSectionMobility(tripId: UUID!, sectionId: UUID!, mobilityType: MobilityType!, basedOn: DateTime = null): EditRoutePayload!
-  trimRoute(tripId: UUID!, input: TrimRouteInput!): EditRoutePayload!
   deleteRoute(tripId: UUID!): EditRoutePayload!
   recomputeRouteInsights(tripId: UUID!): RouteInsightsType
   generateImageUploadUrl(input: ImageUploadRequest!): UploadConfigType!
@@ -317,6 +279,7 @@ type Mutation {
   advanceRoute(tripId: UUID!, input: MoveRouteInput!): EditRoutePayload!
   retreatRoute(tripId: UUID!, input: MoveRouteInput!): EditRoutePayload!
   deleteRouteSketch(tripId: UUID!, sketchId: String!): Boolean!
+  routeLayer(tripId: UUID!, input: RouteLayerInput!): RoutedLayerType!
 }
 
 type PinType {
@@ -336,20 +299,6 @@ type PlaceResult {
   category: String!
   distanceM: Int
   bounds: BoundsType
-}
-
-type PreviewEditSpanType {
-  id: UUID
-  startIndex: Int!
-  editId: UUID!
-  geometrySource: GeometrySource!
-  isNew: Boolean!
-}
-
-type PreviewMobilitySpanType {
-  id: UUID
-  startIndex: Int!
-  mobilityType: MobilityType!
 }
 
 type ProposalWaysType {
@@ -378,21 +327,14 @@ type Query {
   finalDayNote(tripId: UUID!): DayNoteType
   runNotes(tripId: UUID!): [RunNoteType!]!
   routeInsights(tripId: UUID!): RouteInsightsType
-  routeProposalElevation(tripId: UUID!, proposalId: UUID!): ElevationProfileType
-  routeProposalWays(tripId: UUID!, proposalId: UUID!): ProposalWaysType
+  layerElevation(tripId: UUID!, layerId: String!): ElevationProfileType
+  layerWays(tripId: UUID!, layerId: String!): ProposalWaysType
   discoverTrips(tiles: [TileInput!]!, filters: TripDiscoveryFilters = null, perTile: Int! = 12): [DiscoveryTileType!]!
   tripsInTerritories(territories: [UUID!]!, filters: TripDiscoveryFilters = null, offset: Int! = 0, limit: Int! = 20): AtlasPageType!
   contentBlocks(container: ContentContainerInput!): [ContentBlockType!]!
   mapAnnotations(minLat: Float = null, minLng: Float = null, maxLat: Float = null, maxLng: Float = null, tripId: UUID = null, mine: Boolean! = false): [MapAnnotationType!]!
   routeSketches(tripId: UUID!): [RouteSketch!]!
   routeCompositions(tripId: UUID!): [RouteComposition!]!
-}
-
-input RangeMobilityInput {
-  start: SectionPointInput!
-  end: SectionPointInput!
-  mobilityType: MobilityType!
-  basedOn: DateTime = null
 }
 
 enum RefinementFailure {
@@ -411,27 +353,11 @@ enum ResultMode {
   CATEGORY
 }
 
-"""
-Une ancre sur la route existante : EXACTEMENT UNE des deux formes.
-- `endpoint` : le départ ou l'arrivée exacts de la route (poignées), sans section ni point ;
-- `section` : un endroit quelconque de la route.
-"""
-input RouteAnchorInput {
-  section: SectionAnchorInput
-  endpoint: RouteEndpoint
-}
-
 enum RouteEditErrorCode {
-  PROPOSAL_EXPIRED
   STALE_ROUTE
   INVALID_ANCHOR
   INVALID_EDIT
   TRIP_NOT_FOUND
-}
-
-enum RouteEndpoint {
-  ROUTE_START
-  ROUTE_END
 }
 
 type RouteInsightsType {
@@ -440,17 +366,6 @@ type RouteInsightsType {
   elevationError: String
   waysError: String
   mobilities: [MobilityInsightsType!]!
-}
-
-union RoutePreviewPayload = RoutePreviewSuccess | EditRouteError
-
-type RoutePreviewSuccess {
-  proposalId: UUID!
-  expiresAt: DateTime!
-  coordinates: [LatLngType!]!
-  mobilitySpans: [PreviewMobilitySpanType!]!
-  editSpans: [PreviewEditSpanType!]!
-  refinementError: RefinementFailure
 }
 
 type RouteComposition {
@@ -519,20 +434,6 @@ type SearchResponse {
   results: [PlaceResult!]!
 }
 
-"""
-Un endroit quelconque de la route. Le serveur projette `point` sur la section
-`sectionId` (lève l'ambiguïté des croisements).
-"""
-input SectionAnchorInput {
-  sectionId: UUID!
-  point: LatLngInput!
-}
-
-input SectionPointInput {
-  sectionId: UUID!
-  point: LatLngInput!
-}
-
 type StayType {
   id: UUID!
   nights: Int!
@@ -550,18 +451,6 @@ input TileInput {
   z: Int!
   x: Int!
   y: Int!
-}
-
-"""
-Raccourcit la route depuis l'une de ses extrémités, sans rien recalculer.
-- `end` : l'extrémité d'où l'on retire (`ROUTE_START` ou `ROUTE_END`) ;
-- `lengthM` : longueur retirée, en mètres, > 0 et strictement inférieure à la
-longueur de la route (pour tout effacer : `deleteRoute`).
-"""
-input TrimRouteInput {
-  end: RouteEndpoint!
-  lengthM: Float!
-  basedOn: DateTime = null
 }
 
 input TripDiscoveryFilters {
@@ -688,4 +577,18 @@ type GpsConfrontation {
   itinerary: Boolean!
   reached: LatLngType
   detours: [GpsDetour!]!
+}
+
+input RouteLayerInput {
+  sketchId: String = null
+  points: [LatLngInput!]!
+  mobilityType: MobilityType!
+  direct: Boolean! = false
+  title: String = null
+}
+
+type RoutedLayerType {
+  sketch: RouteSketch!
+  refinementError: RefinementFailure
+  routeChanged: Boolean!
 }

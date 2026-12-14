@@ -3,6 +3,8 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
+import 'package:vamos_cartographie/core/graphql/__generated__/schema.schema.gql.dart'
+    as _i1;
 import 'package:vamos_cartographie/core/graphql/__generated__/schema.utils.gql.dart'
     as _gqlUtils;
 
@@ -516,6 +518,139 @@ class GDeleteRouteSketchData {
   @override
   String toString() {
     return 'GDeleteRouteSketchData(deleteRouteSketch: $deleteRouteSketch, G__typename: $G__typename)';
+  }
+}
+
+class GRouteLayerData {
+  const GRouteLayerData({
+    required this.routeLayer,
+    this.G__typename = 'Mutation',
+  });
+
+  factory GRouteLayerData.fromJson(Map<String, dynamic> json) {
+    return GRouteLayerData(
+      routeLayer: GRouteLayerData_routeLayer.fromJson(
+          (json['routeLayer'] as Map<String, dynamic>)),
+      G__typename: (json['__typename'] as String),
+    );
+  }
+
+  final GRouteLayerData_routeLayer routeLayer;
+
+  final String G__typename;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    _$result['routeLayer'] = this.routeLayer.toJson();
+    _$result['__typename'] = this.G__typename;
+    return _$result;
+  }
+
+  GRouteLayerData copyWith({
+    GRouteLayerData_routeLayer? routeLayer,
+    String? G__typename,
+  }) {
+    return GRouteLayerData(
+      routeLayer: routeLayer ?? this.routeLayer,
+      G__typename: G__typename ?? this.G__typename,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GRouteLayerData &&
+            routeLayer == other.routeLayer &&
+            G__typename == other.G__typename);
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(runtimeType, routeLayer, G__typename);
+  }
+
+  @override
+  String toString() {
+    return 'GRouteLayerData(routeLayer: $routeLayer, G__typename: $G__typename)';
+  }
+}
+
+class GRouteLayerData_routeLayer {
+  const GRouteLayerData_routeLayer({
+    required this.sketch,
+    this.refinementError,
+    required this.routeChanged,
+    this.G__typename = 'RoutedLayerType',
+  });
+
+  factory GRouteLayerData_routeLayer.fromJson(Map<String, dynamic> json) {
+    return GRouteLayerData_routeLayer(
+      sketch: GRouteSketchFieldsData.fromJson(
+          (json['sketch'] as Map<String, dynamic>)),
+      refinementError: json['refinementError'] == null
+          ? null
+          : _i1.GRefinementFailure.fromJson(
+              (json['refinementError'] as String)),
+      routeChanged: (json['routeChanged'] as bool),
+      G__typename: (json['__typename'] as String),
+    );
+  }
+
+  final GRouteSketchFieldsData sketch;
+
+  final _i1.GRefinementFailure? refinementError;
+
+  final bool routeChanged;
+
+  final String G__typename;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    _$result['sketch'] = this.sketch.toJson();
+    final _$refinementErrorValue = this.refinementError;
+    _$result['refinementError'] =
+        _$refinementErrorValue == null ? null : _$refinementErrorValue.toJson();
+    _$result['routeChanged'] = this.routeChanged;
+    _$result['__typename'] = this.G__typename;
+    return _$result;
+  }
+
+  GRouteLayerData_routeLayer copyWith({
+    GRouteSketchFieldsData? sketch,
+    _i1.GRefinementFailure? refinementError,
+    bool refinementErrorIsSet = false,
+    bool? routeChanged,
+    String? G__typename,
+  }) {
+    return GRouteLayerData_routeLayer(
+      sketch: sketch ?? this.sketch,
+      refinementError: refinementError != null || refinementErrorIsSet
+          ? refinementError
+          : this.refinementError,
+      routeChanged: routeChanged ?? this.routeChanged,
+      G__typename: G__typename ?? this.G__typename,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GRouteLayerData_routeLayer &&
+            sketch == other.sketch &&
+            refinementError == other.refinementError &&
+            routeChanged == other.routeChanged &&
+            G__typename == other.G__typename);
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(
+        runtimeType, sketch, refinementError, routeChanged, G__typename);
+  }
+
+  @override
+  String toString() {
+    return 'GRouteLayerData_routeLayer(sketch: $sketch, refinementError: $refinementError, routeChanged: $routeChanged, G__typename: $G__typename)';
   }
 }
 

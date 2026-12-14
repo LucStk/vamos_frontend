@@ -23,23 +23,6 @@ fragment EditSpan on EditSpanType {
     lengthM
 }
 
-# id null : span créé par ce tracé. Pour savoir ce qui a été retracé,
-# utiliser PreviewEditSpan.isNew (un span existant peut avoir été prolongé).
-fragment PreviewMobilitySpan on PreviewMobilitySpanType {
-    id
-    startIndex
-    mobilityType
-}
-
-# isNew : portion produite par ce tracé, à surligner.
-fragment PreviewEditSpan on PreviewEditSpanType {
-    id
-    startIndex
-    editId
-    geometrySource
-    isNew
-}
-
 # --- Trip ---------------------------------------------------------------------
 
 # Ce dont le viewer a besoin pour dessiner la route.
@@ -81,27 +64,6 @@ fragment EditRouteResult on EditRoutePayload {
         trip {
             ...TripRouteEditing
         }
-    }
-    ... on EditRouteError {
-        code
-        message
-    }
-}
-
-fragment RoutePreviewResult on RoutePreviewPayload {
-    __typename
-    ... on RoutePreviewSuccess {
-        proposalId
-        coordinates {
-            ...LatLng
-        }
-        mobilitySpans {
-            ...PreviewMobilitySpan
-        }
-        editSpans {
-            ...PreviewEditSpan
-        }
-        refinementError
     }
     ... on EditRouteError {
         code

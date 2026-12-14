@@ -10,6 +10,7 @@ import 'package:vamos_cartographie/domain_features/trip/injection/trip_data_load
 import 'package:vamos_cartographie/map/camera/map_camera_provider.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/engine/plan_store.dart';
+import 'package:vamos_cartographie/map/modes/shared/cursor_panel.dart';
 
 /// Le voyage suit un itinéraire : la route peut avancer sur lui.
 bool followsItinerary(WidgetRef ref, TripId tripId) =>
@@ -62,6 +63,46 @@ Future<void> moveRouteEndTo(
       ref.read(reloadedTripProvider(tripId).future);
     },
   );
+}
+
+/// Tire un calque neuf de l'arrivée de la route (de son origine, tant qu'elle
+/// n'a aucun point) jusqu'à [at] : l'itinéraire calculé ([computed]), ou une
+/// ligne droite. Puis la route avance sur lui jusqu'à [at].
+///
+/// La route ne se trace pas elle-même : elle suit ses calques.
+Future<void> lineToCursor(
+  WidgetRef ref,
+  BuildContext context,
+  TripId tripId,
+  WorldOffset at, {
+  required bool computed,
+}) async {
+  final from = traceStart(ref, tripId);
+  if (from == null) return;
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  final plans = ref.read(planStoreProvider(tripId).notifier);
+  final camera = ref.read(mapCameraProvider);
+  try {
+    if (computed) {
+      final failure = await plans.computeLine([
+        camera.worldOffsetToLatLng(from.point),
+        camera.worldOffsetToLatLng(at),
+      ]);
+      if (failure != null) {
+        messenger?.showSnackBar(SnackBar(content: Text(failure.message)));
+      }
+    } else {
+      plans.drawLine(from: from.point, joints: const [], end: at);
+      await plans.writes;
+    }
+  } on Object catch (e) {
+    messenger?.showSnackBar(
+      SnackBar(content: Text("Le calque n'a pas pu être créé : $e")),
+    );
+    return;
+  }
+  if (!context.mounted) return;
+  await moveRouteEnd(ref, context, tripId, at, forward: true);
 }
 
 /// Le serveur a changé des calques ou des compositions du voyage : on les

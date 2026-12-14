@@ -1,19 +1,19 @@
-import 'package:domain_core/domain_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/modes/shared/cursor_panel.dart';
-import 'package:vamos_cartographie/map/modes/trip_edit/sketch/providers/sketch_mobility_type_provider.dart';
+import 'package:vamos_cartographie/map/modes/trip_edit/layers/route_cursor.dart';
 import 'package:vamos_cartographie/map/ui/shared/menus/map_point_menu.dart';
 
 /// Le menu du curseur, dans son voyage : posé au-dessus du curseur (appui
 /// long, clic droit, résultat de recherche), à la place du panneau du bas.
 ///
 /// - Sur la route : tracer ou dessiner depuis ce point.
-/// - Ailleurs : tracer jusqu'ici ; sans route, calculer ou tirer une ligne
-///   droite depuis le départ.
+/// - Ailleurs : calculer un itinéraire ou tirer une ligne droite jusqu'ici,
+///   depuis l'arrivée de la route (ou son départ, tant qu'elle n'a aucun
+///   point). C'est un calque neuf, et la route avance dessus.
 /// - Créer une étape (s'il y a une route), un pin, déplacer le départ (tant
 ///   qu'il n'y a pas de route : le serveur refuse ensuite).
 /// - « Trouver une route » : annoncé, pas encore branché.
@@ -36,22 +36,7 @@ class TripCursorMenu extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final mobility = ref.watch(sketchMobilityTypeProvider);
     void apply(Transition t) => ref.applyTransition(t);
-
-    void trace(
-      Transition Function(
-        TripId tripId,
-        HitObject<RouteElements> from,
-        WorldOffset cursor,
-        MobilityType mobility,
-      )
-      action,
-    ) {
-      final from = traceStart(ref, tripId);
-      if (from == null) return;
-      apply(action(tripId, from, cursor.point, mobility));
-    }
 
     // Le curseur repose sur la route : le tracé peut partir d'ici.
     final anchor = hasRoute ? cursor.anchor : null;
@@ -65,23 +50,18 @@ class TripCursorMenu extends ConsumerWidget {
               : 'Tracer depuis ici',
           onTap: () => apply(drawFrom(ref, tripId, anchor, originOnly: false)),
         )
-      else if (hasRoute)
-        MapMenuAction(
-          icon: Icons.draw,
-          label: 'Tracer jusqu’ici',
-          onTap: () => trace(SketchEdition.routeToCursor),
-        )
       else ...[
-        // Sans route, le tracé part du départ.
         MapMenuAction(
           icon: Icons.alt_route,
           label: 'Calculer jusqu’ici',
-          onTap: () => trace(SketchEdition.routeToCursor),
+          onTap: () =>
+              lineToCursor(ref, context, tripId, cursor.point, computed: true),
         ),
         MapMenuAction(
           icon: Icons.timeline,
           label: 'Ligne droite jusqu’ici',
-          onTap: () => trace(SketchEdition.straightToCursor),
+          onTap: () =>
+              lineToCursor(ref, context, tripId, cursor.point, computed: false),
         ),
       ],
     ];

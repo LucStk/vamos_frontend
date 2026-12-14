@@ -218,6 +218,61 @@ class GDeleteRouteSketchVars {
   }
 }
 
+class GRouteLayerVars {
+  const GRouteLayerVars({
+    required this.tripId,
+    required this.input,
+  });
+
+  factory GRouteLayerVars.fromJson(Map<String, dynamic> json) {
+    return GRouteLayerVars(
+      tripId: (json['tripId'] as String),
+      input: _i1.GRouteLayerInput.fromJson(
+          (json['input'] as Map<String, dynamic>)),
+    );
+  }
+
+  final String tripId;
+
+  final _i1.GRouteLayerInput input;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    final _$tripIdValue = this.tripId;
+    _$result['tripId'] = _$tripIdValue;
+    final _$inputValue = this.input;
+    _$result['input'] = _$inputValue.toJson();
+    return _$result;
+  }
+
+  GRouteLayerVars copyWith({
+    String? tripId,
+    _i1.GRouteLayerInput? input,
+  }) {
+    return GRouteLayerVars(
+      tripId: tripId ?? this.tripId,
+      input: input ?? this.input,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GRouteLayerVars &&
+            _gqlUtils.deepEquals(toJson(), other.toJson()));
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(runtimeType, _gqlUtils.deepHash(toJson()));
+  }
+
+  @override
+  String toString() {
+    return 'GRouteLayerVars(tripId: $tripId, input: $input)';
+  }
+}
+
 class GFetchRouteCompositionsVars {
   const GFetchRouteCompositionsVars({required this.tripId});
 

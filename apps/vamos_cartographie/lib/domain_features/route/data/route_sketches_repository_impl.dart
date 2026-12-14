@@ -1,10 +1,14 @@
 import 'package:domain_core/domain_core.dart';
 import 'package:ferry/ferry.dart';
 import 'package:gql_tristate_value/gql_tristate_value.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/core/graphql/__generated__/schema.schema.gql.dart';
+import 'package:vamos_cartographie/core/mappers/geometry_mappers/position_mapper.dart';
 import 'package:vamos_cartographie/core/network/ferry_client_x.dart';
 import 'package:vamos_cartographie/domain_features/route/data/graphql/graphql.dart';
+import 'package:vamos_cartographie/domain_features/route/data/mappers/mobility_type_mapper.dart';
+import 'package:vamos_cartographie/domain_features/route/data/mappers/route_mappers.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/stored_sketches_store.dart';
 
 /// Les plans d'un voyage, gardés **au serveur** (`RouteSketch`) : ils suivent
@@ -111,6 +115,42 @@ final class RouteSketchesRepositoryImpl
   @override
   void forget(TripId tripId) => _loaded.remove(tripId);
 
+  /// Part à la suite des écritures déjà parties ; le calque calculé entre en
+  /// mémoire quand le serveur l'a gardé.
+  @override
+  Future<RoutingFailure?> compute(
+    TripId tripId, {
+    required Id<StoredSketch> planId,
+    required List<LatLng> points,
+    required MobilityType mobility,
+  }) async {
+    await load(tripId);
+    final data = await _send(
+      tripId,
+      () => _client.execute(
+        GRouteLayerReq(
+          vars: GRouteLayerVars(
+            tripId: tripId.value,
+            input: GRouteLayerInput(
+              sketchId: Value.present(planId.value),
+              points: points.toGQLInput(),
+              mobilityType: mobility.toGQL(),
+              direct: true,
+            ),
+          ),
+        ),
+      ),
+    );
+    final plan = _fromServer(data.routeLayer.sketch);
+    final plans = await load(tripId);
+    _loaded[tripId] = Future.value([
+      plan,
+      for (final p in plans)
+        if (p.id != plan.id) p,
+    ]);
+    return data.routeLayer.refinementError?.toRoutingFailure();
+  }
+
   /// Le rangement des calques du voyage, tel que lu ou dernièrement écrit.
   /// Vide tant que les plans n'ont pas été lus.
   @override
@@ -139,7 +179,7 @@ final class RouteSketchesRepositoryImpl
 
   /// Les écritures d'un voyage partent l'une après l'autre. Un échec est rendu
   /// à celui qui écrivait, mais ne bloque pas les suivantes.
-  Future<void> _send(TripId tripId, Future<Object?> Function() write) {
+  Future<T> _send<T>(TripId tripId, Future<T> Function() write) {
     final next = (_pending[tripId] ?? Future<void>.value())
         .catchError((Object _) {})
         .then((_) => write());

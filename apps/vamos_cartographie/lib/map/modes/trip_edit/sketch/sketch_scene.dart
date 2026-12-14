@@ -2,7 +2,6 @@
 import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:riverpod/riverpod.dart';
 import 'package:trip_application/trip_application.dart';
-import 'package:vamos_cartographie/domain_features/route/injection/proposal_ways_provider.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/engine/plan_store.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/layers/hidden_layers.dart';
@@ -107,30 +106,3 @@ bool _drawsLive(Ref ref) =>
         },
       ),
     );
-
-/// Route actuelle (dessous) et portion que produirait le tracé (dessus), en
-/// style sketch : rien n'est encore ajouté à la route. Le crayon est au bout de
-/// l'itinéraire ; le curseur, s'il y en a un, propose d'en générer la suite.
-SceneSpec sketchPreviewScene(SketchPreviewing m) => SceneSpec(
-  layers: [
-    (ref, cam) => [?ref.watch(searchResultItemProvider(cam))],
-    (ref, cam) => [?ref.watch(localizationItemProvider(cam))],
-    (ref, cam) => [?ref.watch(tripEndItemProvider(m.tripId, cam))],
-    (ref, cam) => [?ref.watch(tripOriginItemProvider(m.tripId, cam))],
-    (ref, cam) => [?ref.watch(pencilItemProvider(cam))],
-    // À vélo, le type de route colore le tracé (arrive après l'aperçu).
-    (ref, cam) => sketchRiskItems(
-      ref
-          .watch(
-            proposalWaysProvider((
-              tripId: m.tripId,
-              proposalId: m.preview.proposalId,
-            )),
-          )
-          .value,
-      cam,
-    ),
-    (ref, cam) => sketchPreviewItems(m.preview, cam, sketchStyle: true),
-    (ref, cam) => ref.watch(allSegmentItemProvider(m.tripId, cam)),
-  ],
-);

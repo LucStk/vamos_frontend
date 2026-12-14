@@ -186,9 +186,6 @@ class _TripEditToolbarState extends ConsumerState<TripEditToolbar> {
   @override
   Widget build(BuildContext context) {
     final history = ref.watch(tripHistoryProvider(_tripId));
-    // Pendant un aperçu, la route proposée vient du tracé tel qu'il est :
-    // revenir en arrière la laisserait parler d'autre chose.
-    final travels = widget.mode is! SketchPreviewing;
     final pencilInHand = widget.mode is SketchToolMode;
     // Lu ici et non dans la boîte : elle est construite hors de ce build.
     final mobility = ref.watch(sketchMobilityTypeProvider);
@@ -310,14 +307,14 @@ class _TripEditToolbarState extends ConsumerState<TripEditToolbar> {
             tool(
               icon: Icons.undo,
               tooltip: 'Annuler',
-              onPressed: travels && history.canUndo
+              onPressed: history.canUndo
                   ? ref.read(tripHistoryProvider(_tripId).notifier).undo
                   : null,
             ),
             tool(
               icon: Icons.redo,
               tooltip: 'Rétablir',
-              onPressed: travels && history.canRedo
+              onPressed: history.canRedo
                   ? ref.read(tripHistoryProvider(_tripId).notifier).redo
                   : null,
             ),

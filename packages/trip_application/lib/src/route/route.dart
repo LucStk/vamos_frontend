@@ -2,8 +2,6 @@ export 'domain/mobility_types.dart';
 export "domain/route.dart";
 export 'domain/route_insights.dart';
 export "domain/spans/spans.dart";
-export 'domain/route_anchor.dart';
-export 'domain/route_points.dart';
 export 'domain/route_source.dart';
 export 'domain/routing_failure.dart';
 
@@ -30,5 +28,3 @@ export "application/stored_sketches_repository.dart";
 export "application/route_repository.dart";
 export "application/route_payloads.dart";
 export "services/compute_span_ranges.dart";
-export "services/portion_anchors.dart";
-export "services/apply_extra_mobilities.dart";

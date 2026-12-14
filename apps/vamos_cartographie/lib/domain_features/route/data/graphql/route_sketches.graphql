@@ -30,6 +30,18 @@ mutation DeleteRouteSketch($tripId: UUID!, $sketchId: String!) {
     deleteRouteSketch(tripId: $tripId, sketchId: $sketchId)
 }
 
+# Le serveur calcule l'itinéraire et l'écrit dans le calque. La route qui
+# passe par ce calque le suit (routeChanged).
+mutation RouteLayer($tripId: UUID!, $input: RouteLayerInput!) {
+    routeLayer(tripId: $tripId, input: $input) {
+        sketch {
+            ...RouteSketchFields
+        }
+        refinementError
+        routeChanged
+    }
+}
+
 fragment RouteCompositionFields on RouteComposition {
     id
     title

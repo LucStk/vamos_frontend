@@ -27,6 +27,35 @@ final class _Repo implements StoredSketchesRepository {
 
   @override
   void forget(TripId tripId) {}
+
+  /// Le « routeur » passe par le milieu, un degré plus au nord.
+  @override
+  Future<RoutingFailure?> compute(
+    TripId tripId, {
+    required Id<StoredSketch> planId,
+    required List<LatLng> points,
+    required MobilityType mobility,
+  }) async {
+    final (a, b) = (points.first, points.last);
+    await save(
+      tripId,
+      StoredSketch.singleEdge(
+        id: planId,
+        startPoint: a,
+        points: [
+          LatLng(
+            (a.latitude + b.latitude) / 2 + 1,
+            (a.longitude + b.longitude) / 2,
+          ),
+          b,
+        ],
+        sources: const [StoredSpan(0, GeometrySource.computed)],
+        mobilities: [StoredSpan(0, mobility)],
+        updatedAt: DateTime.now(),
+      ),
+    );
+    return null;
+  }
 }
 
 /// Un plan cartésien : la longitude est x, la latitude y. Les tests n'ont pas
@@ -659,6 +688,24 @@ void main() {
       final edge = line.edges.single;
       expect(edge.points, [const LatLng(2, 2)]);
       expect(line.node(edge.to).point, const LatLng(0, 3.5));
+    });
+  });
+
+  group('calcul', () {
+    test("l'itinéraire calculé devient un calque neuf, et s'annule", () async {
+      final failure = await editor.computeLine(const [
+        LatLng(0, 0),
+        LatLng(0, 2),
+      ]);
+      await editor.writes;
+
+      expect(failure, isNull);
+      final edge = repo.plans.single.edges.single;
+      expect(edge.points, [const LatLng(1, 1)]);
+
+      editor.undo();
+      await editor.writes;
+      expect(repo.plans, isEmpty);
     });
   });
 

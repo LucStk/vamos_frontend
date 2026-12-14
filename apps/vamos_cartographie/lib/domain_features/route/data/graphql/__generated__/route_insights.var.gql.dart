@@ -82,46 +82,46 @@ class GRecomputeRouteInsightsVars {
   }
 }
 
-class GFetchProposalElevationVars {
-  const GFetchProposalElevationVars({
+class GFetchLayerElevationVars {
+  const GFetchLayerElevationVars({
     required this.tripId,
-    required this.proposalId,
+    required this.layerId,
   });
 
-  factory GFetchProposalElevationVars.fromJson(Map<String, dynamic> json) {
-    return GFetchProposalElevationVars(
+  factory GFetchLayerElevationVars.fromJson(Map<String, dynamic> json) {
+    return GFetchLayerElevationVars(
       tripId: (json['tripId'] as String),
-      proposalId: (json['proposalId'] as String),
+      layerId: (json['layerId'] as String),
     );
   }
 
   final String tripId;
 
-  final String proposalId;
+  final String layerId;
 
   Map<String, dynamic> toJson() {
     final _$result = <String, dynamic>{};
     final _$tripIdValue = this.tripId;
     _$result['tripId'] = _$tripIdValue;
-    final _$proposalIdValue = this.proposalId;
-    _$result['proposalId'] = _$proposalIdValue;
+    final _$layerIdValue = this.layerId;
+    _$result['layerId'] = _$layerIdValue;
     return _$result;
   }
 
-  GFetchProposalElevationVars copyWith({
+  GFetchLayerElevationVars copyWith({
     String? tripId,
-    String? proposalId,
+    String? layerId,
   }) {
-    return GFetchProposalElevationVars(
+    return GFetchLayerElevationVars(
       tripId: tripId ?? this.tripId,
-      proposalId: proposalId ?? this.proposalId,
+      layerId: layerId ?? this.layerId,
     );
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
-        (other is GFetchProposalElevationVars &&
+        (other is GFetchLayerElevationVars &&
             _gqlUtils.deepEquals(toJson(), other.toJson()));
   }
 
@@ -132,50 +132,50 @@ class GFetchProposalElevationVars {
 
   @override
   String toString() {
-    return 'GFetchProposalElevationVars(tripId: $tripId, proposalId: $proposalId)';
+    return 'GFetchLayerElevationVars(tripId: $tripId, layerId: $layerId)';
   }
 }
 
-class GFetchProposalWaysVars {
-  const GFetchProposalWaysVars({
+class GFetchLayerWaysVars {
+  const GFetchLayerWaysVars({
     required this.tripId,
-    required this.proposalId,
+    required this.layerId,
   });
 
-  factory GFetchProposalWaysVars.fromJson(Map<String, dynamic> json) {
-    return GFetchProposalWaysVars(
+  factory GFetchLayerWaysVars.fromJson(Map<String, dynamic> json) {
+    return GFetchLayerWaysVars(
       tripId: (json['tripId'] as String),
-      proposalId: (json['proposalId'] as String),
+      layerId: (json['layerId'] as String),
     );
   }
 
   final String tripId;
 
-  final String proposalId;
+  final String layerId;
 
   Map<String, dynamic> toJson() {
     final _$result = <String, dynamic>{};
     final _$tripIdValue = this.tripId;
     _$result['tripId'] = _$tripIdValue;
-    final _$proposalIdValue = this.proposalId;
-    _$result['proposalId'] = _$proposalIdValue;
+    final _$layerIdValue = this.layerId;
+    _$result['layerId'] = _$layerIdValue;
     return _$result;
   }
 
-  GFetchProposalWaysVars copyWith({
+  GFetchLayerWaysVars copyWith({
     String? tripId,
-    String? proposalId,
+    String? layerId,
   }) {
-    return GFetchProposalWaysVars(
+    return GFetchLayerWaysVars(
       tripId: tripId ?? this.tripId,
-      proposalId: proposalId ?? this.proposalId,
+      layerId: layerId ?? this.layerId,
     );
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
-        (other is GFetchProposalWaysVars &&
+        (other is GFetchLayerWaysVars &&
             _gqlUtils.deepEquals(toJson(), other.toJson()));
   }
 
@@ -186,6 +186,6 @@ class GFetchProposalWaysVars {
 
   @override
   String toString() {
-    return 'GFetchProposalWaysVars(tripId: $tripId, proposalId: $proposalId)';
+    return 'GFetchLayerWaysVars(tripId: $tripId, layerId: $layerId)';
   }
 }

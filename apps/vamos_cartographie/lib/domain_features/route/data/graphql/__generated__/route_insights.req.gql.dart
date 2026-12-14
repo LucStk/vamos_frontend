@@ -354,11 +354,11 @@ class GRecomputeRouteInsightsReq
   }
 }
 
-class GFetchProposalElevationReq
+class GFetchLayerElevationReq
     implements
-        _i1.OperationRequest<_i2.GFetchProposalElevationData,
-            _i3.GFetchProposalElevationVars> {
-  GFetchProposalElevationReq({
+        _i1.OperationRequest<_i2.GFetchLayerElevationData,
+            _i3.GFetchLayerElevationVars> {
+  GFetchLayerElevationReq({
     required this.vars,
     _i4.Operation? operation,
     this.requestId,
@@ -371,18 +371,18 @@ class GFetchProposalElevationReq
     this.context,
   }) : operation = operation ?? _operation;
 
-  final _i3.GFetchProposalElevationVars vars;
+  final _i3.GFetchLayerElevationVars vars;
 
   final _i4.Operation operation;
 
   final String? requestId;
 
-  final _i2.GFetchProposalElevationData? Function(
-    _i2.GFetchProposalElevationData?,
-    _i2.GFetchProposalElevationData?,
+  final _i2.GFetchLayerElevationData? Function(
+    _i2.GFetchLayerElevationData?,
+    _i2.GFetchLayerElevationData?,
   )? updateResult;
 
-  final _i2.GFetchProposalElevationData? optimisticResponse;
+  final _i2.GFetchLayerElevationData? optimisticResponse;
 
   final String? updateCacheHandlerKey;
 
@@ -396,12 +396,12 @@ class GFetchProposalElevationReq
 
   static const _i5.DocumentNode _document = _i5.DocumentNode(definitions: [
     _i6.ElevationProfileFields,
-    _i6.FetchProposalElevation,
+    _i6.FetchLayerElevation,
   ]);
 
   static const _i4.Operation _operation = _i4.Operation(
     document: _document,
-    operationName: 'FetchProposalElevation',
+    operationName: 'FetchLayerElevation',
   );
 
   _i4.Request get execRequest => _i4.Request(
@@ -410,18 +410,18 @@ class GFetchProposalElevationReq
         context: context ?? const _i4.Context(),
       );
 
-  _i2.GFetchProposalElevationData? parseData(Map<String, dynamic> json) =>
-      _i2.GFetchProposalElevationData.fromJson(json);
+  _i2.GFetchLayerElevationData? parseData(Map<String, dynamic> json) =>
+      _i2.GFetchLayerElevationData.fromJson(json);
 
   Map<String, dynamic> varsToJson() => vars.toJson();
 
-  Map<String, dynamic> dataToJson(_i2.GFetchProposalElevationData data) =>
+  Map<String, dynamic> dataToJson(_i2.GFetchLayerElevationData data) =>
       data.toJson();
 
-  _i1.OperationRequest<_i2.GFetchProposalElevationData,
-          _i3.GFetchProposalElevationVars>
+  _i1.OperationRequest<_i2.GFetchLayerElevationData,
+          _i3.GFetchLayerElevationVars>
       transformOperation(_i4.Operation Function(_i4.Operation) transform) {
-    return GFetchProposalElevationReq(
+    return GFetchLayerElevationReq(
       vars: vars,
       operation: transform(operation),
       requestId: requestId,
@@ -435,17 +435,17 @@ class GFetchProposalElevationReq
     );
   }
 
-  GFetchProposalElevationReq copyWith({
-    _i3.GFetchProposalElevationVars? vars,
+  GFetchLayerElevationReq copyWith({
+    _i3.GFetchLayerElevationVars? vars,
     _i4.Operation? operation,
     String? requestId,
     bool requestIdIsSet = false,
-    _i2.GFetchProposalElevationData? Function(
-      _i2.GFetchProposalElevationData?,
-      _i2.GFetchProposalElevationData?,
+    _i2.GFetchLayerElevationData? Function(
+      _i2.GFetchLayerElevationData?,
+      _i2.GFetchLayerElevationData?,
     )? updateResult,
     bool updateResultIsSet = false,
-    _i2.GFetchProposalElevationData? optimisticResponse,
+    _i2.GFetchLayerElevationData? optimisticResponse,
     bool optimisticResponseIsSet = false,
     String? updateCacheHandlerKey,
     bool updateCacheHandlerKeyIsSet = false,
@@ -457,7 +457,7 @@ class GFetchProposalElevationReq
     _i4.Context? context,
     bool contextIsSet = false,
   }) {
-    return GFetchProposalElevationReq(
+    return GFetchLayerElevationReq(
       vars: vars ?? this.vars,
       operation: operation ?? this.operation,
       requestId:
@@ -487,7 +487,7 @@ class GFetchProposalElevationReq
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
-        (other is GFetchProposalElevationReq &&
+        (other is GFetchLayerElevationReq &&
             _gqlUtils.deepEquals(varsToJson(), other.varsToJson()) &&
             operation == other.operation &&
             requestId == other.requestId &&
@@ -519,15 +519,14 @@ class GFetchProposalElevationReq
 
   @override
   String toString() {
-    return 'GFetchProposalElevationReq(vars: $vars, operation: $operation, requestId: $requestId, updateResult: $updateResult, optimisticResponse: $optimisticResponse, updateCacheHandlerKey: $updateCacheHandlerKey, updateCacheHandlerContext: $updateCacheHandlerContext, fetchPolicy: $fetchPolicy, executeOnListen: $executeOnListen, context: $context)';
+    return 'GFetchLayerElevationReq(vars: $vars, operation: $operation, requestId: $requestId, updateResult: $updateResult, optimisticResponse: $optimisticResponse, updateCacheHandlerKey: $updateCacheHandlerKey, updateCacheHandlerContext: $updateCacheHandlerContext, fetchPolicy: $fetchPolicy, executeOnListen: $executeOnListen, context: $context)';
   }
 }
 
-class GFetchProposalWaysReq
+class GFetchLayerWaysReq
     implements
-        _i1.OperationRequest<_i2.GFetchProposalWaysData,
-            _i3.GFetchProposalWaysVars> {
-  GFetchProposalWaysReq({
+        _i1.OperationRequest<_i2.GFetchLayerWaysData, _i3.GFetchLayerWaysVars> {
+  GFetchLayerWaysReq({
     required this.vars,
     _i4.Operation? operation,
     this.requestId,
@@ -540,18 +539,18 @@ class GFetchProposalWaysReq
     this.context,
   }) : operation = operation ?? _operation;
 
-  final _i3.GFetchProposalWaysVars vars;
+  final _i3.GFetchLayerWaysVars vars;
 
   final _i4.Operation operation;
 
   final String? requestId;
 
-  final _i2.GFetchProposalWaysData? Function(
-    _i2.GFetchProposalWaysData?,
-    _i2.GFetchProposalWaysData?,
+  final _i2.GFetchLayerWaysData? Function(
+    _i2.GFetchLayerWaysData?,
+    _i2.GFetchLayerWaysData?,
   )? updateResult;
 
-  final _i2.GFetchProposalWaysData? optimisticResponse;
+  final _i2.GFetchLayerWaysData? optimisticResponse;
 
   final String? updateCacheHandlerKey;
 
@@ -565,13 +564,13 @@ class GFetchProposalWaysReq
 
   static const _i5.DocumentNode _document = _i5.DocumentNode(definitions: [
     _i6.ProposalWaysFields,
-    _i6.FetchProposalWays,
+    _i6.FetchLayerWays,
     _i7.LatLng,
   ]);
 
   static const _i4.Operation _operation = _i4.Operation(
     document: _document,
-    operationName: 'FetchProposalWays',
+    operationName: 'FetchLayerWays',
   );
 
   _i4.Request get execRequest => _i4.Request(
@@ -580,17 +579,17 @@ class GFetchProposalWaysReq
         context: context ?? const _i4.Context(),
       );
 
-  _i2.GFetchProposalWaysData? parseData(Map<String, dynamic> json) =>
-      _i2.GFetchProposalWaysData.fromJson(json);
+  _i2.GFetchLayerWaysData? parseData(Map<String, dynamic> json) =>
+      _i2.GFetchLayerWaysData.fromJson(json);
 
   Map<String, dynamic> varsToJson() => vars.toJson();
 
-  Map<String, dynamic> dataToJson(_i2.GFetchProposalWaysData data) =>
+  Map<String, dynamic> dataToJson(_i2.GFetchLayerWaysData data) =>
       data.toJson();
 
-  _i1.OperationRequest<_i2.GFetchProposalWaysData, _i3.GFetchProposalWaysVars>
+  _i1.OperationRequest<_i2.GFetchLayerWaysData, _i3.GFetchLayerWaysVars>
       transformOperation(_i4.Operation Function(_i4.Operation) transform) {
-    return GFetchProposalWaysReq(
+    return GFetchLayerWaysReq(
       vars: vars,
       operation: transform(operation),
       requestId: requestId,
@@ -604,17 +603,17 @@ class GFetchProposalWaysReq
     );
   }
 
-  GFetchProposalWaysReq copyWith({
-    _i3.GFetchProposalWaysVars? vars,
+  GFetchLayerWaysReq copyWith({
+    _i3.GFetchLayerWaysVars? vars,
     _i4.Operation? operation,
     String? requestId,
     bool requestIdIsSet = false,
-    _i2.GFetchProposalWaysData? Function(
-      _i2.GFetchProposalWaysData?,
-      _i2.GFetchProposalWaysData?,
+    _i2.GFetchLayerWaysData? Function(
+      _i2.GFetchLayerWaysData?,
+      _i2.GFetchLayerWaysData?,
     )? updateResult,
     bool updateResultIsSet = false,
-    _i2.GFetchProposalWaysData? optimisticResponse,
+    _i2.GFetchLayerWaysData? optimisticResponse,
     bool optimisticResponseIsSet = false,
     String? updateCacheHandlerKey,
     bool updateCacheHandlerKeyIsSet = false,
@@ -626,7 +625,7 @@ class GFetchProposalWaysReq
     _i4.Context? context,
     bool contextIsSet = false,
   }) {
-    return GFetchProposalWaysReq(
+    return GFetchLayerWaysReq(
       vars: vars ?? this.vars,
       operation: operation ?? this.operation,
       requestId:
@@ -656,7 +655,7 @@ class GFetchProposalWaysReq
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
-        (other is GFetchProposalWaysReq &&
+        (other is GFetchLayerWaysReq &&
             _gqlUtils.deepEquals(varsToJson(), other.varsToJson()) &&
             operation == other.operation &&
             requestId == other.requestId &&
@@ -688,7 +687,7 @@ class GFetchProposalWaysReq
 
   @override
   String toString() {
-    return 'GFetchProposalWaysReq(vars: $vars, operation: $operation, requestId: $requestId, updateResult: $updateResult, optimisticResponse: $optimisticResponse, updateCacheHandlerKey: $updateCacheHandlerKey, updateCacheHandlerContext: $updateCacheHandlerContext, fetchPolicy: $fetchPolicy, executeOnListen: $executeOnListen, context: $context)';
+    return 'GFetchLayerWaysReq(vars: $vars, operation: $operation, requestId: $requestId, updateResult: $updateResult, optimisticResponse: $optimisticResponse, updateCacheHandlerKey: $updateCacheHandlerKey, updateCacheHandlerContext: $updateCacheHandlerContext, fetchPolicy: $fetchPolicy, executeOnListen: $executeOnListen, context: $context)';
   }
 }
 
