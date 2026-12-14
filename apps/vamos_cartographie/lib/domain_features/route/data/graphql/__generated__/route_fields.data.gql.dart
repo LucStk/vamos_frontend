@@ -383,6 +383,7 @@ abstract class GTripRoute {
   _i2.GLatLng get startPoint;
   List<_i2.GLatLng> get route;
   List<GMobilitySpan> get mobilitySpans;
+  Object? get routeSource;
   String get G__typename;
 }
 
@@ -394,6 +395,7 @@ class GTripRouteData implements GTripRoute {
     required this.startPoint,
     required this.route,
     required this.mobilitySpans,
+    this.routeSource,
     this.G__typename = 'TripType',
   });
 
@@ -415,6 +417,8 @@ class GTripRouteData implements GTripRoute {
           .map((_$e) =>
               GMobilitySpanData.fromJson((_$e as Map<String, dynamic>)))
           .toList(),
+      routeSource:
+          json['routeSource'] == null ? null : (json['routeSource'] as Object),
       G__typename: (json['__typename'] as String),
     );
   }
@@ -431,6 +435,8 @@ class GTripRouteData implements GTripRoute {
 
   final List<GMobilitySpanData> mobilitySpans;
 
+  final Object? routeSource;
+
   final String G__typename;
 
   Map<String, dynamic> toJson() {
@@ -445,6 +451,9 @@ class GTripRouteData implements GTripRoute {
     _$result['route'] = this.route.map((_$e) => _$e.toJson()).toList();
     _$result['mobilitySpans'] =
         this.mobilitySpans.map((_$e) => _$e.toJson()).toList();
+    final _$routeSourceValue = this.routeSource;
+    _$result['routeSource'] =
+        _$routeSourceValue == null ? null : _$routeSourceValue;
     _$result['__typename'] = this.G__typename;
     return _$result;
   }
@@ -458,6 +467,8 @@ class GTripRouteData implements GTripRoute {
     _i2.GLatLngData? startPoint,
     List<_i2.GLatLngData>? route,
     List<GMobilitySpanData>? mobilitySpans,
+    Object? routeSource,
+    bool routeSourceIsSet = false,
     String? G__typename,
   }) {
     return GTripRouteData(
@@ -469,6 +480,9 @@ class GTripRouteData implements GTripRoute {
       startPoint: startPoint ?? this.startPoint,
       route: route ?? this.route,
       mobilitySpans: mobilitySpans ?? this.mobilitySpans,
+      routeSource: routeSource != null || routeSourceIsSet
+          ? routeSource
+          : this.routeSource,
       G__typename: G__typename ?? this.G__typename,
     );
   }
@@ -483,6 +497,7 @@ class GTripRouteData implements GTripRoute {
             startPoint == other.startPoint &&
             _gqlUtils.listEquals(route, other.route) &&
             _gqlUtils.listEquals(mobilitySpans, other.mobilitySpans) &&
+            routeSource == other.routeSource &&
             G__typename == other.G__typename);
   }
 
@@ -496,12 +511,13 @@ class GTripRouteData implements GTripRoute {
         startPoint,
         _gqlUtils.listHash(route),
         _gqlUtils.listHash(mobilitySpans),
+        routeSource,
         G__typename);
   }
 
   @override
   String toString() {
-    return 'GTripRouteData(id: $id, routeUpdatedAt: $routeUpdatedAt, bounds: $bounds, startPoint: $startPoint, route: $route, mobilitySpans: $mobilitySpans, G__typename: $G__typename)';
+    return 'GTripRouteData(id: $id, routeUpdatedAt: $routeUpdatedAt, bounds: $bounds, startPoint: $startPoint, route: $route, mobilitySpans: $mobilitySpans, routeSource: $routeSource, G__typename: $G__typename)';
   }
 }
 
@@ -512,6 +528,7 @@ abstract class GTripRouteEditing {
   _i2.GLatLng get startPoint;
   List<_i2.GLatLng> get route;
   List<GMobilitySpan> get mobilitySpans;
+  Object? get routeSource;
   String get G__typename;
   List<GEditSpan> get editSpans;
 }
@@ -524,6 +541,7 @@ class GTripRouteEditingData implements GTripRouteEditing, GTripRoute {
     required this.startPoint,
     required this.route,
     required this.mobilitySpans,
+    this.routeSource,
     this.G__typename = 'TripType',
     required this.editSpans,
   });
@@ -546,6 +564,8 @@ class GTripRouteEditingData implements GTripRouteEditing, GTripRoute {
           .map((_$e) =>
               GMobilitySpanData.fromJson((_$e as Map<String, dynamic>)))
           .toList(),
+      routeSource:
+          json['routeSource'] == null ? null : (json['routeSource'] as Object),
       G__typename: (json['__typename'] as String),
       editSpans: (json['editSpans'] as List<dynamic>)
           .map((_$e) => GEditSpanData.fromJson((_$e as Map<String, dynamic>)))
@@ -565,6 +585,8 @@ class GTripRouteEditingData implements GTripRouteEditing, GTripRoute {
 
   final List<GMobilitySpanData> mobilitySpans;
 
+  final Object? routeSource;
+
   final String G__typename;
 
   final List<GEditSpanData> editSpans;
@@ -581,6 +603,9 @@ class GTripRouteEditingData implements GTripRouteEditing, GTripRoute {
     _$result['route'] = this.route.map((_$e) => _$e.toJson()).toList();
     _$result['mobilitySpans'] =
         this.mobilitySpans.map((_$e) => _$e.toJson()).toList();
+    final _$routeSourceValue = this.routeSource;
+    _$result['routeSource'] =
+        _$routeSourceValue == null ? null : _$routeSourceValue;
     _$result['__typename'] = this.G__typename;
     _$result['editSpans'] = this.editSpans.map((_$e) => _$e.toJson()).toList();
     return _$result;
@@ -595,6 +620,8 @@ class GTripRouteEditingData implements GTripRouteEditing, GTripRoute {
     _i2.GLatLngData? startPoint,
     List<_i2.GLatLngData>? route,
     List<GMobilitySpanData>? mobilitySpans,
+    Object? routeSource,
+    bool routeSourceIsSet = false,
     String? G__typename,
     List<GEditSpanData>? editSpans,
   }) {
@@ -607,6 +634,9 @@ class GTripRouteEditingData implements GTripRouteEditing, GTripRoute {
       startPoint: startPoint ?? this.startPoint,
       route: route ?? this.route,
       mobilitySpans: mobilitySpans ?? this.mobilitySpans,
+      routeSource: routeSource != null || routeSourceIsSet
+          ? routeSource
+          : this.routeSource,
       G__typename: G__typename ?? this.G__typename,
       editSpans: editSpans ?? this.editSpans,
     );
@@ -622,6 +652,7 @@ class GTripRouteEditingData implements GTripRouteEditing, GTripRoute {
             startPoint == other.startPoint &&
             _gqlUtils.listEquals(route, other.route) &&
             _gqlUtils.listEquals(mobilitySpans, other.mobilitySpans) &&
+            routeSource == other.routeSource &&
             G__typename == other.G__typename &&
             _gqlUtils.listEquals(editSpans, other.editSpans));
   }
@@ -636,13 +667,14 @@ class GTripRouteEditingData implements GTripRouteEditing, GTripRoute {
         startPoint,
         _gqlUtils.listHash(route),
         _gqlUtils.listHash(mobilitySpans),
+        routeSource,
         G__typename,
         _gqlUtils.listHash(editSpans));
   }
 
   @override
   String toString() {
-    return 'GTripRouteEditingData(id: $id, routeUpdatedAt: $routeUpdatedAt, bounds: $bounds, startPoint: $startPoint, route: $route, mobilitySpans: $mobilitySpans, G__typename: $G__typename, editSpans: $editSpans)';
+    return 'GTripRouteEditingData(id: $id, routeUpdatedAt: $routeUpdatedAt, bounds: $bounds, startPoint: $startPoint, route: $route, mobilitySpans: $mobilitySpans, routeSource: $routeSource, G__typename: $G__typename, editSpans: $editSpans)';
   }
 }
 

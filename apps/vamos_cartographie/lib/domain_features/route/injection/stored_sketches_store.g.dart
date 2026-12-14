@@ -62,7 +62,7 @@ final class RouteSketchesRepositoryProvider
 }
 
 String _$routeSketchesRepositoryHash() =>
-    r'c36c7732b9c53c97da302c9803e32903f99b96c0';
+    r'513529fbb3d72ac609b5926ba97eec85213f0e5c';
 
 /// Les tracés gardés pour ce voyage.
 ///

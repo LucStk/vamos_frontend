@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$RouteRemoteModel {
 
- TripId get id; List<LatLng> get geometry; LatLng get startPoint; MapLatLngBounds? get bounds;
+ TripId get id; List<LatLng> get geometry; LatLng get startPoint; MapLatLngBounds? get bounds; RouteSource? get source;
 /// Create a copy of RouteRemoteModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $RouteRemoteModelCopyWith<RouteRemoteModel> get copyWith => _$RouteRemoteModelCo
 @override
 bool operator ==(Object other) {
   final _this = this as RouteRemoteModel;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RouteRemoteModel&&(identical(other.id, _this.id) || other.id == _this.id)&&const DeepCollectionEquality().equals(other.geometry, _this.geometry)&&(identical(other.startPoint, _this.startPoint) || other.startPoint == _this.startPoint)&&(identical(other.bounds, _this.bounds) || other.bounds == _this.bounds));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RouteRemoteModel&&(identical(other.id, _this.id) || other.id == _this.id)&&const DeepCollectionEquality().equals(other.geometry, _this.geometry)&&(identical(other.startPoint, _this.startPoint) || other.startPoint == _this.startPoint)&&(identical(other.bounds, _this.bounds) || other.bounds == _this.bounds)&&(identical(other.source, _this.source) || other.source == _this.source));
 }
 
 
 @override
 int get hashCode {
   final _this = this as RouteRemoteModel;
-  return Object.hash(runtimeType,_this.id,const DeepCollectionEquality().hash(_this.geometry),_this.startPoint,_this.bounds);
+  return Object.hash(runtimeType,_this.id,const DeepCollectionEquality().hash(_this.geometry),_this.startPoint,_this.bounds,_this.source);
 }
 
 @override
 String toString() {
   final _this = this as RouteRemoteModel;
-  return 'RouteRemoteModel(id: ${_this.id}, geometry: ${_this.geometry}, startPoint: ${_this.startPoint}, bounds: ${_this.bounds})';
+  return 'RouteRemoteModel(id: ${_this.id}, geometry: ${_this.geometry}, startPoint: ${_this.startPoint}, bounds: ${_this.bounds}, source: ${_this.source})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $RouteRemoteModelCopyWith<$Res>  {
   factory $RouteRemoteModelCopyWith(RouteRemoteModel value, $Res Function(RouteRemoteModel) _then) = _$RouteRemoteModelCopyWithImpl;
 @useResult
 $Res call({
- TripId id, List<LatLng> geometry, LatLng startPoint, MapLatLngBounds? bounds
+ TripId id, List<LatLng> geometry, LatLng startPoint, MapLatLngBounds? bounds, RouteSource? source
 });
 
 
@@ -68,13 +68,14 @@ class _$RouteRemoteModelCopyWithImpl<$Res>
 
 /// Create a copy of RouteRemoteModel
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? geometry = null,Object? startPoint = null,Object? bounds = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? geometry = null,Object? startPoint = null,Object? bounds = freezed,Object? source = freezed,}) {
   return _then(RouteRemoteModel(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as TripId,geometry: null == geometry ? _self.geometry : geometry // ignore: cast_nullable_to_non_nullable
 as List<LatLng>,startPoint: null == startPoint ? _self.startPoint : startPoint // ignore: cast_nullable_to_non_nullable
 as LatLng,bounds: freezed == bounds ? _self.bounds : bounds // ignore: cast_nullable_to_non_nullable
-as MapLatLngBounds?,
+as MapLatLngBounds?,source: freezed == source ? _self.source : source // ignore: cast_nullable_to_non_nullable
+as RouteSource?,
   ));
 }
 
@@ -159,10 +160,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( TripId id,  List<LatLng> geometry,  LatLng startPoint,  MapLatLngBounds? bounds)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( TripId id,  List<LatLng> geometry,  LatLng startPoint,  MapLatLngBounds? bounds,  RouteSource? source)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _RouteRemoteModel() when $default != null:
-return $default(_that.id,_that.geometry,_that.startPoint,_that.bounds);case _:
+return $default(_that.id,_that.geometry,_that.startPoint,_that.bounds,_that.source);case _:
   return orElse();
 
 }
@@ -180,10 +181,10 @@ return $default(_that.id,_that.geometry,_that.startPoint,_that.bounds);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( TripId id,  List<LatLng> geometry,  LatLng startPoint,  MapLatLngBounds? bounds)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( TripId id,  List<LatLng> geometry,  LatLng startPoint,  MapLatLngBounds? bounds,  RouteSource? source)  $default,) {final _that = this;
 switch (_that) {
 case _RouteRemoteModel():
-return $default(_that.id,_that.geometry,_that.startPoint,_that.bounds);case _:
+return $default(_that.id,_that.geometry,_that.startPoint,_that.bounds,_that.source);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -200,10 +201,10 @@ return $default(_that.id,_that.geometry,_that.startPoint,_that.bounds);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( TripId id,  List<LatLng> geometry,  LatLng startPoint,  MapLatLngBounds? bounds)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( TripId id,  List<LatLng> geometry,  LatLng startPoint,  MapLatLngBounds? bounds,  RouteSource? source)?  $default,) {final _that = this;
 switch (_that) {
 case _RouteRemoteModel() when $default != null:
-return $default(_that.id,_that.geometry,_that.startPoint,_that.bounds);case _:
+return $default(_that.id,_that.geometry,_that.startPoint,_that.bounds,_that.source);case _:
   return null;
 
 }
@@ -215,7 +216,7 @@ return $default(_that.id,_that.geometry,_that.startPoint,_that.bounds);case _:
 
 
 class _RouteRemoteModel extends RouteRemoteModel {
-  const _RouteRemoteModel({required this.id, required  List<LatLng> geometry, required this.startPoint, this.bounds}): _geometry = geometry,super._();
+  const _RouteRemoteModel({required this.id, required  List<LatLng> geometry, required this.startPoint, this.bounds, this.source}): _geometry = geometry,super._();
   
 
 @override final  TripId id;
@@ -228,6 +229,7 @@ class _RouteRemoteModel extends RouteRemoteModel {
 
 @override final  LatLng startPoint;
 @override final  MapLatLngBounds? bounds;
+@override final  RouteSource? source;
 
 /// Create a copy of RouteRemoteModel
 /// with the given fields replaced by the non-null parameter values.
@@ -239,18 +241,18 @@ _$RouteRemoteModelCopyWith<_RouteRemoteModel> get copyWith => __$RouteRemoteMode
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RouteRemoteModel&&(identical(other.id, id) || other.id == id)&&const DeepCollectionEquality().equals(other.geometry, _geometry)&&(identical(other.startPoint, startPoint) || other.startPoint == startPoint)&&(identical(other.bounds, bounds) || other.bounds == bounds));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RouteRemoteModel&&(identical(other.id, id) || other.id == id)&&const DeepCollectionEquality().equals(other.geometry, _geometry)&&(identical(other.startPoint, startPoint) || other.startPoint == startPoint)&&(identical(other.bounds, bounds) || other.bounds == bounds)&&(identical(other.source, source) || other.source == source));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,const DeepCollectionEquality().hash(_geometry),startPoint,bounds);
+    return Object.hash(runtimeType,id,const DeepCollectionEquality().hash(_geometry),startPoint,bounds,source);
 }
 
 @override
 String toString() {
-    return 'RouteRemoteModel(id: $id, geometry: $geometry, startPoint: $startPoint, bounds: $bounds)';
+    return 'RouteRemoteModel(id: $id, geometry: $geometry, startPoint: $startPoint, bounds: $bounds, source: $source)';
 }
 
 
@@ -261,7 +263,7 @@ abstract mixin class _$RouteRemoteModelCopyWith<$Res> implements $RouteRemoteMod
   factory _$RouteRemoteModelCopyWith(_RouteRemoteModel value, $Res Function(_RouteRemoteModel) _then) = __$RouteRemoteModelCopyWithImpl;
 @override @useResult
 $Res call({
- TripId id, List<LatLng> geometry, LatLng startPoint, MapLatLngBounds? bounds
+ TripId id, List<LatLng> geometry, LatLng startPoint, MapLatLngBounds? bounds, RouteSource? source
 });
 
 
@@ -278,13 +280,14 @@ class __$RouteRemoteModelCopyWithImpl<$Res>
 
 /// Create a copy of RouteRemoteModel
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? geometry = null,Object? startPoint = null,Object? bounds = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? geometry = null,Object? startPoint = null,Object? bounds = freezed,Object? source = freezed,}) {
   return _then(_RouteRemoteModel(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as TripId,geometry: null == geometry ? _self._geometry : geometry // ignore: cast_nullable_to_non_nullable
 as List<LatLng>,startPoint: null == startPoint ? _self.startPoint : startPoint // ignore: cast_nullable_to_non_nullable
 as LatLng,bounds: freezed == bounds ? _self.bounds : bounds // ignore: cast_nullable_to_non_nullable
-as MapLatLngBounds?,
+as MapLatLngBounds?,source: freezed == source ? _self.source : source // ignore: cast_nullable_to_non_nullable
+as RouteSource?,
   ));
 }
 
@@ -294,7 +297,7 @@ as MapLatLngBounds?,
 /// @nodoc
 mixin _$RoutePatchModel {
 
- List<LatLng> get geometry; TripId get id; LatLng get startPoint; MapLatLngBounds? get bounds; bool get recomputing; Object? get error;
+ List<LatLng> get geometry; TripId get id; LatLng get startPoint; MapLatLngBounds? get bounds; RouteSource? get source; bool get recomputing; Object? get error;
 /// Create a copy of RoutePatchModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -306,20 +309,20 @@ $RoutePatchModelCopyWith<RoutePatchModel> get copyWith => _$RoutePatchModelCopyW
 @override
 bool operator ==(Object other) {
   final _this = this as RoutePatchModel;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RoutePatchModel&&const DeepCollectionEquality().equals(other.geometry, _this.geometry)&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.startPoint, _this.startPoint) || other.startPoint == _this.startPoint)&&(identical(other.bounds, _this.bounds) || other.bounds == _this.bounds)&&(identical(other.recomputing, _this.recomputing) || other.recomputing == _this.recomputing)&&const DeepCollectionEquality().equals(other.error, _this.error));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RoutePatchModel&&const DeepCollectionEquality().equals(other.geometry, _this.geometry)&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.startPoint, _this.startPoint) || other.startPoint == _this.startPoint)&&(identical(other.bounds, _this.bounds) || other.bounds == _this.bounds)&&(identical(other.source, _this.source) || other.source == _this.source)&&(identical(other.recomputing, _this.recomputing) || other.recomputing == _this.recomputing)&&const DeepCollectionEquality().equals(other.error, _this.error));
 }
 
 
 @override
 int get hashCode {
   final _this = this as RoutePatchModel;
-  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.geometry),_this.id,_this.startPoint,_this.bounds,_this.recomputing,const DeepCollectionEquality().hash(_this.error));
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.geometry),_this.id,_this.startPoint,_this.bounds,_this.source,_this.recomputing,const DeepCollectionEquality().hash(_this.error));
 }
 
 @override
 String toString() {
   final _this = this as RoutePatchModel;
-  return 'RoutePatchModel(geometry: ${_this.geometry}, id: ${_this.id}, startPoint: ${_this.startPoint}, bounds: ${_this.bounds}, recomputing: ${_this.recomputing}, error: ${_this.error})';
+  return 'RoutePatchModel(geometry: ${_this.geometry}, id: ${_this.id}, startPoint: ${_this.startPoint}, bounds: ${_this.bounds}, source: ${_this.source}, recomputing: ${_this.recomputing}, error: ${_this.error})';
 }
 
 
@@ -330,7 +333,7 @@ abstract mixin class $RoutePatchModelCopyWith<$Res>  {
   factory $RoutePatchModelCopyWith(RoutePatchModel value, $Res Function(RoutePatchModel) _then) = _$RoutePatchModelCopyWithImpl;
 @useResult
 $Res call({
- List<LatLng> geometry, TripId id, LatLng startPoint, MapLatLngBounds? bounds, bool recomputing, Object? error
+ List<LatLng> geometry, TripId id, LatLng startPoint, MapLatLngBounds? bounds, RouteSource? source, bool recomputing, Object? error
 });
 
 
@@ -347,7 +350,7 @@ class _$RoutePatchModelCopyWithImpl<$Res>
 
 /// Create a copy of RoutePatchModel
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? geometry = null,Object? id = null,Object? startPoint = null,Object? bounds = freezed,Object? recomputing = null,Object? error = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? geometry = null,Object? id = null,Object? startPoint = null,Object? bounds = freezed,Object? source = freezed,Object? recomputing = null,Object? error = freezed,}) {
   return _then(RoutePatchModel(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as TripId,geometry: null == geometry ? _self.geometry : geometry // ignore: cast_nullable_to_non_nullable
@@ -438,10 +441,10 @@ return internal(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( List<LatLng> geometry,  TripId id,  LatLng startPoint,  MapLatLngBounds? bounds,  bool recomputing,  Object? error)?  internal,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( List<LatLng> geometry,  TripId id,  LatLng startPoint,  MapLatLngBounds? bounds,  RouteSource? source,  bool recomputing,  Object? error)?  internal,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _RoutePatchModel() when internal != null:
-return internal(_that.geometry,_that.id,_that.startPoint,_that.bounds,_that.recomputing,_that.error);case _:
+return internal(_that.geometry,_that.id,_that.startPoint,_that.bounds,_that.source,_that.recomputing,_that.error);case _:
   return orElse();
 
 }
@@ -459,10 +462,10 @@ return internal(_that.geometry,_that.id,_that.startPoint,_that.bounds,_that.reco
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( List<LatLng> geometry,  TripId id,  LatLng startPoint,  MapLatLngBounds? bounds,  bool recomputing,  Object? error)  internal,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( List<LatLng> geometry,  TripId id,  LatLng startPoint,  MapLatLngBounds? bounds,  RouteSource? source,  bool recomputing,  Object? error)  internal,}) {final _that = this;
 switch (_that) {
 case _RoutePatchModel():
-return internal(_that.geometry,_that.id,_that.startPoint,_that.bounds,_that.recomputing,_that.error);case _:
+return internal(_that.geometry,_that.id,_that.startPoint,_that.bounds,_that.source,_that.recomputing,_that.error);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -479,10 +482,10 @@ return internal(_that.geometry,_that.id,_that.startPoint,_that.bounds,_that.reco
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( List<LatLng> geometry,  TripId id,  LatLng startPoint,  MapLatLngBounds? bounds,  bool recomputing,  Object? error)?  internal,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( List<LatLng> geometry,  TripId id,  LatLng startPoint,  MapLatLngBounds? bounds,  RouteSource? source,  bool recomputing,  Object? error)?  internal,}) {final _that = this;
 switch (_that) {
 case _RoutePatchModel() when internal != null:
-return internal(_that.geometry,_that.id,_that.startPoint,_that.bounds,_that.recomputing,_that.error);case _:
+return internal(_that.geometry,_that.id,_that.startPoint,_that.bounds,_that.source,_that.recomputing,_that.error);case _:
   return null;
 
 }
@@ -494,7 +497,7 @@ return internal(_that.geometry,_that.id,_that.startPoint,_that.bounds,_that.reco
 
 
 class _RoutePatchModel extends RoutePatchModel implements Patch<RouteRemoteModel> {
-  const _RoutePatchModel({required  List<LatLng> geometry, required this.id, required this.startPoint, this.bounds, this.recomputing = false, this.error}): _geometry = geometry,super._();
+  const _RoutePatchModel({required  List<LatLng> geometry, required this.id, required this.startPoint, this.bounds, this.source, this.recomputing = false, this.error}): _geometry = geometry,super._();
   
 
  final  List<LatLng> _geometry;
@@ -507,6 +510,7 @@ class _RoutePatchModel extends RoutePatchModel implements Patch<RouteRemoteModel
 @override final  TripId id;
 @override final  LatLng startPoint;
 @override final  MapLatLngBounds? bounds;
+@override final  RouteSource? source;
 @override@JsonKey() final  bool recomputing;
 @override final  Object? error;
 
@@ -520,18 +524,18 @@ _$RoutePatchModelCopyWith<_RoutePatchModel> get copyWith => __$RoutePatchModelCo
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RoutePatchModel&&const DeepCollectionEquality().equals(other.geometry, _geometry)&&(identical(other.id, id) || other.id == id)&&(identical(other.startPoint, startPoint) || other.startPoint == startPoint)&&(identical(other.bounds, bounds) || other.bounds == bounds)&&(identical(other.recomputing, recomputing) || other.recomputing == recomputing)&&const DeepCollectionEquality().equals(other.error, error));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RoutePatchModel&&const DeepCollectionEquality().equals(other.geometry, _geometry)&&(identical(other.id, id) || other.id == id)&&(identical(other.startPoint, startPoint) || other.startPoint == startPoint)&&(identical(other.bounds, bounds) || other.bounds == bounds)&&(identical(other.source, source) || other.source == source)&&(identical(other.recomputing, recomputing) || other.recomputing == recomputing)&&const DeepCollectionEquality().equals(other.error, error));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_geometry),id,startPoint,bounds,recomputing,const DeepCollectionEquality().hash(error));
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_geometry),id,startPoint,bounds,source,recomputing,const DeepCollectionEquality().hash(error));
 }
 
 @override
 String toString() {
-    return 'RoutePatchModel.internal(geometry: $geometry, id: $id, startPoint: $startPoint, bounds: $bounds, recomputing: $recomputing, error: $error)';
+    return 'RoutePatchModel.internal(geometry: $geometry, id: $id, startPoint: $startPoint, bounds: $bounds, source: $source, recomputing: $recomputing, error: $error)';
 }
 
 
@@ -542,7 +546,7 @@ abstract mixin class _$RoutePatchModelCopyWith<$Res> implements $RoutePatchModel
   factory _$RoutePatchModelCopyWith(_RoutePatchModel value, $Res Function(_RoutePatchModel) _then) = __$RoutePatchModelCopyWithImpl;
 @override @useResult
 $Res call({
- List<LatLng> geometry, TripId id, LatLng startPoint, MapLatLngBounds? bounds, bool recomputing, Object? error
+ List<LatLng> geometry, TripId id, LatLng startPoint, MapLatLngBounds? bounds, RouteSource? source, bool recomputing, Object? error
 });
 
 
@@ -559,13 +563,14 @@ class __$RoutePatchModelCopyWithImpl<$Res>
 
 /// Create a copy of RoutePatchModel
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? geometry = null,Object? id = null,Object? startPoint = null,Object? bounds = freezed,Object? recomputing = null,Object? error = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? geometry = null,Object? id = null,Object? startPoint = null,Object? bounds = freezed,Object? source = freezed,Object? recomputing = null,Object? error = freezed,}) {
   return _then(_RoutePatchModel(
 geometry: null == geometry ? _self._geometry : geometry // ignore: cast_nullable_to_non_nullable
 as List<LatLng>,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as TripId,startPoint: null == startPoint ? _self.startPoint : startPoint // ignore: cast_nullable_to_non_nullable
 as LatLng,bounds: freezed == bounds ? _self.bounds : bounds // ignore: cast_nullable_to_non_nullable
-as MapLatLngBounds?,recomputing: null == recomputing ? _self.recomputing : recomputing // ignore: cast_nullable_to_non_nullable
+as MapLatLngBounds?,source: freezed == source ? _self.source : source // ignore: cast_nullable_to_non_nullable
+as RouteSource?,recomputing: null == recomputing ? _self.recomputing : recomputing // ignore: cast_nullable_to_non_nullable
 as bool,error: freezed == error ? _self.error : error ,
   ));
 }

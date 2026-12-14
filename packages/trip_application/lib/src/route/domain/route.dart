@@ -2,6 +2,7 @@ import 'package:domain_core/domain_core.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:trip_application/src/route/domain/mobility_types.dart';
+import 'package:trip_application/src/route/domain/route_source.dart';
 import 'package:trip_application/src/trip/trip.dart';
 
 part 'route.freezed.dart';
@@ -10,6 +11,10 @@ sealed class RouteFields implements HasId {
   List<LatLng> get geometry;
   MapLatLngBounds? get bounds;
   LatLng get startPoint;
+
+  /// Les calques dont la route est faite ; null si elle ne les garde pas en
+  /// référence.
+  RouteSource? get source;
   @override
   TripId get id;
 }
@@ -21,6 +26,7 @@ abstract class RouteRemoteModel with _$RouteRemoteModel implements RouteFields {
     required List<LatLng> geometry,
     required LatLng startPoint,
     MapLatLngBounds? bounds,
+    RouteSource? source,
   }) = _RouteRemoteModel;
 
   const RouteRemoteModel._();
@@ -31,6 +37,7 @@ abstract class RouteRemoteModel with _$RouteRemoteModel implements RouteFields {
       startPoint: fields.startPoint,
       bounds: fields.bounds,
       geometry: fields.geometry,
+      source: fields.source,
     );
   }
 }
@@ -45,6 +52,7 @@ abstract class RoutePatchModel
     required TripId id,
     required LatLng startPoint,
     MapLatLngBounds? bounds,
+    RouteSource? source,
     @Default(false) bool recomputing,
     Object? error,
   }) = _RoutePatchModel;
@@ -61,6 +69,7 @@ abstract class RoutePatchModel
       startPoint: fields.startPoint,
       geometry: fields.geometry,
       bounds: fields.bounds,
+      source: fields.source,
       recomputing: recomputing,
       error: error,
     );
