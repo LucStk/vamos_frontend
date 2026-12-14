@@ -40,6 +40,7 @@ List<StoredPlanItem> storedPlanItems(
   // Un calque masqué ne se dessine pas, et ne se touche pas.
   final hidden = ref.watch(hiddenLayersProvider(tripId));
   final order = ref.watch(layerOrderProvider(tripId));
+  final focus = ref.watch(layersInFocusProvider(tripId));
   final items = <StoredPlanItem>[];
   // Du dessous au dessus : le calque du haut de la barre se dessine en
   // dernier.
@@ -74,6 +75,7 @@ List<StoredPlanItem> storedPlanItems(
             mobility: mobility,
             source: source,
             polyline: RoutePolyline(world),
+            focused: focus.contains(plan.id),
           ),
         );
       }

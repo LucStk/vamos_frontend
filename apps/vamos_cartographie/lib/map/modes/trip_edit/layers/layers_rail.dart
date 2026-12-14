@@ -57,6 +57,10 @@ class _LayersRailState extends ConsumerState<LayersRail> {
   /// d'abord.
   final _expanded = <String>{};
 
+  /// Ceux qui se replient : leurs calques sont encore là, le temps de
+  /// disparaître.
+  final _folding = <String>{};
+
   /// Les lignes sélectionnées, par clé, dans l'ordre où on les a prises ;
   /// null hors sélection.
   List<String>? _selected;
@@ -140,18 +144,18 @@ class _LayersRailState extends ConsumerState<LayersRail> {
           if (byId[id] case final l? when shownAtTop(l)) id: f,
     };
     final rows = <_Row>[];
-    void add(Object item, int depth, String parent, String? folder) {
+    void add(Object item, int depth, String parent, Object? within) {
       final key = '$parent/${item is LayerFolder ? item.id : _idOf(item)}';
-      rows.add((item: item, depth: depth, key: key, folder: folder));
+      rows.add((item: item, depth: depth, key: key, parent: within));
       if (item is LayerFolder) {
         for (final l in layers) {
           if (folderOf[_idOf(l)]?.id == item.id) {
-            add(l, depth + 1, key, item.id);
+            add(l, depth + 1, key, item);
           }
         }
       } else if (item is StoredComposition) {
         for (final p in item.pieces) {
-          if (byId[p.layer.value] case final l?) add(l, depth + 1, key, null);
+          if (byId[p.layer.value] case final l?) add(l, depth + 1, key, item);
         }
       }
     }
@@ -179,7 +183,7 @@ class _LayersRailState extends ConsumerState<LayersRail> {
       if (folded != null && row.depth > folded) continue;
       folded = null;
       out.add(row);
-      if (row.isBranch && !_expanded.contains(row.key)) folded = row.depth;
+      if (row.isBranch && !_isOpen(row.key)) folded = row.depth;
     }
     return out;
   }
@@ -213,20 +217,37 @@ class _LayersRailState extends ConsumerState<LayersRail> {
         if (row.item is! LayerFolder) _idOf(row.item),
     }.toList();
 
-    // Seul un calque du haut ou d'un dossier change de dossier en glissant :
-    // celui d'un assemblage n'y est que par lui.
-    final movable =
-        moved.item is! LayerFolder &&
-        (moved.depth == 0 || moved.folder != null);
+    // Posé juste après un dossier ou un assemblage, ou parmi ses calques, il
+    // y entre. Ailleurs, un calque sort de son dossier ; un calque d'un
+    // assemblage n'en sort pas en glissant : on le désassemble.
     final into = switch (previous) {
-      _Row(item: final LayerFolder f, :final key)
-          when _expanded.contains(key) =>
-        f.id,
-      _Row(:final folder?) => folder,
-      _ => null,
+      _Row(:final item) when previous.isBranch => item,
+      _Row(:final parent) => parent,
+      null => null,
     };
-    if (movable && into != moved.folder) {
-      _layers.place(ids, _idOf(moved.item), into);
+    final moving = moved.item;
+    if (into is StoredComposition &&
+        moving is StoredSketch &&
+        !into.uses(moving.id)) {
+      final refusal = _layers.addToComposition(into.id, moving.id);
+      if (refusal != null) {
+        _say(
+          "Ce calque ne touche pas l'assemblage, ni bout à bout ni à un "
+          'raccord.',
+        );
+      }
+      return;
+    }
+    final folder = into is LayerFolder ? into.id : null;
+    final current = moved.parent is LayerFolder
+        ? (moved.parent! as LayerFolder).id
+        : null;
+    final refiles =
+        moving is! LayerFolder &&
+        moved.parent is! StoredComposition &&
+        folder != current;
+    if (refiles) {
+      _layers.place(ids, _idOf(moving), folder);
     } else {
       _layers.reorder(ids);
     }
@@ -237,11 +258,21 @@ class _LayersRailState extends ConsumerState<LayersRail> {
   void _toggleBranch(String key) => setState(() {
     if (_expanded.remove(key)) {
       if (_open == key) _open = null;
+      // Ses calques se replient, puis quittent la barre.
+      _folding.add(key);
+      Timer(_Appear.duration, () {
+        if (mounted) setState(() => _folding.remove(key));
+      });
     } else {
+      _folding.remove(key);
       _expanded.add(key);
       _open = key;
     }
   });
+
+  /// Un dossier ou un assemblage dont on montre les calques : déplié, ou en
+  /// train de se replier.
+  bool _isOpen(String key) => _expanded.contains(key) || _folding.contains(key);
 
   // --- La sélection -----------------------------------------------------------
 
@@ -286,17 +317,14 @@ class _LayersRailState extends ConsumerState<LayersRail> {
     return out.values.toList();
   }
 
-  /// Supprime la sélection : les calques, et les dossiers et assemblages
-  /// avec tous leurs calques.
-  void _deleteSelected(List<_Row> tree) {
-    final rows = _selectedRows(tree);
+  /// Supprime [rows] : les calques, et les dossiers et assemblages avec
+  /// tous leurs calques.
+  void _delete(List<_Row> tree, List<_Row> rows) {
     final sketches = _sketchesUnder(tree, rows);
-    final doomed = {for (final p in sketches) p.id.value};
     for (final r in rows) {
       for (final s in _subtree(tree, r)) {
         if (s.item case final StoredComposition c) {
           _layers.dropComposition(c.id);
-          doomed.add(c.id.value);
         }
       }
     }
@@ -304,10 +332,34 @@ class _LayersRailState extends ConsumerState<LayersRail> {
     for (final r in rows) {
       if (r.item case final LayerFolder f) _layers.dropFolder(f.id);
     }
-    _endSelection();
+    setState(() {
+      _selected = null;
+      _open = null;
+    });
     if (sketches.isNotEmpty) {
       _edit((s) => s.dropPlans([for (final p in sketches) p.id]));
     }
+  }
+
+  /// Masque tous les calques de [rows], ou les montre tous s'ils l'étaient.
+  void _toggleHidden(List<_Row> tree, List<_Row> rows) =>
+      _layers.toggleAllHidden([
+        for (final p in _sketchesUnder(tree, rows)) p.id.value,
+      ]);
+
+  /// Les calques que la barre désigne sur la carte : ceux de la ligne
+  /// ouverte et de la sélection. Dit à la carte après la construction.
+  void _focus(List<_Row> tree) {
+    final rows = [
+      ..._selectedRows(tree),
+      ?tree.where((r) => r.key == _open).firstOrNull,
+    ];
+    final focus = {for (final p in _sketchesUnder(tree, rows)) p.id};
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        ref.read(layersInFocusProvider(_tripId).notifier).show(focus);
+      }
+    });
   }
 
   /// Fond les calques sélectionnés en un seul, le premier pris les
@@ -351,12 +403,6 @@ class _LayersRailState extends ConsumerState<LayersRail> {
     }
     _endSelection();
   }
-
-  /// Masque tous les calques de la sélection, ou les montre tous s'ils
-  /// l'étaient.
-  void _toggleSelectedHidden(List<_Row> tree) => _layers.toggleAllHidden([
-    for (final p in _sketchesUnder(tree, _selectedRows(tree))) p.id.value,
-  ]);
 
   /// Le menu « Ranger dans un dossier » de la sélection, ouvert en [at].
   Future<void> _fileSelected(
@@ -518,10 +564,23 @@ class _LayersRailState extends ConsumerState<LayersRail> {
       _ => pencil == null ? null : sourceId,
     };
 
+    // Les groupes ouverts : un fond grisé, d'autant plus soutenu qu'il est
+    // profond, va du dossier ou de l'assemblage à son dernier calque.
+    int level(_Row r) => r.depth + (r.isBranch && _isOpen(r.key) ? 1 : 0);
+    final levels = [for (final r in rows) level(r)];
+
     Widget entryOf(_Row row, int i) {
       final layer = row.item;
       final key = row.key;
       final checked = selected?.contains(key);
+      final shade = levels[i];
+      final group = (
+        shade: shade,
+        opens: shade > (i > 0 ? levels[i - 1] : 0),
+        closes: shade > (i + 1 < rows.length ? levels[i + 1] : 0),
+      );
+      void delete() => _delete(tree, [row]);
+      void toggle() => _toggleHidden(tree, [row]);
       VoidCallback tap(VoidCallback normal) =>
           selected != null ? () => _toggleSelected(key) : normal;
 
@@ -541,10 +600,13 @@ class _LayersRailState extends ConsumerState<LayersRail> {
             },
             mobility: null,
             folder: true,
-            expanded: _expanded.contains(key),
+            expanded: _isOpen(key),
+            group: group,
             checked: checked,
             open: _open == key,
             visible: members.isEmpty || anyShown(members),
+            onDelete: delete,
+            onToggle: members.isEmpty ? null : toggle,
             onTap: tap(() => _toggleBranch(key)),
             onLongPress: () => _select(key),
             onClose: () => _close(key),
@@ -556,7 +618,6 @@ class _LayersRailState extends ConsumerState<LayersRail> {
         case StoredComposition():
           final pieces = [for (final p in layer.pieces) p.layer.value];
           entry = _LayerEntry(
-            depth: row.depth,
             rank: composedBorn.indexOf(layer) + 1,
             name: compositionName(layer),
             attachment: layer.followed
@@ -568,26 +629,31 @@ class _LayersRailState extends ConsumerState<LayersRail> {
             onDisassemble: () => _disassemble(layer),
             mobility: null,
             composite: true,
-            expanded: _expanded.contains(key),
+            expanded: _isOpen(key),
+            group: group,
             checked: checked,
             open: _open == key,
             visible: anyShown(pieces),
+            onDelete: delete,
+            onToggle: toggle,
             onTap: tap(() => _toggleBranch(key)),
             onLongPress: () => _select(key),
             onClose: () => _close(key),
           );
         case StoredSketch():
           entry = _LayerEntry(
-            depth: row.depth,
             rank: born.indexOf(layer) + 1,
             highlighted: selectedPlan == layer.id,
             name: nameOf(layer),
             attachment: 'Ligne libre',
             mobility: layer.edges.firstOrNull?.mobilities.first.value,
             source: layer.edges.firstOrNull?.sources.first.value,
+            group: group,
             checked: checked,
             open: _open == key,
             visible: !hidden.contains(layer.id),
+            onDelete: delete,
+            onToggle: () => _layers.toggleHidden(layer.id.value),
             onTap: tap(() => setState(() => _open = _open == key ? null : key)),
             onLongPress: () => _select(key),
             onConfront: _isTrace(layer)
@@ -601,12 +667,17 @@ class _LayersRailState extends ConsumerState<LayersRail> {
         default:
           throw ArgumentError(layer);
       }
+      // Sous un dossier ou un assemblage : il paraît et disparaît en
+      // glissant, quand on l'ouvre ou le referme.
+      final leaving = _folding.any((f) => key.startsWith('$f/'));
       return ReorderableDragStartListener(
         key: ValueKey(key),
         index: i,
-        child: entry,
+        child: row.depth == 0 ? entry : _Appear(leaving: leaving, child: entry),
       );
     }
+
+    _focus(tree);
 
     final bar = Stack(
       clipBehavior: Clip.none,
@@ -619,7 +690,7 @@ class _LayersRailState extends ConsumerState<LayersRail> {
             height: 46,
             child: Row(
               children: [
-                const SizedBox(width: 6),
+                const SizedBox(width: 14),
                 if (matched)
                   _LayerEntry(
                     rank: source == null
@@ -664,27 +735,22 @@ class _LayersRailState extends ConsumerState<LayersRail> {
                       : ReorderableListView.builder(
                           scrollDirection: Axis.horizontal,
                           buildDefaultDragHandles: false,
-                          padding: const EdgeInsets.only(left: 16, right: 4),
+                          padding: const EdgeInsets.only(left: 2, right: 4),
                           itemCount: rows.length,
                           onReorderItem: (from, to) =>
                               _reorder(tree, rows, from, to),
                           itemBuilder: (context, i) => entryOf(rows[i], i),
                         ),
                 ),
-                IconButton(
-                  tooltip: 'Nouveau dossier',
-                  visualDensity: VisualDensity.compact,
-                  icon: const Icon(Icons.create_new_folder_outlined, size: 20),
-                  onPressed: () => _layers.createFolder(const []),
-                ),
+                const SizedBox(width: 8),
               ],
             ),
           ),
         ),
-        // Le symbole des calques, sur le bord de la barre.
+        // Le symbole des calques, sur le bord gauche de la barre.
         Positioned(
-          left: 10,
-          top: -10,
+          left: -10,
+          top: 11,
           child: Tooltip(
             message: 'Calques',
             child: Container(
@@ -715,17 +781,15 @@ class _LayersRailState extends ConsumerState<LayersRail> {
           if (selected != null) ...[
             _SelectionBar(
               count: selected.length,
-              onDelete: () => _deleteSelected(tree),
+              onDelete: () => _delete(tree, _selectedRows(tree)),
               onMerge: () => _mergeSelected(tree),
               onFile: (at) => _fileSelected(tree, at, folders, folderName),
               onAssemble: () => _assembleSelected(tree),
-              onToggleHidden: () => _toggleSelectedHidden(tree),
+              onToggleHidden: () => _toggleHidden(tree, _selectedRows(tree)),
               onClose: _endSelection,
             ),
             const SizedBox(height: 8),
           ],
-          // La place du symbole, qui dépasse du bord.
-          const SizedBox(height: 10),
           bar,
         ],
       ),
@@ -735,9 +799,13 @@ class _LayersRailState extends ConsumerState<LayersRail> {
 
 /// Une ligne de la barre : un dossier, un assemblage ou un calque, à sa
 /// profondeur dans l'arbre. [key] : son chemin depuis le haut, unique même
-/// pour un calque montré sous deux assemblages. [folder] : le dossier où il
-/// est directement rangé.
-typedef _Row = ({Object item, int depth, String key, String? folder});
+/// pour un calque montré sous deux assemblages. [parent] : le dossier ou
+/// l'assemblage où il est directement, null en haut.
+typedef _Row = ({Object item, int depth, String key, Object? parent});
+
+/// Sa place dans un groupe ouvert : la profondeur du fond grisé, et s'il en
+/// est le début ([opens]) ou la fin ([closes]).
+typedef _Group = ({int shade, bool opens, bool closes});
 
 extension on _Row {
   /// Un dossier ou un assemblage : il se déplie.
@@ -780,36 +848,32 @@ class _SelectionBar extends StatelessWidget {
         height: 44,
         child: Row(
           children: [
-            const SizedBox(width: 14),
-            Expanded(
-              child: Text(
-                count == 1 ? '1 sélectionné' : '$count sélectionnés',
-                style: theme.textTheme.labelLarge,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
+            const Spacer(),
             IconButton(
               tooltip: 'Supprimer (dossiers et assemblages avec leurs calques)',
               icon: const Icon(Icons.delete_outline),
               onPressed: onDelete,
             ),
-            IconButton(
-              tooltip: 'Fusionner en un seul calque',
-              icon: const Icon(Icons.merge),
-              onPressed: onMerge,
-            ),
-            Builder(
-              builder: (button) => IconButton(
-                tooltip: 'Ranger dans un dossier',
-                icon: const Icon(Icons.drive_file_move_outlined),
-                onPressed: () => onFile(_placeOf(button)),
+            // Fusionner, ranger, assembler : à partir de deux.
+            if (count >= 2) ...[
+              IconButton(
+                tooltip: 'Fusionner en un seul calque',
+                icon: const Icon(Icons.merge),
+                onPressed: onMerge,
               ),
-            ),
-            IconButton(
-              tooltip: 'Assembler, sans les modifier',
-              icon: const Icon(Icons.link),
-              onPressed: onAssemble,
-            ),
+              Builder(
+                builder: (button) => IconButton(
+                  tooltip: 'Ranger dans un dossier',
+                  icon: const Icon(Icons.drive_file_move_outlined),
+                  onPressed: () => onFile(_placeOf(button)),
+                ),
+              ),
+              IconButton(
+                tooltip: 'Assembler, sans les modifier',
+                icon: const Icon(Icons.link),
+                onPressed: onAssemble,
+              ),
+            ],
             IconButton(
               tooltip: 'Masquer ou montrer',
               icon: const Icon(Icons.visibility_outlined),
@@ -845,7 +909,6 @@ class _LayerEntry extends StatefulWidget {
     this.onConfront,
     this.folder = false,
     this.expanded = false,
-    this.depth = 0,
     this.onRename,
     required this.open,
     required this.visible,
@@ -853,7 +916,9 @@ class _LayerEntry extends StatefulWidget {
     this.onLongPress,
     required this.onClose,
     this.onToggle,
+    this.onDelete,
     this.onApply,
+    this.group,
   });
 
   final int rank;
@@ -892,10 +957,6 @@ class _LayerEntry extends StatefulWidget {
   final bool folder;
   final bool expanded;
 
-  /// Sa profondeur dans l'arbre : 0 en haut, 1 sous un dossier ou un
-  /// assemblage, et ainsi de suite.
-  final int depth;
-
   /// Nomme le dossier.
   final VoidCallback? onRename;
 
@@ -909,8 +970,14 @@ class _LayerEntry extends StatefulWidget {
   /// La fiche perd la main : touche ailleurs, souris qui s'en va.
   final VoidCallback onClose;
 
-  /// Masque ou montre le calque temporaire.
+  /// Le masque ou le montre.
   final VoidCallback? onToggle;
+
+  /// Le supprime (un dossier ou un assemblage, avec ses calques).
+  final VoidCallback? onDelete;
+
+  /// Sa place dans un groupe ouvert ; null hors de tout groupe.
+  final _Group? group;
 
   /// Pose le calque temporaire pour de bon.
   final VoidCallback? onApply;
@@ -939,6 +1006,7 @@ class _LayerEntryState extends State<_LayerEntry> {
     final color = widget.mobility == null
         ? scheme.onSurfaceVariant
         : MobilityAppearances.of(widget.mobility).color;
+    final group = widget.group;
 
     return TapRegion(
       groupId: _group,
@@ -982,6 +1050,7 @@ class _LayerEntryState extends State<_LayerEntry> {
                         followed: widget.followed,
                         onDisassemble: widget.onDisassemble,
                         onRename: widget.onRename,
+                        onDelete: widget.onDelete,
                       ),
                     ),
                   ),
@@ -1001,19 +1070,28 @@ class _LayerEntryState extends State<_LayerEntry> {
               onLongPress: widget.onLongPress,
               radius: 18,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 3),
-                // Sous un dossier ou un assemblage : un filet dessous le
-                // rattache à lui, d'autant plus épais qu'il est profond.
-                decoration: widget.depth > 0
-                    ? BoxDecoration(
-                        border: Border(
-                          bottom: BorderSide(
-                            color: scheme.outline,
-                            width: 1.0 + widget.depth,
-                          ),
+                padding: EdgeInsets.only(
+                  left: group?.opens ?? false ? 5 : 3,
+                  right: group?.closes ?? false ? 5 : 3,
+                ),
+                margin: const EdgeInsets.symmetric(vertical: 4),
+                // Dans un dossier ou un assemblage ouvert : son fond grisé
+                // montre ce qui est dedans, et ce qui est dehors.
+                decoration: group == null || group.shade == 0
+                    ? null
+                    : BoxDecoration(
+                        color: scheme.onSurface.withValues(
+                          alpha: 0.07 * group.shade,
                         ),
-                      )
-                    : null,
+                        borderRadius: BorderRadius.horizontal(
+                          left: group.opens
+                              ? const Radius.circular(12)
+                              : Radius.zero,
+                          right: group.closes
+                              ? const Radius.circular(12)
+                              : Radius.zero,
+                        ),
+                      ),
                 child: Center(
                   child: _LayerIcon(
                     rank: widget.rank,
@@ -1221,6 +1299,7 @@ class _LayerCard extends StatelessWidget {
     this.followed = false,
     this.onDisassemble,
     this.onRename,
+    this.onDelete,
   });
 
   final String name;
@@ -1233,6 +1312,7 @@ class _LayerCard extends StatelessWidget {
   final bool followed;
   final VoidCallback? onDisassemble;
   final VoidCallback? onRename;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -1295,6 +1375,12 @@ class _LayerCard extends StatelessWidget {
                 icon: Icon(visible ? Icons.visibility : Icons.visibility_off),
                 onPressed: onToggle,
               ),
+            if (onDelete != null)
+              IconButton(
+                tooltip: 'Supprimer',
+                icon: const Icon(Icons.delete_outline),
+                onPressed: onDelete,
+              ),
           ],
         ),
       ),
@@ -1314,5 +1400,59 @@ RelativeRect _placeOf(BuildContext context) {
       box.localToGlobal(box.size.bottomRight(Offset.zero), ancestor: screen),
     ),
     Offset.zero & screen.size,
+  );
+}
+
+/// Un calque sous un dossier ou un assemblage qu'on ouvre : il paraît en
+/// s'élargissant ; quand on le referme ([leaving]), il disparaît de même.
+class _Appear extends StatefulWidget {
+  const _Appear({required this.leaving, required this.child});
+
+  static const duration = Duration(milliseconds: 220);
+
+  final bool leaving;
+  final Widget child;
+
+  @override
+  State<_Appear> createState() => _AppearState();
+}
+
+class _AppearState extends State<_Appear> with SingleTickerProviderStateMixin {
+  late final _controller = AnimationController(
+    vsync: this,
+    duration: _Appear.duration,
+  );
+  late final _curve = CurvedAnimation(
+    parent: _controller,
+    curve: Curves.easeOutCubic,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.leaving) _controller.forward();
+  }
+
+  @override
+  void didUpdateWidget(_Appear old) {
+    super.didUpdateWidget(old);
+    if (widget.leaving != old.leaving) {
+      widget.leaving ? _controller.reverse() : _controller.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _curve.dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => SizeTransition(
+    sizeFactor: _curve,
+    axis: Axis.horizontal,
+    alignment: Alignment.centerLeft,
+    child: FadeTransition(opacity: _curve, child: widget.child),
   );
 }

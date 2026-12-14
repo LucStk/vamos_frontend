@@ -80,6 +80,19 @@ final class _AppLayerEditor with LayerEditor {
       _ref.read(tripHistoryProvider(tripId).notifier).recordAfter(step);
 }
 
+/// Les calques que la barre désigne sur la carte : ceux de la ligne dont la
+/// fiche est ouverte, et ceux de la sélection. La carte les épaissit.
+@Riverpod(keepAlive: true)
+class LayersInFocus extends _$LayersInFocus {
+  @override
+  Set<Id<StoredSketch>> build(TripId tripId) => const {};
+
+  void show(Set<Id<StoredSketch>> layers) {
+    if (setEquals(layers, state)) return;
+    state = layers;
+  }
+}
+
 /// Le recalage du tracé en cours est masqué : la carte ne le montre plus,
 /// la baguette peut toujours l'appliquer.
 @Riverpod(keepAlive: true)

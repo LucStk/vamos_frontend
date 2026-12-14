@@ -17,6 +17,7 @@ final class StoredPlanItem extends LineItem {
     required this.mobility,
     required this.source,
     required this.polyline,
+    this.focused = false,
   });
 
   @override
@@ -35,6 +36,10 @@ final class StoredPlanItem extends LineItem {
   /// L'arête entière, pas seulement cette portion : les positions que le doigt
   /// vise doivent être celles qu'indexent les pistes.
   final RoutePolyline polyline;
+
+  /// Désignée depuis la barre des calques : épaissie comme si on l'avait
+  /// touchée.
+  final bool focused;
 
   @override
   HitDetail? hitDetail(WorldOffset p) => RouteHitDetail(polyline.project(p));
@@ -55,7 +60,8 @@ final class StoredPlanItem extends LineItem {
   }) => SketchSegmentStyle.build(
     path,
     // Le moteur a déjà lissé le poids : il n'y a qu'à composer.
-    radius: (2.5 + 2 * context.weights[VisualTrait.selected]).px,
+    radius:
+        (2.5 + 2 * (focused ? 1.0 : context.weights[VisualTrait.selected])).px,
     time: context.time,
     tint: MobilityAppearances.of(mobility).color,
     source: source,

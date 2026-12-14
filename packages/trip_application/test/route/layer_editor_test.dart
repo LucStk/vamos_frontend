@@ -240,6 +240,23 @@ void main() {
       },
     );
 
+    test('un calque qui touche un assemblage s\'y ajoute', () {
+      final more = _Editor(repo, [
+        _layer('a', 0, 1),
+        _layer('b', 1, 2),
+        _layer('c', 5, 6),
+        _layer('d', 2, 3),
+      ]);
+      more.compose([Id('a'), Id('b')]);
+      final id = repo.compositions.single.id;
+      expect(more.addToComposition(id, Id('d')), isNull);
+      expect(
+        [for (final p in repo.compositions.single.pieces) p.layer.value],
+        ['a', 'b', 'd'],
+      );
+      expect(more.addToComposition(id, Id('c')), CompositionRefusal.notChained);
+    });
+
     test('suivre, puis oublier une composition', () {
       editor.compose([Id('a'), Id('b')]);
       final id = repo.compositions.single.id;

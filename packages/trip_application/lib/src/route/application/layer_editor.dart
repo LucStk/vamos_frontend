@@ -221,6 +221,43 @@ mixin LayerEditor {
     return null;
   }
 
+  /// Ajoute le calque [layer] à l'assemblage [composition] : ses calques et
+  /// lui, remis à la suite dans l'ordre où ils se touchent. Null si c'est
+  /// fait ; sinon, pourquoi ça ne l'est pas, et rien n'a changé.
+  CompositionRefusal? addToComposition(
+    Id<StoredComposition> composition,
+    Id<StoredSketch> layer,
+  ) {
+    final current = layersRepo
+        .compositionsOf(tripId)
+        .where((c) => c.id == composition)
+        .firstOrNull;
+    if (current == null) return CompositionRefusal.tooFew;
+    if (current.uses(layer)) return null;
+    final pieces = chainedInAnyOrder([
+      for (final p in current.pieces) p.layer,
+      layer,
+    ], (id) => keptPlans.where((p) => p.id == id).firstOrNull?.line);
+    if (pieces == null) return CompositionRefusal.notChained;
+    _recording(() {
+      _write(
+        'Assemblage',
+        layersRepo.saveComposition(
+          tripId,
+          StoredComposition(
+            id: current.id,
+            title: current.title,
+            pieces: pieces,
+            updatedAt: DateTime.now(),
+            followed: current.followed,
+          ),
+        ),
+      );
+      layersChanged();
+    });
+    return null;
+  }
+
   /// Fait de [composition] l'itinéraire suivi ; null : plus d'itinéraire.
   void follow(Id<StoredComposition>? composition) => _recording(() {
     _write('Itinéraire', layersRepo.follow(tripId, composition));

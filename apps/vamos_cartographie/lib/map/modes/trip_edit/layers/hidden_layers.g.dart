@@ -389,6 +389,119 @@ final class LayerEditorFamily extends $Family
   String toString() => r'layerEditorProvider';
 }
 
+/// Les calques que la barre désigne sur la carte : ceux de la ligne dont la
+/// fiche est ouverte, et ceux de la sélection. La carte les épaissit.
+
+@ProviderFor(LayersInFocus)
+final layersInFocusProvider = LayersInFocusFamily._();
+
+/// Les calques que la barre désigne sur la carte : ceux de la ligne dont la
+/// fiche est ouverte, et ceux de la sélection. La carte les épaissit.
+final class LayersInFocusProvider
+    extends $NotifierProvider<LayersInFocus, Set<Id<StoredSketch>>> {
+  /// Les calques que la barre désigne sur la carte : ceux de la ligne dont la
+  /// fiche est ouverte, et ceux de la sélection. La carte les épaissit.
+  LayersInFocusProvider._({
+    required LayersInFocusFamily super.from,
+    required TripId super.argument,
+  }) : super(
+         retry: null,
+         name: r'layersInFocusProvider',
+         isAutoDispose: false,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$layersInFocusHash();
+
+  @override
+  String toString() {
+    return r'layersInFocusProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  LayersInFocus create() => LayersInFocus();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(Set<Id<StoredSketch>> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<Set<Id<StoredSketch>>>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is LayersInFocusProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$layersInFocusHash() => r'73f1ec25de713855c36cfc96ea06950a788cc678';
+
+/// Les calques que la barre désigne sur la carte : ceux de la ligne dont la
+/// fiche est ouverte, et ceux de la sélection. La carte les épaissit.
+
+final class LayersInFocusFamily extends $Family
+    with
+        $ClassFamilyOverride<
+          LayersInFocus,
+          Set<Id<StoredSketch>>,
+          Set<Id<StoredSketch>>,
+          Set<Id<StoredSketch>>,
+          TripId
+        > {
+  LayersInFocusFamily._()
+    : super(
+        retry: null,
+        name: r'layersInFocusProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: false,
+      );
+
+  /// Les calques que la barre désigne sur la carte : ceux de la ligne dont la
+  /// fiche est ouverte, et ceux de la sélection. La carte les épaissit.
+
+  LayersInFocusProvider call(TripId tripId) =>
+      LayersInFocusProvider._(argument: tripId, from: this);
+
+  @override
+  String toString() => r'layersInFocusProvider';
+}
+
+/// Les calques que la barre désigne sur la carte : ceux de la ligne dont la
+/// fiche est ouverte, et ceux de la sélection. La carte les épaissit.
+
+abstract class _$LayersInFocus extends $Notifier<Set<Id<StoredSketch>>> {
+  late final _$args = ref.$arg as TripId;
+  TripId get tripId => _$args;
+
+  Set<Id<StoredSketch>> build(TripId tripId);
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<Set<Id<StoredSketch>>, Set<Id<StoredSketch>>>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<Set<Id<StoredSketch>>, Set<Id<StoredSketch>>>,
+              Set<Id<StoredSketch>>,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, () => build(_$args));
+  }
+}
+
 /// Le recalage du tracé en cours est masqué : la carte ne le montre plus,
 /// la baguette peut toujours l'appliquer.
 
