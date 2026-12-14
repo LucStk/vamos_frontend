@@ -5,10 +5,11 @@ import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/domain_features/day/providers/day_providers.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/route_polyline_provider.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/route_store.dart';
+import 'package:vamos_cartographie/domain_features/route/injection/span_queries.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/modes/shared/helpers/section_slice.dart';
 import 'package:vamos_cartographie/map/objects/route/day_segment/day_segment_item.dart';
-import 'package:vamos_cartographie/map/objects/route/segment/appearance/segment_appearance.dart';
+import 'package:vamos_cartographie/map/objects/route/segment/appearance/route_appearance.dart';
 // + vos imports habituels : route_store, route_polyline_provider,
 //   mobilitySpanProvider, MobilityAppearances, sliceBetween, projectLine...
 
@@ -55,10 +56,15 @@ DaySegmentItem? daySegmentItem(
     final slice = sliceBetweenPositions(geometry, run.range.from, run.range.to);
     if (slice == null) continue;
 
-    // La route est une sélection bleue posée sous ses calques : ce sont eux
-    // qui disent la mobilité.
+    // Adaptez : MobilitySpanId et SpanId sont peut-être deux types distincts.
+    final mobilityType = ref.watch(
+      mobilitySpanProvider(
+        tripId,
+        MobilitySpanId(run.mobilityId.value),
+      ).select((m) => m.mobilityType),
+    );
     runs.add((
-      appearance: SegmentAppearance.route,
+      appearance: routeAppearance(ref, mobilityType),
       worldSegments: projectLine(slice, cameraReader.latLngToWorldOffset),
       spanId: run.mobilityId,
       range: run.range,

@@ -234,7 +234,7 @@ CursorMove? moveRouteCursor(
   final start = source?.cursor.point ?? origin;
   final chain = _pathTo(start, target, lines, oriented, first: first);
   if (chain == null) return null;
-  final at = _locate(oriented(chain.last)!, target, 1);
+  final at = _locate(oriented(chain.last)!, target, 1, tie: _targetTie);
   if (chain.length == 1 && source != null && at.along <= source.cursor.along) {
     return null;
   }
@@ -261,7 +261,12 @@ RouteSource? _retreated(
   for (var i = 0; i <= k && i < source.pieces.length; i++) {
     final line = lineOf(source.pieces[i]);
     if (line == null) continue;
-    final at = _locate(line, target, i == k ? source.cursor.along : 1);
+    final at = _locate(
+      line,
+      target,
+      i == k ? source.cursor.along : 1,
+      tie: _targetTie,
+    );
     if (i == k && at.along >= source.cursor.along - _eps) continue;
     final d = _planar(target, at.point);
     if (d > _attachDistance) continue;
@@ -314,7 +319,10 @@ List<RoutePiece>? _pathTo(
     final used = {for (final p in pieces) p.layer};
     for (final MapEntry(key: id, value: line) in lines.entries) {
       if (used.contains(id)) continue;
-      for (final (reversed, opening) in [(false, line.first), (true, line.last)]) {
+      for (final (reversed, opening) in [
+        (false, line.first),
+        (true, line.last),
+      ]) {
         final next = RoutePiece(id, reversed: reversed);
         if (seen.contains(next) || _planar(end, opening) > _joinDistance) {
           continue;
@@ -357,6 +365,11 @@ const _joinDistance = 2.7e-4;
 
 const _eps = 1e-9;
 
+/// Une cible posée sur la ligne : seules les arêtes qui passent vraiment par
+/// elle (un croisement) sont à égalité. Avec [_tieDistance], sur une ligne aux
+/// sommets serrés, le curseur se poserait jusqu'à 50 m à côté.
+const _targetTie = 1e-9;
+
 List<LatLng>? _lineOf(StoredSketch? plan, bool reversed) {
   if (plan == null || plan.edges.length != 1) return null;
   final line = plan.line;
@@ -388,7 +401,12 @@ const _tieDistance = 4.5e-4;
 typedef _At = ({int edge, double offset, LatLng point, double along});
 
 /// [point] projeté sur [line] (à plat, à l'échelle de la latitude).
-_At _locate(List<LatLng> line, LatLng point, double along) {
+_At _locate(
+  List<LatLng> line,
+  LatLng point,
+  double along, {
+  double tie = _tieDistance,
+}) {
   final lengths = [
     for (var i = 0; i + 1 < line.length; i++) _planar(line[i], line[i + 1]),
   ];
@@ -410,7 +428,7 @@ _At _locate(List<LatLng> line, LatLng point, double along) {
   final best = candidates.map((c) => c.$1).reduce(math.min);
   final ties = [
     for (final (d, at) in candidates)
-      if (d <= best + _tieDistance) at,
+      if (d <= best + tie) at,
   ];
   return ties.reduce(
     (a, b) => (a.along - along).abs() <= (b.along - along).abs() ? a : b,

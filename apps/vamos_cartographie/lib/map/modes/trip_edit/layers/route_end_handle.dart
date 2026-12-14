@@ -32,8 +32,11 @@ class _RouteEndHandleState extends ConsumerState<RouteEndHandle> {
   /// Où le curseur colle, sur le calque le plus proche du doigt.
   LatLng? _snap;
 
-  /// La route telle qu'elle était quand on l'a saisie.
+  /// La route telle qu'elle était quand on l'a saisie, et sa fin d'alors.
+  /// Pendant le geste, la route suit le curseur : sa fin du moment est donc
+  /// le curseur lui-même, et ne dit pas d'où l'on est parti.
   List<LatLng> _before = const [];
+  WorldOffset? _grabbed;
 
   static const _size = 30.0;
 
@@ -66,9 +69,10 @@ class _RouteEndHandleState extends ConsumerState<RouteEndHandle> {
             onPanStart: (_) => setState(() {
               _finger = camera.worldToScreen(end).value;
               _before = geometry;
+              _grabbed = end;
             }),
             onPanUpdate: (d) => _drag(_finger! + d.delta),
-            onPanEnd: (_) => _drop(end),
+            onPanEnd: (_) => _drop(),
             onPanCancel: _cancel,
             child: Tooltip(
               message:
@@ -114,9 +118,10 @@ class _RouteEndHandleState extends ConsumerState<RouteEndHandle> {
     ref.read(routeStoreProvider(widget.tripId).notifier).releaseCursor();
   }
 
-  void _drop(WorldOffset end) {
+  void _drop() {
     final snap = _snap;
     final geometry = _before;
+    final end = _grabbed;
     setState(() {
       _finger = null;
       _snap = null;
@@ -128,6 +133,7 @@ class _RouteEndHandleState extends ConsumerState<RouteEndHandle> {
 
     // Lâché sur place, ou loin de tout calque : rien.
     if (snap == null ||
+        end == null ||
         (camera.worldToScreen(end).value - screenOf(snap)).distance <
             _size / 2) {
       editor.releaseCursor();

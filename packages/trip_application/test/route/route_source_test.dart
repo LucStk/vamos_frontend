@@ -168,6 +168,29 @@ void main() {
       ]);
     });
 
+    test(
+      'sur un calque aux sommets serrés : le curseur se pose sur la cible',
+      () {
+        // Un sommet tous les ~16 m : à 50 m près, bien des arêtes sont à
+        // égalité.
+        final dense = layer('dense', [
+          for (var i = 0; i <= 500; i++) (45.0, 6.0 + i * 0.0002),
+        ]);
+        const end = RouteSource(
+          pieces: [RoutePiece('dense')],
+          cursor: RouteCursor(0, LatLng(45, 6.1), 1),
+        );
+        final back = moveRouteCursor(end, const LatLng(45, 6.0931), [
+          dense,
+        ], origin: origin)!;
+        expect(back.forward, isFalse);
+        expect(coords(back.source.derive([dense])!.geometry).last, (
+          45.0,
+          6.0931,
+        ));
+      },
+    );
+
     test('sur un calque où rien ne mène : rien', () {
       expect(
         moveRouteCursor(source, const LatLng(46, 6.05), plans, origin: origin),
