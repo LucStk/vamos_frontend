@@ -254,6 +254,45 @@ class _LayersRailState extends ConsumerState<LayersRail> {
     }
   }
 
+  /// Le menu « Fusionner dans… » du calque [source], ouvert en [at] : les
+  /// calques où il peut se fondre (bout à bout, même mobilité). Il y est
+  /// copié puis supprimé ; Annuler rend les deux.
+  Future<void> _mergeMenu(
+    StoredSketch source,
+    RelativeRect at,
+    List<StoredSketch> plans,
+    String Function(StoredSketch) nameOf,
+  ) async {
+    final targets = [
+      for (final p in plans)
+        if (p.id != source.id && mergedInto(p, source) != null) p,
+    ];
+    final choice = await showMenu<Id<StoredSketch>>(
+      context: context,
+      position: at,
+      items: [
+        if (targets.isEmpty)
+          const PopupMenuItem(
+            enabled: false,
+            child: Text(
+              'Aucun calque de même mobilité ne le touche bout à bout',
+            ),
+          ),
+        for (final t in targets)
+          PopupMenuItem(
+            value: t.id,
+            child: ListTile(
+              dense: true,
+              leading: const Icon(Icons.merge),
+              title: Text(nameOf(t)),
+            ),
+          ),
+      ],
+    );
+    if (!mounted || choice == null) return;
+    _edit((s) => s.mergeInto(source.id, choice));
+  }
+
   /// Demande un nom pour le dossier [folder].
   Future<void> _renameFolder(LayerFolder folder, String name) async {
     final field = TextEditingController(text: folder.title ?? '');
@@ -360,7 +399,7 @@ class _LayersRailState extends ConsumerState<LayersRail> {
     final born = [...plans]..sort((a, b) => a.id.value.compareTo(b.id.value));
     String nameOf(StoredSketch p) => p.title ?? 'Calque ${born.indexOf(p) + 1}';
     String compositionName(StoredComposition c) =>
-        c.title ?? 'Composition ${composedBorn.indexOf(c) + 1}';
+        c.title ?? 'Assemblage ${composedBorn.indexOf(c) + 1}';
     Color colorOf(StoredSketch? p) {
       final mobility = p?.edges.firstOrNull?.mobilities.first.value;
       return mobility == null
@@ -457,7 +496,7 @@ class _LayersRailState extends ConsumerState<LayersRail> {
                     // Mode composition : on touche les calques dans l'ordre,
                     // puis on valide.
                     IconButton(
-                      tooltip: 'Composer ces calques',
+                      tooltip: 'Assembler ces calques',
                       visualDensity: VisualDensity.compact,
                       color: scheme.primary,
                       icon: const Icon(Icons.check, size: 20),
@@ -581,7 +620,7 @@ class _LayersRailState extends ConsumerState<LayersRail> {
                               name: compositionName(layer),
                               attachment: layer.followed
                                   ? 'Itinéraire suivi : la route avance sur lui'
-                                  : '${layer.pieces.length} calques à la suite',
+                                  : 'Assemblage de ${layer.pieces.length} calques, sans les modifier',
                               followed: layer.followed,
                               onFollow: () => _follow(layer),
                               pieces: piecesOf(layer),
@@ -629,6 +668,8 @@ class _LayersRailState extends ConsumerState<LayersRail> {
                               _open = null;
                               _composing = [plan.id];
                             }),
+                            onMerge: (at) =>
+                                _mergeMenu(plan, at, plans, nameOf),
                             onConfront: _isTrace(plan)
                                 ? () {
                                     setState(() => _open = null);
@@ -687,6 +728,7 @@ class _LayerEntry extends StatefulWidget {
     this.pieces,
     this.onCompose,
     this.onConfront,
+    this.onMerge,
     this.folder = false,
     this.expanded = false,
     this.depth = 0,
@@ -735,6 +777,10 @@ class _LayerEntry extends StatefulWidget {
 
   /// Confronte cette trace GPS à l'itinéraire suivi.
   final VoidCallback? onConfront;
+
+  /// Ouvre, en ce lieu de l'écran, le menu qui fond ce calque dans un
+  /// autre.
+  final void Function(RelativeRect at)? onMerge;
 
   /// Un dossier de calques, et s'il est déplié.
   final bool folder;
@@ -825,6 +871,7 @@ class _LayerEntryState extends State<_LayerEntry> {
                         onApply: widget.onApply,
                         onCompose: widget.onCompose,
                         onConfront: widget.onConfront,
+                        onMerge: widget.onMerge,
                         onFollow: widget.onFollow,
                         followed: widget.followed,
                         pieces: widget.pieces,
@@ -1064,6 +1111,7 @@ class _LayerCard extends StatelessWidget {
     this.onApply,
     this.onCompose,
     this.onConfront,
+    this.onMerge,
     this.onFollow,
     this.followed = false,
     this.pieces,
@@ -1079,6 +1127,7 @@ class _LayerCard extends StatelessWidget {
   final VoidCallback? onApply;
   final VoidCallback? onCompose;
   final VoidCallback? onConfront;
+  final void Function(RelativeRect at)? onMerge;
   final VoidCallback? onFollow;
   final bool followed;
   final Widget? pieces;
@@ -1135,9 +1184,17 @@ class _LayerCard extends StatelessWidget {
               ),
             if (onCompose != null)
               IconButton(
-                tooltip: 'Composer à partir de ce calque',
+                tooltip: 'Assembler à partir de ce calque',
                 icon: const Icon(Icons.add_link),
                 onPressed: onCompose,
+              ),
+            if (onMerge case final onMerge?)
+              Builder(
+                builder: (button) => IconButton(
+                  tooltip: 'Fusionner dans… (ce calque disparaît)',
+                  icon: const Icon(Icons.merge),
+                  onPressed: () => onMerge(_placeOf(button)),
+                ),
               ),
             if (onConfront != null)
               IconButton(

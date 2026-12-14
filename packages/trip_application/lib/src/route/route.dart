@@ -6,6 +6,7 @@ export 'domain/route_source.dart';
 export 'domain/routing_failure.dart';
 
 export "sketch/plan_history.dart";
+export "sketch/plan_merge.dart";
 export "sketch/plan_restore.dart";
 export "sketch/plan_rub.dart";
 export "sketch/plan_store.dart";

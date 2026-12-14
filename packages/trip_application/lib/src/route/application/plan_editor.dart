@@ -9,6 +9,7 @@ import 'package:trip_application/src/route/domain/mobility_types.dart';
 import 'package:trip_application/src/route/domain/routing_failure.dart';
 import 'package:trip_application/src/route/domain/spans/edit_span.dart';
 import 'package:trip_application/src/route/sketch/plan_history.dart';
+import 'package:trip_application/src/route/sketch/plan_merge.dart';
 import 'package:trip_application/src/route/sketch/plan_restore.dart';
 import 'package:trip_application/src/route/sketch/plan_rub.dart';
 import 'package:trip_application/src/route/sketch/plan_store.dart';
@@ -372,6 +373,35 @@ mixin PlanEditor implements StateWriter<PlanStore> {
         plansChanged();
       }),
     );
+  }
+
+  /// Fond le calque [source] dans [target] : leurs lignes bout à bout dans
+  /// [target], et [source] disparaît. Un seul pas de l'historique : Annuler
+  /// rend les deux calques. Faux s'ils ne se touchent pas bout à bout ou
+  /// n'ont pas la même mobilité ; rien n'a alors changé.
+  bool mergeInto(Id<StoredSketch> source, Id<StoredSketch> target) {
+    StoredSketch? find(Id<StoredSketch> id) =>
+        keptPlans.where((p) => p.id == id).firstOrNull;
+    final from = find(source);
+    final into = find(target);
+    if (from == null || into == null || source == target) return false;
+    if (mergedInto(into, from) == null) return false;
+    if (state.target?.planId == source) _apply(state.cleared());
+    _after(
+      () => _recording(() async {
+        final plans = await plansRepo.load(tripId);
+        final now = {for (final p in plans) p.id: p};
+        final merged = switch ((now[target], now[source])) {
+          (final t?, final s?) => mergedInto(t, s),
+          _ => null,
+        };
+        if (merged == null) return;
+        await plansRepo.save(tripId, merged);
+        await plansRepo.remove(tripId, source);
+        plansChanged();
+      }),
+    );
+    return true;
   }
 
   // --- La gomme ------------------------------------------------------------
