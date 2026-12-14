@@ -1,3 +1,4 @@
+import 'package:dartz/dartz.dart';
 import 'package:domain_core/domain_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
@@ -47,23 +48,51 @@ Future<void> moveRouteEndTo(
   final result = forward
       ? await editor.advanceRoute(target)
       : await editor.retreatRoute(target);
-  result.fold(
-    (failure) => messenger?.showSnackBar(
-      SnackBar(
-        content: Text(
-          forward
-              ? "La route n'a pas pu avancer : ${failure.message}"
-              : "La route n'a pas pu reculer : ${failure.message}",
-        ),
-      ),
-    ),
-    (_) {
-      layersChangedOnServer(ref, tripId);
-      ref.invalidate(reloadedTripProvider(tripId));
-      ref.read(reloadedTripProvider(tripId).future);
-    },
+  _moved(
+    ref,
+    messenger,
+    tripId,
+    result,
+    forward ? "La route n'a pas pu avancer" : "La route n'a pas pu reculer",
   );
 }
+
+/// Pose le curseur de la route en [target], sur un calque de [plans] : la
+/// route le suit tout de suite, puis le serveur confirme (voir
+/// `RouteEditor.moveCursor`). En cas d'échec, elle revient où elle était.
+Future<void> placeRouteCursor(
+  WidgetRef ref,
+  BuildContext context,
+  TripId tripId,
+  LatLng target,
+  List<StoredSketch> plans, {
+  required bool forwardIfUnknown,
+}) async {
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  final result = await ref
+      .read(routeStoreProvider(tripId).notifier)
+      .moveCursor(target, plans, forwardIfUnknown: forwardIfUnknown);
+  _moved(ref, messenger, tripId, result, "La route n'a pas pu suivre");
+}
+
+/// La fin de la route a bougé au serveur : les pins qu'elle a rejoints ou
+/// quittés ont changé de nature, on relit tout. Un échec est dit.
+void _moved(
+  WidgetRef ref,
+  ScaffoldMessengerState? messenger,
+  TripId tripId,
+  Either<Failure, EditRoutePayload> result,
+  String failed,
+) => result.fold(
+  (failure) => messenger?.showSnackBar(
+    SnackBar(content: Text('$failed : ${failure.message}')),
+  ),
+  (_) {
+    layersChangedOnServer(ref, tripId);
+    ref.invalidate(reloadedTripProvider(tripId));
+    ref.read(reloadedTripProvider(tripId).future);
+  },
+);
 
 /// Tire un calque neuf de l'arrivée de la route (de son origine, tant qu'elle
 /// n'a aucun point) jusqu'à [at] : l'itinéraire calculé ([computed]), ou une

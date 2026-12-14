@@ -8,15 +8,13 @@ import 'package:vamos_cartographie/map/objects/route/segment/appearance/mobility
 
 import 'dart:math' as math;
 
-/// Ce qui n'est pas encore de la route : un pointillé gris, à peine posé sur
-/// la carte.
+/// Un calque : un pointillé à la couleur de la mobilité de chaque portion.
 ///
-/// Gris et non à la couleur de la mobilité : la couleur est à la route, qui
-/// existe. Presque effacé, parce que la carte dessous est ce qu'on regarde en
-/// traçant. Ce sont ses tirets, bien détachés, qui le font reconnaître — la
-/// route, elle, est pleine, quelle que soit la façon dont elle a été tracée.
-/// Pendant que le serveur calcule, le papier hachuré animé reprend la main :
-/// cet état-là est passager et doit se voir comme tel.
+/// La route n'a pas de couleur à elle : c'est une sélection bleue posée sous
+/// les calques qu'elle parcourt (`SegmentAppearance.route`). Ce sont donc les
+/// calques qui disent la mobilité, et leurs tirets, bien détachés, d'où vient
+/// leur géométrie. Pendant que le serveur calcule, le papier hachuré animé
+/// reprend la main : cet état-là est passager et doit se voir comme tel.
 abstract final class SketchSegmentStyle {
   static const _fill = Color(0xFFF2F2F2); // papier
   static const _fillBusy = Color(0xFFDDE8F5); // bleu pâle : en cours
@@ -30,10 +28,8 @@ abstract final class SketchSegmentStyle {
   /// confiance que la route (`GeometrySourceAppearance`) : tirets longs quand
   /// le trait suit une voie connue, courts quand il est à main levée.
   ///
-  /// Les vides sont plus larges que sur la route : ici le tracé doit se lire
-  /// comme un pointillé et non comme un trait, à plus forte raison maintenant
-  /// qu'il est gris. Rien n'est plein — le plein veut dire « c'est de la
-  /// route », et un tracé ne l'est pas encore, si bien tracé soit-il.
+  /// Les vides sont larges : le tracé se lit comme un pointillé et non comme
+  /// un trait.
   static List<double> _dashFor(GeometrySource source) => switch (source) {
     GeometrySource.drawn => const [5.0, 11.0],
     GeometrySource.matched ||
@@ -41,20 +37,18 @@ abstract final class SketchSegmentStyle {
     GeometrySource.gpsRecorded => const [15.0, 11.0],
   };
 
-  /// Liseré blanc, pour que les tirets se détachent du fond de carte — assez
-  /// pâle pour ne pas redonner au tracé le poids d'une route.
+  /// Liseré blanc, pour que les tirets se détachent du fond de carte et de la
+  /// sélection bleue de la route.
   static const _casing = Color(0x73FFFFFF); // blanc ~45 %
 
-  /// Le gris du tracé, posé léger : ses tirets se voient, le tracé ne pèse
-  /// pas.
+  /// Le gris d'un tracé sans mobilité connue.
   static final _trace = _hatch.withValues(alpha: 0.55);
 
   /// L'épaisseur vient de l'item : `radius`.
   ///
   /// [time] : horloge continue (0 = arrêtée). Si [pending] et que l'horloge
   /// est arrêtée (animations réduites), le fond « occupé » reste fixe.
-  /// [tint] : la couleur de la mobilité de la portion, seulement pendant le
-  /// calcul — le tracé posé, lui, est gris.
+  /// [tint] : la couleur de la mobilité de la portion ; sans elle, gris.
   static DrawCommand build(
     Path path, {
     required ScreenLength radius,
@@ -79,7 +73,7 @@ abstract final class SketchSegmentStyle {
     return DrawGroup([
       // Le liseré est pointillé aussi, sinon il comblerait les vides.
       DrawPath(path: path, style: stroke(_casing, width + 3)),
-      DrawPath(path: path, style: stroke(_trace, width)),
+      DrawPath(path: path, style: stroke(tint ?? _trace, width)),
     ]);
   }
 

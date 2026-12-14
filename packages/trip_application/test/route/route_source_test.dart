@@ -120,4 +120,70 @@ void main() {
     expect(coords(route.geometry), [(45, 6.2), (45, 6.15), (45, 6.1)]);
     expect(route.mobilities, [(startIndex: 0, mobility: MobilityType.train)]);
   });
+
+  group('poser le curseur', () {
+    // Un troisième calque, au bout de l'est, et un calque isolé au nord.
+    final further = layer('further', [(45, 6.2), (45, 6.25), (45, 6.3)]);
+    final north = layer('north', [(46, 6.0), (46, 6.1)]);
+    final plans = [west, east, further, north];
+    const origin = LatLng(45, 6.0);
+
+    test('plus loin sur son calque : la route avance', () {
+      final move = moveRouteCursor(
+        source,
+        const LatLng(45, 6.18),
+        plans,
+        origin: origin,
+      )!;
+      expect(move.forward, isTrue);
+      expect(move.source.layers, ['west', 'east']);
+      expect(coords(move.source.derive(plans)!.geometry).last, (45.0, 6.18));
+    });
+
+    test('sur un calque qui suit : la route le rejoint', () {
+      final move = moveRouteCursor(
+        source,
+        const LatLng(45, 6.27),
+        plans,
+        origin: origin,
+      )!;
+      expect(move.forward, isTrue);
+      expect(move.source.layers, ['west', 'east', 'further']);
+      expect(coords(move.source.derive(plans)!.geometry).last, (45.0, 6.27));
+    });
+
+    test('sur ce qu\'elle a parcouru : la route recule', () {
+      final move = moveRouteCursor(
+        source,
+        const LatLng(45, 6.07),
+        plans,
+        origin: origin,
+      )!;
+      expect(move.forward, isFalse);
+      expect(move.source.layers, ['west']);
+      expect(coords(move.source.derive(plans)!.geometry), [
+        (45.0, 6.0),
+        (45.0, 6.05),
+        (45.0, 6.07),
+      ]);
+    });
+
+    test('sur un calque où rien ne mène : rien', () {
+      expect(
+        moveRouteCursor(source, const LatLng(46, 6.05), plans, origin: origin),
+        isNull,
+      );
+    });
+
+    test('sans route encore : elle part du départ', () {
+      final move = moveRouteCursor(
+        null,
+        const LatLng(45, 6.12),
+        plans,
+        origin: origin,
+      )!;
+      expect(move.source.layers, ['west', 'east']);
+      expect(coords(move.source.derive(plans)!.geometry).first, (45.0, 6.0));
+    });
+  });
 }

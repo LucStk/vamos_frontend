@@ -195,6 +195,168 @@ final class RouteSource {
   int get hashCode => Object.hash(cursor, Object.hashAll(pieces));
 }
 
+/// Où la route s'arrête quand on pose son curseur en [target], et si elle a
+/// avancé ([forward]) ou reculé.
+typedef CursorMove = ({RouteSource source, bool forward});
+
+/// La route [source] dont le curseur est posé en [target], sur un calque de
+/// [plans] : elle recule si [target] est sur ce qu'elle a déjà parcouru, en
+/// deçà du curseur ; sinon elle avance de calque en calque, par ceux qui se
+/// suivent bout à bout depuis le curseur. [source] null : la route n'a pas
+/// encore de calque, elle part de [origin]. Null si rien n'y mène.
+///
+/// Mêmes règles que `advance_route` et `retreat_route` au serveur, sans
+/// l'itinéraire suivi : le client le montre tout de suite, le serveur
+/// confirme.
+CursorMove? moveRouteCursor(
+  RouteSource? source,
+  LatLng target,
+  List<StoredSketch> plans, {
+  required LatLng origin,
+}) {
+  final lines = <String, List<LatLng>>{
+    for (final p in plans)
+      if (_lineOf(p, false) case final line? when line.length >= 2)
+        p.id.value: line,
+  };
+  List<LatLng>? oriented(RoutePiece piece) {
+    final line = lines[piece.layer];
+    if (line == null) return null;
+    return piece.reversed ? line.reversed.toList() : line;
+  }
+
+  if (source != null) {
+    final back = _retreated(source, oriented, target);
+    if (back != null) return (source: back, forward: false);
+  }
+  final k = source?.cursor.piece;
+  final first = source == null ? null : source.pieces[k!];
+  final start = source?.cursor.point ?? origin;
+  final chain = _pathTo(start, target, lines, oriented, first: first);
+  if (chain == null) return null;
+  final at = _locate(oriented(chain.last)!, target, 1);
+  if (chain.length == 1 && source != null && at.along <= source.cursor.along) {
+    return null;
+  }
+  final pieces = [...?source?.pieces.take(k!), ...chain];
+  return (
+    source: RouteSource(
+      pieces: pieces,
+      cursor: RouteCursor(pieces.length - 1, at.point, at.along),
+    ),
+    forward: true,
+  );
+}
+
+/// La route reculée jusqu'au plus près de [target], sur un morceau déjà
+/// parcouru en deçà du curseur. Null si [target] n'y est pas, ou si la coupe
+/// ne laisse rien.
+RouteSource? _retreated(
+  RouteSource source,
+  List<LatLng>? Function(RoutePiece) lineOf,
+  LatLng target,
+) {
+  final k = source.cursor.piece;
+  ({double d, int piece, _At at})? best;
+  for (var i = 0; i <= k && i < source.pieces.length; i++) {
+    final line = lineOf(source.pieces[i]);
+    if (line == null) continue;
+    final at = _locate(line, target, i == k ? source.cursor.along : 1);
+    if (i == k && at.along >= source.cursor.along - _eps) continue;
+    final d = _planar(target, at.point);
+    if (d > _attachDistance) continue;
+    if (best == null || d <= best.d) best = (d: d, piece: i, at: at);
+  }
+  if (best == null || (best.piece == 0 && best.at.along <= _eps)) return null;
+  return RouteSource(
+    pieces: source.pieces.take(best.piece + 1).toList(),
+    cursor: RouteCursor(best.piece, best.at.point, best.at.along),
+  );
+}
+
+/// Les morceaux qui mènent de [start] à [target], le moins possible : le
+/// premier passe par [start], le dernier par [target], chacun commence où le
+/// précédent finit. [first] : le morceau imposé, celui du curseur. Comme
+/// `free_path.path_to` au serveur.
+List<RoutePiece>? _pathTo(
+  LatLng start,
+  LatLng target,
+  Map<String, List<LatLng>> lines,
+  List<LatLng>? Function(RoutePiece) oriented, {
+  RoutePiece? first,
+}) {
+  bool reaches(RoutePiece piece, LatLng? after) {
+    final line = oriented(piece)!;
+    if (_distanceTo(line, target) > _attachDistance) return false;
+    return after == null || _position(line, target) > _position(line, after);
+  }
+
+  final queue = <List<RoutePiece>>[];
+  for (final MapEntry(key: id, value: line) in lines.entries) {
+    if (_distanceTo(line, start) > _attachDistance) continue;
+    if (first != null && id != first.layer) continue;
+    for (final reversed in first == null ? [false, true] : [first.reversed]) {
+      final piece = RoutePiece(id, reversed: reversed);
+      final ahead = oriented(piece)!;
+      // Un sens qui finit où la route arrive la ferait revenir sur ses pas,
+      // sauf s'il est imposé : on repart alors de son bout.
+      final atEnd = _position(ahead, start) >= ahead.length - 1 - 1e-9;
+      if (atEnd && first == null) continue;
+      if (!atEnd && reaches(piece, start)) return [piece];
+      queue.add([piece]);
+    }
+  }
+
+  final seen = {for (final path in queue) path.last};
+  for (var i = 0; i < queue.length; i++) {
+    final pieces = queue[i];
+    final end = oriented(pieces.last)!.last;
+    final used = {for (final p in pieces) p.layer};
+    for (final MapEntry(key: id, value: line) in lines.entries) {
+      if (used.contains(id)) continue;
+      for (final (reversed, opening) in [(false, line.first), (true, line.last)]) {
+        final next = RoutePiece(id, reversed: reversed);
+        if (seen.contains(next) || _planar(end, opening) > _joinDistance) {
+          continue;
+        }
+        seen.add(next);
+        final path = [...pieces, next];
+        if (reaches(next, null)) return path;
+        queue.add(path);
+      }
+    }
+  }
+  return null;
+}
+
+/// Distance de [point] à [line].
+double _distanceTo(List<LatLng> line, LatLng point) {
+  var best = double.infinity;
+  for (var i = 0; i + 1 < line.length; i++) {
+    best = math.min(best, _project(point, line[i], line[i + 1]).$2);
+  }
+  return best;
+}
+
+/// Où [point] se projette sur [line] : index du sommet, plus la fraction
+/// de l'arête suivante.
+double _position(List<LatLng> line, LatLng point) {
+  var best = (double.infinity, 0.0);
+  for (var i = 0; i + 1 < line.length; i++) {
+    final (t, d) = _project(point, line[i], line[i + 1]);
+    if (d < best.$1) best = (d, i + t);
+  }
+  return best.$2;
+}
+
+/// ≈ 50 m : un point est posé sur un calque (`ATTACH_DISTANCE` au serveur).
+const _attachDistance = 4.5e-4;
+
+/// ≈ 30 m : deux calques se suivent (`JOIN_DISTANCE` au serveur).
+const _joinDistance = 2.7e-4;
+
+const _eps = 1e-9;
+
 List<LatLng>? _lineOf(StoredSketch? plan, bool reversed) {
   if (plan == null || plan.edges.length != 1) return null;
   final line = plan.line;

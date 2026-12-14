@@ -6,6 +6,7 @@ final class SegmentAppearance {
     required this.color,
     this.dash,
     this.ties = false,
+    this.selection = false,
   });
 
   final Color color;
@@ -16,5 +17,16 @@ final class SegmentAppearance {
   /// Des traverses en travers du trait : le dessin d'une voie ferrée.
   final bool ties;
 
+  /// Une sélection : une bande large et translucide, posée sous les calques
+  /// qu'elle recouvre, et non un trait.
+  final bool selection;
+
   static const fallback = SegmentAppearance(color: Color(0xFF9E9E9E));
+
+  /// La route : une sélection bleue sur les calques qu'elle parcourt. Ce sont
+  /// les calques, au-dessus, qui disent la mobilité.
+  static const route = SegmentAppearance(
+    color: Color(0xFF1E88E5),
+    selection: true,
+  );
 }

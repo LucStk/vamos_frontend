@@ -5,13 +5,15 @@ import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/route_store.dart';
+import 'package:vamos_cartographie/domain_features/route/injection/stored_sketches_store.dart';
 import 'package:vamos_cartographie/map/camera/map_camera_provider.dart';
+import 'package:vamos_cartographie/map/modes/trip_edit/layers/hidden_layers.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/layers/route_cursor.dart';
 
-/// La fin de la route effectuée, à saisir : la glisser sur la route la fait
-/// reculer jusque-là, la glisser sur un calque la fait avancer jusque-là, de
-/// calque en calque (l'itinéraire suivi d'abord, s'il y passe). Sans route,
-/// elle est au départ du voyage.
+/// Le curseur de la route : sa fin, à saisir. Tenu, il colle au calque
+/// visible le plus proche du doigt, et la route le suit tout de suite : elle
+/// recule sur ce qu'elle a parcouru, ou avance de calque en calque. Lâché, le
+/// serveur confirme. Sans route, il est au départ du voyage.
 ///
 /// À placer dans un `Stack` qui couvre la carte : il s'y positionne.
 class RouteEndHandle extends ConsumerStatefulWidget {
@@ -24,8 +26,14 @@ class RouteEndHandle extends ConsumerStatefulWidget {
 }
 
 class _RouteEndHandleState extends ConsumerState<RouteEndHandle> {
-  /// Où est la poignée tant qu'on la tient, à l'écran.
-  Offset? _held;
+  /// Où est le doigt tant qu'on tient le curseur, à l'écran.
+  Offset? _finger;
+
+  /// Où le curseur colle, sur le calque le plus proche du doigt.
+  LatLng? _snap;
+
+  /// La route telle qu'elle était quand on l'a saisie.
+  List<LatLng> _before = const [];
 
   static const _size = 30.0;
 
@@ -47,21 +55,26 @@ class _RouteEndHandleState extends ConsumerState<RouteEndHandle> {
     return ListenableBuilder(
       listenable: camera.changes,
       builder: (context, _) {
-        final at = _held ?? camera.worldToScreen(end).value;
+        final snap = _snap;
+        final at = snap != null
+            ? camera.worldToScreen(camera.latLngToWorldOffset(snap)).value
+            : _finger ?? camera.worldToScreen(end).value;
         return Positioned(
           left: at.dx - _size / 2,
           top: at.dy - _size / 2,
           child: GestureDetector(
-            onPanStart: (_) =>
-                setState(() => _held = camera.worldToScreen(end).value),
-            onPanUpdate: (d) => setState(() => _held = _held! + d.delta),
-            onPanEnd: (_) => _drop(geometry, end),
-            onPanCancel: () => setState(() => _held = null),
+            onPanStart: (_) => setState(() {
+              _finger = camera.worldToScreen(end).value;
+              _before = geometry;
+            }),
+            onPanUpdate: (d) => _drag(_finger! + d.delta),
+            onPanEnd: (_) => _drop(end),
+            onPanCancel: _cancel,
             child: Tooltip(
               message:
-                  'Fin de la route : glissez-la sur la route pour la '
-                  "reculer, ou sur un calque pour l'avancer",
-              child: _Knob(held: _held != null),
+                  'Curseur de la route : glissez-le sur un calque, la '
+                  'route le suit',
+              child: _Knob(held: _finger != null),
             ),
           ),
         );
@@ -69,28 +82,111 @@ class _RouteEndHandleState extends ConsumerState<RouteEndHandle> {
     );
   }
 
-  void _drop(List<LatLng> geometry, WorldOffset end) {
-    final drop = _held;
-    setState(() => _held = null);
-    if (drop == null) return;
+  List<StoredSketch> get _plans =>
+      ref.read(storedSketchesProvider(widget.tripId)).value ?? const [];
+
+  /// Le doigt bouge : le curseur colle au calque visible le plus proche, et
+  /// la route le suit.
+  void _drag(Offset finger) {
+    final hidden = ref.read(hiddenLayersProvider(widget.tripId));
+    final plans = _plans;
+    final snap = nearestOnLayers(ref.read(mapCameraProvider), finger, [
+      for (final p in plans)
+        if (!hidden.contains(p.id) && p.edges.length == 1) p.line,
+    ]);
+    setState(() {
+      _finger = finger;
+      _snap = snap;
+    });
+    final editor = ref.read(routeStoreProvider(widget.tripId).notifier);
+    if (snap == null) {
+      editor.releaseCursor();
+    } else {
+      editor.showCursorAt(snap, plans);
+    }
+  }
+
+  void _cancel() {
+    setState(() {
+      _finger = null;
+      _snap = null;
+    });
+    ref.read(routeStoreProvider(widget.tripId).notifier).releaseCursor();
+  }
+
+  void _drop(WorldOffset end) {
+    final snap = _snap;
+    final geometry = _before;
+    setState(() {
+      _finger = null;
+      _snap = null;
+    });
+    final editor = ref.read(routeStoreProvider(widget.tripId).notifier);
     final camera = ref.read(mapCameraProvider);
     Offset screenOf(LatLng p) =>
         camera.worldToScreen(camera.latLngToWorldOffset(p)).value;
 
-    // Lâchée sur place : rien.
-    if ((camera.worldToScreen(end).value - drop).distance < _size / 2) return;
-
-    final target = camera.worldOffsetToLatLng(
-      camera.screenToWorld(ScreenOffset(drop)),
-    );
-    // Sur la route, elle recule ; ailleurs, le serveur cherche le calque.
+    // Lâché sur place, ou loin de tout calque : rien.
+    if (snap == null ||
+        (camera.worldToScreen(end).value - screenOf(snap)).distance <
+            _size / 2) {
+      editor.releaseCursor();
+      return;
+    }
+    // Pour une ancienne route, que seul le serveur sait déplacer : sur elle,
+    // elle recule ; ailleurs, elle avance.
     final back =
         geometry.length >= 2 &&
-        (screenOf(closestPointOnPolyline(target, geometry).point) - drop)
+        (screenOf(closestPointOnPolyline(snap, geometry).point) -
+                    screenOf(snap))
                 .distance <
             _onRoutePx;
-    moveRouteEndTo(ref, context, widget.tripId, target, forward: !back);
+    placeRouteCursor(
+      ref,
+      context,
+      widget.tripId,
+      snap,
+      _plans,
+      forwardIfUnknown: !back,
+    );
   }
+}
+
+/// Le point des [lines] le plus proche de [screen], à l'écran : sur une de
+/// leurs arêtes, pas seulement un sommet. Null s'il n'y a aucune ligne.
+LatLng? nearestOnLayers(
+  MapCameraController camera,
+  Offset screen,
+  List<List<LatLng>> lines,
+) {
+  Offset? best;
+  var bestDistance = double.infinity;
+  for (final line in lines) {
+    final points = [
+      for (final p in line)
+        camera.worldToScreen(camera.latLngToWorldOffset(p)).value,
+    ];
+    for (var i = 0; i + 1 < points.length; i++) {
+      final a = points[i];
+      final b = points[i + 1];
+      final ab = b - a;
+      final len2 = ab.dx * ab.dx + ab.dy * ab.dy;
+      final t = len2 == 0
+          ? 0.0
+          : (((screen - a).dx * ab.dx + (screen - a).dy * ab.dy) / len2).clamp(
+              0.0,
+              1.0,
+            );
+      final p = a + ab * t;
+      final d = (p - screen).distance;
+      if (d < bestDistance) {
+        bestDistance = d;
+        best = p;
+      }
+    }
+  }
+  if (best == null) return null;
+  return camera.worldOffsetToLatLng(camera.screenToWorld(ScreenOffset(best)));
 }
 
 class _Knob extends StatelessWidget {

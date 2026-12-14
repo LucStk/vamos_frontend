@@ -72,6 +72,7 @@ abstract final class SegmentStyle {
     SegmentLook look, {
     required ScreenLength radius,
   }) {
+    if (a.selection) return _selection(path, a, look);
     final dash = a.dash == null ? null : [for (final d in a.dash!) d.px];
     // Un rail se dessine plein : ce sont ses traverses qui le font
     // reconnaître, et un pointillé sous un autre ne dirait plus rien.
@@ -125,6 +126,32 @@ abstract final class SegmentStyle {
               path: path,
               style: stroke(mainColor, width, dash: mainDash),
             ),
+    );
+  }
+
+  /// Largeur de la bande d'une sélection au repos (px).
+  static const _band = 12.0;
+
+  /// Une bande translucide, plus pâle sur ses bords : on voit à travers elle
+  /// les calques qu'elle sélectionne. Elle s'élargit avec le look (survol,
+  /// sélection), et s'efface avec lui.
+  static SegmentLayers _selection(
+    Path path,
+    SegmentAppearance a,
+    SegmentLook look,
+  ) {
+    final o = look.opacity;
+    final width = _band * look.widthScale / resolver.base.widthScale;
+    Stroke band(double alpha, double w) => Stroke(
+      _fade(a.color.withValues(alpha: alpha), o),
+      width: w.px,
+      cap: StrokeCap.round,
+      join: StrokeJoin.round,
+    );
+    return (
+      halo: null,
+      casing: DrawPath(path: path, style: band(0.18, width + 6 + look.halo)),
+      main: DrawPath(path: path, style: band(0.30, width)),
     );
   }
 

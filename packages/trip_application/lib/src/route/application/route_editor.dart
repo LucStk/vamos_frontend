@@ -62,6 +62,82 @@ mixin RouteEditor on OptimisticRunner<RouteStore> {
     );
   }
 
+  /// La route telle qu'elle était quand on a saisi son curseur : ce que
+  /// [showCursorAt] montre en part, et ce qu'on retrouve en le lâchant.
+  RouteStore? _held;
+
+  /// Le curseur, tenu, est posé en [target] (sur un calque de [plans]) : la
+  /// route le suit tout de suite, recalculée ici ([moveRouteCursor]). Rien
+  /// ne part au serveur avant [moveCursor].
+  void showCursorAt(LatLng target, List<StoredSketch> plans) {
+    final base = _held ??= state;
+    state = _movedTo(base, target, plans)?.store ?? base;
+  }
+
+  /// Le curseur est relâché sans être posé : la route revient où elle était.
+  void releaseCursor() {
+    final base = _held;
+    _held = null;
+    if (base != null) state = base;
+  }
+
+  /// Pose le curseur en [target] : la route avance ou recule jusque-là, tout
+  /// de suite ici, puis au serveur, qui a le dernier mot. Si le client ne
+  /// sait pas la déplacer (une ancienne route, sans calques en référence),
+  /// [forwardIfUnknown] dit au serveur dans quel sens aller.
+  Future<Either<Failure, EditRoutePayload>> moveCursor(
+    LatLng target,
+    List<StoredSketch> plans, {
+    required bool forwardIfUnknown,
+  }) {
+    final base = _held ?? state;
+    _held = null;
+    final moved = _movedTo(base, target, plans);
+    final forward = moved?.forward ?? forwardIfUnknown;
+    return run<EditRoutePayload, TripId>(
+      // La route bouge au geste ; l'écriture, elle, attend son tour.
+      onApply: (_) => moved?.store ?? base,
+      remote: (_) => mutationQueue.enqueue(
+        tripId,
+        () => forward
+            ? routeRepo.advanceRoute(tripId: tripId, target: target)
+            : routeRepo.retreatRoute(tripId: tripId, target: target),
+      ),
+      onSuccess: (gs, payload) => gs.replacedByServer(
+        remoteRoute: payload.route,
+        remoteMobilitySpans: payload.mobilitySpans,
+        remoteEditSpans: payload.editSpans,
+      ),
+      onError: (_, failure) => base,
+    );
+  }
+
+  /// [base] avec son curseur posé en [target], si le client sait l'y mettre.
+  ({RouteStore store, bool forward})? _movedTo(
+    RouteStore base,
+    LatLng target,
+    List<StoredSketch> plans,
+  ) {
+    final route = base.route?.current;
+    if (route == null) return null;
+    // Une route sans calques en référence, mais qui a déjà une géométrie :
+    // seul le serveur sait la déplacer.
+    if (route.source == null && route.geometry.isNotEmpty) return null;
+    final move = moveRouteCursor(
+      route.source,
+      target,
+      plans,
+      origin: route.startPoint,
+    );
+    if (move == null) return null;
+    final derived = move.source.derive(plans);
+    if (derived == null) return null;
+    return (
+      store: base.derivedFromLayers(derived, move.source),
+      forward: move.forward,
+    );
+  }
+
   /// Des calques ont changé en mémoire : la route qui passe par eux les suit
   /// tout de suite, recalculée ici comme le fera le serveur
   /// ([RouteSource.resolved], [RouteSource.derive]). [confirmed] attend
