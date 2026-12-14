@@ -2,13 +2,16 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:riverpod/riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:trip_application/trip_application.dart';
+import 'package:trip_map_modes/trip_map_modes.dart' show ExploreMode;
 import 'package:vamos_cartographie/domain_features/trip/injection/trip_data_loader.dart';
 import 'package:vamos_cartographie/domain_features/trip/injection/trip_store.dart';
 import 'package:vamos_cartographie/domain_features/user_profile/user_profile.dart';
 import 'package:vamos_cartographie/map/camera/flutter_map_camera.dart';
 import 'package:vamos_cartographie/map/camera/map_camera_provider.dart';
+import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 
 part 'trip_discovery_provider.g.dart';
 
@@ -51,6 +54,10 @@ final class TripDiscoveryState {
 /// affiche aussitôt ce que le cache en sait, et demande au serveur les tuiles
 /// manquantes ou périmées (une seule requête pour toutes).
 ///
+/// Seulement en exploration, la seule vue qui dessine ces voyages : ailleurs
+/// (un voyage ouvert, en lecture ou en édition), suivre la caméra ferait une
+/// requête au serveur à chaque pan ou zoom, pour rien.
+///
 /// Le cache vit dans le notifier : il survit aux changements de filtres et de
 /// caméra, ce qui permet de réafficher sans requête une zone déjà vue.
 @Riverpod(keepAlive: true)
@@ -80,7 +87,10 @@ class TripDiscovery extends _$TripDiscovery {
   TripDiscoveryState build() {
     final camera = ref.watch(readyCameraProvider);
     final filters = ref.watch(tripDiscoveryFiltersProvider);
-    if (camera == null) return const TripDiscoveryState();
+    final exploring = ref.watch(
+      mapModeProvider.select((m) => m is ExploreMode),
+    );
+    if (camera == null || !exploring) return const TripDiscoveryState();
 
     final sub = camera.events.listen((_) {
       _timer?.cancel();
