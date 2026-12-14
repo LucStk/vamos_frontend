@@ -586,6 +586,13 @@ type TripType {
   waypoints: [WaypointType!]!
   pins: [PinType!]!
   routeUpdatedAt: DateTime
+
+  """
+  Ce dont la route est faite : `{pieces: [{layer, reversed}], cursor:
+  {piece, point: {lat, lng}, along}}`. Null pour une route qui ne garde
+  pas ses calques en référence. Réservé au propriétaire.
+  """
+  routeSource: JSON
   bounds: BoundsType
   startPoint: LatLngType!
   endPoint: LatLngType

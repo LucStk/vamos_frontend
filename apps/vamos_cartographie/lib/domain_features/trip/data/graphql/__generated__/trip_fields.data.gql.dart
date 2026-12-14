@@ -187,6 +187,7 @@ abstract class GTripFull {
   _i4.GLatLng get startPoint;
   List<_i4.GLatLng> get route;
   List<_i5.GMobilitySpan> get mobilitySpans;
+  Object? get routeSource;
   List<_i5.GEditSpan> get editSpans;
   List<_i6.GWaypointDetails> get waypoints;
   List<_i7.GPinDetails> get pins;
@@ -210,6 +211,7 @@ class GTripFullData
     required this.startPoint,
     required this.route,
     required this.mobilitySpans,
+    this.routeSource,
     required this.editSpans,
     required this.waypoints,
     required this.pins,
@@ -251,6 +253,8 @@ class GTripFullData
           .map((_$e) =>
               _i5.GMobilitySpanData.fromJson((_$e as Map<String, dynamic>)))
           .toList(),
+      routeSource:
+          json['routeSource'] == null ? null : (json['routeSource'] as Object),
       editSpans: (json['editSpans'] as List<dynamic>)
           .map((_$e) =>
               _i5.GEditSpanData.fromJson((_$e as Map<String, dynamic>)))
@@ -296,6 +300,8 @@ class GTripFullData
 
   final List<_i5.GMobilitySpanData> mobilitySpans;
 
+  final Object? routeSource;
+
   final List<_i5.GEditSpanData> editSpans;
 
   final List<_i6.GWaypointDetailsData> waypoints;
@@ -329,6 +335,9 @@ class GTripFullData
     _$result['route'] = this.route.map((_$e) => _$e.toJson()).toList();
     _$result['mobilitySpans'] =
         this.mobilitySpans.map((_$e) => _$e.toJson()).toList();
+    final _$routeSourceValue = this.routeSource;
+    _$result['routeSource'] =
+        _$routeSourceValue == null ? null : _$routeSourceValue;
     _$result['editSpans'] = this.editSpans.map((_$e) => _$e.toJson()).toList();
     _$result['waypoints'] = this.waypoints.map((_$e) => _$e.toJson()).toList();
     _$result['pins'] = this.pins.map((_$e) => _$e.toJson()).toList();
@@ -357,6 +366,8 @@ class GTripFullData
     _i4.GLatLngData? startPoint,
     List<_i4.GLatLngData>? route,
     List<_i5.GMobilitySpanData>? mobilitySpans,
+    Object? routeSource,
+    bool routeSourceIsSet = false,
     List<_i5.GEditSpanData>? editSpans,
     List<_i6.GWaypointDetailsData>? waypoints,
     List<_i7.GPinDetailsData>? pins,
@@ -380,6 +391,9 @@ class GTripFullData
       startPoint: startPoint ?? this.startPoint,
       route: route ?? this.route,
       mobilitySpans: mobilitySpans ?? this.mobilitySpans,
+      routeSource: routeSource != null || routeSourceIsSet
+          ? routeSource
+          : this.routeSource,
       editSpans: editSpans ?? this.editSpans,
       waypoints: waypoints ?? this.waypoints,
       pins: pins ?? this.pins,
@@ -405,6 +419,7 @@ class GTripFullData
             startPoint == other.startPoint &&
             _gqlUtils.listEquals(route, other.route) &&
             _gqlUtils.listEquals(mobilitySpans, other.mobilitySpans) &&
+            routeSource == other.routeSource &&
             _gqlUtils.listEquals(editSpans, other.editSpans) &&
             _gqlUtils.listEquals(waypoints, other.waypoints) &&
             _gqlUtils.listEquals(pins, other.pins));
@@ -429,6 +444,7 @@ class GTripFullData
         startPoint,
         _gqlUtils.listHash(route),
         _gqlUtils.listHash(mobilitySpans),
+        routeSource,
         _gqlUtils.listHash(editSpans),
         _gqlUtils.listHash(waypoints),
         _gqlUtils.listHash(pins));
@@ -436,6 +452,6 @@ class GTripFullData
 
   @override
   String toString() {
-    return 'GTripFullData(id: $id, title: $title, date: $date, status: $status, description: $description, coverImage: $coverImage, snapshot: $snapshot, imageCount: $imageCount, owner: $owner, G__typename: $G__typename, routeUpdatedAt: $routeUpdatedAt, bounds: $bounds, startPoint: $startPoint, route: $route, mobilitySpans: $mobilitySpans, editSpans: $editSpans, waypoints: $waypoints, pins: $pins)';
+    return 'GTripFullData(id: $id, title: $title, date: $date, status: $status, description: $description, coverImage: $coverImage, snapshot: $snapshot, imageCount: $imageCount, owner: $owner, G__typename: $G__typename, routeUpdatedAt: $routeUpdatedAt, bounds: $bounds, startPoint: $startPoint, route: $route, mobilitySpans: $mobilitySpans, routeSource: $routeSource, editSpans: $editSpans, waypoints: $waypoints, pins: $pins)';
   }
 }

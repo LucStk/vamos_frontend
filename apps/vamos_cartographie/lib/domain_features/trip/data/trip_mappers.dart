@@ -39,10 +39,7 @@ extension GTripFieldsMapper on GTripSummary {
   /// présentation, d'où qu'elle vienne.
   TripSummary toTripSummary() {
     final cover = coverImage?.toDomain() ?? snapshot?.toDomain();
-    return TripSummary(
-      trip: toDomain(),
-      storedFiles: [?cover],
-    );
+    return TripSummary(trip: toDomain(), storedFiles: [?cover]);
   }
 }
 
@@ -52,15 +49,15 @@ extension GTripWithRouteFieldsMapper on GTripFull {
     geometry: route.map((m) => m.toLatLng()).toList(),
     bounds: bounds?.toMapBounds(),
     startPoint: startPoint.toLatLng(),
+    source: RouteSource.fromJson(routeSource),
   );
   RoutePayload toRoutePayload() => RoutePayload(
     route: toRouteDomain(),
     mobilitySpans: mobilitySpans.map((m) => m.toMobilityDomain()),
     editSpans: editSpans.map((m) => m.toEditSpanDomain()),
   );
-  Iterable<WaypointPayload> toWaypointsPayload() => waypoints.map(
-    (m) => WaypointPayload(waypoint: m.toDomain()),
-  );
+  Iterable<WaypointPayload> toWaypointsPayload() =>
+      waypoints.map((m) => WaypointPayload(waypoint: m.toDomain()));
 
   Iterable<PinRemoteModel> toPinsPayload() => pins.map((m) => m.toDomain());
 }

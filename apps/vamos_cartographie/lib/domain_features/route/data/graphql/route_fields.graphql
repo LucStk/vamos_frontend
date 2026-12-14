@@ -59,6 +59,9 @@ fragment TripRoute on TripType {
     mobilitySpans {
         ...MobilitySpan
     }
+    # Les calques dont la route est faite (propriétaire seulement) : les
+    # retoucher la change.
+    routeSource
 }
 
 # Le viewer, plus l'historique des tracés : pour le mode édition.

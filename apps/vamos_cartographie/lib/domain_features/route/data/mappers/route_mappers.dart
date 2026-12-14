@@ -34,6 +34,7 @@ extension GTripRouteEditingMapper on GTripRouteEditing {
     startPoint: startPoint.toLatLng(),
     id: TripId(id),
     bounds: bounds?.toMapBounds(),
+    source: RouteSource.fromJson(routeSource),
   );
   EditRoutePayload toEditRoutePayload() => EditRoutePayload(
     route: toRouteModel(),

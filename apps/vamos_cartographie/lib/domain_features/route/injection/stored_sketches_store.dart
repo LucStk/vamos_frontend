@@ -7,6 +7,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/core/injection/client_provider.dart';
 import 'package:vamos_cartographie/domain_features/route/data/route_sketches_repository_impl.dart';
+import 'package:vamos_cartographie/domain_features/route/injection/route_store.dart';
+import 'package:vamos_cartographie/domain_features/trip/injection/trip_data_loader.dart';
 
 part 'stored_sketches_store.g.dart';
 
@@ -99,8 +101,27 @@ final class StoredSketchesStore implements StoredSketchesRepository {
 /// Les plans, gardés au serveur. Gardé en vie : il tient en mémoire les plans
 /// déjà lus, pour qu'un geste n'attende pas une lecture réseau.
 @Riverpod(keepAlive: true)
-RouteSketchesRepositoryImpl routeSketchesRepository(Ref ref) =>
-    RouteSketchesRepositoryImpl(ref.watch(clientProvider));
+RouteSketchesRepositoryImpl routeSketchesRepository(Ref ref) {
+  // Les voyages dont la route, sans calques en référence, a déjà été relue
+  // après une écriture : le serveur l'aurait rattachée à ses calques à la
+  // première, si elle en était la copie.
+  final probed = <TripId>{};
+  return RouteSketchesRepositoryImpl(
+    ref.watch(clientProvider),
+    onLayerWritten: (tripId, layer) {
+      final route = ref.read(routeStoreProvider(tripId)).route?.current;
+      if (route == null) return;
+      final source = route.source;
+      final follows = source == null
+          ? probed.add(tripId)
+          : source.uses(layer.value);
+      if (!follows) return;
+      // La route passe par ce calque : le serveur l'a recalculée.
+      ref.invalidate(reloadedTripProvider(tripId));
+      ref.read(reloadedTripProvider(tripId).future);
+    },
+  );
+}
 
 /// Les tracés gardés pour ce voyage.
 ///
@@ -114,7 +135,10 @@ Future<List<StoredSketch>> storedSketches(Ref ref, TripId tripId) =>
 /// Les calques composés de ce voyage. Lus avec les plans ; à invalider après
 /// une écriture de composition.
 @Riverpod(keepAlive: true)
-Future<List<StoredComposition>> storedCompositions(Ref ref, TripId tripId) async {
+Future<List<StoredComposition>> storedCompositions(
+  Ref ref,
+  TripId tripId,
+) async {
   final repo = ref.watch(routeSketchesRepositoryProvider);
   await ref.watch(storedSketchesProvider(tripId).future);
   return repo.compositionsOf(tripId);

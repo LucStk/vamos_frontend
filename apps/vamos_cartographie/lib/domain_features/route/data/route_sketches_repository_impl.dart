@@ -24,10 +24,18 @@ import 'package:vamos_cartographie/domain_features/route/injection/stored_sketch
 /// s'écrivent de la même façon.
 final class RouteSketchesRepositoryImpl
     implements StoredSketchesRepository, LayersRepository {
-  RouteSketchesRepositoryImpl(this._client, {StoredSketchesStore? device})
-    : _device = device ?? const StoredSketchesStore();
+  RouteSketchesRepositoryImpl(
+    this._client, {
+    StoredSketchesStore? device,
+    this.onLayerWritten,
+  }) : _device = device ?? const StoredSketchesStore();
 
   final Client _client;
+
+  /// Le serveur a gardé l'écriture ou la suppression d'un calque. La route
+  /// qui passe par lui vient d'être recalculée : à qui la montre de la
+  /// relire.
+  final void Function(TripId tripId, Id<StoredSketch> layer)? onLayerWritten;
 
   /// Là où les plans étaient gardés avant : relu une fois par voyage, pour
   /// que rien de ce qui y était ne se perde.
@@ -66,6 +74,7 @@ final class RouteSketchesRepositoryImpl
         if (p.id != plan.id) p,
     ]);
     await _send(tripId, () => _upload(tripId, plan));
+    onLayerWritten?.call(tripId, plan.id);
   }
 
   @override
@@ -86,6 +95,7 @@ final class RouteSketchesRepositoryImpl
         ),
       ),
     );
+    onLayerWritten?.call(tripId, planId);
   }
 
   @override
@@ -294,9 +304,7 @@ final class RouteSketchesRepositoryImpl
     );
   }
 
-  static StoredComposition _compositionFromServer(
-    GRouteCompositionFields raw,
-  ) {
+  static StoredComposition _compositionFromServer(GRouteCompositionFields raw) {
     final pieces = raw.pieces;
     if (pieces is! List) {
       throw const FormatException('composition sans morceaux');

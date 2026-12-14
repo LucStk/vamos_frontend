@@ -4,6 +4,7 @@ export 'domain/route_insights.dart';
 export "domain/spans/spans.dart";
 export 'domain/route_anchor.dart';
 export 'domain/route_points.dart';
+export 'domain/route_source.dart';
 export 'domain/routing_failure.dart';
 
 export "sketch/plan_history.dart";
