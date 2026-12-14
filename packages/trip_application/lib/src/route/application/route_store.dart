@@ -1,5 +1,6 @@
 import 'package:domain_core/domain_core.dart';
 import 'package:trip_application/src/route/domain/route.dart';
+import 'package:trip_application/src/route/domain/route_source.dart';
 import 'package:trip_application/src/route/domain/spans/spans.dart';
 
 /// La route d'un trip et ses pistes, dans UNE seule valeur immuable.
@@ -114,6 +115,41 @@ extension RouteStoreActions on RouteStore {
 
   RouteStore patchRoute(RoutePatchModel value) =>
       withRoute(route?.set(value) ?? GraphNode<RouteFields>.initial(value));
+
+  /// La route que donnent ses calques ([RouteSource.derive]), montrée avant
+  /// que le serveur ne l'ait recalculée : géométrie et piste modalité sont
+  /// des patchs, la piste d'édition est vidée (ses indices ne valent plus).
+  /// [derived] null : il ne reste rien de la route. Sans route encore, rien
+  /// ne change : c'est le serveur qui la fait naître.
+  RouteStore derivedFromLayers(DerivedRoute? derived, RouteSource? source) {
+    final node = route;
+    if (node == null) return this;
+    if (derived == null) return const RouteStore.empty();
+    final current = node.current;
+    return RouteStore(
+      route: node.set(
+        RoutePatchModel.internal(
+          id: current.id,
+          geometry: derived.geometry,
+          startPoint: derived.geometry.first,
+          bounds: current.bounds,
+          source: source,
+        ),
+      ),
+      mobilitySpans: derived.mobilities.fold(
+        const GraphCollectionStore<MobilitySpanFields>(),
+        (acc, m) => acc.replaceNode(
+          GraphNode<MobilitySpanFields>.initial(
+            MobilitySpanPatchModel(
+              startIndex: m.startIndex,
+              mobilityType: m.mobility,
+            ),
+          ),
+        ),
+      ),
+      editSpans: const [],
+    );
+  }
 
   /// Annule un patch. Un nœud jamais confirmé par le serveur disparaît,
   /// car GraphNode.rollback() le laisserait tel quel.

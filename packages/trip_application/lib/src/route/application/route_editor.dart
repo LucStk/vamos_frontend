@@ -235,4 +235,30 @@ mixin RouteEditor on OptimisticRunner<RouteStore> {
       onError: (_, failure) => null,
     );
   }
+
+  /// Des calques ont changé en mémoire : la route qui passe par eux les suit
+  /// tout de suite, recalculée ici comme le fera le serveur
+  /// ([RouteSource.resolved], [RouteSource.derive]). [confirmed] attend
+  /// l'écriture au serveur et relit la route qu'il a recalculée ; s'il
+  /// échoue, la route revient à ce qu'elle était.
+  ///
+  /// Pas sérialisé avec les autres éditions : la route doit bouger au geste,
+  /// pas après celles qui attendent le serveur.
+  Future<Either<Failure, Unit>> followLayers(
+    List<StoredSketch> plans, {
+    required Future<Either<Failure, Unit>> Function() confirmed,
+  }) {
+    RouteStore? before;
+    return run<Unit, TripId>(
+      onApply: (gs) {
+        final source = gs.route?.current.source;
+        if (source == null) return null;
+        before = gs;
+        final resolved = source.resolved(plans);
+        return gs.derivedFromLayers(resolved?.derive(plans), resolved);
+      },
+      remote: (_) => confirmed(),
+      onError: (_, failure) => before,
+    );
+  }
 }

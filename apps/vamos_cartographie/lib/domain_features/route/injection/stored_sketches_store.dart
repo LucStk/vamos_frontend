@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:dartz/dartz.dart';
 import 'package:domain_core/domain_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -108,17 +109,32 @@ RouteSketchesRepositoryImpl routeSketchesRepository(Ref ref) {
   final probed = <TripId>{};
   return RouteSketchesRepositoryImpl(
     ref.watch(clientProvider),
-    onLayerWritten: (tripId, layer) {
+    onLayerChanged: (tripId, layer, plans, written) {
       final route = ref.read(routeStoreProvider(tripId)).route?.current;
       if (route == null) return;
       final source = route.source;
-      final follows = source == null
-          ? probed.add(tripId)
-          : source.uses(layer.value);
-      if (!follows) return;
-      // La route passe par ce calque : le serveur l'a recalculée.
-      ref.invalidate(reloadedTripProvider(tripId));
-      ref.read(reloadedTripProvider(tripId).future);
+      if (source == null ? !probed.add(tripId) : !source.uses(layer.value)) {
+        return;
+      }
+      // La route passe par ce calque : elle le suit tout de suite, puis le
+      // serveur, qui l'a recalculée, la confirme.
+      ref
+          .read(routeStoreProvider(tripId).notifier)
+          .followLayers(
+            plans,
+            confirmed: () async {
+              try {
+                await written;
+              } on Object catch (e) {
+                return Left(UnexpectedFailure(message: e.toString()));
+              }
+              ref.invalidate(reloadedTripProvider(tripId));
+              final failure = await ref.read(
+                reloadedTripProvider(tripId).future,
+              );
+              return failure == null ? const Right(unit) : Left(failure);
+            },
+          );
     },
   );
 }

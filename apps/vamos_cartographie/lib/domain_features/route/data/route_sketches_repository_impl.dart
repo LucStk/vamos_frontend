@@ -27,15 +27,21 @@ final class RouteSketchesRepositoryImpl
   RouteSketchesRepositoryImpl(
     this._client, {
     StoredSketchesStore? device,
-    this.onLayerWritten,
+    this.onLayerChanged,
   }) : _device = device ?? const StoredSketchesStore();
 
   final Client _client;
 
-  /// Le serveur a gardé l'écriture ou la suppression d'un calque. La route
-  /// qui passe par lui vient d'être recalculée : à qui la montre de la
-  /// relire.
-  final void Function(TripId tripId, Id<StoredSketch> layer)? onLayerWritten;
+  /// Un calque vient de changer en mémoire ([plans] : tous ceux du voyage,
+  /// tels qu'ils sont maintenant) ; [written] se termine quand le serveur a
+  /// gardé l'écriture. La route qui passe par lui doit le suivre.
+  final void Function(
+    TripId tripId,
+    Id<StoredSketch> layer,
+    List<StoredSketch> plans,
+    Future<void> written,
+  )?
+  onLayerChanged;
 
   /// Là où les plans étaient gardés avant : relu une fois par voyage, pour
   /// que rien de ce qui y était ne se perde.
@@ -68,23 +74,26 @@ final class RouteSketchesRepositoryImpl
   @override
   Future<void> save(TripId tripId, StoredSketch plan) async {
     final plans = await load(tripId);
-    _loaded[tripId] = Future.value([
+    final now = [
       plan,
       for (final p in plans)
         if (p.id != plan.id) p,
-    ]);
-    await _send(tripId, () => _upload(tripId, plan));
-    onLayerWritten?.call(tripId, plan.id);
+    ];
+    _loaded[tripId] = Future.value(now);
+    final written = _send(tripId, () => _upload(tripId, plan));
+    onLayerChanged?.call(tripId, plan.id, now, written);
+    await written;
   }
 
   @override
   Future<void> remove(TripId tripId, Id<StoredSketch> planId) async {
     final plans = await load(tripId);
-    _loaded[tripId] = Future.value([
+    final now = [
       for (final p in plans)
         if (p.id != planId) p,
-    ]);
-    await _send(
+    ];
+    _loaded[tripId] = Future.value(now);
+    final written = _send(
       tripId,
       () => _client.execute(
         GDeleteRouteSketchReq(
@@ -95,7 +104,8 @@ final class RouteSketchesRepositoryImpl
         ),
       ),
     );
-    onLayerWritten?.call(tripId, planId);
+    onLayerChanged?.call(tripId, planId, now, written);
+    await written;
   }
 
   @override
