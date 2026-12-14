@@ -265,8 +265,8 @@ class _LayersRailState extends ConsumerState<LayersRail> {
           content: Text(switch (refusal) {
             CompositionRefusal.tooFew => 'Choisissez au moins deux calques.',
             CompositionRefusal.notChained =>
-              "Ces calques ne se suivent pas bout à bout : l'un d'eux part "
-                  "peut-être du milieu d'un autre.",
+              'Ces calques ne se touchent pas, ni bout à bout ni à un '
+                  "raccord au milieu de l'un d'eux.",
           }),
         ),
       );
@@ -540,7 +540,7 @@ class _LayersRailState extends ConsumerState<LayersRail> {
                               name: compositionName(layer),
                               attachment: layer.followed
                                   ? 'Itinéraire suivi : la route avance sur lui'
-                                  : '${layer.pieces.length} calques bout à bout',
+                                  : '${layer.pieces.length} calques à la suite',
                               followed: layer.followed,
                               onFollow: () => _follow(layer),
                               pieces: piecesOf(layer),

@@ -208,5 +208,72 @@ void main() {
       expect(move.source.layers, ['west', 'east']);
       expect(coords(move.source.derive(plans)!.geometry).first, (45.0, 6.0));
     });
+
+    group('à un raccord au milieu d\'un calque', () {
+      // La branche part du milieu de l'ouest, vers le nord ; le sud arrive
+      // au milieu de l'est.
+      final branch = layer('branch', [(45, 6.05), (45.05, 6.05)]);
+      final south = layer('south', [(44.95, 6.15), (45, 6.15)]);
+      final junctions = [west, east, branch, south];
+
+      test('la route suit l\'ouest jusqu\'au raccord, puis la branche', () {
+        final move = moveRouteCursor(
+          null,
+          const LatLng(45.03, 6.05),
+          junctions,
+          origin: origin,
+        )!;
+        expect(move.source.layers, ['west', 'branch']);
+        expect(move.source.pieces.first.exit, const LatLng(45, 6.05));
+        expect(coords(move.source.derive(junctions)!.geometry), [
+          (45.0, 6.0),
+          (45.0, 6.05),
+          (45.03, 6.05),
+        ]);
+      });
+
+      test('reculer avant le raccord rend l\'ouest entier', () {
+        final on = moveRouteCursor(
+          null,
+          const LatLng(45.03, 6.05),
+          junctions,
+          origin: origin,
+        )!.source;
+        final back = moveRouteCursor(
+          on,
+          const LatLng(45, 6.03),
+          junctions,
+          origin: origin,
+        )!;
+        expect(back.forward, isFalse);
+        expect(back.source.pieces, [const RoutePiece('west')]);
+        final ahead = moveRouteCursor(
+          back.source,
+          const LatLng(45, 6.15),
+          junctions,
+          origin: origin,
+        )!;
+        expect(ahead.source.layers, ['west', 'east']);
+      });
+
+      test('on entre dans un calque au milieu, là où le précédent finit', () {
+        const fromSouth = RouteSource(
+          pieces: [RoutePiece('south')],
+          cursor: RouteCursor(0, LatLng(44.97, 6.15), 0.4),
+        );
+        final move = moveRouteCursor(
+          fromSouth,
+          const LatLng(45, 6.18),
+          junctions,
+          origin: origin,
+        )!;
+        expect(move.source.pieces.last.entry, const LatLng(45, 6.15));
+        expect(coords(move.source.derive(junctions)!.geometry), [
+          (44.95, 6.15),
+          (45.0, 6.15),
+          (45.0, 6.18),
+        ]);
+      });
+    });
   });
 }

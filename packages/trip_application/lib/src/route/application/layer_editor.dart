@@ -11,7 +11,8 @@ enum CompositionRefusal {
   /// Moins de deux calques.
   tooFew,
 
-  /// Ils ne se touchent pas bout à bout, dans aucun ordre.
+  /// Ils ne se touchent pas, ni bout à bout ni à un raccord, dans aucun
+  /// ordre.
   notChained,
 }
 
@@ -167,17 +168,15 @@ mixin LayerEditor {
         f,
   ];
 
-  /// Met [layers] bout à bout, chacun dans le sens qui le fait toucher ses
-  /// voisins, et range la composition en haut. Null si c'est fait ; sinon,
+  /// Met [layers] à la suite (bout à bout ou à un raccord au milieu de l'un
+  /// d'eux), chacun dans le sens qui le fait toucher ses voisins, et range la composition en haut. Null si c'est fait ; sinon,
   /// pourquoi ça ne l'est pas, et rien n'a changé.
   CompositionRefusal? compose(List<Id<StoredSketch>> layers) {
     if (layers.length < 2) return CompositionRefusal.tooFew;
-    final pieces = chainedInAnyOrder(layers, (id) {
-      final plan = keptPlans.where((p) => p.id == id).firstOrNull;
-      if (plan == null) return null;
-      final line = plan.line;
-      return (start: line.first, end: line.last);
-    });
+    final pieces = chainedInAnyOrder(
+      layers,
+      (id) => keptPlans.where((p) => p.id == id).firstOrNull?.line,
+    );
     if (pieces == null) return CompositionRefusal.notChained;
 
     _recording(() {

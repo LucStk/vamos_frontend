@@ -5,19 +5,45 @@ import 'package:trip_application/src/route/domain/mobility_types.dart';
 import 'package:trip_application/src/route/sketch/stored_sketch.dart';
 
 /// Un calque parcouru par la route, dans son sens ou à rebours.
+///
+/// [entry] : le raccord où la route y entre, au milieu de lui ; null : à son
+/// début. [exit] : le raccord où elle le quitte pour le morceau suivant ;
+/// null : à sa fin. Le dernier morceau n'en a pas : le curseur le coupe.
 final class RoutePiece {
-  const RoutePiece(this.layer, {this.reversed = false});
+  const RoutePiece(this.layer, {this.reversed = false, this.entry, this.exit});
 
   final String layer;
   final bool reversed;
+  final LatLng? entry;
+  final LatLng? exit;
+
+  /// Le même morceau, sans raccord de sortie.
+  RoutePiece get whole =>
+      exit == null ? this : RoutePiece(layer, reversed: reversed, entry: entry);
+
+  RoutePiece withEntry(LatLng? entry) =>
+      RoutePiece(layer, reversed: reversed, entry: entry, exit: exit);
+
+  RoutePiece withExit(LatLng? exit) =>
+      RoutePiece(layer, reversed: reversed, entry: entry, exit: exit);
 
   @override
   bool operator ==(Object other) =>
-      other is RoutePiece && other.layer == layer && other.reversed == reversed;
+      other is RoutePiece &&
+      other.layer == layer &&
+      other.reversed == reversed &&
+      other.entry == entry &&
+      other.exit == exit;
 
   @override
-  int get hashCode => Object.hash(layer, reversed);
+  int get hashCode => Object.hash(layer, reversed, entry, exit);
 }
+
+/// Un point `{"lng", "lat"}` du serveur ; null s'il n'en est pas un.
+LatLng? _pointOf(Object? raw) =>
+    raw is Map && raw['lat'] is num && raw['lng'] is num
+    ? LatLng((raw['lat'] as num).toDouble(), (raw['lng'] as num).toDouble())
+    : null;
 
 /// La fin de la route : sur le morceau [piece], au point [point], à la
 /// fraction [along] (0 → 1) de la longueur de ce morceau.
@@ -61,6 +87,10 @@ typedef DerivedRoute = ({
 ///   avant lui ; s'il n'en reste aucun, plus de route ;
 /// - un morceau disparu avant le curseur sort de la chaîne, ses voisins se
 ///   recousent par un segment droit.
+///
+/// Un morceau peut n'être qu'une portion de son calque, entre deux raccords
+/// ([RoutePiece.entry], [RoutePiece.exit]). Le curseur se compte toujours
+/// sur la ligne entière du morceau.
 final class RouteSource {
   const RouteSource({required this.pieces, required this.cursor});
 
@@ -94,7 +124,12 @@ final class RouteSource {
     for (final p in rawPieces) {
       if (p is! Map || p['layer'] is! String) return null;
       pieces.add(
-        RoutePiece(p['layer'] as String, reversed: p['reversed'] == true),
+        RoutePiece(
+          p['layer'] as String,
+          reversed: p['reversed'] == true,
+          entry: _pointOf(p['entry']),
+          exit: _pointOf(p['exit']),
+        ),
       );
     }
     if (piece < 0 || piece >= pieces.length) return null;
@@ -167,16 +202,15 @@ final class RouteSource {
       final line = _lineOf(plan, piece.reversed);
       if (plan == null || line == null || line.length < 2) return null;
       final spans = _spansOf(plan, piece.reversed, line.length);
-      if (i < cursor.piece) {
-        append(line, spans);
-        continue;
-      }
-      final cut = _cut(line, _locate(line, cursor.point, cursor.along));
-      if (cut == null) continue;
-      append(cut, [
-        for (final s in spans)
-          if (s.startIndex < cut.length - 1) s,
-      ]);
+      final lo = piece.entry == null ? null : _locate(line, piece.entry!, 0);
+      final hi = i == cursor.piece
+          ? _locate(line, cursor.point, cursor.along)
+          : piece.exit == null
+          ? null
+          : _locateWithin(line, piece.exit!, lo?.along ?? 0, after: lo?.along);
+      final portion = _between(line, spans, lo, hi);
+      if (portion == null) continue;
+      append(portion.line, portion.spans);
     }
     if (geometry.length < 2) return null;
     return (geometry: geometry, mobilities: mobilities);
@@ -232,13 +266,36 @@ CursorMove? moveRouteCursor(
   final k = source?.cursor.piece;
   final first = source == null ? null : source.pieces[k!];
   final start = source?.cursor.point ?? origin;
-  final chain = _pathTo(start, target, lines, oriented, first: first);
-  if (chain == null) return null;
-  final at = _locate(oriented(chain.last)!, target, 1, tie: _targetTie);
+  final found = _pathTo(start, target, lines, oriented, first: first);
+  if (found == null) return null;
+  // La route est entrée dans son dernier morceau là où elle y est entrée :
+  // le chemin trouvé repart de lui.
+  final chain = [
+    first == null ? found.first : found.first.withEntry(first.entry),
+    ...found.skip(1),
+  ];
+  final last = chain.last;
+  final lastLine = oriented(last)!;
+  final at = _locateWithin(
+    lastLine,
+    target,
+    1,
+    after: chain.length == 1
+        ? source?.cursor.along
+        : last.entry == null
+        ? null
+        : _bounds(lastLine, last).lo,
+    tie: _targetTie,
+  );
+  if (at == null) return null;
   if (chain.length == 1 && source != null && at.along <= source.cursor.along) {
     return null;
   }
-  final pieces = [...?source?.pieces.take(k!), ...chain];
+  final pieces = [
+    ...?source?.pieces.take(k!),
+    ...chain.take(chain.length - 1),
+    last.whole,
+  ];
   return (
     source: RouteSource(
       pieces: pieces,
@@ -259,14 +316,20 @@ RouteSource? _retreated(
   final k = source.cursor.piece;
   ({double d, int piece, _At at})? best;
   for (var i = 0; i <= k && i < source.pieces.length; i++) {
-    final line = lineOf(source.pieces[i]);
+    final piece = source.pieces[i];
+    final line = lineOf(piece);
     if (line == null) continue;
-    final at = _locate(
+    final (:lo, :hi) = _bounds(line, piece);
+    final at = _locateWithin(
       line,
       target,
       i == k ? source.cursor.along : 1,
+      after: piece.entry == null ? null : lo,
+      // Jusqu'au raccord de sortie compris : on peut s'y arrêter.
+      before: i == k || piece.exit == null ? null : hi + 2 * _eps,
       tie: _targetTie,
     );
+    if (at == null) continue;
     if (i == k && at.along >= source.cursor.along - _eps) continue;
     final d = _planar(target, at.point);
     if (d > _attachDistance) continue;
@@ -274,15 +337,20 @@ RouteSource? _retreated(
   }
   if (best == null || (best.piece == 0 && best.at.along <= _eps)) return null;
   return RouteSource(
-    pieces: source.pieces.take(best.piece + 1).toList(),
+    pieces: [
+      ...source.pieces.take(best.piece),
+      source.pieces[best.piece].whole,
+    ],
     cursor: RouteCursor(best.piece, best.at.point, best.at.along),
   );
 }
 
 /// Les morceaux qui mènent de [start] à [target], le moins possible : le
 /// premier passe par [start], le dernier par [target], chacun commence où le
-/// précédent finit. [first] : le morceau imposé, celui du curseur. Comme
-/// `free_path.path_to` au serveur.
+/// précédent finit : bout à bout, ou à un raccord au milieu de l'un d'eux
+/// (une branche qui part du milieu de celui qu'on suit, ou celui qu'on suit
+/// qui finit au milieu d'un autre). [first] : le morceau imposé, celui du
+/// curseur. Comme `free_path.path_to` au serveur.
 List<RoutePiece>? _pathTo(
   LatLng start,
   LatLng target,
@@ -296,7 +364,9 @@ List<RoutePiece>? _pathTo(
     return after == null || _position(line, target) > _position(line, after);
   }
 
-  final queue = <List<RoutePiece>>[];
+  // Un état : les morceaux jusque-là, et d'où on est sur le dernier (null :
+  // son début).
+  final queue = <({List<RoutePiece> pieces, LatLng? after})>[];
   for (final MapEntry(key: id, value: line) in lines.entries) {
     if (_distanceTo(line, start) > _attachDistance) continue;
     if (first != null && id != first.layer) continue;
@@ -308,33 +378,83 @@ List<RoutePiece>? _pathTo(
       final atEnd = _position(ahead, start) >= ahead.length - 1 - 1e-9;
       if (atEnd && first == null) continue;
       if (!atEnd && reaches(piece, start)) return [piece];
-      queue.add([piece]);
+      queue.add((pieces: [piece], after: start));
     }
   }
 
-  final seen = {for (final path in queue) path.last};
+  final seen = {
+    for (final s in queue) (s.pieces.last.layer, s.pieces.last.reversed),
+  };
   for (var i = 0; i < queue.length; i++) {
-    final pieces = queue[i];
-    final end = oriented(pieces.last)!.last;
+    final (:pieces, :after) = queue[i];
+    final line = oriented(pieces.last)!;
+    final end = line.last;
+    final last = line.length - 1;
+    final from = after == null ? 0.0 : _position(line, after);
     final used = {for (final p in pieces) p.layer};
-    for (final MapEntry(key: id, value: line) in lines.entries) {
+    for (final MapEntry(key: id, value: other) in lines.entries) {
       if (used.contains(id)) continue;
-      for (final (reversed, opening) in [
-        (false, line.first),
-        (true, line.last),
-      ]) {
-        final next = RoutePiece(id, reversed: reversed);
-        if (seen.contains(next) || _planar(end, opening) > _joinDistance) {
-          continue;
+      for (final reversed in [false, true]) {
+        if (seen.contains((id, reversed))) continue;
+        final ahead = reversed ? other.reversed.toList() : other;
+        List<RoutePiece>? path;
+        LatLng? entry;
+        if (_planar(end, ahead.first) <= _joinDistance) {
+          // Bout à bout.
+          path = [...pieces, RoutePiece(id, reversed: reversed)];
+        } else if (junctionOn(line, ahead.first) case final b?
+            when from + 1e-9 < b.position && b.position < last - 1e-9) {
+          // Il part du milieu de celui qu'on suit.
+          path = [
+            ...pieces.take(pieces.length - 1),
+            pieces.last.withExit(b.point),
+            RoutePiece(id, reversed: reversed),
+          ];
+        } else if (junctionOn(ahead, end) case final j?
+            when 1e-9 < j.position && j.position < ahead.length - 1 - 1e-9) {
+          // Celui qu'on suit finit au milieu de lui.
+          entry = j.point;
+          path = [...pieces, RoutePiece(id, reversed: reversed, entry: entry)];
         }
-        seen.add(next);
-        final path = [...pieces, next];
-        if (reaches(next, null)) return path;
-        queue.add(path);
+        if (path == null) continue;
+        seen.add((id, reversed));
+        if (reaches(path.last, entry)) return path;
+        queue.add((pieces: path, after: entry));
       }
     }
   }
   return null;
+}
+
+/// [point] posé sur [line], à un raccord (≈ 30 m près) : sa projection et
+/// sa position (index du sommet, plus la fraction de l'arête suivante).
+/// Null s'il n'y est pas.
+({LatLng point, double position})? junctionOn(List<LatLng> line, LatLng point) {
+  ({double d, int edge, double t})? best;
+  for (var i = 0; i + 1 < line.length; i++) {
+    final (t, d) = _project(point, line[i], line[i + 1]);
+    if (best == null || d < best.d) best = (d: d, edge: i, t: t);
+  }
+  if (best == null || best.d > _joinDistance) return null;
+  final a = line[best.edge];
+  final b = line[best.edge + 1];
+  return (
+    point: LatLng(
+      a.latitude + (b.latitude - a.latitude) * best.t,
+      a.longitude + (b.longitude - a.longitude) * best.t,
+    ),
+    position: best.edge + best.t,
+  );
+}
+
+/// Les fractions de [line] (la ligne entière du morceau, dans son sens)
+/// entre lesquelles la route parcourt [piece].
+({double lo, double hi}) _bounds(List<LatLng> line, RoutePiece piece) {
+  final lo = piece.entry == null ? 0.0 : _locate(line, piece.entry!, 0).along;
+  final hi = piece.exit == null
+      ? 1.0
+      : _locateWithin(line, piece.exit!, lo, after: lo)?.along ?? 1.0;
+  return (lo: lo, hi: hi);
 }
 
 /// Distance de [point] à [line].
@@ -406,6 +526,17 @@ _At _locate(
   LatLng point,
   double along, {
   double tie = _tieDistance,
+}) => _locateWithin(line, point, along, tie: tie)!;
+
+/// Comme [_locate], en ne gardant que les projections strictement entre les
+/// fractions [after] et [before] de la ligne. Null si aucune ne l'est.
+_At? _locateWithin(
+  List<LatLng> line,
+  LatLng point,
+  double along, {
+  double? after,
+  double? before,
+  double tie = _tieDistance,
 }) {
   final lengths = [
     for (var i = 0; i + 1 < line.length; i++) _planar(line[i], line[i + 1]),
@@ -422,9 +553,12 @@ _At _locate(
       a.longitude + (b.longitude - a.longitude) * t,
     );
     final f = total > 0 ? (walked + lengths[i] * t) / total : 0.0;
-    candidates.add((d, (edge: i, offset: t, point: p, along: f)));
     walked += lengths[i];
+    if (after != null && f <= after + _eps) continue;
+    if (before != null && f >= before - _eps) continue;
+    candidates.add((d, (edge: i, offset: t, point: p, along: f)));
   }
+  if (candidates.isEmpty) return null;
   final best = candidates.map((c) => c.$1).reduce(math.min);
   final ties = [
     for (final (d, at) in candidates)
@@ -432,6 +566,52 @@ _At _locate(
   ];
   return ties.reduce(
     (a, b) => (a.along - along).abs() <= (b.along - along).abs() ? a : b,
+  );
+}
+
+/// [line] et ses portions [spans], de [lo] (null : son départ) à [hi]
+/// (null : sa fin). Null s'il n'en reste pas une arête.
+({List<LatLng> line, List<StoredSpan<MobilityType>> spans})? _between(
+  List<LatLng> line,
+  List<StoredSpan<MobilityType>> spans,
+  _At? lo,
+  _At? hi,
+) {
+  if (lo != null && hi != null && hi.along <= lo.along + _eps) return null;
+  var coords = line;
+  var kept = spans;
+  if (hi != null) {
+    final cut = _cut(line, hi);
+    if (cut == null) return null;
+    coords = cut;
+    kept = [
+      for (final s in spans)
+        if (s.startIndex < cut.length - 1) s,
+    ];
+  }
+  if (lo == null || lo.along <= _eps) return (line: coords, spans: kept);
+  final start = lo.offset >= 1 ? lo.edge + 1 : lo.edge;
+  if (start > coords.length - 2) return null;
+  // Comme `_spans_after_cut` au serveur : la portion qui couvre la coupe
+  // part de 0.
+  final shifted = <StoredSpan<MobilityType>>[];
+  for (final s in [
+    ...kept,
+  ]..sort((a, b) => a.startIndex.compareTo(b.startIndex))) {
+    if (s.startIndex > start) {
+      shifted.add(StoredSpan(s.startIndex - start, s.value));
+    } else if (shifted.isEmpty) {
+      shifted.add(StoredSpan(0, s.value));
+    } else {
+      shifted[0] = StoredSpan(0, s.value);
+    }
+  }
+  return (
+    line: [
+      lo.offset > 0 && lo.offset < 1 ? lo.point : coords[start],
+      ...coords.skip(start + 1),
+    ],
+    spans: shifted,
   );
 }
 
