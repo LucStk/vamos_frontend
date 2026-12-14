@@ -382,6 +382,18 @@ type Query {
   routeProposalWays(tripId: UUID!, proposalId: UUID!): ProposalWaysType
   discoverTrips(tiles: [TileInput!]!, filters: TripDiscoveryFilters = null, perTile: Int! = 12): [DiscoveryTileType!]!
   tripsInTerritories(territories: [UUID!]!, filters: TripDiscoveryFilters = null, offset: Int! = 0, limit: Int! = 20): AtlasPageType!
+
+  """
+  Une page d'un onglet de la Découverte.
+
+  - `FOR_YOU` : les tendances, poussées par les auteurs suivis et les
+    mobilités du spectateur ; sans ses voyages ni ses favoris.
+  - `TRENDING` : les plus sauvegardés des sept derniers jours.
+  - `FOLLOWING` : les nouveaux voyages des comptes suivis (vide pour un
+    visiteur).
+  - `NEW` : les derniers voyages publiés.
+  """
+  tripFeed(tab: TripFeedTab!, offset: Int! = 0, limit: Int! = 20): TripFeedPageType!
   contentBlocks(container: ContentContainerInput!): [ContentBlockType!]!
   mapAnnotations(minLat: Float = null, minLng: Float = null, maxLat: Float = null, maxLng: Float = null, tripId: UUID = null, mine: Boolean! = false): [MapAnnotationType!]!
   routeSketches(tripId: UUID!): [RouteSketch!]!
@@ -570,6 +582,18 @@ input TripDiscoveryFilters {
   mobilities: [MobilityType!] = null
   minLengthKm: Float = null
   maxLengthKm: Float = null
+}
+
+type TripFeedPageType {
+  trips: [DiscoveredTripType!]!
+  hasMore: Boolean!
+}
+
+enum TripFeedTab {
+  FOR_YOU
+  TRENDING
+  FOLLOWING
+  NEW
 }
 
 enum TripStatus {

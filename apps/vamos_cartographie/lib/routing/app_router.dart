@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vamos_cartographie/atlas/atlas_screen.dart';
+import 'package:vamos_cartographie/discover/discover_screen.dart';
 import 'package:vamos_cartographie/routing/map_shell.dart';
 
 import 'package:vamos_cartographie/routing/routes/auth_routes.dart' as auth;
@@ -28,6 +29,17 @@ class AtlasRoute extends GoRouteData with $AtlasRoute {
   @override
   Page<void> buildPage(BuildContext context, GoRouterState state) =>
       NoTransitionPage(key: state.pageKey, child: const AtlasScreen());
+}
+
+/// La Découverte : des voyages proposés par onglet, sans carte. Posée
+/// par-dessus la carte comme l'Atlas.
+@TypedGoRoute<DiscoverRoute>(path: '/decouverte', routes: [])
+class DiscoverRoute extends GoRouteData with $DiscoverRoute {
+  const DiscoverRoute();
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) =>
+      NoTransitionPage(key: state.pageKey, child: const DiscoverScreen());
 }
 
 /// Routes qui nécessitent d'être connecté.
