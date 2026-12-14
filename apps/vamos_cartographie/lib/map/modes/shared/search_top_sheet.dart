@@ -13,17 +13,31 @@ import 'package:vamos_cartographie/domain_features/user_profile/providers/follow
 import 'package:vamos_cartographie/map/ui/chrome/account_button.dart';
 import 'package:vamos_cartographie/map/ui/chrome/account_panel.dart';
 import 'package:vamos_cartographie/map/ui/chrome/panel_sections_provider.dart';
+import 'package:vamos_cartographie/map/ui/shared/location/user_location_button.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Les deux boutons du haut de la carte, collés en haut à gauche : le compte
-/// (qui déplie `AccountPanel` depuis le bord gauche) et la loupe (qui ouvre
-/// `SearchPanel` au milieu de l'écran).
+/// Les boutons du haut de la carte. En haut à gauche, le compte (qui déplie
+/// `AccountPanel` depuis le bord gauche). En haut à droite, un groupe : la
+/// loupe (qui ouvre `SearchPanel` au milieu de l'écran) et, dessous, la
+/// position ([UserLocationButton]).
 class SearchTopSheet extends ConsumerStatefulWidget {
-  const SearchTopSheet({super.key, this.onPicked});
+  const SearchTopSheet({
+    super.key,
+    this.onPicked,
+    this.besideAccount,
+    this.below = const [],
+  });
 
   /// Ce que fait le choix d'un résultat à la position donnée. Par défaut : le
   /// curseur de recherche est posé dessus.
   final Transition Function(WorldOffset point)? onPicked;
+
+  /// Posé à droite du bouton du compte, sur la même ligne.
+  final Widget? besideAccount;
+
+  /// Les contrôles de l'écran posés sous le groupe de la recherche, à
+  /// droite, de haut en bas.
+  final List<Widget> below;
 
   @override
   ConsumerState<SearchTopSheet> createState() => _SearchTopSheetState();
@@ -60,65 +74,97 @@ class _SearchTopSheetState extends ConsumerState<SearchTopSheet> {
   @override
   Widget build(BuildContext context) {
     return SafeArea(
-      child: Align(
-        alignment: Alignment.topLeft,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const _AccountPanelWarmup(),
-              // Les deux panneaux s'ouvrent dans la surcouche de l'écran, donc
-              // par-dessus le reste de l'interface, tout en restant dans cet
-              // arbre de widgets (les providers du mode restent accessibles).
-              OverlayPortal(
-                controller: _account,
-                overlayChildBuilder: (_) =>
-                    AccountPanel(onClosed: _account.hide),
-                child: AccountButton(onTap: _account.show),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Stack(
+          children: [
+            Align(
+              alignment: Alignment.topLeft,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const _AccountPanelWarmup(),
+                  // Les deux panneaux s'ouvrent dans la surcouche de l'écran,
+                  // donc par-dessus le reste de l'interface, tout en restant
+                  // dans cet arbre de widgets (les providers du mode restent
+                  // accessibles).
+                  OverlayPortal(
+                    controller: _account,
+                    overlayChildBuilder: (_) =>
+                        AccountPanel(onClosed: _account.hide),
+                    child: AccountButton(onTap: _account.show),
+                  ),
+                  if (widget.besideAccount case final beside?) ...[
+                    const SizedBox(width: 12),
+                    Flexible(child: beside),
+                  ],
+                ],
               ),
-              const SizedBox(width: 12),
-              OverlayPortal(
-                controller: _search,
-                overlayChildBuilder: (_) => SearchPanel(
-                  origin: () => ref.read(mapCameraProvider).center,
-                  onPlaceSelected: _onPlaceSelected,
-                  onClose: _search.hide,
-                ),
-                child: _SearchButton(onTap: _search.show),
+            ),
+            Align(
+              alignment: Alignment.topRight,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  OverlayPortal(
+                    controller: _search,
+                    overlayChildBuilder: (_) => SearchPanel(
+                      origin: () => ref.read(mapCameraProvider).center,
+                      onPlaceSelected: _onPlaceSelected,
+                      onClose: _search.hide,
+                    ),
+                    child: _SearchGroup(onSearch: _search.show),
+                  ),
+                  for (final control in widget.below) ...[
+                    const SizedBox(height: 12),
+                    control,
+                  ],
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
-/// Même gabarit que le bouton du compte.
-class _SearchButton extends StatelessWidget {
-  const _SearchButton({required this.onTap});
+/// La loupe et, dessous, la position : une seule pilule, de la largeur du
+/// bouton du compte.
+class _SearchGroup extends StatelessWidget {
+  const _SearchGroup({required this.onSearch});
 
-  final VoidCallback onTap;
+  final VoidCallback onSearch;
 
   @override
   Widget build(BuildContext context) {
     return Material(
       elevation: 4,
       color: Theme.of(context).colorScheme.surface,
-      shape: const CircleBorder(),
+      borderRadius: BorderRadius.circular(24),
       clipBehavior: Clip.antiAlias,
       child: SizedBox(
         width: 48,
-        height: 48,
-        child: Tooltip(
-          message: 'Rechercher',
-          child: InkResponse(
-            containedInkWell: true,
-            highlightShape: BoxShape.circle,
-            onTap: onTap,
-            child: const Icon(Icons.search),
-          ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Tooltip(
+              message: 'Rechercher',
+              child: InkResponse(
+                containedInkWell: true,
+                highlightShape: BoxShape.rectangle,
+                onTap: onSearch,
+                child: const SizedBox(
+                  width: 48,
+                  height: 48,
+                  child: Icon(Icons.search),
+                ),
+              ),
+            ),
+            const Divider(height: 1, indent: 10, endIndent: 10),
+            const UserLocationButton(),
+          ],
         ),
       ),
     );

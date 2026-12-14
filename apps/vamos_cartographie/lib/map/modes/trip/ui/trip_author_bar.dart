@@ -9,8 +9,9 @@ import 'package:vamos_cartographie/map/ui/chrome/profile_capsule.dart';
 import 'package:vamos_cartographie/routing/routes/auth_routes.dart';
 import 'package:vamos_cartographie/ui_kit/inputs/options_menu_button.dart';
 
-/// Qui a créé le voyage qu'on regarde : sa capsule, en haut à droite. Elle
-/// s'ouvre sur son profil, et son menu propose de le suivre.
+/// Qui a créé le voyage qu'on regarde : sa capsule, en haut à côté du bouton
+/// du compte (`SearchTopSheet.besideAccount`). Elle s'ouvre sur son profil,
+/// et son menu propose de le suivre.
 ///
 /// À n'afficher que pour le voyage de quelqu'un d'autre : c'est l'écran qui
 /// en décide (`isTripOwnedProvider`). La mise en favori du voyage, elle, est
@@ -29,25 +30,16 @@ class TripAuthorBar extends ConsumerWidget {
     final owner = ref.watch(userProfileAsyncProvider(ownerId));
     final profile = owner.value;
 
-    return SafeArea(
-      child: Align(
-        alignment: Alignment.topRight,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: ConstrainedBox(
-            // Un nom long rétrécit la capsule plutôt que de déborder, et ne
-            // vient pas recouvrir les boutons du compte et de la recherche, à
-            // gauche sur la même ligne.
-            constraints: BoxConstraints(
-              maxWidth: MediaQuery.sizeOf(context).width * 0.5,
-            ),
-            child: ProfileCapsule(
-              profil: owner,
-              onTap: () => UserProfileRoute(ownerId.value).push(context),
-              trailing: profile == null ? null : _AuthorMenu(profile: profile),
-            ),
-          ),
-        ),
+    return ConstrainedBox(
+      // Un nom long rétrécit la capsule plutôt que de déborder, et ne vient
+      // pas recouvrir le groupe de la recherche, à droite sur la même ligne.
+      constraints: BoxConstraints(
+        maxWidth: MediaQuery.sizeOf(context).width * 0.5,
+      ),
+      child: ProfileCapsule(
+        profil: owner,
+        onTap: () => UserProfileRoute(ownerId.value).push(context),
+        trailing: profile == null ? null : _AuthorMenu(profile: profile),
       ),
     );
   }

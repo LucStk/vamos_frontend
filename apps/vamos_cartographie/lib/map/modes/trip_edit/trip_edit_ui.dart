@@ -13,6 +13,7 @@ import 'package:vamos_cartographie/map/modes/trip_edit/layers/route_end_handle.d
 import 'package:vamos_cartographie/map/modes/trip_edit/pin/pin_popup.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/trip_edit_toolbar.dart';
 import 'package:vamos_cartographie/map/ui/chrome/dock/edit_dock.dart';
+import 'package:vamos_cartographie/map/ui/shared/controls/map_style_button.dart';
 import 'package:vamos_cartographie/map/ui/shared/menus/map_point_menu.dart';
 
 /// Le panneau du dock et la clé qui l'identifie : changer la clé l'échange en
@@ -79,7 +80,12 @@ class TripEditUi extends ConsumerWidget {
         if (!hideChrome)
           KeyedSubtree(
             key: const ValueKey('search'),
-            child: SearchTopSheet(onPicked: onSearchPicked),
+            child: SearchTopSheet(
+              onPicked: onSearchPicked,
+              below: const [
+                MapStyleButton(dropDown: true, showNetworks: false),
+              ],
+            ),
           ),
         // La fin de la route, à glisser pour l'avancer ou la reculer.
         if (!hideChrome && mode is TripEditMode)

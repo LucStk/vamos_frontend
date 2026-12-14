@@ -3,12 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:vamos_cartographie/app_services/app_services.dart';
 import 'package:vamos_cartographie/map/camera/camera_director_provider.dart';
-import 'package:vamos_cartographie/map/ui/shared/controls/map_control_button_shell.dart';
 import 'package:vamos_cartographie/map/ui/shared/location/user_location_icons.dart';
 
 /// Le bouton de la position : il la cherche (ou la rafraîchit, si elle est
 /// déjà suivie), puis amène la caméra dessus. Il ne coupe pas la
 /// localisation.
+///
+/// Sans fond propre : il se pose dans le groupe de la recherche
+/// (`SearchTopSheet`), sous la loupe.
 class UserLocationButton extends ConsumerWidget {
   const UserLocationButton({super.key});
 
@@ -21,10 +23,18 @@ class UserLocationButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final userLocation = ref.watch(userLocationProvider);
 
-    return MapControlButton(
-      tooltip: 'Me localiser',
-      icon: userLocation.iconWidget(context),
-      onPressed: () => _locate(ref),
+    return Tooltip(
+      message: 'Me localiser',
+      child: InkResponse(
+        containedInkWell: true,
+        highlightShape: BoxShape.rectangle,
+        onTap: () => _locate(ref),
+        child: SizedBox(
+          width: 48,
+          height: 48,
+          child: Center(child: userLocation.iconWidget(context)),
+        ),
+      ),
     );
   }
 

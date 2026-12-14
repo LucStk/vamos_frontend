@@ -23,6 +23,7 @@ import 'package:vamos_cartographie/map/modes/trip/ui/trip_ready_dock.dart';
 import 'package:vamos_cartographie/map/modes/trip/ui/trip_selection_camera.dart';
 import 'package:vamos_cartographie/map/ui/chrome/dialog/info_dialog.dart';
 import 'package:vamos_cartographie/map/ui/shared/controls/map_control_button_shell.dart';
+import 'package:vamos_cartographie/map/ui/shared/controls/map_style_button.dart';
 
 class TripReadyUi extends ConsumerStatefulWidget {
   const TripReadyUi(this.mode, {super.key});
@@ -239,53 +240,59 @@ class _TripReadyUiState extends ConsumerState<TripReadyUi> {
       ).select((s) => s.route?.current.geometry.isNotEmpty ?? false),
     );
 
+    // Son voyage : le crayon mène à l'édition du tracé, sur tous les écrans
+    // du voyage.
+    final edit = mode.readOnly
+        ? null
+        : MapControlButton(
+            icon: const Icon(Icons.edit),
+            tooltip: 'Modifier le tracé',
+            onPressed: () {
+              // La fiche ouverte se rouvrira à la même hauteur en revenant
+              // de l'édition.
+              if (ref.read(modeSelectionProvider) != null) {
+                keepInfoDialogHeightForReturn();
+              }
+              ref.applyTransition(mode.edit);
+            },
+          );
+
     // Chaque enfant a sa clé : en retirer un (recherche) ou en ajouter un
     // (dialog) ne décale pas les autres, dont l'état est conservé.
     return Stack(
       fit: StackFit.expand,
       children: [
-        // Son voyage : le crayon mène à l'édition du tracé, sur tous les
-        // écrans du voyage. En premier : la recherche dépliée ou une fiche
-        // à pleine hauteur passent par-dessus.
-        if (!mode.readOnly)
+        // Jour, morceau, waypoint : la carte reste dégagée, seul le crayon
+        // reste, en haut à droite. En premier : une fiche à pleine hauteur
+        // passe par-dessus.
+        if (hideChrome && edit != null)
           KeyedSubtree(
             key: const ValueKey('edit'),
             child: SafeArea(
               child: Align(
                 alignment: Alignment.topRight,
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: MapControlButton(
-                    icon: const Icon(Icons.edit),
-                    tooltip: 'Modifier le tracé',
-                    onPressed: () {
-                      // La fiche ouverte se rouvrira à la même hauteur en
-                      // revenant de l'édition.
-                      if (ref.read(modeSelectionProvider) != null) {
-                        keepInfoDialogHeightForReturn();
-                      }
-                      ref.applyTransition(mode.edit);
-                    },
-                  ),
-                ),
+                child: Padding(padding: const EdgeInsets.all(12), child: edit),
               ),
             ),
           ),
-        // Jour, morceau, waypoint : la carte reste dégagée.
+        // Sinon, en haut : le compte et, pour le voyage de quelqu'un
+        // d'autre, qui l'a créé (le suivre, mettre le voyage en favori) ; à
+        // droite, la recherche et la position, puis le crayon et le fond de
+        // carte.
         if (!hideChrome)
           KeyedSubtree(
             key: const ValueKey('search'),
             // Un résultat de recherche pose le curseur et referme la fiche.
             child: SearchTopSheet(
               onPicked: mode.readOnly ? null : mode.placeCursorAt,
+              besideAccount: mode.readOnly
+                  ? TripAuthorBar(tripId: mode.tripId)
+                  : null,
+              below: [
+                ?edit,
+                const MapStyleButton(dropDown: true, showNetworks: false),
+              ],
             ),
-          ),
-        // Le voyage de quelqu'un d'autre : qui l'a créé, le suivre, mettre le
-        // voyage en favori. Rien pour le sien.
-        if (!hideChrome && mode.readOnly)
-          KeyedSubtree(
-            key: const ValueKey('author'),
-            child: TripAuthorBar(tripId: mode.tripId),
           ),
         // Une fiche ouverte, qui porte ses propres boutons.
         ?dialog,
