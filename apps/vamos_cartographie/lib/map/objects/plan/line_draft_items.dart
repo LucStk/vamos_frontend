@@ -6,27 +6,39 @@ import 'package:riverpod/riverpod.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
+import 'package:vamos_cartographie/map/modes/trip_edit/layers/hidden_layers.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/stored_sketches_store.dart';
 
-/// Ce que l'outil Lignes montre : le premier point posé seul, puis les
-/// points de la ligne en cours, à glisser, et le milieu de chaque segment,
-/// d'où l'on tire un point de plus. Le point glissé se voit sous le doigt.
+/// Ce que l'outil Lignes montre : le premier point d'une ligne à venir,
+/// puis, sur chaque calque ligne visible, ses points à glisser et le milieu
+/// de chaque segment, d'où l'on tire un point de plus. Le point glissé se
+/// voit sous le doigt, avec sa ligne telle qu'elle sera.
 List<SceneItem> lineToolItems(Ref ref, TripId tripId, MapCameraReader camera) {
   final tool = ref.watch(modeSlotProvider(lineToolSlot));
-  if (tool == null) return const [];
-  if (tool.start case final start?) {
-    return [_PointItem(object: const MapLineDraft(), worldPosition: start)];
-  }
-  final id = tool.line;
-  final plan = ref
-      .watch(storedSketchesProvider(tripId))
-      .value
-      ?.where((p) => p.id == id)
-      .firstOrNull;
-  if (id == null || plan == null) return const [];
+  final plans = ref.watch(storedSketchesProvider(tripId)).value ?? const [];
+  final hidden = ref.watch(hiddenLayersProvider(tripId));
+  final drag = tool?.drag;
+  return [
+    if (tool?.start case final start?)
+      _PointItem(object: const MapLineDraft(), worldPosition: start),
+    for (final plan in plans)
+      if (!hidden.contains(plan.id) && _isLine(plan))
+        ..._handles(plan.id, [
+          for (final p in plan.line) camera.latLngToWorldOffset(p),
+        ], drag?.line == plan.id ? drag : null),
+  ];
+}
 
-  final points = [for (final p in plan.line) camera.latLngToWorldOffset(p)];
-  final drag = tool.drag;
+/// Un calque posé avec l'outil Lignes.
+bool _isLine(StoredSketch plan) =>
+    plan.edges.length == 1 &&
+    plan.edge.sources.every((s) => s.value == GeometrySource.lined);
+
+List<SceneItem> _handles(
+  Id<StoredSketch> id,
+  List<WorldOffset> points,
+  LineDrag? drag,
+) {
   // La ligne telle qu'elle sera au lever du doigt.
   final shown = switch (drag) {
     null => points,
@@ -41,7 +53,7 @@ List<SceneItem> lineToolItems(Ref ref, TripId tripId, MapCameraReader camera) {
   return [
     for (var i = 0; i < points.length; i++)
       _PointItem(
-        object: MapLineVertex(planId: id, index: i, count: points.length),
+        object: MapLineVertex(planId: id, index: i),
         worldPosition: points[i],
       ),
     if (drag == null)

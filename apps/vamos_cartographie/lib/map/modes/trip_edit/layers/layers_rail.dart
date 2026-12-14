@@ -649,7 +649,6 @@ class _LayersRailState extends ConsumerState<LayersRail> {
             for (final p in _sketchesUnder(tree, [row])) p.id.value,
           ];
           entry = _LayerEntry(
-            rank: folders.indexOf(layer) + 1,
             name: folderName(layer),
             attachment: switch (members.length) {
               0 => 'Dossier vide',
@@ -676,7 +675,6 @@ class _LayersRailState extends ConsumerState<LayersRail> {
         case StoredComposition():
           final pieces = [for (final p in layer.pieces) p.layer.value];
           entry = _LayerEntry(
-            rank: composedBorn.indexOf(layer) + 1,
             name: compositionName(layer),
             attachment: layer.followed
                 ? 'Itinéraire suivi : la route avance sur lui'
@@ -700,7 +698,6 @@ class _LayersRailState extends ConsumerState<LayersRail> {
           );
         case StoredSketch():
           entry = _LayerEntry(
-            rank: born.indexOf(layer) + 1,
             highlighted: selectedPlan == layer.id,
             name: nameOf(layer),
             attachment: 'Ligne libre',
@@ -836,9 +833,6 @@ class _LayersRailState extends ConsumerState<LayersRail> {
                 const SizedBox(width: 14),
                 if (matched)
                   _LayerEntry(
-                    rank: source == null
-                        ? plans.length + 1
-                        : born.indexOf(source) + 1,
                     name: source == null
                         ? 'Recalage du nouveau tracé'
                         : 'Recalage de ${nameOf(source)}',
@@ -1057,7 +1051,6 @@ class _SelectionBar extends StatelessWidget {
 /// Un calque de la barre : son icône et, ouverte, sa fiche au-dessus.
 class _LayerEntry extends StatefulWidget {
   const _LayerEntry({
-    required this.rank,
     required this.name,
     required this.attachment,
     required this.mobility,
@@ -1084,7 +1077,6 @@ class _LayerEntry extends StatefulWidget {
     this.group,
   });
 
-  final int rank;
   final String name;
   final String attachment;
   final MobilityType? mobility;
@@ -1257,7 +1249,6 @@ class _LayerEntryState extends State<_LayerEntry> {
                       ),
                 child: Center(
                   child: _LayerIcon(
-                    rank: widget.rank,
                     color: widget.visible
                         ? color
                         : color.withValues(alpha: 0.3),
@@ -1287,7 +1278,6 @@ class _LayerEntryState extends State<_LayerEntry> {
 /// bas à droite, son numéro en bas à gauche.
 class _LayerIcon extends StatelessWidget {
   const _LayerIcon({
-    required this.rank,
     required this.color,
     required this.selected,
     this.highlighted = false,
@@ -1301,7 +1291,6 @@ class _LayerIcon extends StatelessWidget {
     this.checked,
   });
 
-  final int rank;
   final Color color;
   final bool selected;
 
@@ -1414,26 +1403,6 @@ class _LayerIcon extends StatelessWidget {
                 color: Colors.deepPurple.shade400,
               ),
             ),
-          Positioned(
-            left: 1,
-            bottom: 1,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 3),
-              decoration: BoxDecoration(
-                color: color,
-                borderRadius: BorderRadius.circular(6),
-              ),
-              child: Text(
-                '$rank',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 9,
-                  height: 1.3,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ),
         ],
       ),
     );

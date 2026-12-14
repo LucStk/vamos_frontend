@@ -288,9 +288,9 @@ mixin PlanEditor implements StateWriter<PlanStore> {
 
   // --- L'outil ligne -------------------------------------------------------
   //
-  // Une ligne posée point par point : un calque dès ses deux premiers
-  // points, puis chaque point posé, déplacé, ajouté ou retiré est un pas de
-  // l'historique. Le calque est désigné par [id], choisi par l'outil.
+  // Une ligne posée par ses deux bouts, puis reprise : chaque point déplacé,
+  // ajouté ou retiré est un pas de l'historique. Le calque est désigné par
+  // son id, choisi par l'outil.
 
   /// Fait de [a] et [b] le calque ligne [id], dans la mobilité du crayon.
   void startLine(Id<StoredSketch> id, WorldOffset a, WorldOffset b) {
@@ -302,12 +302,6 @@ mixin PlanEditor implements StateWriter<PlanStore> {
         plansChanged();
       }),
     );
-  }
-
-  /// Pose [point] au bout de la ligne [id].
-  void extendLine(Id<StoredSketch> id, WorldOffset point) {
-    final at = projector.toLatLng(point);
-    _reshapeLine(id, (line) => [...line, at]);
   }
 
   /// Déplace le point [index] de la ligne [id] en [point].

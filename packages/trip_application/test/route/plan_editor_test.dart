@@ -710,8 +710,8 @@ void main() {
     });
 
     test('poser, déplacer, ajouter et retirer des points', () async {
-      editor.startLine(id, _w(0, 0), _w(2, 0));
-      editor.extendLine(id, _w(4, 0));
+      editor.startLine(id, _w(0, 0), _w(4, 0));
+      editor.insertLinePoint(id, 1, _w(2, 0));
       await editor.writes;
       expect(line(), const [LatLng(0, 0), LatLng(0, 2), LatLng(0, 4)]);
 

@@ -124,7 +124,7 @@ class TripEditUi extends ConsumerWidget {
         if (mode case final SketchLining lining when !hideChrome)
           if (ref.watch(modeSlotProvider(lineToolSlot))?.menu case final point?)
             KeyedSubtree(
-              key: ValueKey(('line-point', point.index)),
+              key: ValueKey(('line-point', point.line, point.index)),
               child: MapPointMenu(
                 at: point.at,
                 actions: [
@@ -132,11 +132,6 @@ class TripEditUi extends ConsumerWidget {
                     icon: Icons.delete_outline,
                     label: 'Supprimer le point',
                     onTap: () => ref.applyTransition(lining.removePoint(point)),
-                  ),
-                  MapMenuAction(
-                    icon: Icons.check,
-                    label: 'Finir la ligne',
-                    onTap: () => ref.applyTransition(lining.finish),
                   ),
                 ],
               ),

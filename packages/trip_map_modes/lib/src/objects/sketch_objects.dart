@@ -162,17 +162,10 @@ final class MapEraser extends MapObject {
 /// Un point d'un calque ligne, dans l'outil Lignes : le glisser le
 /// déplace, le toucher ouvre son menu.
 final class MapLineVertex extends MapObject {
-  const MapLineVertex({
-    required this.planId,
-    required this.index,
-    required this.count,
-  });
+  const MapLineVertex({required this.planId, required this.index});
 
   final Id<StoredSketch> planId;
   final int index;
-
-  /// Le nombre de points de la ligne.
-  final int count;
 
   @override
   bool get isDraggable => true;
