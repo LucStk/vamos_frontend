@@ -8,7 +8,20 @@ import 'package:vamos_cartographie/map/layers/network_highlight.dart';
 /// une vignette du fond courant. Un appui déploie au-dessus de lui le panneau
 /// des fonds et des réseaux à mettre en avant ; un appui ailleurs le replie.
 class MapStyleButton extends ConsumerStatefulWidget {
-  const MapStyleButton({super.key});
+  const MapStyleButton({
+    super.key,
+    this.dropDown = false,
+    this.showNetworks = true,
+  });
+
+  /// Posé en haut à droite de l'écran : le panneau se déplie sous le bouton,
+  /// aligné sur son bord droit, plutôt qu'au-dessus de lui.
+  final bool dropDown;
+
+  /// Les réseaux à mettre en avant, dans le panneau et en pastille sur le
+  /// bouton. Seule l'exploration les dessine sur la carte (`MapCanvas`) :
+  /// ailleurs, on ne propose que le fond.
+  final bool showNetworks;
 
   @override
   ConsumerState<MapStyleButton> createState() => _MapStyleButtonState();
@@ -51,7 +64,9 @@ class _MapStyleButtonState extends ConsumerState<MapStyleButton>
     // Rien tant que le choix n'est pas lu : la vignette serait fausse.
     final current = ref.watch(selectedBaseMapProvider).value;
     if (current == null) return const SizedBox.shrink();
-    final highlight = ref.watch(highlightedNetworkProvider);
+    final highlight = widget.showNetworks
+        ? ref.watch(highlightedNetworkProvider)
+        : null;
 
     final label = Theme.of(context).textTheme.labelSmall?.copyWith(
       color: Colors.white,
@@ -138,6 +153,7 @@ class _MapStyleButtonState extends ConsumerState<MapStyleButton>
   /// le panneau lui-même, posé au-dessus du bouton et déplié depuis lui.
   Widget _overlay() {
     final curved = CurvedAnimation(parent: _unfold, curve: Curves.easeOutCubic);
+    final down = widget.dropDown;
 
     return Stack(
       children: [
@@ -150,15 +166,15 @@ class _MapStyleButtonState extends ConsumerState<MapStyleButton>
         CompositedTransformFollower(
           link: _link,
           showWhenUnlinked: false,
-          targetAnchor: Alignment.topLeft,
-          followerAnchor: Alignment.bottomLeft,
-          offset: const Offset(0, -8),
+          targetAnchor: down ? Alignment.bottomRight : Alignment.topLeft,
+          followerAnchor: down ? Alignment.topRight : Alignment.bottomLeft,
+          offset: Offset(0, down ? 8 : -8),
           child: FadeTransition(
             opacity: curved,
             child: ScaleTransition(
-              alignment: Alignment.bottomLeft,
+              alignment: down ? Alignment.topRight : Alignment.bottomLeft,
               scale: Tween(begin: 0.85, end: 1.0).animate(curved),
-              child: const _StylePanel(),
+              child: _StylePanel(showNetworks: widget.showNetworks),
             ),
           ),
         ),
@@ -171,7 +187,9 @@ class _MapStyleButtonState extends ConsumerState<MapStyleButton>
 /// avant. Il reste ouvert pendant qu'on essaie : chaque choix s'applique
 /// aussitôt sur la carte, derrière.
 class _StylePanel extends ConsumerWidget {
-  const _StylePanel();
+  const _StylePanel({required this.showNetworks});
+
+  final bool showNetworks;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -207,20 +225,22 @@ class _StylePanel extends ConsumerWidget {
                   ),
                 ),
             ]),
-            const SizedBox(height: 16),
-            title('Mettre en avant'),
-            _TileRow([
-              for (final network in NetworkHighlight.values)
-                _Tile(
-                  label: network.label,
-                  selected: network == highlight,
-                  // Un appui allume le réseau, un second l'éteint.
-                  onTap: () => ref
-                      .read(highlightedNetworkProvider.notifier)
-                      .toggle(network),
-                  child: _MobilityIcon(network.mobility.display),
-                ),
-            ]),
+            if (showNetworks) ...[
+              const SizedBox(height: 16),
+              title('Mettre en avant'),
+              _TileRow([
+                for (final network in NetworkHighlight.values)
+                  _Tile(
+                    label: network.label,
+                    selected: network == highlight,
+                    // Un appui allume le réseau, un second l'éteint.
+                    onTap: () => ref
+                        .read(highlightedNetworkProvider.notifier)
+                        .toggle(network),
+                    child: _MobilityIcon(network.mobility.display),
+                  ),
+              ]),
+            ],
           ],
         ),
       ),

@@ -20,7 +20,7 @@ enum BaseMap {
       background: Color(0xFFF5F3ED),
       park: Color(0xFFDDEBD9),
       water: Color(0xFFC9DFE9),
-      minorRoad: Color(0xFFFFFFFF),
+      minorRoad: Color(0xFFCBC8C0),
       majorRoad: Color(0xFFF3CFA8),
     ),
   ),
@@ -33,6 +33,20 @@ enum BaseMap {
       water: Color(0xFF0F2233),
       minorRoad: Color(0xFF2E333D),
       majorRoad: Color(0xFF5A4A35),
+    ),
+  ),
+
+  /// Les images d'Esri (World Imagery), avec par-dessus les noms de lieux et
+  /// de rues, et les réseaux à mettre en avant.
+  satellite(
+    label: 'Satellite',
+    file: 'satellite.json',
+    preview: BaseMapPreview(
+      background: Color(0xFF55604A),
+      park: Color(0xFF3E5236),
+      water: Color(0xFF223A48),
+      minorRoad: Color(0xFF8C887C),
+      majorRoad: Color(0xFFC2BAA6),
     ),
   );
 

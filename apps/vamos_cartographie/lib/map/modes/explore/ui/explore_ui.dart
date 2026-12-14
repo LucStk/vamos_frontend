@@ -13,7 +13,7 @@ class ExploreUi extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // La recherche et le compte passent par les deux boutons en haut à gauche
+    // Le compte en haut à gauche, la recherche et la position en haut à droite
     // (`SearchTopSheet`) ; en bas, la bascule Explorer | Atlas.
     final bar = Theme.of(context).colorScheme.surfaceContainer;
 

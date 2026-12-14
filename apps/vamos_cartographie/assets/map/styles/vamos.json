@@ -62,7 +62,7 @@
         "fill-color": "#E5DFD5",
         "fill-outline-color": "#D8D0C5"
       },
-      "minzoom": 13
+      "minzoom": 16
     },
     {
       "id": "road-minor",
@@ -78,7 +78,7 @@
         "path"
       ],
       "paint": {
-        "line-color": "#FFFFFF",
+        "line-color": "#CBC8C0",
         "line-width": [
           "interpolate",
           ["linear"],
@@ -277,12 +277,25 @@
           "interpolate",
           ["linear"],
           ["zoom"],
-          4, 10,
-          12, 16
+          4, ["match", ["get", "class"], "city", 10, 9],
+          10, ["match", ["get", "class"], "city", 12, "town", 11, 10],
+          14, [
+            "match",
+            ["get", "class"],
+            "city", 14,
+            "town", 12,
+            ["suburb", "quarter", "neighbourhood"], 10,
+            11
+          ]
         ]
       },
       "paint": {
-        "text-color": "#64645D",
+        "text-color": [
+          "match",
+          ["get", "class"],
+          ["suburb", "quarter", "neighbourhood"], "#9A988F",
+          "#7A7972"
+        ],
         "text-halo-color": "#F5F3ED",
         "text-halo-width": 1.5
       }
