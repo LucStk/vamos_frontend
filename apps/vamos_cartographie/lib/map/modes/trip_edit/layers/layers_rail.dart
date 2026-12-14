@@ -1355,9 +1355,9 @@ class _LayerIcon extends StatelessWidget {
                         : Icons.folder
                   : composite
                   ? Icons.layers
-                  : mobility == null || mobility == MobilityType.unknown
-                  ? Icons.layers_outlined
-                  : mobility!.display.icon,
+                  // Comment il a été tracé ; à défaut, sa mobilité.
+                  : _sourceIcon(source) ??
+                        (_mobilityIcon(mobility) ?? Icons.layers_outlined),
               size: 20,
               color: temporary ? color.withValues(alpha: 0.45) : color,
             ),
@@ -1378,7 +1378,9 @@ class _LayerIcon extends StatelessWidget {
                 ),
               ),
             )
-          else if (_sourceIcon(source) case final icon? when !composite)
+          // Sa mobilité en pastille, sous la façon dont il a été tracé.
+          else if (_mobilityIcon(mobility) case final icon?
+              when !composite && _sourceIcon(source) != null)
             Positioned(
               right: 0,
               bottom: 0,
@@ -1438,14 +1440,21 @@ class _LayerIcon extends StatelessWidget {
   }
 }
 
-/// La façon dont une ligne a été tracée, en pastille.
+/// La façon dont une ligne a été tracée : l'icône du calque.
 IconData? _sourceIcon(GeometrySource? source) => switch (source) {
   GeometrySource.drawn => Icons.gesture,
+  GeometrySource.lined => Icons.polyline,
   GeometrySource.matched => Icons.alt_route,
   GeometrySource.computed => Icons.directions,
   GeometrySource.gpsRecorded => Icons.gps_fixed,
   null => null,
 };
+
+/// La mobilité d'un calque, en pastille ; null si elle n'est pas déclarée.
+IconData? _mobilityIcon(MobilityType? mobility) =>
+    mobility == null || mobility == MobilityType.unknown
+    ? null
+    : mobility.display.icon;
 
 /// La fiche d'un calque, ouverte au-dessus de la barre : son nom, et ce qui
 /// n'appartient qu'à lui. Ce qui vaut pour plusieurs calques à la fois est

@@ -117,20 +117,30 @@ class TripEditUi extends ConsumerWidget {
                       forward: true,
                     ),
                   ),
-                MapMenuAction(
-                  icon: Icons.fast_rewind,
-                  label: 'Reculer la route jusqu\'ici',
-                  onTap: () => moveRouteEnd(
-                    ref,
-                    context,
-                    mode.tripId,
-                    cursor.point,
-                    forward: false,
-                  ),
-                ),
               ],
             ),
           ),
+        // Un point de la ligne touché : son menu, au-dessus de lui.
+        if (mode case final SketchLining lining when !hideChrome)
+          if (ref.watch(modeSlotProvider(lineToolSlot))?.menu case final point?)
+            KeyedSubtree(
+              key: ValueKey(('line-point', point.index)),
+              child: MapPointMenu(
+                at: point.at,
+                actions: [
+                  MapMenuAction(
+                    icon: Icons.delete_outline,
+                    label: 'Supprimer le point',
+                    onTap: () => ref.applyTransition(lining.removePoint(point)),
+                  ),
+                  MapMenuAction(
+                    icon: Icons.check,
+                    label: 'Finir la ligne',
+                    onTap: () => ref.applyTransition(lining.finish),
+                  ),
+                ],
+              ),
+            ),
         // Un pin désigné : son menu, au-dessus de lui.
         if (slots.selection case final MapPin pin
             when !hideChrome && !lifted && mode is TripEditMode)

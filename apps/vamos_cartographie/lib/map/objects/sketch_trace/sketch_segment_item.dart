@@ -31,7 +31,7 @@ abstract final class SketchSegmentStyle {
   /// Les vides sont larges : le tracé se lit comme un pointillé et non comme
   /// un trait.
   static List<double> _dashFor(GeometrySource source) => switch (source) {
-    GeometrySource.drawn => const [5.0, 11.0],
+    GeometrySource.drawn || GeometrySource.lined => const [5.0, 11.0],
     GeometrySource.matched ||
     GeometrySource.computed ||
     GeometrySource.gpsRecorded => const [15.0, 11.0],

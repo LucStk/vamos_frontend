@@ -286,6 +286,89 @@ mixin PlanEditor implements StateWriter<PlanStore> {
     );
   }
 
+  // --- L'outil ligne -------------------------------------------------------
+  //
+  // Une ligne posée point par point : un calque dès ses deux premiers
+  // points, puis chaque point posé, déplacé, ajouté ou retiré est un pas de
+  // l'historique. Le calque est désigné par [id], choisi par l'outil.
+
+  /// Fait de [a] et [b] le calque ligne [id], dans la mobilité du crayon.
+  void startLine(Id<StoredSketch> id, WorldOffset a, WorldOffset b) {
+    final mobility = state.mobility;
+    final points = [projector.toLatLng(a), projector.toLatLng(b)];
+    _after(
+      () => _recording(() async {
+        await plansRepo.save(tripId, _line(id, points, mobility));
+        plansChanged();
+      }),
+    );
+  }
+
+  /// Pose [point] au bout de la ligne [id].
+  void extendLine(Id<StoredSketch> id, WorldOffset point) {
+    final at = projector.toLatLng(point);
+    _reshapeLine(id, (line) => [...line, at]);
+  }
+
+  /// Déplace le point [index] de la ligne [id] en [point].
+  void moveLinePoint(Id<StoredSketch> id, int index, WorldOffset point) {
+    final at = projector.toLatLng(point);
+    _reshapeLine(id, (line) => [...line]..[index] = at);
+  }
+
+  /// Ajoute un point en [point] à la ligne [id] : il devient son point
+  /// [index], entre ceux qui l'encadraient.
+  void insertLinePoint(Id<StoredSketch> id, int index, WorldOffset point) {
+    final at = projector.toLatLng(point);
+    _reshapeLine(id, (line) => [...line]..insert(index, at));
+  }
+
+  /// Retire le point [index] de la ligne [id]. Avec moins de deux points,
+  /// ce n'est plus une ligne : le calque disparaît.
+  void removeLinePoint(Id<StoredSketch> id, int index) =>
+      _reshapeLine(id, (line) => [...line]..removeAt(index));
+
+  void _reshapeLine(
+    Id<StoredSketch> id,
+    List<LatLng> Function(List<LatLng> line) change,
+  ) => _after(
+    () => _recording(() async {
+      final plan = _planOf(await plansRepo.load(tripId), id);
+      if (plan == null || plan.edges.length != 1) return;
+      final line = plan.line;
+      final List<LatLng> changed;
+      try {
+        changed = change(line);
+      } on RangeError {
+        return;
+      }
+      if (changed.length < 2) {
+        await plansRepo.remove(tripId, id);
+      } else {
+        await plansRepo.save(
+          tripId,
+          _line(id, changed, plan.mobility, title: plan.title),
+        );
+      }
+      plansChanged();
+    }),
+  );
+
+  StoredSketch _line(
+    Id<StoredSketch> id,
+    List<LatLng> points,
+    MobilityType mobility, {
+    String? title,
+  }) => StoredSketch.singleEdge(
+    id: id,
+    startPoint: points.first,
+    points: points.sublist(1),
+    sources: const [StoredSpan(0, GeometrySource.lined)],
+    mobilities: [StoredSpan(0, mobility)],
+    updatedAt: DateTime.now(),
+    title: title,
+  );
+
   /// Calcule l'itinéraire qui passe par [points], dans la mobilité du crayon,
   /// et en fait un calque neuf. Un pas de l'historique, comme [drawLine].
   ///

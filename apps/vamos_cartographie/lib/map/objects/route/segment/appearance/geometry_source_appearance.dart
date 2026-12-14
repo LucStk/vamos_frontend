@@ -5,7 +5,8 @@ import 'package:vamos_cartographie/map/objects/route/segment/appearance/segment_
 ///
 /// - `computed` (Valhalla) : trait plein — confiance maximale.
 /// - `matched` (sketch_matching) : tirets longs — bonne confiance.
-/// - `drawn` (main levée) : tirets courts — confiance faible.
+/// - `drawn` (main levée) et `lined` (outil ligne) : tirets courts —
+///   confiance faible.
 /// - `gpsRecorded` (trace GPS) : trait plein — confiance maximale.
 extension GeometrySourceAppearance on SegmentAppearance {
   /// Renvoie une copie avec le motif de tirets adapté à [source].
@@ -21,5 +22,5 @@ List<double>? _dashFor(GeometrySource source) => switch (source) {
   GeometrySource.computed => null, // plein
   GeometrySource.gpsRecorded => null, // plein
   GeometrySource.matched => const [12, 6], // tirets longs
-  GeometrySource.drawn => const [6, 6], // tirets courts
+  GeometrySource.drawn || GeometrySource.lined => const [6, 6], // courts
 };

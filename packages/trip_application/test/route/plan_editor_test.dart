@@ -691,6 +691,57 @@ void main() {
     });
   });
 
+  group("l'outil ligne", () {
+    const id = Id<StoredSketch>('ligne');
+    List<LatLng> line() => repo.plans.single.line;
+
+    test('deux points font un calque ligne, qui s\'annule', () async {
+      editor.startLine(id, _w(0, 0), _w(2, 0));
+      await editor.writes;
+      expect(repo.plans.single.id, id);
+      expect(line(), const [LatLng(0, 0), LatLng(0, 2)]);
+      expect(repo.plans.single.edge.sources, const [
+        StoredSpan(0, GeometrySource.lined),
+      ]);
+
+      editor.undo();
+      await editor.writes;
+      expect(repo.plans, isEmpty);
+    });
+
+    test('poser, déplacer, ajouter et retirer des points', () async {
+      editor.startLine(id, _w(0, 0), _w(2, 0));
+      editor.extendLine(id, _w(4, 0));
+      await editor.writes;
+      expect(line(), const [LatLng(0, 0), LatLng(0, 2), LatLng(0, 4)]);
+
+      editor.moveLinePoint(id, 0, _w(0, 1));
+      editor.insertLinePoint(id, 2, _w(3, 1));
+      await editor.writes;
+      expect(line(), const [
+        LatLng(1, 0),
+        LatLng(0, 2),
+        LatLng(1, 3),
+        LatLng(0, 4),
+      ]);
+
+      editor.removeLinePoint(id, 1);
+      await editor.writes;
+      expect(line(), const [LatLng(1, 0), LatLng(1, 3), LatLng(0, 4)]);
+
+      editor.undo();
+      await editor.writes;
+      expect(line(), hasLength(4));
+    });
+
+    test('une ligne de moins de deux points disparaît', () async {
+      editor.startLine(id, _w(0, 0), _w(2, 0));
+      editor.removeLinePoint(id, 0);
+      await editor.writes;
+      expect(repo.plans, isEmpty);
+    });
+  });
+
   group('calcul', () {
     test("l'itinéraire calculé devient un calque neuf, et s'annule", () async {
       final failure = await editor.computeLine(const [

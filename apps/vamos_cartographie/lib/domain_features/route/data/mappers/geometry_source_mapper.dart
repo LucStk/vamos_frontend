@@ -9,6 +9,7 @@ extension GGeometrySourceMapper on GGeometrySource {
     GGeometrySource.DRAWN => GeometrySource.drawn,
     GGeometrySource.MATCHED => GeometrySource.matched,
     GGeometrySource.GPS_RECORDED => GeometrySource.gpsRecorded,
+    GGeometrySource.LINED => GeometrySource.lined,
     GGeometrySource.gUnknownEnumValue => throw MappingFailure.unknownEnumValue(
       "GeometrySource",
     ),

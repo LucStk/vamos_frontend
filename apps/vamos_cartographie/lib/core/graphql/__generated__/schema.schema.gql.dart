@@ -481,6 +481,7 @@ enum GGeometrySource {
   DRAWN,
   MATCHED,
   GPS_RECORDED,
+  LINED,
   gUnknownEnumValue;
 
   static GGeometrySource fromJson(String value) {
@@ -493,6 +494,8 @@ enum GGeometrySource {
         return GGeometrySource.MATCHED;
       case r'GPS_RECORDED':
         return GGeometrySource.GPS_RECORDED;
+      case r'LINED':
+        return GGeometrySource.LINED;
       default:
         return GGeometrySource.gUnknownEnumValue;
     }
@@ -508,6 +511,8 @@ enum GGeometrySource {
         return r'MATCHED';
       case GGeometrySource.GPS_RECORDED:
         return r'GPS_RECORDED';
+      case GGeometrySource.LINED:
+        return r'LINED';
       case GGeometrySource.gUnknownEnumValue:
         return r'gUnknownEnumValue';
     }

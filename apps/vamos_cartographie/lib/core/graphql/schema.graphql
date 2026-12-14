@@ -163,6 +163,7 @@ enum GeometrySource {
   DRAWN
   MATCHED
   GPS_RECORDED
+  LINED
 }
 
 type GetMePayload {

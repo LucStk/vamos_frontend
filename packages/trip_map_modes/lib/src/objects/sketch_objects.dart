@@ -159,8 +159,68 @@ final class MapEraser extends MapObject {
   int get hashCode => (MapEraser).hashCode;
 }
 
-/// La ligne que l'outil Lignes est en train de tirer, et ses jointures :
-/// seulement montrée, elle ne se touche pas.
+/// Un point d'un calque ligne, dans l'outil Lignes : le glisser le
+/// déplace, le toucher ouvre son menu.
+final class MapLineVertex extends MapObject {
+  const MapLineVertex({
+    required this.planId,
+    required this.index,
+    required this.count,
+  });
+
+  final Id<StoredSketch> planId;
+  final int index;
+
+  /// Le nombre de points de la ligne.
+  final int count;
+
+  @override
+  bool get isDraggable => true;
+
+  /// L'outil le montre sous le doigt : la carte ne le déplace pas.
+  @override
+  bool get isMovedByDrag => false;
+
+  @override
+  bool get isDropTarget => false;
+
+  @override
+  bool operator ==(Object other) =>
+      other is MapLineVertex && other.planId == planId && other.index == index;
+
+  @override
+  int get hashCode => Object.hash(planId, index, MapLineVertex);
+}
+
+/// Le milieu du segment [index] d'un calque ligne : le glisser y ajoute un
+/// point.
+final class MapLineMidpoint extends MapObject {
+  const MapLineMidpoint({required this.planId, required this.index});
+
+  final Id<StoredSketch> planId;
+  final int index;
+
+  @override
+  bool get isDraggable => true;
+
+  @override
+  bool get isMovedByDrag => false;
+
+  @override
+  bool get isDropTarget => false;
+
+  @override
+  bool operator ==(Object other) =>
+      other is MapLineMidpoint &&
+      other.planId == planId &&
+      other.index == index;
+
+  @override
+  int get hashCode => Object.hash(planId, index, MapLineMidpoint);
+}
+
+/// Ce que l'outil Lignes montre sans qu'on le touche : le premier point
+/// posé, le segment qui suit le doigt.
 final class MapLineDraft extends MapObject {
   const MapLineDraft();
 

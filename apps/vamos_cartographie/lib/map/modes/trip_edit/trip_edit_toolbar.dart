@@ -9,10 +9,7 @@ import 'package:vamos_cartographie/domain_features/route/injection/route_store.d
 import 'package:vamos_cartographie/domain_features/trip/presentation/mobility_type_display.dart';
 import 'package:vamos_cartographie/map/camera/map_camera_provider.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
-import 'package:vamos_cartographie/map/engine/plan_store.dart';
 import 'package:vamos_cartographie/map/engine/trip_history.dart';
-import 'package:vamos_cartographie/map/modes/trip_edit/sketch/local_match/local_sketch_match.dart';
-import 'package:vamos_cartographie/map/modes/trip_edit/sketch/local_match/match_tile_loader.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/sketch/providers/sketch_mobility_type_provider.dart';
 import 'package:vamos_cartographie/map/ui/chrome/sheets/sheet_metrics.dart';
 
@@ -24,11 +21,9 @@ import 'package:vamos_cartographie/map/ui/chrome/sheets/sheet_metrics.dart';
 ///   toucher ouvre le choix des mobilités) et la baguette, qui recale la
 ///   dernière portion du tracé sur les voies. Le reprendre le repose et
 ///   referme sa boîte ;
-/// - **la gomme** efface les tracés gardés là où l'on frotte. Sa boîte porte
-///   la baguette, qui recale les segments droits que la gomme a tirés. La
-///   reprendre la repose ;
-/// - **les lignes** tirent une ligne droite depuis un sketch, jointure après
-///   jointure. Leur boîte porte de quoi arrêter la ligne là où elle est. Les
+/// - **la gomme** efface les tracés gardés là où l'on frotte. La reprendre la
+///   repose ;
+/// - **les lignes** posent une ligne point par point, n'importe où. Les
 ///   reprendre les repose ;
 /// - **Annuler / Rétablir**, sur ce qu'ont fait le crayon et la gomme.
 class TripEditToolbar extends ConsumerStatefulWidget {
@@ -139,33 +134,6 @@ class _TripEditToolbarState extends ConsumerState<TripEditToolbar> {
     );
   }
 
-  /// Un recalage des coutures de la gomme est en cours : la baguette attend.
-  bool _snappingSeams = false;
-
-  /// Les segments droits laissés par la gomme : la baguette les recale.
-  /// Null s'il n'y en a pas.
-  VoidCallback? _snapSeams() {
-    final seams = ref.watch(currentPlanProvider.select((s) => s.seams));
-    if (seams.isEmpty || _snappingSeams) return null;
-    return () async {
-      setState(() => _snappingSeams = true);
-      try {
-        final matched = await matchSeams(
-          ref.read(matchTileLoaderProvider),
-          seams,
-          drawZoom: ref.read(mapCameraProvider).pose.zoom,
-        );
-        ref.applyTransition(
-          editingPlan(_tripId, (s) => s.snapSeams(matched)),
-        );
-      } catch (e, stack) {
-        debugPrint('Recalage des coutures : échec ($e)\n$stack');
-      } finally {
-        if (mounted) setState(() => _snappingSeams = false);
-      }
-    };
-  }
-
   void _chooseMobility(MobilityType type) {
     ref.applyTransition(editingPlan(_tripId, (s) => s.chooseMobility(type)));
     _closeBox();
@@ -257,13 +225,7 @@ class _TripEditToolbarState extends ConsumerState<TripEditToolbar> {
                 active: widget.mode is SketchErasing,
                 onPressed: _eraser,
               ),
-              extras: [
-                tool(
-                  icon: Icons.auto_fix_high,
-                  tooltip: 'Recaler les traits de la gomme',
-                  onPressed: _snapSeams(),
-                ),
-              ],
+              extras: const [],
             ),
             _ToolBox(
               open: widget.mode is SketchLining,
@@ -273,17 +235,7 @@ class _TripEditToolbarState extends ConsumerState<TripEditToolbar> {
                 active: widget.mode is SketchLining,
                 onPressed: _lines,
               ),
-              extras: [
-                if (widget.mode case final SketchLining lining)
-                  tool(
-                    icon: Icons.check,
-                    tooltip: 'Arrêter la ligne ici',
-                    onPressed:
-                        ref.watch(modeSlotProvider(lineDraftSlot)) == null
-                        ? null
-                        : () => ref.applyTransition(lining.finish),
-                  ),
-              ],
+              extras: const [],
             ),
             const Spacer(),
             tool(
@@ -311,7 +263,11 @@ class _TripEditToolbarState extends ConsumerState<TripEditToolbar> {
 /// ce qui va avec lui. Elle s'ouvre en s'étirant depuis l'outil, et se
 /// referme de même.
 class _ToolBox extends StatelessWidget {
-  const _ToolBox({required this.open, required this.tool, required this.extras});
+  const _ToolBox({
+    required this.open,
+    required this.tool,
+    required this.extras,
+  });
 
   final bool open;
   final Widget tool;

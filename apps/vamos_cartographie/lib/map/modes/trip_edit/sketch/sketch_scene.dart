@@ -1,5 +1,4 @@
 // scene_composition.dart
-import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:riverpod/riverpod.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
@@ -87,7 +86,7 @@ SceneSpec erasingScene(TripId tripId) => SceneSpec(
 /// L'outil Lignes en main : la carte de l'édition, et la ligne en cours.
 SceneSpec liningScene(TripId tripId) => SceneSpec(
   layers: [
-    (ref, cam) => lineDraftItems(ref.watch(modeSlotProvider(lineDraftSlot))),
+    (ref, cam) => lineToolItems(ref, tripId, cam),
     ...tripEditScene(tripId).layers,
   ],
 );
