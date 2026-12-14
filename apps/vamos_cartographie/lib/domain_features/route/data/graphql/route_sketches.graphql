@@ -20,8 +20,12 @@ mutation SaveRouteSketch($tripId: UUID!, $sketch: RouteSketchInput!) {
     }
 }
 
-mutation ArrangeRouteSketches($tripId: UUID!, $order: [String!]!, $hidden: [String!]!) {
-    arrangeRouteSketches(tripId: $tripId, order: $order, hidden: $hidden) {
+query FetchLayerFolders($tripId: UUID!) {
+    layerFolders(tripId: $tripId)
+}
+
+mutation ArrangeRouteSketches($tripId: UUID!, $order: [String!]!, $hidden: [String!]!, $folders: JSON) {
+    arrangeRouteSketches(tripId: $tripId, order: $order, hidden: $hidden, folders: $folders) {
         id
     }
 }

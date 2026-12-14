@@ -32,6 +32,17 @@ List<String> layerOrder(Ref ref, TripId tripId) {
   return ref.read(routeSketchesRepositoryProvider).arrangementOf(tripId).order;
 }
 
+/// Les dossiers de calques d'un voyage. Gardés au serveur, avec l'ordre ;
+/// ils se changent par [LayerEditor].
+@Riverpod(keepAlive: true)
+List<LayerFolder> layerFolders(Ref ref, TripId tripId) {
+  ref.watch(storedSketchesProvider(tripId));
+  return ref
+      .read(routeSketchesRepositoryProvider)
+      .arrangementOf(tripId)
+      .folders;
+}
+
 /// La gestion des calques du voyage [tripId] : les ranger, les masquer, les
 /// composer.
 @Riverpod(keepAlive: true)
@@ -56,6 +67,7 @@ final class _AppLayerEditor with LayerEditor {
   void layersChanged() {
     _ref.invalidate(hiddenLayersProvider(tripId));
     _ref.invalidate(layerOrderProvider(tripId));
+    _ref.invalidate(layerFoldersProvider(tripId));
     _ref.invalidate(storedCompositionsProvider(tripId));
   }
 

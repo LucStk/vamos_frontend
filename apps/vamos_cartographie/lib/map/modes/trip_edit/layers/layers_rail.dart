@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:domain_core/domain_core.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:trip_map_modes/trip_map_modes.dart';
+import 'package:trip_map_modes/trip_map_modes.dart' hide Overlay;
 import 'package:material_ui/material_ui.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/domain_features/trip/presentation/mobility_type_display.dart';
@@ -49,6 +49,9 @@ class _LayersRailState extends ConsumerState<LayersRail> {
   /// mode composition.
   List<Id<StoredSketch>>? _composing;
 
+  /// Les dossiers repliés : leurs calques ne sont pas montrés dessous.
+  final _collapsed = <String>{};
+
   /// La carte bouge sous la main de l'utilisateur.
   bool _moving = false;
   StreamSubscription<MapEvent>? _events;
@@ -91,11 +94,146 @@ class _LayersRailState extends ConsumerState<LayersRail> {
     ref.applyTransition(editingPlan(_tripId, intent));
   }
 
-  void _reorder(List<Object> layers, int from, int to) {
-    final ids = [for (final l in layers) _idOf(l)];
-    final id = ids.removeAt(from);
-    ids.insert(to, id);
+  /// Range les lignes de la barre : un dossier déplié emmène ses calques.
+  /// Un calque ne quitte pas son dossier en glissant : on l'en sort depuis
+  /// sa fiche.
+  void _reorder(List<Object> rows, List<Object> layers, int from, int to) {
+    final moved = rows[from];
+    var length = 1;
+    if (moved is LayerFolder && !_collapsed.contains(moved.id)) {
+      while (from + length < rows.length &&
+          moved.layers.contains(_rowId(rows[from + length]))) {
+        length++;
+      }
+    }
+    final block = rows.sublist(from, from + length);
+    final rest = [...rows]..removeRange(from, from + length);
+    final at = (to > from ? to - (length - 1) : to).clamp(0, rest.length);
+    rest.insertAll(at, block);
+    final ids = [
+      for (final row in rest)
+        if (row is LayerFolder) ...[
+          if (_collapsed.contains(row.id))
+            for (final l in layers)
+              if (row.layers.contains(_idOf(l))) _idOf(l),
+        ] else
+          _idOf(row),
+    ];
     ref.read(layerEditorProvider(_tripId)).reorder(ids);
+  }
+
+  /// L'id d'une ligne de la barre : dossier, esquisse ou composition.
+  static String _rowId(Object row) => row is LayerFolder ? row.id : _idOf(row);
+
+  /// Les lignes de la barre : chaque dossier à la place de son premier
+  /// calque, ses calques dessous s'il est déplié ; un dossier vide en haut.
+  List<Object> _rows(List<Object> layers, List<LayerFolder> folders) {
+    final present = {for (final l in layers) _idOf(l)};
+    final folderOf = {
+      for (final f in folders)
+        for (final id in f.layers) id: f,
+    };
+    final shown = <String>{};
+    return [
+      for (final f in folders)
+        if (!f.layers.any(present.contains)) f,
+      for (final l in layers)
+        if (folderOf[_idOf(l)] case final f?) ...[
+          if (shown.add(f.id)) ...[
+            f,
+            if (!_collapsed.contains(f.id))
+              for (final m in layers)
+                if (folderOf[_idOf(m)]?.id == f.id) m,
+          ],
+        ] else
+          l,
+    ];
+  }
+
+  /// Le menu « Ranger dans un dossier » d'un calque, ouvert en [at].
+  Future<void> _fileMenu(
+    String layer,
+    RelativeRect at,
+    List<LayerFolder> folders,
+    String Function(LayerFolder) nameOf,
+  ) async {
+    final editor = ref.read(layerEditorProvider(_tripId));
+    final current = editor.folderOf(layer)?.id;
+    const create = '\u0000nouveau';
+    const out = '\u0000sortir';
+    final choice = await showMenu<String>(
+      context: context,
+      position: at,
+      items: [
+        for (final f in folders)
+          if (f.id != current)
+            PopupMenuItem(
+              value: f.id,
+              child: ListTile(
+                dense: true,
+                leading: const Icon(Icons.folder_outlined),
+                title: Text(nameOf(f)),
+              ),
+            ),
+        const PopupMenuItem(
+          value: create,
+          child: ListTile(
+            dense: true,
+            leading: Icon(Icons.create_new_folder_outlined),
+            title: Text('Nouveau dossier'),
+          ),
+        ),
+        if (current != null)
+          const PopupMenuItem(
+            value: out,
+            child: ListTile(
+              dense: true,
+              leading: Icon(Icons.drive_file_move_rtl_outlined),
+              title: Text('Sortir du dossier'),
+            ),
+          ),
+      ],
+    );
+    if (!mounted || choice == null) return;
+    setState(() => _open = null);
+    switch (choice) {
+      case create:
+        editor.createFolder([layer]);
+      case out:
+        editor.fileInto(layer, null);
+      default:
+        editor.fileInto(layer, choice);
+    }
+  }
+
+  /// Demande un nom pour le dossier [folder].
+  Future<void> _renameFolder(LayerFolder folder, String name) async {
+    final field = TextEditingController(text: folder.title ?? '');
+    final title = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Nommer le dossier'),
+        content: TextField(
+          controller: field,
+          autofocus: true,
+          decoration: InputDecoration(hintText: name),
+          onSubmitted: (v) => Navigator.of(context).pop(v),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Annuler'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(field.text),
+            child: const Text('Nommer'),
+          ),
+        ],
+      ),
+    );
+    field.dispose();
+    if (!mounted || title == null) return;
+    ref.read(layerEditorProvider(_tripId)).renameFolder(folder.id, title);
   }
 
   /// L'id brut d'un calque de la barre : esquisse ou composition.
@@ -159,6 +297,13 @@ class _LayersRailState extends ConsumerState<LayersRail> {
       ref.watch(layerOrderProvider(_tripId)),
       _idOf,
     );
+    final folders = ref.watch(layerFoldersProvider(_tripId));
+    final rows = _rows(layers, folders);
+    String folderName(LayerFolder f) =>
+        f.title ?? 'Dossier ${folders.indexOf(f) + 1}';
+    final inFolder = {for (final f in folders) ...f.layers};
+    void fileMenu(String layer, RelativeRect at) =>
+        _fileMenu(layer, at, folders, folderName);
     final composedBorn = [...compositions]
       ..sort((a, b) => a.id.value.compareTo(b.id.value));
     final composing = _composing;
@@ -319,15 +464,78 @@ class _LayersRailState extends ConsumerState<LayersRail> {
                       shrinkWrap: true,
                       buildDefaultDragHandles: false,
                       padding: const EdgeInsets.symmetric(vertical: 4),
-                      itemCount: layers.length,
-                      onReorderItem: (from, to) => _reorder(layers, from, to),
+                      itemCount: rows.length,
+                      onReorderItem: (from, to) =>
+                          _reorder(rows, layers, from, to),
                       itemBuilder: (context, i) {
-                        final layer = layers[i];
+                        final layer = rows[i];
+                        if (layer is LayerFolder) {
+                          final members = [
+                            for (final id in layer.layers)
+                              if (layers.any((l) => _idOf(l) == id)) id,
+                          ];
+                          final expanded = !_collapsed.contains(layer.id);
+                          return ReorderableDragStartListener(
+                            key: ValueKey(layer.id),
+                            index: i,
+                            child: _LayerEntry(
+                              rank: folders.indexOf(layer) + 1,
+                              name: folderName(layer),
+                              attachment: switch (members.length) {
+                                0 => 'Dossier vide',
+                                1 => '1 calque',
+                                final n => '$n calques',
+                              },
+                              mobility: null,
+                              folder: true,
+                              expanded: expanded,
+                              open: _open == layer.id,
+                              visible: members.any(
+                                (id) => !hidden.contains(Id<StoredSketch>(id)),
+                              ),
+                              onTap: composing != null
+                                  ? () {}
+                                  : () => setState(
+                                      () => _open = _open == layer.id
+                                          ? null
+                                          : layer.id,
+                                    ),
+                              onClose: () {
+                                if (_open == layer.id) {
+                                  setState(() => _open = null);
+                                }
+                              },
+                              onExpand: () => setState(
+                                () => expanded
+                                    ? _collapsed.add(layer.id)
+                                    : _collapsed.remove(layer.id),
+                              ),
+                              onRename: () {
+                                setState(() => _open = null);
+                                _renameFolder(layer, folderName(layer));
+                              },
+                              onToggle: members.isEmpty
+                                  ? null
+                                  : () => ref
+                                        .read(layerEditorProvider(_tripId))
+                                        .toggleFolderHidden(layer.id),
+                              onDelete: () {
+                                setState(() => _open = null);
+                                ref
+                                    .read(layerEditorProvider(_tripId))
+                                    .dropFolder(layer.id);
+                              },
+                            ),
+                          );
+                        }
+                        final nested = inFolder.contains(_idOf(layer));
                         if (layer is StoredComposition) {
                           return ReorderableDragStartListener(
                             key: ValueKey(layer.id),
                             index: i,
                             child: _LayerEntry(
+                              nested: nested,
+                              onFile: (at) => fileMenu(layer.id.value, at),
                               rank: composedBorn.indexOf(layer) + 1,
                               name: compositionName(layer),
                               attachment: layer.followed
@@ -360,6 +568,8 @@ class _LayersRailState extends ConsumerState<LayersRail> {
                           key: ValueKey(plan.id),
                           index: i,
                           child: _LayerEntry(
+                            nested: nested,
+                            onFile: (at) => fileMenu(plan.id.value, at),
                             picked: pickedAt == null || pickedAt < 0
                                 ? null
                                 : pickedAt + 1,
@@ -440,6 +650,12 @@ class _LayerEntry extends StatefulWidget {
     this.pieces,
     this.onCompose,
     this.onConfront,
+    this.folder = false,
+    this.expanded = false,
+    this.nested = false,
+    this.onExpand,
+    this.onRename,
+    this.onFile,
     required this.open,
     required this.visible,
     required this.onTap,
@@ -483,6 +699,23 @@ class _LayerEntry extends StatefulWidget {
 
   /// Confronte cette trace GPS à l'itinéraire suivi.
   final VoidCallback? onConfront;
+
+  /// Un dossier de calques, et s'il est déplié.
+  final bool folder;
+  final bool expanded;
+
+  /// Un calque rangé dans un dossier, montré sous lui.
+  final bool nested;
+
+  /// Déplie ou replie le dossier.
+  final VoidCallback? onExpand;
+
+  /// Nomme le dossier.
+  final VoidCallback? onRename;
+
+  /// Ouvre, en ce lieu de l'écran, le menu qui range le calque dans un
+  /// dossier.
+  final void Function(RelativeRect at)? onFile;
   final bool open;
   final bool visible;
   final VoidCallback onTap;
@@ -561,6 +794,10 @@ class _LayerEntryState extends State<_LayerEntry> {
                         onFollow: widget.onFollow,
                         followed: widget.followed,
                         pieces: widget.pieces,
+                        expanded: widget.expanded,
+                        onExpand: widget.onExpand,
+                        onRename: widget.onRename,
+                        onFile: widget.onFile,
                         onDelete: widget.onDelete,
                       ),
                     ),
@@ -579,8 +816,16 @@ class _LayerEntryState extends State<_LayerEntry> {
             child: InkResponse(
               onTap: widget.onTap,
               radius: 18,
-              child: Padding(
+              child: Container(
                 padding: const EdgeInsets.symmetric(vertical: 4),
+                // Sous son dossier : un filet à gauche le rattache à lui.
+                decoration: widget.nested
+                    ? BoxDecoration(
+                        border: Border(
+                          left: BorderSide(color: scheme.outline, width: 2),
+                        ),
+                      )
+                    : null,
                 child: Center(
                   child: _LayerIcon(
                     rank: widget.rank,
@@ -593,6 +838,8 @@ class _LayerEntryState extends State<_LayerEntry> {
                     source: widget.source,
                     temporary: widget.temporary,
                     composite: widget.composite,
+                    folder: widget.folder,
+                    expanded: widget.expanded,
                     followed: widget.followed,
                     picked: widget.picked,
                   ),
@@ -619,6 +866,8 @@ class _LayerIcon extends StatelessWidget {
     this.source,
     this.temporary = false,
     this.composite = false,
+    this.folder = false,
+    this.expanded = false,
     this.followed = false,
     this.picked,
   });
@@ -626,6 +875,10 @@ class _LayerIcon extends StatelessWidget {
   final int rank;
   final Color color;
   final bool selected;
+
+  /// Un dossier : un classeur, ouvert s'il est déplié.
+  final bool folder;
+  final bool expanded;
 
   /// Le calque désigné sur la carte : un liseré de sa couleur.
   final bool highlighted;
@@ -665,7 +918,11 @@ class _LayerIcon extends StatelessWidget {
             right: 2,
             top: 2,
             child: Icon(
-              composite
+              folder
+                  ? expanded
+                        ? Icons.folder_open
+                        : Icons.folder
+                  : composite
                   ? Icons.layers
                   : mobility == null || mobility == MobilityType.unknown
                   ? Icons.layers_outlined
@@ -774,6 +1031,10 @@ class _LayerCard extends StatelessWidget {
     this.onFollow,
     this.followed = false,
     this.pieces,
+    this.expanded = false,
+    this.onExpand,
+    this.onRename,
+    this.onFile,
   });
 
   final String name;
@@ -787,6 +1048,10 @@ class _LayerCard extends StatelessWidget {
   final VoidCallback? onFollow;
   final bool followed;
   final Widget? pieces;
+  final bool expanded;
+  final VoidCallback? onExpand;
+  final VoidCallback? onRename;
+  final void Function(RelativeRect at)? onFile;
 
   @override
   Widget build(BuildContext context) {
@@ -814,6 +1079,26 @@ class _LayerCard extends StatelessWidget {
               ],
             ),
             const SizedBox(width: 4),
+            if (onExpand != null)
+              IconButton(
+                tooltip: expanded ? 'Replier' : 'Déplier',
+                icon: Icon(expanded ? Icons.unfold_less : Icons.unfold_more),
+                onPressed: onExpand,
+              ),
+            if (onRename != null)
+              IconButton(
+                tooltip: 'Nommer',
+                icon: const Icon(Icons.edit_outlined),
+                onPressed: onRename,
+              ),
+            if (onFile case final onFile?)
+              Builder(
+                builder: (button) => IconButton(
+                  tooltip: 'Ranger dans un dossier',
+                  icon: const Icon(Icons.drive_file_move_outlined),
+                  onPressed: () => onFile(_placeOf(button)),
+                ),
+              ),
             if (onFollow != null)
               IconButton(
                 tooltip: followed
@@ -862,4 +1147,19 @@ class _LayerCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// La place de [context] à l'écran, pour y ouvrir un menu.
+RelativeRect _placeOf(BuildContext context) {
+  final box = context.findRenderObject()! as RenderBox;
+  final screen =
+      Overlay.of(context, rootOverlay: true).context.findRenderObject()!
+          as RenderBox;
+  return RelativeRect.fromRect(
+    Rect.fromPoints(
+      box.localToGlobal(Offset.zero, ancestor: screen),
+      box.localToGlobal(box.size.bottomRight(Offset.zero), ancestor: screen),
+    ),
+    Offset.zero & screen.size,
+  );
 }

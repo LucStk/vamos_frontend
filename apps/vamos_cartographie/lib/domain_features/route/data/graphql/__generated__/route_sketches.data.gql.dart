@@ -354,6 +354,59 @@ class GSaveRouteSketchData {
   }
 }
 
+class GFetchLayerFoldersData {
+  const GFetchLayerFoldersData({
+    required this.layerFolders,
+    this.G__typename = 'Query',
+  });
+
+  factory GFetchLayerFoldersData.fromJson(Map<String, dynamic> json) {
+    return GFetchLayerFoldersData(
+      layerFolders: (json['layerFolders'] as Object),
+      G__typename: (json['__typename'] as String),
+    );
+  }
+
+  final Object layerFolders;
+
+  final String G__typename;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    _$result['layerFolders'] = this.layerFolders;
+    _$result['__typename'] = this.G__typename;
+    return _$result;
+  }
+
+  GFetchLayerFoldersData copyWith({
+    Object? layerFolders,
+    String? G__typename,
+  }) {
+    return GFetchLayerFoldersData(
+      layerFolders: layerFolders ?? this.layerFolders,
+      G__typename: G__typename ?? this.G__typename,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GFetchLayerFoldersData &&
+            layerFolders == other.layerFolders &&
+            G__typename == other.G__typename);
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(runtimeType, layerFolders, G__typename);
+  }
+
+  @override
+  String toString() {
+    return 'GFetchLayerFoldersData(layerFolders: $layerFolders, G__typename: $G__typename)';
+  }
+}
+
 class GArrangeRouteSketchesData {
   const GArrangeRouteSketchesData({
     required this.arrangeRouteSketches,

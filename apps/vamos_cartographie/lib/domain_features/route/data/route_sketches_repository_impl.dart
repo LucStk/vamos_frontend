@@ -155,7 +155,7 @@ final class RouteSketchesRepositoryImpl
   /// Vide tant que les plans n'ont pas été lus.
   @override
   LayerArrangement arrangementOf(TripId tripId) =>
-      _arranged[tripId] ?? const (order: [], hidden: {});
+      _arranged[tripId] ?? const (order: [], hidden: {}, folders: []);
 
   /// Range les calques ([order], du dessus au dessous) et masque [hidden].
   /// Le rangement change ici tout de suite et part au serveur à la suite des
@@ -171,6 +171,9 @@ final class RouteSketchesRepositoryImpl
             tripId: tripId.value,
             order: arrangement.order,
             hidden: arrangement.hidden.toList(),
+            folders: Value.present([
+              for (final f in arrangement.folders) f.toJson(),
+            ]),
           ),
         ),
       ),
@@ -197,6 +200,9 @@ final class RouteSketchesRepositoryImpl
       GFetchRouteCompositionsReq(
         vars: GFetchRouteCompositionsVars(tripId: tripId.value),
       ),
+    );
+    final folders = await _client.execute(
+      GFetchLayerFoldersReq(vars: GFetchLayerFoldersVars(tripId: tripId.value)),
     );
     final plans = <StoredSketch>[];
     final ranked = <(int, String)>[];
@@ -228,8 +234,24 @@ final class RouteSketchesRepositoryImpl
     _arranged[tripId] = (
       order: [for (final (_, id) in ranked) id],
       hidden: hidden,
+      folders: _foldersFromServer(folders.layerFolders),
     );
     return _adoptDevicePlans(tripId, plans);
+  }
+
+  /// Les dossiers tels que le serveur les garde ; un dossier qu'on ne relit
+  /// pas ici vient d'une autre version de l'application, on le laisse.
+  static List<LayerFolder> _foldersFromServer(Object raw) => [
+    if (raw is List)
+      for (final f in raw) ?_folderOrNull(f),
+  ];
+
+  static LayerFolder? _folderOrNull(Object? raw) {
+    try {
+      return LayerFolder.fromJson(raw);
+    } on FormatException {
+      return null;
+    }
   }
 
   /// Les plans encore gardés sur l'appareil montent au serveur, puis quittent

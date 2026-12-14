@@ -201,6 +201,103 @@ final class LayerOrderFamily extends $Family
   String toString() => r'layerOrderProvider';
 }
 
+/// Les dossiers de calques d'un voyage. Gardés au serveur, avec l'ordre ;
+/// ils se changent par [LayerEditor].
+
+@ProviderFor(layerFolders)
+final layerFoldersProvider = LayerFoldersFamily._();
+
+/// Les dossiers de calques d'un voyage. Gardés au serveur, avec l'ordre ;
+/// ils se changent par [LayerEditor].
+
+final class LayerFoldersProvider
+    extends
+        $FunctionalProvider<
+          List<LayerFolder>,
+          List<LayerFolder>,
+          List<LayerFolder>
+        >
+    with $Provider<List<LayerFolder>> {
+  /// Les dossiers de calques d'un voyage. Gardés au serveur, avec l'ordre ;
+  /// ils se changent par [LayerEditor].
+  LayerFoldersProvider._({
+    required LayerFoldersFamily super.from,
+    required TripId super.argument,
+  }) : super(
+         retry: null,
+         name: r'layerFoldersProvider',
+         isAutoDispose: false,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$layerFoldersHash();
+
+  @override
+  String toString() {
+    return r'layerFoldersProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<List<LayerFolder>> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  List<LayerFolder> create(Ref ref) {
+    final argument = this.argument as TripId;
+    return layerFolders(ref, argument);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(List<LayerFolder> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<List<LayerFolder>>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is LayerFoldersProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$layerFoldersHash() => r'6d682a11c899593284d2ab02182d696d13230612';
+
+/// Les dossiers de calques d'un voyage. Gardés au serveur, avec l'ordre ;
+/// ils se changent par [LayerEditor].
+
+final class LayerFoldersFamily extends $Family
+    with $FunctionalFamilyOverride<List<LayerFolder>, TripId> {
+  LayerFoldersFamily._()
+    : super(
+        retry: null,
+        name: r'layerFoldersProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: false,
+      );
+
+  /// Les dossiers de calques d'un voyage. Gardés au serveur, avec l'ordre ;
+  /// ils se changent par [LayerEditor].
+
+  LayerFoldersProvider call(TripId tripId) =>
+      LayerFoldersProvider._(argument: tripId, from: this);
+
+  @override
+  String toString() => r'layerFoldersProvider';
+}
+
 /// La gestion des calques du voyage [tripId] : les ranger, les masquer, les
 /// composer.
 

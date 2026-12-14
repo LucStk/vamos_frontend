@@ -183,6 +183,43 @@ const SaveRouteSketch = _i1.OperationDefinitionNode(
     ),
   ]),
 );
+const FetchLayerFolders = _i1.OperationDefinitionNode(
+  type: _i1.OperationType.query,
+  name: _i1.NameNode(value: 'FetchLayerFolders'),
+  variableDefinitions: [
+    _i1.VariableDefinitionNode(
+      variable: _i1.VariableNode(name: _i1.NameNode(value: 'tripId')),
+      type: _i1.NamedTypeNode(
+        name: _i1.NameNode(value: 'UUID'),
+        isNonNull: true,
+      ),
+      defaultValue: _i1.DefaultValueNode(value: null),
+      directives: [],
+    )
+  ],
+  directives: [],
+  selectionSet: _i1.SelectionSetNode(selections: [
+    _i1.FieldNode(
+      name: _i1.NameNode(value: 'layerFolders'),
+      alias: null,
+      arguments: [
+        _i1.ArgumentNode(
+          name: _i1.NameNode(value: 'tripId'),
+          value: _i1.VariableNode(name: _i1.NameNode(value: 'tripId')),
+        )
+      ],
+      directives: [],
+      selectionSet: null,
+    ),
+    _i1.FieldNode(
+      name: _i1.NameNode(value: '__typename'),
+      alias: null,
+      arguments: [],
+      directives: [],
+      selectionSet: null,
+    ),
+  ]),
+);
 const ArrangeRouteSketches = _i1.OperationDefinitionNode(
   type: _i1.OperationType.mutation,
   name: _i1.NameNode(value: 'ArrangeRouteSketches'),
@@ -220,6 +257,15 @@ const ArrangeRouteSketches = _i1.OperationDefinitionNode(
       defaultValue: _i1.DefaultValueNode(value: null),
       directives: [],
     ),
+    _i1.VariableDefinitionNode(
+      variable: _i1.VariableNode(name: _i1.NameNode(value: 'folders')),
+      type: _i1.NamedTypeNode(
+        name: _i1.NameNode(value: 'JSON'),
+        isNonNull: false,
+      ),
+      defaultValue: _i1.DefaultValueNode(value: null),
+      directives: [],
+    ),
   ],
   directives: [],
   selectionSet: _i1.SelectionSetNode(selections: [
@@ -238,6 +284,10 @@ const ArrangeRouteSketches = _i1.OperationDefinitionNode(
         _i1.ArgumentNode(
           name: _i1.NameNode(value: 'hidden'),
           value: _i1.VariableNode(name: _i1.NameNode(value: 'hidden')),
+        ),
+        _i1.ArgumentNode(
+          name: _i1.NameNode(value: 'folders'),
+          value: _i1.VariableNode(name: _i1.NameNode(value: 'folders')),
         ),
       ],
       directives: [],
@@ -708,6 +758,7 @@ const document = _i1.DocumentNode(definitions: [
   RouteSketchFields,
   FetchRouteSketches,
   SaveRouteSketch,
+  FetchLayerFolders,
   ArrangeRouteSketches,
   DeleteRouteSketch,
   RouteLayer,

@@ -71,6 +71,102 @@ mixin LayerEditor {
     );
   }
 
+  /// Les dossiers du voyage.
+  List<LayerFolder> get folders => layersRepo.arrangementOf(tripId).folders;
+
+  /// Le dossier où est le calque [id], null s'il n'est dans aucun.
+  LayerFolder? folderOf(String id) =>
+      folders.where((f) => f.layers.contains(id)).firstOrNull;
+
+  /// Range [layers] dans un nouveau dossier, en les sortant de ceux où ils
+  /// étaient. Rend son id.
+  String createFolder(List<String> layers) {
+    final id =
+        'folder-${tripId.value}-${DateTime.now().microsecondsSinceEpoch}';
+    _recording(
+      () => _arrange(
+        folders: [
+          ..._without(layers),
+          LayerFolder(id: id, layers: layers),
+        ],
+      ),
+    );
+    return id;
+  }
+
+  /// Nomme le dossier [id] ; un nom vide le rend à son nom par défaut.
+  void renameFolder(String id, String title) {
+    final name = title.trim();
+    _recording(
+      () => _arrange(
+        folders: [
+          for (final f in folders)
+            if (f.id == id)
+              LayerFolder(
+                id: f.id,
+                title: name.isEmpty ? null : name,
+                layers: f.layers,
+              )
+            else
+              f,
+        ],
+      ),
+    );
+  }
+
+  /// Défait le dossier [id] : ses calques restent, hors de tout dossier.
+  void dropFolder(String id) => _recording(
+    () => _arrange(
+      folders: [
+        for (final f in folders)
+          if (f.id != id) f,
+      ],
+    ),
+  );
+
+  /// Range le calque [layer] dans le dossier [folder], ou l'en sort si
+  /// [folder] est null.
+  void fileInto(String layer, String? folder) => _recording(
+    () => _arrange(
+      folders: [
+        for (final f in _without([layer]))
+          if (f.id == folder) f.copyWith(layers: [...f.layers, layer]) else f,
+      ],
+    ),
+  );
+
+  /// Masque tous les calques du dossier [id], ou les montre tous s'ils
+  /// l'étaient déjà. Comme le masquage d'un calque, ce n'est pas un pas de
+  /// l'historique.
+  void toggleFolderHidden(String id) {
+    final members = folders.where((f) => f.id == id).firstOrNull?.layers;
+    if (members == null || members.isEmpty) return;
+    final hidden = layersRepo.arrangementOf(tripId).hidden;
+    final allHidden = members.every(hidden.contains);
+    _arrange(
+      hidden: allHidden
+          ? {
+              for (final h in hidden)
+                if (!members.contains(h)) h,
+            }
+          : {...hidden, ...members},
+    );
+  }
+
+  /// Les dossiers, sans [layers] dedans.
+  List<LayerFolder> _without(List<String> layers) => [
+    for (final f in folders)
+      if (f.layers.any(layers.contains))
+        f.copyWith(
+          layers: [
+            for (final l in f.layers)
+              if (!layers.contains(l)) l,
+          ],
+        )
+      else
+        f,
+  ];
+
   /// Met [layers] bout à bout, chacun dans le sens qui le fait toucher ses
   /// voisins, et range la composition en haut. Null si c'est fait ; sinon,
   /// pourquoi ça ne l'est pas, et rien n'a changé.
@@ -113,7 +209,8 @@ mixin LayerEditor {
   });
 
   /// Remet les calques comme [snapshot] les montre : c'est ce qu'Annuler et
-  /// Rétablir font d'un geste sur eux. Le masquage reste tel qu'il est.
+  /// Rétablir font d'un geste sur eux, dossiers compris. Le masquage reste
+  /// tel qu'il est.
   Future<void> restoreLayers(LayerSnapshot snapshot) async {
     final current = [...layersRepo.compositionsOf(tripId)];
     final followed = _followedIn(current);
@@ -130,6 +227,7 @@ mixin LayerEditor {
       layersRepo.arrange(tripId, (
         order: snapshot.order,
         hidden: layersRepo.arrangementOf(tripId).hidden,
+        folders: snapshot.folders,
       )),
     ];
     layersChanged();
@@ -140,6 +238,7 @@ mixin LayerEditor {
   LayerSnapshot get _snapshot => (
     order: layersRepo.arrangementOf(tripId).order,
     compositions: [...layersRepo.compositionsOf(tripId)],
+    folders: layersRepo.arrangementOf(tripId).folders,
   );
 
   /// Fait [change], et le confie à l'historique s'il a changé quelque chose.
@@ -148,20 +247,26 @@ mixin LayerEditor {
     change();
     final after = _snapshot;
     if (sameItems(before.order, after.order) &&
-        sameItems(before.compositions, after.compositions)) {
+        sameItems(before.compositions, after.compositions) &&
+        sameItems(before.folders, after.folders)) {
       return;
     }
     recordLayers(LayerStep(before: before, after: after));
   }
 
   /// Change le rangement, en ne touchant qu'à ce qui est donné.
-  void _arrange({List<String>? order, Set<String>? hidden}) {
+  void _arrange({
+    List<String>? order,
+    Set<String>? hidden,
+    List<LayerFolder>? folders,
+  }) {
     final current = layersRepo.arrangementOf(tripId);
     _write(
       'Rangement des calques',
       layersRepo.arrange(tripId, (
         order: order ?? current.order,
         hidden: hidden ?? current.hidden,
+        folders: folders ?? current.folders,
       )),
     );
     layersChanged();

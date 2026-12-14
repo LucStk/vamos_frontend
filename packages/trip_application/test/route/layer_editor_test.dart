@@ -7,7 +7,11 @@ final _trip = TripId('t');
 
 /// Le rangement et les compositions, en mémoire.
 final class _Repo implements LayersRepository {
-  LayerArrangement arrangement = (order: const [], hidden: const {});
+  LayerArrangement arrangement = (
+    order: const [],
+    hidden: const {},
+    folders: const [],
+  );
   final compositions = <StoredComposition>[];
   Id<StoredComposition>? get followed =>
       compositions.where((c) => c.followed).firstOrNull?.id;
@@ -170,7 +174,11 @@ void main() {
   });
 
   test('ranger garde le masquage, et le dit', () async {
-    repo.arrangement = (order: const [], hidden: const {'a'});
+    repo.arrangement = (
+      order: const [],
+      hidden: const {'a'},
+      folders: const [],
+    );
     editor.reorder(['c', 'b', 'a']);
     await Future<void>.delayed(Duration.zero);
 
@@ -180,7 +188,11 @@ void main() {
   });
 
   test('masquer puis montrer un calque ne touche pas aux autres', () {
-    repo.arrangement = (order: const ['b'], hidden: const {'c'});
+    repo.arrangement = (
+      order: const ['b'],
+      hidden: const {'c'},
+      folders: const [],
+    );
     editor.toggleHidden('a');
     expect(repo.arrangement.hidden, {'c', 'a'});
     editor.toggleHidden('a');
@@ -191,7 +203,11 @@ void main() {
   test(
     'les calques non rangés passent devant, du plus récent au plus ancien',
     () {
-      repo.arrangement = (order: const ['a'], hidden: const {});
+      repo.arrangement = (
+        order: const ['a'],
+        hidden: const {},
+        folders: const [],
+      );
       expect(editor.orderedIds, ['c', 'b', 'a']);
     },
   );
@@ -251,7 +267,11 @@ void main() {
     });
 
     test('un geste qui ne change rien ne fait pas de pas', () {
-      repo.arrangement = (order: const ['c', 'b', 'a'], hidden: const {});
+      repo.arrangement = (
+        order: const ['c', 'b', 'a'],
+        hidden: const {},
+        folders: const [],
+      );
       editor.reorder(['c', 'b', 'a']);
       editor.follow(null);
       expect(editor.steps, isEmpty);
@@ -310,5 +330,74 @@ void main() {
       expect(repo.followed, id);
       expect(repo.arrangement.order.first, id.value);
     });
+  });
+
+  group('dossiers', () {
+    test(
+      'un dossier regroupe des calques, qui quittent leur ancien dossier',
+      () {
+        final first = editor.createFolder(['a', 'b']);
+        final second = editor.createFolder(['b', 'c']);
+
+        expect(editor.folderOf('a')?.id, first);
+        expect(editor.folderOf('b')?.id, second);
+        expect(repo.arrangement.folders.first.layers, ['a']);
+        expect(editor.steps, hasLength(2));
+      },
+    );
+
+    test('ranger un calque dans un dossier, puis l\'en sortir', () {
+      final id = editor.createFolder(['a']);
+      editor.fileInto('c', id);
+      expect(editor.folderOf('c')?.layers, ['a', 'c']);
+
+      editor.fileInto('a', null);
+      expect(editor.folderOf('a'), isNull);
+      expect(editor.folderOf('c')?.layers, ['c']);
+    });
+
+    test('masquer un dossier masque tous ses calques, puis les montre', () {
+      repo.arrangement = (
+        order: const [],
+        hidden: const {'a'},
+        folders: const [],
+      );
+      final id = editor.createFolder(['a', 'b']);
+      final steps = editor.steps.length;
+
+      editor.toggleFolderHidden(id);
+      expect(repo.arrangement.hidden, {'a', 'b'});
+      editor.toggleFolderHidden(id);
+      expect(repo.arrangement.hidden, isEmpty);
+      expect(editor.steps, hasLength(steps));
+    });
+
+    test('nommer, puis défaire un dossier : ses calques restent', () {
+      final id = editor.createFolder(['a', 'b']);
+      editor.renameFolder(id, '  Jour 1 ');
+      expect(repo.arrangement.folders.single.title, 'Jour 1');
+      editor.renameFolder(id, '');
+      expect(repo.arrangement.folders.single.title, isNull);
+
+      editor.dropFolder(id);
+      expect(repo.arrangement.folders, isEmpty);
+      expect(editor.orderedIds, ['c', 'b', 'a']);
+    });
+  });
+
+  test('un dossier défait revient avec Annuler', () async {
+    final both = _Both(repo, [_layer('a', 0, 1), _layer('b', 1, 2)]);
+    final id = both.createFolder(['a', 'b']);
+    both.dropFolder(id);
+    await both.writes;
+    expect(repo.arrangement.folders, isEmpty);
+
+    both.undo();
+    await both.writes;
+    expect(repo.arrangement.folders.single.layers, ['a', 'b']);
+
+    both.undo();
+    await both.writes;
+    expect(repo.arrangement.folders, isEmpty);
   });
 }

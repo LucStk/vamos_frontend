@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:domain_core/domain_core.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:trip_application/src/pin/domain/pin_model.dart';
+import 'package:trip_application/src/route/application/layers_repository.dart';
 import 'package:trip_application/src/route/sketch/stored_composition.dart';
 import 'package:trip_application/src/route/sketch/stored_sketch.dart';
 import 'package:trip_application/src/waypoint/domain/domain.dart';
@@ -93,6 +94,7 @@ final class PinEditStep extends EditStep {
 typedef LayerSnapshot = ({
   List<String> order,
   List<StoredComposition> compositions,
+  List<LayerFolder> folders,
 });
 
 /// Un geste sur les calques — les ranger, en composer, en suivre un, en

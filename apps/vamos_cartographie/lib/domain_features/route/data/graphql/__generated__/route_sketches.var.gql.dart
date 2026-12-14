@@ -102,11 +102,50 @@ class GSaveRouteSketchVars {
   }
 }
 
+class GFetchLayerFoldersVars {
+  const GFetchLayerFoldersVars({required this.tripId});
+
+  factory GFetchLayerFoldersVars.fromJson(Map<String, dynamic> json) {
+    return GFetchLayerFoldersVars(tripId: (json['tripId'] as String));
+  }
+
+  final String tripId;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    final _$tripIdValue = this.tripId;
+    _$result['tripId'] = _$tripIdValue;
+    return _$result;
+  }
+
+  GFetchLayerFoldersVars copyWith({String? tripId}) {
+    return GFetchLayerFoldersVars(tripId: tripId ?? this.tripId);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GFetchLayerFoldersVars &&
+            _gqlUtils.deepEquals(toJson(), other.toJson()));
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(runtimeType, _gqlUtils.deepHash(toJson()));
+  }
+
+  @override
+  String toString() {
+    return 'GFetchLayerFoldersVars(tripId: $tripId)';
+  }
+}
+
 class GArrangeRouteSketchesVars {
   const GArrangeRouteSketchesVars({
     required this.tripId,
     required this.order,
     required this.hidden,
+    this.folders = const Value.absent(),
   });
 
   factory GArrangeRouteSketchesVars.fromJson(Map<String, dynamic> json) {
@@ -114,6 +153,10 @@ class GArrangeRouteSketchesVars {
       tripId: (json['tripId'] as String),
       order: List<String>.from((json['order'] as List<dynamic>)),
       hidden: List<String>.from((json['hidden'] as List<dynamic>)),
+      folders: json.containsKey('folders')
+          ? Value.present(
+              json['folders'] == null ? null : (json['folders'] as Object))
+          : Value.absent(),
     );
   }
 
@@ -123,6 +166,8 @@ class GArrangeRouteSketchesVars {
 
   final List<String> hidden;
 
+  final Value<Object> folders;
+
   Map<String, dynamic> toJson() {
     final _$result = <String, dynamic>{};
     final _$tripIdValue = this.tripId;
@@ -131,6 +176,12 @@ class GArrangeRouteSketchesVars {
     _$result['order'] = _$orderValue.map((_$e) => _$e).toList();
     final _$hiddenValue = this.hidden;
     _$result['hidden'] = _$hiddenValue.map((_$e) => _$e).toList();
+    final _$foldersValue = this.folders;
+    if (_$foldersValue.isPresent) {
+      final _$foldersRequired = _$foldersValue.requireValue;
+      _$result['folders'] =
+          _$foldersRequired == null ? null : _$foldersRequired;
+    }
     return _$result;
   }
 
@@ -138,11 +189,13 @@ class GArrangeRouteSketchesVars {
     String? tripId,
     List<String>? order,
     List<String>? hidden,
+    Value<Object>? folders,
   }) {
     return GArrangeRouteSketchesVars(
       tripId: tripId ?? this.tripId,
       order: order ?? this.order,
       hidden: hidden ?? this.hidden,
+      folders: folders ?? this.folders,
     );
   }
 
@@ -160,7 +213,7 @@ class GArrangeRouteSketchesVars {
 
   @override
   String toString() {
-    return 'GArrangeRouteSketchesVars(tripId: $tripId, order: $order, hidden: $hidden)';
+    return 'GArrangeRouteSketchesVars(tripId: $tripId, order: $order, hidden: $hidden, folders: $folders)';
   }
 }
 
