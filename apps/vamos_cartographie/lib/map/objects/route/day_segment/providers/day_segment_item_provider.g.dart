@@ -67,7 +67,7 @@ final class DaySegmentItemProvider
   }
 }
 
-String _$daySegmentItemHash() => r'51d5d55d7cc9e9b90021028c7698ffd1f4bd8750';
+String _$daySegmentItemHash() => r'a3e817b70f85d659a0a9c18bf95bb17fa013e77b';
 
 final class DaySegmentItemFamily extends $Family
     with
