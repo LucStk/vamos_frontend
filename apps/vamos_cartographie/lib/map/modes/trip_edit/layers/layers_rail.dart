@@ -419,7 +419,8 @@ class _LayersRailState extends ConsumerState<LayersRail> {
     if (mergedAll(sketches) == null) {
       _say(
         'Ces calques ne fusionnent pas : ils doivent avoir la même mobilité '
-        'et se toucher bout à bout.',
+        'et se toucher bout à bout, ou l\'un être posé sur l\'autre par ses '
+        'deux bouts.',
       );
       return;
     }
