@@ -65,6 +65,39 @@ class _LayersRailState extends ConsumerState<LayersRail> {
   /// null hors sélection.
   List<String>? _selected;
 
+  /// Pendant un glisser : la ligne survolée en son milieu, qui recevra ce
+  /// qu'on tient ([_over], une clé), ou l'espace ouvert pour l'accueillir
+  /// ([_gapAt], l'index de la ligne qui le suit).
+  String? _over;
+  int? _gapAt;
+
+  /// Les places des lignes à l'écran au début du glisser, dans l'ordre.
+  List<Rect> _places = const [];
+
+  /// Une clé par ligne, pour retrouver sa place.
+  final _placeKeys = <String, GlobalKey>{};
+
+  GlobalKey _placeKey(String key) => _placeKeys[key] ??= GlobalKey();
+
+  /// Relève la place de chaque ligne de [rows], telles qu'elles sont.
+  void _measure(List<_Row> rows) {
+    _places = [
+      for (final r in rows)
+        switch (_placeKeys[r.key]?.currentContext?.findRenderObject()) {
+          final RenderBox box => box.localToGlobal(Offset.zero) & box.size,
+          _ => Rect.zero,
+        },
+    ];
+  }
+
+  void _hover({required String? over, required int? gap}) {
+    if (over == _over && gap == _gapAt) return;
+    setState(() {
+      _over = over;
+      _gapAt = gap;
+    });
+  }
+
   /// La carte bouge sous la main de l'utilisateur.
   bool _moving = false;
   StreamSubscription<MapEvent>? _events;
@@ -198,17 +231,48 @@ class _LayersRailState extends ConsumerState<LayersRail> {
     return tree.sublist(start, end);
   }
 
-  /// Range les lignes : une ligne emmène tout ce qui est sous elle. Un
-  /// calque posé juste après un dossier déplié, ou parmi ses calques, y
-  /// entre ; posé ailleurs, il en sort. Un seul pas de l'historique.
-  void _reorder(List<_Row> tree, List<_Row> shown, int from, int to) {
-    final moved = shown[from];
-    final rest = [...shown]..removeAt(from);
-    final before = to < rest.length ? rest[to] : null;
-    final previous = to > 0 ? rest[to - 1] : null;
+  /// [moved] peut-il être déposé dans [into], dossier ou assemblage ?
+  static bool _fitsIn(_Row moved, Object into) => switch (into) {
+    LayerFolder f =>
+      moved.item is! LayerFolder &&
+          !f.layers.contains(_idOf(moved.item)) &&
+          moved.parent is! StoredComposition,
+    StoredComposition c => switch (moved.item) {
+      StoredSketch p => !c.uses(p.id),
+      _ => false,
+    },
+    _ => false,
+  };
+
+  /// Dépose [moved] dans [into], dossier ou assemblage, sans changer
+  /// l'ordre. Un assemblage ne le prend que s'il le touche.
+  void _dropInto(_Row moved, Object into) {
+    switch ((into, moved.item)) {
+      case (LayerFolder f, final item):
+        _layers.fileInto(_idOf(item), f.id);
+      case (StoredComposition c, StoredSketch p):
+        if (_layers.addToComposition(c.id, p.id) != null) {
+          _say(
+            "Ce calque ne touche pas l'assemblage, ni bout à bout ni à un "
+            'raccord.',
+          );
+        }
+    }
+  }
+
+  /// Dépose [moved] dans l'espace qui précède [before] (null : au bout),
+  /// avec tout ce qui est sous lui. L'espace est dans [into] (un dossier ou
+  /// un assemblage ouvert) ou en haut (null) : un calque d'un dossier en
+  /// sort, un calque du haut entre dans le dossier. Un seul pas de
+  /// l'historique.
+  void _dropBefore(List<_Row> tree, _Row moved, _Row? before, Object? into) {
     final block = _subtree(tree, moved);
     // Posé parmi ce qu'il emmène : il ne bouge pas.
     if (before != null && block.contains(before)) return;
+    if (into is StoredComposition) {
+      if (_fitsIn(moved, into)) _dropInto(moved, into);
+      return;
+    }
     final others = [...tree]..removeWhere(block.contains);
     final at = before == null ? others.length : others.indexOf(before);
     others.insertAll(at < 0 ? others.length : at, block);
@@ -216,38 +280,17 @@ class _LayersRailState extends ConsumerState<LayersRail> {
       for (final row in others)
         if (row.item is! LayerFolder) _idOf(row.item),
     }.toList();
-
-    // Posé juste après un dossier ou un assemblage, ou parmi ses calques, il
-    // y entre. Ailleurs, un calque sort de son dossier ; un calque d'un
-    // assemblage n'en sort pas en glissant : on le désassemble.
-    final into = switch (previous) {
-      _Row(:final item) when previous.isBranch => item,
-      _Row(:final parent) => parent,
-      null => null,
-    };
-    final moving = moved.item;
-    if (into is StoredComposition &&
-        moving is StoredSketch &&
-        !into.uses(moving.id)) {
-      final refusal = _layers.addToComposition(into.id, moving.id);
-      if (refusal != null) {
-        _say(
-          "Ce calque ne touche pas l'assemblage, ni bout à bout ni à un "
-          'raccord.',
-        );
-      }
-      return;
-    }
     final folder = into is LayerFolder ? into.id : null;
-    final current = moved.parent is LayerFolder
-        ? (moved.parent! as LayerFolder).id
-        : null;
+    final current = switch (moved.parent) {
+      LayerFolder f => f.id,
+      _ => null,
+    };
     final refiles =
-        moving is! LayerFolder &&
+        moved.item is! LayerFolder &&
         moved.parent is! StoredComposition &&
         folder != current;
     if (refiles) {
-      _layers.place(ids, _idOf(moving), folder);
+      _layers.place(ids, _idOf(moved.item), folder);
     } else {
       _layers.reorder(ids);
     }
@@ -569,6 +612,20 @@ class _LayersRailState extends ConsumerState<LayersRail> {
     int level(_Row r) => r.depth + (r.isBranch && _isOpen(r.key) ? 1 : 0);
     final levels = [for (final r in rows) level(r)];
 
+    /// Ce qu'on lâche dans l'espace avant la ligne [i] ([i] == rows.length :
+    /// au bout). Dans un groupe ouvert : juste après lui, ou entre deux de
+    /// ses calques.
+    void dropAt(int i, _Row moved) {
+      final previous = i > 0 ? rows[i - 1] : null;
+      final next = i < rows.length ? rows[i] : null;
+      final Object? into = switch (previous) {
+        final p? when p.isBranch && _isOpen(p.key) => p.item,
+        final p? when p.depth > 0 && next?.parent == p.parent => p.parent,
+        _ => null,
+      };
+      _dropBefore(tree, moved, next, into);
+    }
+
     Widget entryOf(_Row row, int i) {
       final layer = row.item;
       final key = row.key;
@@ -670,11 +727,96 @@ class _LayersRailState extends ConsumerState<LayersRail> {
       // Sous un dossier ou un assemblage : il paraît et disparaît en
       // glissant, quand on l'ouvre ou le referme.
       final leaving = _folding.any((f) => key.startsWith('$f/'));
-      return ReorderableDragStartListener(
-        key: ValueKey(key),
-        index: i,
-        child: row.depth == 0 ? entry : _Appear(leaving: leaving, child: entry),
+      // Il glisse dès qu'on le prend. Un dossier ou un assemblage où l'on
+      // peut le lâcher s'allume quand on le survole en son milieu.
+      final onto = _over == key;
+      final target = AnimatedScale(
+        key: _placeKey(key),
+        scale: onto ? 1.15 : 1,
+        duration: const Duration(milliseconds: 120),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+              color: onto ? scheme.primary : Colors.transparent,
+              width: 2,
+            ),
+          ),
+          child: Draggable<_Row>(
+            data: row,
+            dragAnchorStrategy: pointerDragAnchorStrategy,
+            onDragStarted: () {
+              setState(() => _open = null);
+              _measure(rows);
+            },
+            onDragEnd: (_) => _hover(over: null, gap: null),
+            feedback: Transform.translate(
+              offset: const Offset(-15, -15),
+              child: Material(
+                type: MaterialType.transparency,
+                child: Opacity(opacity: 0.85, child: entry),
+              ),
+            ),
+            childWhenDragging: Opacity(opacity: 0.3, child: entry),
+            child: entry,
+          ),
+        ),
       );
+      return KeyedSubtree(
+        key: ValueKey(key),
+        child: row.depth == 0
+            ? target
+            : _Appear(leaving: leaving, child: target),
+      );
+    }
+
+    /// L'espace avant la ligne [i] : fermé, il ne prend pas de place ;
+    /// ouvert, il invite à y lâcher ce qu'on tient.
+    Widget gapBefore(int i) {
+      final open = _gapAt == i;
+      return AnimatedContainer(
+        duration: const Duration(milliseconds: 140),
+        curve: Curves.easeOutCubic,
+        width: open ? 38 : 0,
+        margin: EdgeInsets.symmetric(vertical: 6, horizontal: open ? 2 : 0),
+        decoration: BoxDecoration(
+          color: scheme.primary.withValues(alpha: open ? 0.12 : 0),
+          borderRadius: BorderRadius.circular(10),
+          border: open ? Border.all(color: scheme.primary, width: 1.5) : null,
+        ),
+      );
+    }
+
+    /// Où ce qu'on tient serait lâché, le doigt en [at] : au milieu d'un
+    /// dossier ou d'un assemblage qui le prend, ou dans l'espace le plus
+    /// proche. Mesuré sur les places des lignes au début du glisser : un
+    /// espace qui s'ouvre décale les lignes à l'écran, pas la décision, et
+    /// rien ne bat sous le doigt.
+    void hoverAt(Offset at, _Row moved) {
+      final places = _places;
+      if (places.isEmpty) return;
+      var gap = places.length;
+      for (final (i, rect) in places.indexed) {
+        if (at.dx < rect.left) {
+          gap = i;
+          break;
+        }
+        if (at.dx <= rect.right) {
+          final x = (at.dx - rect.left) / rect.width;
+          final row = rows[i];
+          if (row.isBranch &&
+              row != moved &&
+              _fitsIn(moved, row.item) &&
+              x > 0.25 &&
+              x < 0.75) {
+            _hover(over: row.key, gap: null);
+            return;
+          }
+          gap = x < 0.5 ? i : i + 1;
+          break;
+        }
+      }
+      _hover(over: null, gap: gap);
     }
 
     _focus(tree);
@@ -732,14 +874,34 @@ class _LayersRailState extends ConsumerState<LayersRail> {
                             ),
                           ),
                         )
-                      : ReorderableListView.builder(
-                          scrollDirection: Axis.horizontal,
-                          buildDefaultDragHandles: false,
-                          padding: const EdgeInsets.only(left: 2, right: 4),
-                          itemCount: rows.length,
-                          onReorderItem: (from, to) =>
-                              _reorder(tree, rows, from, to),
-                          itemBuilder: (context, i) => entryOf(rows[i], i),
+                      : DragTarget<_Row>(
+                          onWillAcceptWithDetails: (_) => true,
+                          onMove: (d) => hoverAt(d.offset, d.data),
+                          onLeave: (_) => _hover(over: null, gap: null),
+                          onAcceptWithDetails: (d) {
+                            final over = _over;
+                            final gap = _gapAt;
+                            _hover(over: null, gap: null);
+                            final target = rows
+                                .where((r) => r.key == over)
+                                .firstOrNull;
+                            if (target != null) {
+                              _dropInto(d.data, target.item);
+                            } else if (gap != null) {
+                              dropAt(gap, d.data);
+                            }
+                          },
+                          builder: (context, _, _) => ListView(
+                            scrollDirection: Axis.horizontal,
+                            padding: const EdgeInsets.only(left: 2, right: 4),
+                            children: [
+                              for (final (i, row) in rows.indexed) ...[
+                                gapBefore(i),
+                                entryOf(row, i),
+                              ],
+                              gapBefore(rows.length),
+                            ],
+                          ),
                         ),
                 ),
                 const SizedBox(width: 8),
