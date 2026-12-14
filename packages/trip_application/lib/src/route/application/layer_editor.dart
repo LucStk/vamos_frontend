@@ -127,8 +127,29 @@ mixin LayerEditor {
 
   /// Range le calque [layer] dans le dossier [folder], ou l'en sort si
   /// [folder] est null.
-  void fileInto(String layer, String? folder) => _recording(
+  void fileInto(String layer, String? folder) => fileAllInto([layer], folder);
+
+  /// Range les calques [layers] dans le dossier [folder], ou les en sort si
+  /// [folder] est null. Un seul pas de l'historique.
+  void fileAllInto(List<String> layers, String? folder) => _recording(
     () => _arrange(
+      folders: [
+        for (final f in _without(layers))
+          if (f.id == folder)
+            f.copyWith(layers: [...f.layers, ...layers])
+          else
+            f,
+      ],
+    ),
+  );
+
+  /// Range les calques dans l'ordre [ids], et met [layer] dans le dossier
+  /// [folder] (null : hors de tout dossier). Un seul pas de l'historique :
+  /// c'est ce que fait un calque qu'on glisse dans un dossier, ou hors de
+  /// lui.
+  void place(List<String> ids, String layer, String? folder) => _recording(
+    () => _arrange(
+      order: ids,
       folders: [
         for (final f in _without([layer]))
           if (f.id == folder) f.copyWith(layers: [...f.layers, layer]) else f,

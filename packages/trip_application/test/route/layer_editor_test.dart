@@ -372,6 +372,18 @@ void main() {
       expect(editor.steps, hasLength(steps));
     });
 
+    test('glisser un calque dans un dossier est un seul pas', () {
+      final id = editor.createFolder(['a']);
+      final steps = editor.steps.length;
+      editor.place(['b', 'a', 'c'], 'b', id);
+      expect(editor.folderOf('b')?.id, id);
+      expect(repo.arrangement.order, ['b', 'a', 'c']);
+      expect(editor.steps, hasLength(steps + 1));
+
+      editor.place(['a', 'b', 'c'], 'b', null);
+      expect(editor.folderOf('b'), isNull);
+    });
+
     test('nommer, puis défaire un dossier : ses calques restent', () {
       final id = editor.createFolder(['a', 'b']);
       editor.renameFolder(id, '  Jour 1 ');

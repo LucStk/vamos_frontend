@@ -41,6 +41,26 @@ StoredSketch? mergedInto(
   );
 }
 
+/// Le premier de [layers] où tous les autres sont fondus, de proche en
+/// proche, chacun au bout de ce qui est déjà fondu (voir [mergedInto]). Null
+/// s'il y en a moins de deux, ou si l'un d'eux ne s'y fond pas.
+StoredSketch? mergedAll(List<StoredSketch>? layers) {
+  if (layers == null || layers.length < 2) return null;
+  var merged = layers.first;
+  final rest = layers.skip(1).toList();
+  while (rest.isNotEmpty) {
+    final current = merged;
+    final next = rest
+        .map((p) => (p, mergedInto(current, p)))
+        .where((m) => m.$2 != null)
+        .firstOrNull;
+    if (next == null) return null;
+    rest.remove(next.$1);
+    merged = next.$2!;
+  }
+  return merged;
+}
+
 /// Une ligne de calque et ses portions, indexées sur ses sommets.
 final class _Line {
   const _Line(this.points, this.sources, this.mobilities);

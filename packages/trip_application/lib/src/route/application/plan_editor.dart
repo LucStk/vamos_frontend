@@ -375,6 +375,58 @@ mixin PlanEditor implements StateWriter<PlanStore> {
     );
   }
 
+  /// Supprime les calques [planIds] en entier, en un seul pas de
+  /// l'historique.
+  void dropPlans(List<Id<StoredSketch>> planIds) {
+    if (planIds.isEmpty) return;
+    if (planIds.contains(state.target?.planId)) _apply(state.cleared());
+    _after(
+      () => _recording(() async {
+        for (final id in planIds) {
+          await plansRepo.remove(tripId, id);
+        }
+        plansChanged();
+      }),
+    );
+  }
+
+  /// Fond les calques [planIds] en un seul : le premier les reçoit tous, de
+  /// proche en proche, chacun au bout de ce qui est déjà fondu ; les autres
+  /// disparaissent. Un seul pas de l'historique. Faux si l'un d'eux ne
+  /// touche pas les autres bout à bout, ou n'a pas leur mobilité ; rien n'a
+  /// alors changé.
+  bool mergeAll(List<Id<StoredSketch>> planIds) {
+    if (planIds.length < 2) return false;
+    if (mergedAll(_plansIn(keptPlans, planIds)) == null) return false;
+    if (planIds.skip(1).contains(state.target?.planId)) {
+      _apply(state.cleared());
+    }
+    _after(
+      () => _recording(() async {
+        final merged = mergedAll(
+          _plansIn(await plansRepo.load(tripId), planIds),
+        );
+        if (merged == null) return;
+        await plansRepo.save(tripId, merged);
+        for (final id in planIds.skip(1)) {
+          await plansRepo.remove(tripId, id);
+        }
+        plansChanged();
+      }),
+    );
+    return true;
+  }
+
+  /// Les calques [planIds] de [plans], dans cet ordre ; null s'il en manque.
+  List<StoredSketch>? _plansIn(
+    List<StoredSketch> plans,
+    List<Id<StoredSketch>> planIds,
+  ) {
+    final byId = {for (final p in plans) p.id: p};
+    final found = [for (final id in planIds) ?byId[id]];
+    return found.length == planIds.length ? found : null;
+  }
+
   /// Fond le calque [source] dans [target] : leurs lignes bout à bout dans
   /// [target], et [source] disparaît. Un seul pas de l'historique : Annuler
   /// rend les deux calques. Faux s'ils ne se touchent pas bout à bout ou

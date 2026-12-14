@@ -142,18 +142,16 @@ class TripEditUi extends ConsumerWidget {
               deselect: (mode as TripEditMode).deselect,
             ),
           ),
-        // Les calques, toujours là, à droite.
-        if (!hideChrome)
-          KeyedSubtree(
-            key: const ValueKey('layers'),
-            child: LayersRail(tripId: mode.tripId, mode: mode),
-          ),
         KeyedSubtree(
           key: const ValueKey('dock'),
           child: EditDock(
             panel: dock?.panel,
             panelKey: dock?.key,
             toolbar: TripEditToolbar(mode),
+            // Les calques, toujours là, au-dessus des outils.
+            aboveToolbar: hideChrome
+                ? null
+                : LayersRail(tripId: mode.tripId, mode: mode),
             // Comme le retour système : fermer le panneau d'abord, quitter
             // l'édition ensuite.
             onBack: () => ref.applyTransition(mode.back),

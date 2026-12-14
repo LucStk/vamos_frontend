@@ -24,6 +24,7 @@ class EditDock extends StatefulWidget {
     this.panel,
     this.panelKey,
     this.toolbar,
+    this.aboveToolbar,
   });
 
   /// Le bouton retour.
@@ -37,6 +38,10 @@ class EditDock extends StatefulWidget {
 
   /// Toujours visible en bas, à la place du retour (qu'elle porte alors).
   final Widget? toolbar;
+
+  /// Posé juste au-dessus de [toolbar], sous le panneau : la barre des
+  /// calques.
+  final Widget? aboveToolbar;
 
   @override
   State<EditDock> createState() => _EditDockState();
@@ -169,6 +174,13 @@ class _EditDockState extends State<EditDock>
                     children: [
                       if (t > 0 && _shown != null) ...[
                         _reveal(t),
+                        const SizedBox(height: DockButton.gap),
+                      ],
+                      if (widget.aboveToolbar case final above?) ...[
+                        KeyedSubtree(
+                          key: const ValueKey('aboveToolbar'),
+                          child: above,
+                        ),
                         const SizedBox(height: DockButton.gap),
                       ],
                       // Clé : la barre change de rang quand le panneau

@@ -16,15 +16,22 @@ import 'package:vamos_cartographie/map/modes/trip_edit/layers/hidden_layers.dart
 import 'package:vamos_cartographie/map/modes/trip_edit/sketch/local_match/local_sketch_match.dart';
 import 'package:vamos_cartographie/map/objects/route/segment/appearance/mobility_appearance.dart';
 
-/// Les calques du voyage, dans une barre fine au milieu à droite de la carte,
-/// du dessus en haut au dessous en bas. La route n'en est pas un : c'est ce
-/// que la poignée de fin de route a parcouru sur eux.
+/// Les calques du voyage, dans une barre horizontale posée au-dessus de la
+/// boîte à outils, du dessus à gauche au dessous à droite. Son symbole est
+/// sur son bord. La route n'est pas un calque : c'est ce que la poignée de
+/// fin de route a parcouru sur eux.
 ///
-/// Chaque calque est une icône numérotée. La toucher ouvre sa fiche à côté
-/// de la barre : son nom, ce à quoi il tient, et de quoi le masquer, le
-/// fondre ou le supprimer. La fiche se ferme quand on touche ailleurs ou que
-/// la souris la quitte. Une icône glisse dès qu'on la prend, pour
-/// ranger les calques. Pendant que la carte bouge, la barre s'efface presque.
+/// La barre est un arbre : un dossier ou un assemblage se déplie d'un
+/// toucher, et montre ses calques à sa suite, soulignés. Une icône glisse dès
+/// qu'on la prend, pour ranger les calques ; posée juste après un dossier
+/// déplié ou parmi ses calques, elle y entre ; posée ailleurs, elle en sort.
+///
+/// Toucher un calque ouvre sa fiche au-dessus de lui : son nom et ce qui
+/// n'appartient qu'à lui. Un appui long le sélectionne : une case paraît sur
+/// chaque icône, et une barre d'options au-dessus de celle des calques
+/// agit sur toute la sélection (supprimer, fusionner, ranger dans un
+/// dossier, assembler, masquer). Pendant que la carte bouge, la barre
+/// s'efface presque.
 class LayersRail extends ConsumerStatefulWidget {
   const LayersRail({super.key, required this.tripId, required this.mode});
 
@@ -44,15 +51,15 @@ class _LayersRailState extends ConsumerState<LayersRail> {
   Object? _open;
 
   /// Le recalage en cours, calque temporaire, en clé de [_open].
-  static const _match = #match;
+  static const _match = '#match';
 
-  /// Les calques choisis pour une composition, dans l'ordre ; null hors du
-  /// mode composition.
-  List<Id<StoredSketch>>? _composing;
-
-  /// Les dossiers et les fusions dépliés, par clé de ligne : leurs calques
-  /// sont montrés dessous. Repliés d'abord.
+  /// Les dossiers et les assemblages dépliés, par clé de ligne. Repliés
+  /// d'abord.
   final _expanded = <String>{};
+
+  /// Les lignes sélectionnées, par clé, dans l'ordre où on les a prises ;
+  /// null hors sélection.
+  List<String>? _selected;
 
   /// La carte bouge sous la main de l'utilisateur.
   bool _moving = false;
@@ -60,6 +67,8 @@ class _LayersRailState extends ConsumerState<LayersRail> {
   Timer? _still;
 
   TripId get _tripId => widget.tripId;
+
+  LayerEditor get _layers => ref.read(layerEditorProvider(_tripId));
 
   @override
   void initState() {
@@ -96,34 +105,22 @@ class _LayersRailState extends ConsumerState<LayersRail> {
     ref.applyTransition(editingPlan(_tripId, intent));
   }
 
-  /// Range les lignes de la barre : une ligne emmène tout ce qui est
-  /// dessous elle dans l'arbre, déplié ou non. Un calque ne quitte pas son
-  /// dossier en glissant : on l'en sort depuis sa fiche.
-  void _reorder(List<_Row> tree, List<_Row> shown, int from, int to) {
-    final moved = shown[from];
-    final rest = [...shown]..removeAt(from);
-    final before = to < rest.length ? rest[to] : null;
-    final start = tree.indexOf(moved);
-    var end = start + 1;
-    while (end < tree.length && tree[end].depth > moved.depth) {
-      end++;
-    }
-    final block = tree.sublist(start, end);
-    // Posé parmi ce qu'il emmène : il ne bouge pas.
-    if (before != null && block.contains(before)) return;
-    final others = [...tree]..removeRange(start, end);
-    final at = before == null ? others.length : others.indexOf(before);
-    others.insertAll(at < 0 ? others.length : at, block);
-    final ids = <String>{
-      for (final row in others)
-        if (row.item is! LayerFolder) _idOf(row.item),
-    };
-    ref.read(layerEditorProvider(_tripId)).reorder(ids.toList());
-  }
+  void _say(String message) => ScaffoldMessenger.maybeOf(
+    context,
+  )?.showSnackBar(SnackBar(content: Text(message)));
+
+  /// L'id brut d'un calque de la barre : esquisse ou assemblage.
+  static String _idOf(Object layer) => switch (layer) {
+    StoredSketch p => p.id.value,
+    StoredComposition c => c.id.value,
+    _ => throw ArgumentError(layer),
+  };
+
+  // --- L'arbre --------------------------------------------------------------
 
   /// L'arbre de la barre, tout déplié : les dossiers (à la place de leur
-  /// premier calque ; vides, en haut), les fusions, les calques. Sous un
-  /// dossier, ses calques ; sous une fusion, les calques qu'elle met à la
+  /// premier calque ; vides, en tête), les assemblages, les calques. Sous un
+  /// dossier, ses calques ; sous un assemblage, les calques qu'il met à la
   /// suite, qui ne sont montrés que là.
   List<_Row> _tree(
     List<Object> layers,
@@ -143,30 +140,32 @@ class _LayersRailState extends ConsumerState<LayersRail> {
           if (byId[id] case final l? when shownAtTop(l)) id: f,
     };
     final rows = <_Row>[];
-    void add(Object item, int depth, String parent) {
+    void add(Object item, int depth, String parent, String? folder) {
       final key = '$parent/${item is LayerFolder ? item.id : _idOf(item)}';
-      rows.add((item: item, depth: depth, key: key));
+      rows.add((item: item, depth: depth, key: key, folder: folder));
       if (item is LayerFolder) {
         for (final l in layers) {
-          if (folderOf[_idOf(l)]?.id == item.id) add(l, depth + 1, key);
+          if (folderOf[_idOf(l)]?.id == item.id) {
+            add(l, depth + 1, key, item.id);
+          }
         }
       } else if (item is StoredComposition) {
         for (final p in item.pieces) {
-          if (byId[p.layer.value] case final l?) add(l, depth + 1, key);
+          if (byId[p.layer.value] case final l?) add(l, depth + 1, key, null);
         }
       }
     }
 
     for (final f in folders) {
-      if (!folderOf.values.contains(f)) add(f, 0, '');
+      if (!folderOf.values.contains(f)) add(f, 0, '', null);
     }
     final shown = <String>{};
     for (final l in layers) {
       if (!shownAtTop(l)) continue;
       if (folderOf[_idOf(l)] case final f?) {
-        if (shown.add(f.id)) add(f, 0, '');
+        if (shown.add(f.id)) add(f, 0, '', null);
       } else {
-        add(l, 0, '');
+        add(l, 0, '', null);
       }
     }
     return rows;
@@ -180,15 +179,61 @@ class _LayersRailState extends ConsumerState<LayersRail> {
       if (folded != null && row.depth > folded) continue;
       folded = null;
       out.add(row);
-      final container =
-          row.item is LayerFolder || row.item is StoredComposition;
-      if (container && !_expanded.contains(row.key)) folded = row.depth;
+      if (row.isBranch && !_expanded.contains(row.key)) folded = row.depth;
     }
     return out;
   }
 
-  /// Touche un dossier ou une fusion : il se déplie, sa fiche s'ouvre ; ou
-  /// il se replie, sa fiche se ferme.
+  /// Ce qui est sous [row] dans [tree], lui compris.
+  static List<_Row> _subtree(List<_Row> tree, _Row row) {
+    final start = tree.indexOf(row);
+    var end = start + 1;
+    while (end < tree.length && tree[end].depth > row.depth) {
+      end++;
+    }
+    return tree.sublist(start, end);
+  }
+
+  /// Range les lignes : une ligne emmène tout ce qui est sous elle. Un
+  /// calque posé juste après un dossier déplié, ou parmi ses calques, y
+  /// entre ; posé ailleurs, il en sort. Un seul pas de l'historique.
+  void _reorder(List<_Row> tree, List<_Row> shown, int from, int to) {
+    final moved = shown[from];
+    final rest = [...shown]..removeAt(from);
+    final before = to < rest.length ? rest[to] : null;
+    final previous = to > 0 ? rest[to - 1] : null;
+    final block = _subtree(tree, moved);
+    // Posé parmi ce qu'il emmène : il ne bouge pas.
+    if (before != null && block.contains(before)) return;
+    final others = [...tree]..removeWhere(block.contains);
+    final at = before == null ? others.length : others.indexOf(before);
+    others.insertAll(at < 0 ? others.length : at, block);
+    final ids = <String>{
+      for (final row in others)
+        if (row.item is! LayerFolder) _idOf(row.item),
+    }.toList();
+
+    // Seul un calque du haut ou d'un dossier change de dossier en glissant :
+    // celui d'un assemblage n'y est que par lui.
+    final movable =
+        moved.item is! LayerFolder &&
+        (moved.depth == 0 || moved.folder != null);
+    final into = switch (previous) {
+      _Row(item: final LayerFolder f, :final key)
+          when _expanded.contains(key) =>
+        f.id,
+      _Row(:final folder?) => folder,
+      _ => null,
+    };
+    if (movable && into != moved.folder) {
+      _layers.place(ids, _idOf(moved.item), into);
+    } else {
+      _layers.reorder(ids);
+    }
+  }
+
+  /// Touche un dossier ou un assemblage : il se déplie, sa fiche s'ouvre ;
+  /// ou il se replie, sa fiche se ferme.
   void _toggleBranch(String key) => setState(() {
     if (_expanded.remove(key)) {
       if (_open == key) _open = null;
@@ -198,15 +243,136 @@ class _LayersRailState extends ConsumerState<LayersRail> {
     }
   });
 
-  /// Le menu « Ranger dans un dossier » d'un calque, ouvert en [at].
-  Future<void> _fileMenu(
-    String layer,
+  // --- La sélection -----------------------------------------------------------
+
+  /// Un appui long : la ligne entre dans la sélection, qui commence s'il le
+  /// faut.
+  void _select(String key) => setState(() {
+    _open = null;
+    final selected = _selected ?? [];
+    _selected = selected.contains(key) ? selected : [...selected, key];
+  });
+
+  /// En sélection, un toucher prend la ligne ou la lâche. La dernière lâchée
+  /// ferme la sélection.
+  void _toggleSelected(String key) => setState(() {
+    final selected = _selected!;
+    final next = selected.contains(key)
+        ? [
+            for (final k in selected)
+              if (k != key) k,
+          ]
+        : [...selected, key];
+    _selected = next.isEmpty ? null : next;
+  });
+
+  void _endSelection() => setState(() => _selected = null);
+
+  /// Les lignes sélectionnées de [tree], dans l'ordre où on les a prises.
+  List<_Row> _selectedRows(List<_Row> tree) => [
+    for (final key in _selected ?? const <String>[])
+      ?tree.where((r) => r.key == key).firstOrNull,
+  ];
+
+  /// Les calques (esquisses) que touchent [rows] : eux-mêmes, ceux de leurs
+  /// dossiers et de leurs assemblages.
+  static List<StoredSketch> _sketchesUnder(List<_Row> tree, List<_Row> rows) {
+    final out = <String, StoredSketch>{};
+    for (final row in rows) {
+      for (final r in _subtree(tree, row)) {
+        if (r.item case final StoredSketch p) out[p.id.value] = p;
+      }
+    }
+    return out.values.toList();
+  }
+
+  /// Supprime la sélection : les calques, et les dossiers et assemblages
+  /// avec tous leurs calques.
+  void _deleteSelected(List<_Row> tree) {
+    final rows = _selectedRows(tree);
+    final sketches = _sketchesUnder(tree, rows);
+    final doomed = {for (final p in sketches) p.id.value};
+    for (final r in rows) {
+      for (final s in _subtree(tree, r)) {
+        if (s.item case final StoredComposition c) {
+          _layers.dropComposition(c.id);
+          doomed.add(c.id.value);
+        }
+      }
+    }
+    // Les dossiers vidés partent avec ce qu'ils gardaient.
+    for (final r in rows) {
+      if (r.item case final LayerFolder f) _layers.dropFolder(f.id);
+    }
+    _endSelection();
+    if (sketches.isNotEmpty) {
+      _edit((s) => s.dropPlans([for (final p in sketches) p.id]));
+    }
+  }
+
+  /// Fond les calques sélectionnés en un seul, le premier pris les
+  /// recevant.
+  void _mergeSelected(List<_Row> tree) {
+    final sketches = [
+      for (final r in _selectedRows(tree))
+        if (r.item case final StoredSketch p) p,
+    ];
+    if (sketches.length < 2) {
+      _say('Sélectionnez au moins deux calques à fusionner.');
+      return;
+    }
+    if (mergedAll(sketches) == null) {
+      _say(
+        'Ces calques ne fusionnent pas : ils doivent avoir la même mobilité '
+        'et se toucher bout à bout.',
+      );
+      return;
+    }
+    _endSelection();
+    _edit((s) => s.mergeAll([for (final p in sketches) p.id]));
+  }
+
+  /// Assemble les calques sélectionnés : un assemblage les met à la suite,
+  /// sans les modifier.
+  void _assembleSelected(List<_Row> tree) {
+    final sketches = [
+      for (final r in _selectedRows(tree))
+        if (r.item case final StoredSketch p) p.id,
+    ];
+    final refusal = _layers.compose(sketches);
+    if (refusal != null) {
+      _say(switch (refusal) {
+        CompositionRefusal.tooFew => 'Sélectionnez au moins deux calques.',
+        CompositionRefusal.notChained =>
+          'Ces calques ne se touchent pas, ni bout à bout ni à un '
+              "raccord au milieu de l'un d'eux.",
+      });
+      return;
+    }
+    _endSelection();
+  }
+
+  /// Masque tous les calques de la sélection, ou les montre tous s'ils
+  /// l'étaient.
+  void _toggleSelectedHidden(List<_Row> tree) => _layers.toggleAllHidden([
+    for (final p in _sketchesUnder(tree, _selectedRows(tree))) p.id.value,
+  ]);
+
+  /// Le menu « Ranger dans un dossier » de la sélection, ouvert en [at].
+  Future<void> _fileSelected(
+    List<_Row> tree,
     RelativeRect at,
     List<LayerFolder> folders,
     String Function(LayerFolder) nameOf,
   ) async {
-    final editor = ref.read(layerEditorProvider(_tripId));
-    final current = editor.folderOf(layer)?.id;
+    final ids = [
+      for (final r in _selectedRows(tree))
+        if (r.item is! LayerFolder) _idOf(r.item),
+    ];
+    if (ids.isEmpty) {
+      _say('Un dossier ne se range pas dans un autre.');
+      return;
+    }
     const create = '\u0000nouveau';
     const out = '\u0000sortir';
     final choice = await showMenu<String>(
@@ -214,15 +380,14 @@ class _LayersRailState extends ConsumerState<LayersRail> {
       position: at,
       items: [
         for (final f in folders)
-          if (f.id != current)
-            PopupMenuItem(
-              value: f.id,
-              child: ListTile(
-                dense: true,
-                leading: const Icon(Icons.folder_outlined),
-                title: Text(nameOf(f)),
-              ),
+          PopupMenuItem(
+            value: f.id,
+            child: ListTile(
+              dense: true,
+              leading: const Icon(Icons.folder_outlined),
+              title: Text(nameOf(f)),
             ),
+          ),
         const PopupMenuItem(
           value: create,
           child: ListTile(
@@ -231,7 +396,7 @@ class _LayersRailState extends ConsumerState<LayersRail> {
             title: Text('Nouveau dossier'),
           ),
         ),
-        if (current != null)
+        if (ids.any((id) => _layers.folderOf(id) != null))
           const PopupMenuItem(
             value: out,
             child: ListTile(
@@ -243,55 +408,18 @@ class _LayersRailState extends ConsumerState<LayersRail> {
       ],
     );
     if (!mounted || choice == null) return;
-    setState(() => _open = null);
     switch (choice) {
       case create:
-        editor.createFolder([layer]);
+        _layers.createFolder(ids);
       case out:
-        editor.fileInto(layer, null);
+        _layers.fileAllInto(ids, null);
       default:
-        editor.fileInto(layer, choice);
+        _layers.fileAllInto(ids, choice);
     }
+    _endSelection();
   }
 
-  /// Le menu « Fusionner dans… » du calque [source], ouvert en [at] : les
-  /// calques où il peut se fondre (bout à bout, même mobilité). Il y est
-  /// copié puis supprimé ; Annuler rend les deux.
-  Future<void> _mergeMenu(
-    StoredSketch source,
-    RelativeRect at,
-    List<StoredSketch> plans,
-    String Function(StoredSketch) nameOf,
-  ) async {
-    final targets = [
-      for (final p in plans)
-        if (p.id != source.id && mergedInto(p, source) != null) p,
-    ];
-    final choice = await showMenu<Id<StoredSketch>>(
-      context: context,
-      position: at,
-      items: [
-        if (targets.isEmpty)
-          const PopupMenuItem(
-            enabled: false,
-            child: Text(
-              'Aucun calque de même mobilité ne le touche bout à bout',
-            ),
-          ),
-        for (final t in targets)
-          PopupMenuItem(
-            value: t.id,
-            child: ListTile(
-              dense: true,
-              leading: const Icon(Icons.merge),
-              title: Text(nameOf(t)),
-            ),
-          ),
-      ],
-    );
-    if (!mounted || choice == null) return;
-    _edit((s) => s.mergeInto(source.id, choice));
-  }
+  // --- Les fiches -------------------------------------------------------------
 
   /// Demande un nom pour le dossier [folder].
   Future<void> _renameFolder(LayerFolder folder, String name) async {
@@ -320,57 +448,22 @@ class _LayersRailState extends ConsumerState<LayersRail> {
     );
     field.dispose();
     if (!mounted || title == null) return;
-    ref.read(layerEditorProvider(_tripId)).renameFolder(folder.id, title);
-  }
-
-  /// L'id brut d'un calque de la barre : esquisse ou composition.
-  static String _idOf(Object layer) => switch (layer) {
-    StoredSketch p => p.id.value,
-    StoredComposition c => c.id.value,
-    _ => throw ArgumentError(layer),
-  };
-
-  /// Touche un calque en mode composition : il entre dans la composition, ou
-  /// en sort s'il y était.
-  void _pick(Id<StoredSketch> id) => setState(() {
-    final picked = _composing!;
-    _composing = picked.contains(id)
-        ? [
-            for (final p in picked)
-              if (p != id) p,
-          ]
-        : [...picked, id];
-  });
-
-  /// Met les calques choisis bout à bout, et garde la composition en haut de
-  /// la barre. S'ils ne se suivent pas, le dit et reste en mode composition.
-  void _compose() {
-    final refusal = ref.read(layerEditorProvider(_tripId)).compose(_composing!);
-    if (refusal != null) {
-      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        SnackBar(
-          content: Text(switch (refusal) {
-            CompositionRefusal.tooFew => 'Choisissez au moins deux calques.',
-            CompositionRefusal.notChained =>
-              'Ces calques ne se touchent pas, ni bout à bout ni à un '
-                  "raccord au milieu de l'un d'eux.",
-          }),
-        ),
-      );
-      return;
-    }
-    setState(() => _composing = null);
+    _layers.renameFolder(folder.id, title);
   }
 
   /// Fait de [composition] l'itinéraire suivi, ou ne suit plus rien s'il
   /// l'était déjà.
-  void _follow(StoredComposition composition) => ref
-      .read(layerEditorProvider(_tripId))
-      .follow(composition.followed ? null : composition.id);
+  void _follow(StoredComposition composition) =>
+      _layers.follow(composition.followed ? null : composition.id);
 
-  void _dropComposition(StoredComposition composition) {
+  /// Défait l'assemblage : ses calques restent, tels quels.
+  void _disassemble(StoredComposition composition) {
     setState(() => _open = null);
-    ref.read(layerEditorProvider(_tripId)).dropComposition(composition.id);
+    _layers.dropComposition(composition.id);
+  }
+
+  void _close(String key) {
+    if (_open == key) setState(() => _open = null);
   }
 
   @override
@@ -387,54 +480,20 @@ class _LayersRailState extends ConsumerState<LayersRail> {
     final folders = ref.watch(layerFoldersProvider(_tripId));
     final tree = _tree(layers, folders, compositions);
     final rows = _shown(tree);
+    final selected = _selected;
     String folderName(LayerFolder f) =>
         f.title ?? 'Dossier ${folders.indexOf(f) + 1}';
-    void fileMenu(String layer, RelativeRect at) =>
-        _fileMenu(layer, at, folders, folderName);
     final composedBorn = [...compositions]
       ..sort((a, b) => a.id.value.compareTo(b.id.value));
-    final composing = _composing;
     // Le numéro d'un calque suit sa naissance, pas sa place : il ne change
     // pas quand on le range.
     final born = [...plans]..sort((a, b) => a.id.value.compareTo(b.id.value));
     String nameOf(StoredSketch p) => p.title ?? 'Calque ${born.indexOf(p) + 1}';
     String compositionName(StoredComposition c) =>
         c.title ?? 'Assemblage ${composedBorn.indexOf(c) + 1}';
-    Color colorOf(StoredSketch? p) {
-      final mobility = p?.edges.firstOrNull?.mobilities.first.value;
-      return mobility == null
-          ? scheme.onSurfaceVariant
-          : MobilityAppearances.of(mobility).color;
-    }
-
-    /// Les morceaux d'une composition, en petites icônes, pour sa fiche.
-    Widget piecesOf(StoredComposition c) => Wrap(
-      spacing: 2,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        for (final (i, piece) in c.pieces.indexed) ...[
-          if (i > 0) Icon(Icons.arrow_forward, size: 12, color: scheme.outline),
-          Builder(
-            builder: (_) {
-              final plan = plans.where((p) => p.id == piece.layer).firstOrNull;
-              return Tooltip(
-                message: plan == null
-                    ? 'Calque manquant'
-                    : '${nameOf(plan)}${piece.reversed ? ', à rebours' : ''}',
-                child: _LayerIcon(
-                  rank: plan == null ? 0 : born.indexOf(plan) + 1,
-                  color: plan == null ? scheme.error : colorOf(plan),
-                  selected: false,
-                  mobility: plan?.edges.firstOrNull?.mobilities.first.value,
-                  source: plan?.edges.firstOrNull?.sources.first.value,
-                ),
-              );
-            },
-          ),
-        ],
-      ],
-    );
     final hidden = ref.watch(hiddenLayersProvider(_tripId));
+    bool anyShown(Iterable<String> ids) =>
+        ids.any((id) => !hidden.contains(Id<StoredSketch>(id)));
 
     // Le recalage du tracé en cours, tant que le crayon est en main : un
     // calque temporaire, qu'on fusionne dans le tracé depuis sa fiche.
@@ -459,259 +518,316 @@ class _LayersRailState extends ConsumerState<LayersRail> {
       _ => pencil == null ? null : sourceId,
     };
 
-    return Align(
-      alignment: Alignment.centerRight,
-      child: Padding(
-        padding: const EdgeInsets.only(right: 12),
-        child: AnimatedOpacity(
-          opacity: _moving ? 0.25 : 1,
-          duration: const Duration(milliseconds: 200),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxHeight: MediaQuery.sizeOf(context).height * 0.5,
-              maxWidth: 40,
-            ),
-            child: Material(
-              elevation: 3,
-              color: scheme.surface,
-              borderRadius: BorderRadius.circular(20),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (composing == null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8, bottom: 4),
-                      child: Tooltip(
-                        message: layers.isEmpty
-                            ? 'Aucun calque : tracez au crayon pour en créer un.'
-                            : 'Calques',
-                        child: Icon(
-                          Icons.layers,
-                          size: 20,
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
-                    )
-                  else ...[
-                    // Mode composition : on touche les calques dans l'ordre,
-                    // puis on valide.
-                    IconButton(
-                      tooltip: 'Assembler ces calques',
-                      visualDensity: VisualDensity.compact,
-                      color: scheme.primary,
-                      icon: const Icon(Icons.check, size: 20),
-                      onPressed: _compose,
-                    ),
-                    IconButton(
-                      tooltip: 'Renoncer',
-                      visualDensity: VisualDensity.compact,
-                      icon: const Icon(Icons.close, size: 20),
-                      onPressed: () => setState(() => _composing = null),
-                    ),
-                  ],
-                  if (layers.isNotEmpty || matched)
-                    const Divider(height: 1, indent: 8),
-                  if (matched)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 4),
-                      child: _LayerEntry(
-                        rank: source == null
-                            ? plans.length + 1
-                            : born.indexOf(source) + 1,
-                        name: source == null
-                            ? 'Recalage du nouveau tracé'
-                            : 'Recalage de ${nameOf(source)}',
-                        attachment: 'Temporaire : à fusionner dans le tracé',
-                        mobility:
-                            source?.edges.firstOrNull?.mobilities.first.value,
-                        source: GeometrySource.matched,
-                        temporary: true,
-                        open: _open == _match,
-                        visible: !matchHidden,
-                        onTap: () => setState(
-                          () => _open = _open == _match ? null : _match,
-                        ),
-                        onClose: () {
-                          if (_open == _match) setState(() => _open = null);
-                        },
-                        onToggle: () => ref
-                            .read(matchPreviewHiddenProvider.notifier)
-                            .toggle(),
-                        onApply: () {
-                          setState(() => _open = null);
-                          ref.applyTransition(
-                            pencil!.snap(sketchSectionsOf(match, camera)),
-                          );
-                        },
-                        onDelete: null,
-                      ),
-                    ),
-                  Flexible(
-                    child: ReorderableListView.builder(
-                      shrinkWrap: true,
-                      buildDefaultDragHandles: false,
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      itemCount: rows.length,
-                      onReorderItem: (from, to) =>
-                          _reorder(tree, rows, from, to),
-                      itemBuilder: (context, i) {
-                        final row = rows[i];
-                        final layer = row.item;
-                        final key = row.key;
-                        void close() {
-                          if (_open == key) setState(() => _open = null);
-                        }
+    Widget entryOf(_Row row, int i) {
+      final layer = row.item;
+      final key = row.key;
+      final checked = selected?.contains(key);
+      VoidCallback tap(VoidCallback normal) =>
+          selected != null ? () => _toggleSelected(key) : normal;
 
-                        if (layer is LayerFolder) {
-                          final members = [
-                            for (final id in layer.layers)
-                              if (layers.any((l) => _idOf(l) == id)) id,
-                          ];
-                          return ReorderableDragStartListener(
-                            key: ValueKey(key),
-                            index: i,
-                            child: _LayerEntry(
-                              rank: folders.indexOf(layer) + 1,
-                              name: folderName(layer),
-                              attachment: switch (members.length) {
-                                0 => 'Dossier vide',
-                                1 => '1 calque',
-                                final n => '$n calques',
-                              },
-                              mobility: null,
-                              folder: true,
-                              expanded: _expanded.contains(key),
-                              open: _open == key,
-                              visible: members.any(
-                                (id) => !hidden.contains(Id<StoredSketch>(id)),
-                              ),
-                              onTap: () => _toggleBranch(key),
-                              onClose: close,
-                              onRename: () {
-                                setState(() => _open = null);
-                                _renameFolder(layer, folderName(layer));
-                              },
-                              onToggle: members.isEmpty
-                                  ? null
-                                  : () => ref
-                                        .read(layerEditorProvider(_tripId))
-                                        .toggleFolderHidden(layer.id),
-                              onDelete: () {
-                                setState(() => _open = null);
-                                ref
-                                    .read(layerEditorProvider(_tripId))
-                                    .dropFolder(layer.id);
-                              },
-                            ),
-                          );
-                        }
-                        if (layer is StoredComposition) {
-                          final pieces = [
-                            for (final p in layer.pieces) p.layer.value,
-                          ];
-                          return ReorderableDragStartListener(
-                            key: ValueKey(key),
-                            index: i,
-                            child: _LayerEntry(
-                              depth: row.depth,
-                              expanded: _expanded.contains(key),
-                              onFile: (at) => fileMenu(layer.id.value, at),
-                              rank: composedBorn.indexOf(layer) + 1,
-                              name: compositionName(layer),
-                              attachment: layer.followed
-                                  ? 'Itinéraire suivi : la route avance sur lui'
-                                  : 'Assemblage de ${layer.pieces.length} calques, sans les modifier',
-                              followed: layer.followed,
-                              onFollow: () => _follow(layer),
-                              pieces: piecesOf(layer),
-                              mobility: null,
-                              composite: true,
-                              open: _open == key,
-                              visible: pieces.any(
-                                (id) => !hidden.contains(Id<StoredSketch>(id)),
-                              ),
-                              onTap: () => _toggleBranch(key),
-                              onClose: close,
-                              onToggle: () => ref
-                                  .read(layerEditorProvider(_tripId))
-                                  .toggleAllHidden(pieces),
-                              onDelete: () => _dropComposition(layer),
-                            ),
-                          );
-                        }
-                        final plan = layer as StoredSketch;
-                        final pickedAt = composing?.indexOf(plan.id);
-                        return ReorderableDragStartListener(
-                          key: ValueKey(key),
-                          index: i,
-                          child: _LayerEntry(
-                            depth: row.depth,
-                            onFile: (at) => fileMenu(plan.id.value, at),
-                            picked: pickedAt == null || pickedAt < 0
-                                ? null
-                                : pickedAt + 1,
-                            rank: born.indexOf(plan) + 1,
-                            highlighted: selectedPlan == plan.id,
-                            name: nameOf(plan),
-                            attachment: 'Ligne libre',
-                            mobility:
-                                plan.edges.firstOrNull?.mobilities.first.value,
-                            source: plan.edges.firstOrNull?.sources.first.value,
-                            open: _open == key,
-                            visible: !hidden.contains(plan.id),
-                            onTap: composing != null
-                                ? () => _pick(plan.id)
-                                : () => setState(
-                                    () => _open = _open == key ? null : key,
-                                  ),
-                            onCompose: () => setState(() {
-                              _open = null;
-                              _composing = [plan.id];
-                            }),
-                            onMerge: (at) =>
-                                _mergeMenu(plan, at, plans, nameOf),
-                            onConfront: _isTrace(plan)
-                                ? () {
-                                    setState(() => _open = null);
-                                    confrontGpsLayer(
-                                      ref,
-                                      context,
-                                      _tripId,
-                                      plan.id.value,
-                                    );
-                                  }
-                                : null,
-                            onClose: close,
-                            onToggle: () => ref
-                                .read(layerEditorProvider(_tripId))
-                                .toggleHidden(plan.id.value),
-                            onDelete: () => _edit((s) => s.dropPlan(plan.id)),
-                          ),
-                        );
-                      },
-                    ),
+      final Widget entry;
+      switch (layer) {
+        case LayerFolder():
+          final members = [
+            for (final p in _sketchesUnder(tree, [row])) p.id.value,
+          ];
+          entry = _LayerEntry(
+            rank: folders.indexOf(layer) + 1,
+            name: folderName(layer),
+            attachment: switch (members.length) {
+              0 => 'Dossier vide',
+              1 => '1 calque',
+              final n => '$n calques',
+            },
+            mobility: null,
+            folder: true,
+            expanded: _expanded.contains(key),
+            checked: checked,
+            open: _open == key,
+            visible: members.isEmpty || anyShown(members),
+            onTap: tap(() => _toggleBranch(key)),
+            onLongPress: () => _select(key),
+            onClose: () => _close(key),
+            onRename: () {
+              setState(() => _open = null);
+              _renameFolder(layer, folderName(layer));
+            },
+          );
+        case StoredComposition():
+          final pieces = [for (final p in layer.pieces) p.layer.value];
+          entry = _LayerEntry(
+            depth: row.depth,
+            rank: composedBorn.indexOf(layer) + 1,
+            name: compositionName(layer),
+            attachment: layer.followed
+                ? 'Itinéraire suivi : la route avance sur lui'
+                : 'Assemblage de ${layer.pieces.length} calques, sans les '
+                      'modifier',
+            followed: layer.followed,
+            onFollow: () => _follow(layer),
+            onDisassemble: () => _disassemble(layer),
+            mobility: null,
+            composite: true,
+            expanded: _expanded.contains(key),
+            checked: checked,
+            open: _open == key,
+            visible: anyShown(pieces),
+            onTap: tap(() => _toggleBranch(key)),
+            onLongPress: () => _select(key),
+            onClose: () => _close(key),
+          );
+        case StoredSketch():
+          entry = _LayerEntry(
+            depth: row.depth,
+            rank: born.indexOf(layer) + 1,
+            highlighted: selectedPlan == layer.id,
+            name: nameOf(layer),
+            attachment: 'Ligne libre',
+            mobility: layer.edges.firstOrNull?.mobilities.first.value,
+            source: layer.edges.firstOrNull?.sources.first.value,
+            checked: checked,
+            open: _open == key,
+            visible: !hidden.contains(layer.id),
+            onTap: tap(() => setState(() => _open = _open == key ? null : key)),
+            onLongPress: () => _select(key),
+            onConfront: _isTrace(layer)
+                ? () {
+                    setState(() => _open = null);
+                    confrontGpsLayer(ref, context, _tripId, layer.id.value);
+                  }
+                : null,
+            onClose: () => _close(key),
+          );
+        default:
+          throw ArgumentError(layer);
+      }
+      return ReorderableDragStartListener(
+        key: ValueKey(key),
+        index: i,
+        child: entry,
+      );
+    }
+
+    final bar = Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Material(
+          elevation: 3,
+          color: scheme.surface,
+          borderRadius: BorderRadius.circular(20),
+          child: SizedBox(
+            height: 46,
+            child: Row(
+              children: [
+                const SizedBox(width: 6),
+                if (matched)
+                  _LayerEntry(
+                    rank: source == null
+                        ? plans.length + 1
+                        : born.indexOf(source) + 1,
+                    name: source == null
+                        ? 'Recalage du nouveau tracé'
+                        : 'Recalage de ${nameOf(source)}',
+                    attachment: 'Temporaire : à fusionner dans le tracé',
+                    mobility: source?.edges.firstOrNull?.mobilities.first.value,
+                    source: GeometrySource.matched,
+                    temporary: true,
+                    open: _open == _match,
+                    visible: !matchHidden,
+                    onTap: () =>
+                        setState(() => _open = _open == _match ? null : _match),
+                    onClose: () => _close(_match),
+                    onToggle: () =>
+                        ref.read(matchPreviewHiddenProvider.notifier).toggle(),
+                    onApply: () {
+                      setState(() => _open = null);
+                      ref.applyTransition(
+                        pencil!.snap(sketchSectionsOf(match, camera)),
+                      );
+                    },
                   ),
-                ],
+                if (matched) const VerticalDivider(width: 9, indent: 10),
+                Expanded(
+                  child: rows.isEmpty
+                      ? Padding(
+                          padding: const EdgeInsets.only(left: 22),
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              'Aucun calque : tracez au crayon pour en créer '
+                              'un.',
+                              style: Theme.of(context).textTheme.bodySmall,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        )
+                      : ReorderableListView.builder(
+                          scrollDirection: Axis.horizontal,
+                          buildDefaultDragHandles: false,
+                          padding: const EdgeInsets.only(left: 16, right: 4),
+                          itemCount: rows.length,
+                          onReorderItem: (from, to) =>
+                              _reorder(tree, rows, from, to),
+                          itemBuilder: (context, i) => entryOf(rows[i], i),
+                        ),
+                ),
+                IconButton(
+                  tooltip: 'Nouveau dossier',
+                  visualDensity: VisualDensity.compact,
+                  icon: const Icon(Icons.create_new_folder_outlined, size: 20),
+                  onPressed: () => _layers.createFolder(const []),
+                ),
+              ],
+            ),
+          ),
+        ),
+        // Le symbole des calques, sur le bord de la barre.
+        Positioned(
+          left: 10,
+          top: -10,
+          child: Tooltip(
+            message: 'Calques',
+            child: Container(
+              padding: const EdgeInsets.all(3),
+              decoration: BoxDecoration(
+                color: scheme.surface,
+                shape: BoxShape.circle,
+                border: Border.all(color: scheme.outlineVariant),
+              ),
+              child: Icon(
+                Icons.layers,
+                size: 16,
+                color: scheme.onSurfaceVariant,
               ),
             ),
           ),
         ),
+      ],
+    );
+
+    return AnimatedOpacity(
+      opacity: _moving ? 0.25 : 1,
+      duration: const Duration(milliseconds: 200),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (selected != null) ...[
+            _SelectionBar(
+              count: selected.length,
+              onDelete: () => _deleteSelected(tree),
+              onMerge: () => _mergeSelected(tree),
+              onFile: (at) => _fileSelected(tree, at, folders, folderName),
+              onAssemble: () => _assembleSelected(tree),
+              onToggleHidden: () => _toggleSelectedHidden(tree),
+              onClose: _endSelection,
+            ),
+            const SizedBox(height: 8),
+          ],
+          // La place du symbole, qui dépasse du bord.
+          const SizedBox(height: 10),
+          bar,
+        ],
       ),
     );
   }
 }
 
-/// Une ligne de la barre : un dossier, une fusion ou un calque, à sa
+/// Une ligne de la barre : un dossier, un assemblage ou un calque, à sa
 /// profondeur dans l'arbre. [key] : son chemin depuis le haut, unique même
-/// pour un calque montré sous deux fusions.
-typedef _Row = ({Object item, int depth, String key});
+/// pour un calque montré sous deux assemblages. [folder] : le dossier où il
+/// est directement rangé.
+typedef _Row = ({Object item, int depth, String key, String? folder});
+
+extension on _Row {
+  /// Un dossier ou un assemblage : il se déplie.
+  bool get isBranch => item is LayerFolder || item is StoredComposition;
+}
 
 /// Une trace GPS : un calque d'une ligne, enregistré par la géolocalisation.
 bool _isTrace(StoredSketch plan) =>
     plan.edges.length == 1 &&
     plan.edges.single.sources.any((s) => s.value == GeometrySource.gpsRecorded);
 
-/// Un calque de la barre : son icône et, ouverte, sa fiche à sa gauche.
+/// La barre des options de la sélection, au-dessus de celle des calques.
+class _SelectionBar extends StatelessWidget {
+  const _SelectionBar({
+    required this.count,
+    required this.onDelete,
+    required this.onMerge,
+    required this.onFile,
+    required this.onAssemble,
+    required this.onToggleHidden,
+    required this.onClose,
+  });
+
+  final int count;
+  final VoidCallback onDelete;
+  final VoidCallback onMerge;
+  final void Function(RelativeRect at) onFile;
+  final VoidCallback onAssemble;
+  final VoidCallback onToggleHidden;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Material(
+      elevation: 3,
+      color: theme.colorScheme.secondaryContainer,
+      borderRadius: BorderRadius.circular(20),
+      child: SizedBox(
+        height: 44,
+        child: Row(
+          children: [
+            const SizedBox(width: 14),
+            Expanded(
+              child: Text(
+                count == 1 ? '1 sélectionné' : '$count sélectionnés',
+                style: theme.textTheme.labelLarge,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            IconButton(
+              tooltip: 'Supprimer (dossiers et assemblages avec leurs calques)',
+              icon: const Icon(Icons.delete_outline),
+              onPressed: onDelete,
+            ),
+            IconButton(
+              tooltip: 'Fusionner en un seul calque',
+              icon: const Icon(Icons.merge),
+              onPressed: onMerge,
+            ),
+            Builder(
+              builder: (button) => IconButton(
+                tooltip: 'Ranger dans un dossier',
+                icon: const Icon(Icons.drive_file_move_outlined),
+                onPressed: () => onFile(_placeOf(button)),
+              ),
+            ),
+            IconButton(
+              tooltip: 'Assembler, sans les modifier',
+              icon: const Icon(Icons.link),
+              onPressed: onAssemble,
+            ),
+            IconButton(
+              tooltip: 'Masquer ou montrer',
+              icon: const Icon(Icons.visibility_outlined),
+              onPressed: onToggleHidden,
+            ),
+            IconButton(
+              tooltip: 'Fermer la sélection',
+              icon: const Icon(Icons.close),
+              onPressed: onClose,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Un calque de la barre : son icône et, ouverte, sa fiche au-dessus.
 class _LayerEntry extends StatefulWidget {
   const _LayerEntry({
     required this.rank,
@@ -723,24 +839,21 @@ class _LayerEntry extends StatefulWidget {
     this.composite = false,
     this.followed = false,
     this.onFollow,
-    this.picked,
+    this.onDisassemble,
+    this.checked,
     this.highlighted = false,
-    this.pieces,
-    this.onCompose,
     this.onConfront,
-    this.onMerge,
     this.folder = false,
     this.expanded = false,
     this.depth = 0,
     this.onRename,
-    this.onFile,
     required this.open,
     required this.visible,
     required this.onTap,
+    this.onLongPress,
     required this.onClose,
-    required this.onToggle,
+    this.onToggle,
     this.onApply,
-    required this.onDelete,
   });
 
   final int rank;
@@ -754,7 +867,7 @@ class _LayerEntry extends StatefulWidget {
   /// Un calque qui n'existe pas encore : le recalage proposé du tracé.
   final bool temporary;
 
-  /// Un calque composé de plusieurs autres.
+  /// Un assemblage de plusieurs calques.
   final bool composite;
 
   /// L'itinéraire suivi du voyage.
@@ -763,49 +876,41 @@ class _LayerEntry extends StatefulWidget {
   /// Le suivre, ou ne plus le suivre.
   final VoidCallback? onFollow;
 
-  /// Son rang dans la composition en cours de choix, s'il y est.
-  final int? picked;
+  /// Défaire l'assemblage, sans toucher à ses calques.
+  final VoidCallback? onDisassemble;
+
+  /// En sélection : pris ou non. Null hors sélection.
+  final bool? checked;
 
   /// Désigné sur la carte, ou redessiné au crayon.
   final bool highlighted;
 
-  /// Les morceaux d'un calque composé, pour sa fiche.
-  final Widget? pieces;
-
-  /// Ouvre une composition qui part de ce calque.
-  final VoidCallback? onCompose;
-
   /// Confronte cette trace GPS à l'itinéraire suivi.
   final VoidCallback? onConfront;
-
-  /// Ouvre, en ce lieu de l'écran, le menu qui fond ce calque dans un
-  /// autre.
-  final void Function(RelativeRect at)? onMerge;
 
   /// Un dossier de calques, et s'il est déplié.
   final bool folder;
   final bool expanded;
 
-  /// Sa profondeur dans l'arbre : 0 en haut, 1 sous un dossier ou une
-  /// fusion, et ainsi de suite.
+  /// Sa profondeur dans l'arbre : 0 en haut, 1 sous un dossier ou un
+  /// assemblage, et ainsi de suite.
   final int depth;
 
   /// Nomme le dossier.
   final VoidCallback? onRename;
 
-  /// Ouvre, en ce lieu de l'écran, le menu qui range le calque dans un
-  /// dossier.
-  final void Function(RelativeRect at)? onFile;
   final bool open;
   final bool visible;
   final VoidCallback onTap;
 
+  /// Le sélectionne.
+  final VoidCallback? onLongPress;
+
   /// La fiche perd la main : touche ailleurs, souris qui s'en va.
   final VoidCallback onClose;
-  final VoidCallback? onToggle;
 
-  /// Null : ce calque ne tient pas au même calque par ses deux bouts.
-  final VoidCallback? onDelete;
+  /// Masque ou montre le calque temporaire.
+  final VoidCallback? onToggle;
 
   /// Pose le calque temporaire pour de bon.
   final VoidCallback? onApply;
@@ -830,8 +935,7 @@ class _LayerEntryState extends State<_LayerEntry> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
+    final scheme = Theme.of(context).colorScheme;
     final color = widget.mobility == null
         ? scheme.onSurfaceVariant
         : MobilityAppearances.of(widget.mobility).color;
@@ -840,8 +944,8 @@ class _LayerEntryState extends State<_LayerEntry> {
       groupId: _group,
       onTapOutside: (_) => widget.onClose(),
       // La fiche va dans l'overlay de l'écran, pas dans celui de la liste
-      // rangeable, qui n'a que la largeur de la barre. Elle se cale à gauche
-      // de l'icône, centrée sur elle.
+      // rangeable, qui n'a que la hauteur de la barre. Elle se pose
+      // au-dessus de l'icône, centrée sur elle autant que l'écran le permet.
       child: OverlayPortal.overlayChildLayoutBuilder(
         overlayLocation: OverlayChildLocation.rootOverlay,
         controller: _portal,
@@ -851,14 +955,18 @@ class _LayerEntryState extends State<_LayerEntry> {
             info.childPaintTransform,
             Offset.zero & info.childSize,
           );
+          final width = info.overlaySize.width;
           return Stack(
             children: [
               Positioned(
-                right: info.overlaySize.width - icon.left + 10,
-                top: icon.center.dy - 40,
-                height: 80,
+                left: 8,
+                right: 8,
+                bottom: info.overlaySize.height - icon.top + 12,
                 child: Align(
-                  alignment: Alignment.centerRight,
+                  alignment: Alignment(
+                    (icon.center.dx / width * 2 - 1).clamp(-1.0, 1.0),
+                    1,
+                  ),
                   child: TapRegion(
                     groupId: _group,
                     child: MouseRegion(
@@ -869,15 +977,11 @@ class _LayerEntryState extends State<_LayerEntry> {
                         visible: widget.visible,
                         onToggle: widget.onToggle,
                         onApply: widget.onApply,
-                        onCompose: widget.onCompose,
                         onConfront: widget.onConfront,
-                        onMerge: widget.onMerge,
                         onFollow: widget.onFollow,
                         followed: widget.followed,
-                        pieces: widget.pieces,
+                        onDisassemble: widget.onDisassemble,
                         onRename: widget.onRename,
-                        onFile: widget.onFile,
-                        onDelete: widget.onDelete,
                       ),
                     ),
                   ),
@@ -894,18 +998,19 @@ class _LayerEntryState extends State<_LayerEntry> {
             message: widget.name,
             child: InkResponse(
               onTap: widget.onTap,
+              onLongPress: widget.onLongPress,
               radius: 18,
               child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                // Sous un dossier ou une fusion : un filet à gauche le
-                // rattache à lui, décalé d'autant qu'il est profond.
-                margin: EdgeInsets.only(
-                  left: widget.depth > 1 ? (widget.depth - 1) * 3.0 : 0,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 3),
+                // Sous un dossier ou un assemblage : un filet dessous le
+                // rattache à lui, d'autant plus épais qu'il est profond.
                 decoration: widget.depth > 0
                     ? BoxDecoration(
                         border: Border(
-                          left: BorderSide(color: scheme.outline, width: 2),
+                          bottom: BorderSide(
+                            color: scheme.outline,
+                            width: 1.0 + widget.depth,
+                          ),
                         ),
                       )
                     : null,
@@ -915,7 +1020,7 @@ class _LayerEntryState extends State<_LayerEntry> {
                     color: widget.visible
                         ? color
                         : color.withValues(alpha: 0.3),
-                    selected: widget.open || widget.picked != null,
+                    selected: widget.open || widget.checked == true,
                     highlighted: widget.highlighted,
                     mobility: widget.mobility,
                     source: widget.source,
@@ -924,7 +1029,7 @@ class _LayerEntryState extends State<_LayerEntry> {
                     folder: widget.folder,
                     expanded: widget.expanded,
                     followed: widget.followed,
-                    picked: widget.picked,
+                    checked: widget.checked,
                   ),
                 ),
               ),
@@ -952,7 +1057,7 @@ class _LayerIcon extends StatelessWidget {
     this.folder = false,
     this.expanded = false,
     this.followed = false,
-    this.picked,
+    this.checked,
   });
 
   final int rank;
@@ -978,8 +1083,9 @@ class _LayerIcon extends StatelessWidget {
   /// L'itinéraire suivi : un drapeau.
   final bool followed;
 
-  /// Le rang dans la composition en cours de choix.
-  final int? picked;
+  /// En sélection : coché ou non, une case en bas à droite à la place de
+  /// la pastille. Null hors sélection.
+  final bool? checked;
 
   /// Le recalage : l'icône de son calque, pâlie, avec la baguette.
   final bool temporary;
@@ -996,6 +1102,7 @@ class _LayerIcon extends StatelessWidget {
         border: highlighted ? Border.all(color: color, width: 2) : null,
       ),
       child: Stack(
+        clipBehavior: Clip.none,
         children: [
           Positioned(
             right: 2,
@@ -1014,7 +1121,23 @@ class _LayerIcon extends StatelessWidget {
               color: temporary ? color.withValues(alpha: 0.45) : color,
             ),
           ),
-          if (_sourceIcon(source) case final icon? when !composite)
+          if (checked case final on?)
+            Positioned(
+              right: -2,
+              bottom: -2,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: scheme.surface,
+                  borderRadius: BorderRadius.circular(3),
+                ),
+                child: Icon(
+                  on ? Icons.check_box : Icons.check_box_outline_blank,
+                  size: 14,
+                  color: on ? scheme.primary : scheme.outline,
+                ),
+              ),
+            )
+          else if (_sourceIcon(source) case final icon? when !composite)
             Positioned(
               right: 0,
               bottom: 0,
@@ -1036,23 +1159,6 @@ class _LayerIcon extends StatelessWidget {
                 followed ? Icons.flag : Icons.link,
                 size: 13,
                 color: followed ? scheme.primary : color,
-              ),
-            ),
-          if (picked != null)
-            Positioned(
-              right: 0,
-              top: 0,
-              child: CircleAvatar(
-                radius: 7,
-                backgroundColor: scheme.primary,
-                child: Text(
-                  '$picked',
-                  style: TextStyle(
-                    color: scheme.onPrimary,
-                    fontSize: 9,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
               ),
             ),
           if (temporary)
@@ -1100,39 +1206,33 @@ IconData? _sourceIcon(GeometrySource? source) => switch (source) {
   null => null,
 };
 
-/// La fiche d'un calque, ouverte à côté de la barre.
+/// La fiche d'un calque, ouverte au-dessus de la barre : son nom, et ce qui
+/// n'appartient qu'à lui. Ce qui vaut pour plusieurs calques à la fois est
+/// dans la barre de sélection.
 class _LayerCard extends StatelessWidget {
   const _LayerCard({
     required this.name,
     required this.attachment,
     required this.visible,
-    required this.onToggle,
-    required this.onDelete,
+    this.onToggle,
     this.onApply,
-    this.onCompose,
     this.onConfront,
-    this.onMerge,
     this.onFollow,
     this.followed = false,
-    this.pieces,
+    this.onDisassemble,
     this.onRename,
-    this.onFile,
   });
 
   final String name;
   final String attachment;
   final bool visible;
   final VoidCallback? onToggle;
-  final VoidCallback? onDelete;
   final VoidCallback? onApply;
-  final VoidCallback? onCompose;
   final VoidCallback? onConfront;
-  final void Function(RelativeRect at)? onMerge;
   final VoidCallback? onFollow;
   final bool followed;
-  final Widget? pieces;
+  final VoidCallback? onDisassemble;
   final VoidCallback? onRename;
-  final void Function(RelativeRect at)? onFile;
 
   @override
   Widget build(BuildContext context) {
@@ -1146,18 +1246,15 @@ class _LayerCard extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(name, style: theme.textTheme.labelLarge),
-                Text(attachment, style: theme.textTheme.bodySmall),
-                if (pieces != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 4),
-                    child: pieces,
-                  ),
-              ],
+            Flexible(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(name, style: theme.textTheme.labelLarge),
+                  Text(attachment, style: theme.textTheme.bodySmall),
+                ],
+              ),
             ),
             const SizedBox(width: 4),
             if (onRename != null)
@@ -1165,14 +1262,6 @@ class _LayerCard extends StatelessWidget {
                 tooltip: 'Nommer',
                 icon: const Icon(Icons.edit_outlined),
                 onPressed: onRename,
-              ),
-            if (onFile case final onFile?)
-              Builder(
-                builder: (button) => IconButton(
-                  tooltip: 'Ranger dans un dossier',
-                  icon: const Icon(Icons.drive_file_move_outlined),
-                  onPressed: () => onFile(_placeOf(button)),
-                ),
               ),
             if (onFollow != null)
               IconButton(
@@ -1182,19 +1271,11 @@ class _LayerCard extends StatelessWidget {
                 icon: Icon(followed ? Icons.flag : Icons.outlined_flag),
                 onPressed: onFollow,
               ),
-            if (onCompose != null)
+            if (onDisassemble != null)
               IconButton(
-                tooltip: 'Assembler à partir de ce calque',
-                icon: const Icon(Icons.add_link),
-                onPressed: onCompose,
-              ),
-            if (onMerge case final onMerge?)
-              Builder(
-                builder: (button) => IconButton(
-                  tooltip: 'Fusionner dans… (ce calque disparaît)',
-                  icon: const Icon(Icons.merge),
-                  onPressed: () => onMerge(_placeOf(button)),
-                ),
+                tooltip: 'Désassembler (les calques restent)',
+                icon: const Icon(Icons.link_off),
+                onPressed: onDisassemble,
               ),
             if (onConfront != null)
               IconButton(
@@ -1208,22 +1289,11 @@ class _LayerCard extends StatelessWidget {
                 icon: const Icon(Icons.auto_fix_high),
                 onPressed: onApply,
               ),
-            if (onToggle == null && onDelete == null)
-              const Padding(
-                padding: EdgeInsets.all(12),
-                child: Icon(Icons.lock_outline, size: 20),
-              ),
             if (onToggle != null)
               IconButton(
                 tooltip: visible ? 'Masquer' : 'Afficher',
                 icon: Icon(visible ? Icons.visibility : Icons.visibility_off),
                 onPressed: onToggle,
-              ),
-            if (onDelete != null)
-              IconButton(
-                tooltip: 'Supprimer',
-                icon: const Icon(Icons.delete_outline),
-                onPressed: onDelete,
               ),
           ],
         ),

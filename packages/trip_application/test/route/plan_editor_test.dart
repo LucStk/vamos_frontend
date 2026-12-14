@@ -800,4 +800,50 @@ void main() {
       expect(repo.plans, hasLength(1));
     });
   });
+
+  group('plusieurs calques à la fois', () {
+    StoredSketch line(String id, double from, double to) =>
+        StoredSketch.singleEdge(
+          id: Id<StoredSketch>(id),
+          startPoint: LatLng(45, from),
+          points: [LatLng(45, to)],
+          sources: const [StoredSpan(0, GeometrySource.drawn)],
+          mobilities: const [StoredSpan(0, MobilityType.bike)],
+          updatedAt: DateTime(2026, 12, 14),
+        );
+
+    setUp(() {
+      repo.plans.addAll([
+        line('a', 6.0, 6.1),
+        line('b', 6.2, 6.3),
+        line('c', 6.1, 6.2),
+      ]);
+    });
+
+    test('trois calques bout à bout se fondent en un, et s\'annulent', () async {
+      expect(editor.mergeAll([Id('a'), Id('b'), Id('c')]), isTrue);
+      await editor.writes;
+      expect(repo.plans.single.id, Id<StoredSketch>('a'));
+      expect(repo.plans.single.line.last, const LatLng(45, 6.3));
+
+      editor.undo();
+      await editor.writes;
+      expect(repo.plans, hasLength(3));
+    });
+
+    test('un calque qui ne touche pas les autres : rien ne fond', () {
+      repo.plans.add(line('far', 7.0, 7.1));
+      expect(editor.mergeAll([Id('a'), Id('far')]), isFalse);
+    });
+
+    test('supprimer plusieurs calques est un seul pas', () async {
+      editor.dropPlans([Id('a'), Id('b')]);
+      await editor.writes;
+      expect(repo.plans.single.id, Id<StoredSketch>('c'));
+
+      editor.undo();
+      await editor.writes;
+      expect(repo.plans, hasLength(3));
+    });
+  });
 }
