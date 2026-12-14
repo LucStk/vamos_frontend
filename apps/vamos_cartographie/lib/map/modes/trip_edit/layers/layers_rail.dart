@@ -127,7 +127,8 @@ class _LayersRailState extends ConsumerState<LayersRail> {
           content: Text(switch (refusal) {
             CompositionRefusal.tooFew => 'Choisissez au moins deux calques.',
             CompositionRefusal.notChained =>
-              'Ces calques ne se suivent pas bout à bout, dans cet ordre.',
+              "Ces calques ne se suivent pas bout à bout : l'un d'eux part "
+                  "peut-être du milieu d'un autre.",
           }),
         ),
       );
@@ -204,7 +205,7 @@ class _LayersRailState extends ConsumerState<LayersRail> {
     final hidden = ref.watch(hiddenLayersProvider(_tripId));
 
     // Le recalage du tracé en cours, tant que le crayon est en main : un
-    // calque temporaire, que la baguette applique.
+    // calque temporaire, qu'on fusionne dans le tracé depuis sa fiche.
     final pencil = widget.mode is SketchEdition
         ? widget.mode as SketchEdition
         : null;
@@ -218,6 +219,13 @@ class _LayersRailState extends ConsumerState<LayersRail> {
     );
     final source = plans.where((p) => p.id == sourceId).firstOrNull;
     final matchHidden = ref.watch(matchPreviewHiddenProvider);
+
+    // Le calque désigné sur la carte, ou celui que le crayon redessine : la
+    // barre le montre comme tel.
+    final selectedPlan = switch (ref.watch(modeSelectionProvider)) {
+      MapPlanEdge(:final planId) => planId,
+      _ => pencil == null ? null : sourceId,
+    };
 
     return Align(
       alignment: Alignment.centerRight,
@@ -281,7 +289,7 @@ class _LayersRailState extends ConsumerState<LayersRail> {
                         name: source == null
                             ? 'Recalage du nouveau tracé'
                             : 'Recalage de ${nameOf(source)}',
-                        attachment: "Temporaire : la baguette l'applique",
+                        attachment: 'Temporaire : à fusionner dans le tracé',
                         mobility:
                             source?.edges.firstOrNull?.mobilities.first.value,
                         source: GeometrySource.matched,
@@ -356,6 +364,7 @@ class _LayersRailState extends ConsumerState<LayersRail> {
                                 ? null
                                 : pickedAt + 1,
                             rank: born.indexOf(plan) + 1,
+                            highlighted: selectedPlan == plan.id,
                             name: nameOf(plan),
                             attachment: 'Ligne libre',
                             mobility:
@@ -427,6 +436,7 @@ class _LayerEntry extends StatefulWidget {
     this.followed = false,
     this.onFollow,
     this.picked,
+    this.highlighted = false,
     this.pieces,
     this.onCompose,
     this.onConfront,
@@ -447,7 +457,7 @@ class _LayerEntry extends StatefulWidget {
   /// Comment sa ligne a été faite : à la main, recalée, calculée, au GPS.
   final GeometrySource? source;
 
-  /// Un calque qui n'existe pas encore : le recalage proposé par la baguette.
+  /// Un calque qui n'existe pas encore : le recalage proposé du tracé.
   final bool temporary;
 
   /// Un calque composé de plusieurs autres.
@@ -461,6 +471,9 @@ class _LayerEntry extends StatefulWidget {
 
   /// Son rang dans la composition en cours de choix, s'il y est.
   final int? picked;
+
+  /// Désigné sur la carte, ou redessiné au crayon.
+  final bool highlighted;
 
   /// Les morceaux d'un calque composé, pour sa fiche.
   final Widget? pieces;
@@ -575,6 +588,7 @@ class _LayerEntryState extends State<_LayerEntry> {
                         ? color
                         : color.withValues(alpha: 0.3),
                     selected: widget.open || widget.picked != null,
+                    highlighted: widget.highlighted,
                     mobility: widget.mobility,
                     source: widget.source,
                     temporary: widget.temporary,
@@ -600,6 +614,7 @@ class _LayerIcon extends StatelessWidget {
     required this.rank,
     required this.color,
     required this.selected,
+    this.highlighted = false,
     this.mobility,
     this.source,
     this.temporary = false,
@@ -611,6 +626,9 @@ class _LayerIcon extends StatelessWidget {
   final int rank;
   final Color color;
   final bool selected;
+
+  /// Le calque désigné sur la carte : un liseré de sa couleur.
+  final bool highlighted;
 
   /// Sa mobilité ; null ou non déclarée : la feuille.
   final MobilityType? mobility;
@@ -637,8 +655,9 @@ class _LayerIcon extends StatelessWidget {
       width: 30,
       height: 30,
       decoration: BoxDecoration(
-        color: selected ? scheme.secondaryContainer : null,
+        color: selected || highlighted ? scheme.secondaryContainer : null,
         borderRadius: BorderRadius.circular(8),
+        border: highlighted ? Border.all(color: color, width: 2) : null,
       ),
       child: Stack(
         children: [
@@ -817,7 +836,7 @@ class _LayerCard extends StatelessWidget {
               ),
             if (onApply != null)
               IconButton(
-                tooltip: 'Appliquer le recalage',
+                tooltip: 'Fusionner avec le tracé',
                 icon: const Icon(Icons.auto_fix_high),
                 onPressed: onApply,
               ),

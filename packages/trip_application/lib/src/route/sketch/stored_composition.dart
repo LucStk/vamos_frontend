@@ -107,3 +107,36 @@ List<CompositionPiece>? chained(
   }
   return pieces;
 }
+
+/// Comme [chained], mais dans l'ordre où les calques se suivent vraiment,
+/// quel que soit celui où on les a choisis : l'ordre donné d'abord, puis
+/// chacun des autres. Null si aucun ordre ne les met bout à bout.
+List<CompositionPiece>? chainedInAnyOrder(
+  List<Id<StoredSketch>> layers,
+  ({LatLng start, LatLng end})? Function(Id<StoredSketch> layer) endsOf, {
+  double toleranceM = 30,
+}) {
+  final direct = chained(layers, endsOf, toleranceM: toleranceM);
+  if (direct != null || layers.length > _maxReordered) return direct;
+  for (final order in _orders(layers)) {
+    final found = chained(order, endsOf, toleranceM: toleranceM);
+    if (found != null) return found;
+  }
+  return null;
+}
+
+/// Au-delà, essayer tous les ordres coûterait trop : on garde celui donné.
+const _maxReordered = 7;
+
+Iterable<List<T>> _orders<T>(List<T> items) sync* {
+  if (items.length <= 1) {
+    yield items;
+    return;
+  }
+  for (var i = 0; i < items.length; i++) {
+    final rest = [...items]..removeAt(i);
+    for (final tail in _orders(rest)) {
+      yield [items[i], ...tail];
+    }
+  }
+}

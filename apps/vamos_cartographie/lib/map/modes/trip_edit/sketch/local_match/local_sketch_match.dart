@@ -44,6 +44,9 @@ final localSketchMatchProvider = FutureProvider.autoDispose
       if (!kLocalSketchMatchPreview) return null;
       final draft = ref.watch(currentPlanProvider).draft;
       if (draft == null || !draft.hasSegment) return null;
+      // Le recalage vient d'être fondu dans le tracé : le proposer de nouveau
+      // le montrerait par-dessus lui-même.
+      if (draft.lastRunSnapped) return null;
       final run = draft.lastRun;
       final mobility = matchMobilityOf(run.mobility);
       if (mobility == null) return null;

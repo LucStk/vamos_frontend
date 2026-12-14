@@ -33,6 +33,15 @@ void main() {
     expect(chained([a, c], (l) => ends[l]), isNull);
   });
 
+  test('choisis dans le désordre, ils se remettent bout à bout', () {
+    final found = chainedInAnyOrder([c, a, b], (l) => ends[l])!;
+    final order = [for (final p in found) p.layer];
+    expect(order.toSet(), {a, b, c});
+    // Dans cet ordre-là, ils se suivent vraiment.
+    expect(chained(order, (l) => ends[l]), found);
+    expect(chainedInAnyOrder([a, c], (l) => ends[l]), isNull);
+  });
+
   test('un calque à fourche ne se compose pas', () {
     expect(chained([a, b], (l) => l == b ? null : ends[l]), isNull);
   });

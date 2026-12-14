@@ -209,6 +209,11 @@ final class SketchDraft {
     );
   }
 
+  /// La dernière action est un recalage : la dernière portion suit déjà les
+  /// voies, il n'y a plus rien à proposer de la recaler.
+  bool get lastRunSnapped =>
+      history.cursor > 0 && history.actions[history.cursor - 1] is SnapAction;
+
   /// Le point qui ouvre le tracé, s'il y en a un.
   WorldOffset? get _startPoint => opensAtAnchor ? startAnchor.point : null;
 

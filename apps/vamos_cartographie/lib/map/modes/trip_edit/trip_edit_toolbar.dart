@@ -139,18 +139,6 @@ class _TripEditToolbarState extends ConsumerState<TripEditToolbar> {
     );
   }
 
-  /// Le recalage local du tracé, une fois calculé pour le tracé tel qu'il
-  /// est : la baguette le pose. Null tant qu'il n'y a rien à recaler.
-  VoidCallback? _snap(SketchEdition pencil) {
-    final camera = ref.watch(mapCameraProvider);
-    final match = ref.watch(localSketchMatchProvider(camera));
-    final snap = match.isLoading ? null : match.value;
-    if (snap == null || snap.stats.matchedLength <= 0) return null;
-    return () => ref.applyTransition(
-      pencil.snap(sketchSectionsOf(snap, camera)),
-    );
-  }
-
   /// Un recalage des coutures de la gomme est en cours : la baguette attend.
   bool _snappingSeams = false;
 
@@ -258,12 +246,6 @@ class _TripEditToolbarState extends ConsumerState<TripEditToolbar> {
                     ),
                   ),
                 ),
-                if (widget.mode case final SketchEdition pencil)
-                  tool(
-                    icon: Icons.auto_fix_high,
-                    tooltip: 'Recaler sur les voies',
-                    onPressed: _snap(pencil),
-                  ),
               ],
             ),
             _ToolBox(
