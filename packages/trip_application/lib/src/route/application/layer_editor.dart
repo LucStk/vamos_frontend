@@ -139,18 +139,23 @@ mixin LayerEditor {
   /// Masque tous les calques du dossier [id], ou les montre tous s'ils
   /// l'étaient déjà. Comme le masquage d'un calque, ce n'est pas un pas de
   /// l'historique.
-  void toggleFolderHidden(String id) {
-    final members = folders.where((f) => f.id == id).firstOrNull?.layers;
-    if (members == null || members.isEmpty) return;
+  void toggleFolderHidden(String id) => toggleAllHidden(
+    folders.where((f) => f.id == id).firstOrNull?.layers ?? const [],
+  );
+
+  /// Masque tous les calques [ids], ou les montre tous s'ils l'étaient
+  /// déjà. Pas un pas de l'historique.
+  void toggleAllHidden(List<String> ids) {
+    if (ids.isEmpty) return;
     final hidden = layersRepo.arrangementOf(tripId).hidden;
-    final allHidden = members.every(hidden.contains);
+    final allHidden = ids.every(hidden.contains);
     _arrange(
       hidden: allHidden
           ? {
               for (final h in hidden)
-                if (!members.contains(h)) h,
+                if (!ids.contains(h)) h,
             }
-          : {...hidden, ...members},
+          : {...hidden, ...ids},
     );
   }
 

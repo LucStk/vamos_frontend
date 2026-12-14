@@ -74,12 +74,7 @@ class _RouteEndHandleState extends ConsumerState<RouteEndHandle> {
             onPanUpdate: (d) => _drag(_finger! + d.delta),
             onPanEnd: (_) => _drop(),
             onPanCancel: _cancel,
-            child: Tooltip(
-              message:
-                  'Curseur de la route : glissez-le sur un calque, la '
-                  'route le suit',
-              child: _Knob(held: _finger != null),
-            ),
+            child: _Knob(held: _finger != null),
           ),
         );
       },

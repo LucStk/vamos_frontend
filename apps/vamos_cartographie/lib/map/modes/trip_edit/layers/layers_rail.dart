@@ -39,7 +39,8 @@ class LayersRail extends ConsumerStatefulWidget {
 }
 
 class _LayersRailState extends ConsumerState<LayersRail> {
-  /// Le calque dont la fiche est ouverte : un id de calque, ou [_match].
+  /// La ligne dont la fiche est ouverte : la clé d'une ligne de la barre,
+  /// ou [_match].
   Object? _open;
 
   /// Le recalage en cours, calque temporaire, en clé de [_open].
@@ -49,8 +50,9 @@ class _LayersRailState extends ConsumerState<LayersRail> {
   /// mode composition.
   List<Id<StoredSketch>>? _composing;
 
-  /// Les dossiers repliés : leurs calques ne sont pas montrés dessous.
-  final _collapsed = <String>{};
+  /// Les dossiers et les fusions dépliés, par clé de ligne : leurs calques
+  /// sont montrés dessous. Repliés d'abord.
+  final _expanded = <String>{};
 
   /// La carte bouge sous la main de l'utilisateur.
   bool _moving = false;
@@ -94,61 +96,107 @@ class _LayersRailState extends ConsumerState<LayersRail> {
     ref.applyTransition(editingPlan(_tripId, intent));
   }
 
-  /// Range les lignes de la barre : un dossier déplié emmène ses calques.
-  /// Un calque ne quitte pas son dossier en glissant : on l'en sort depuis
-  /// sa fiche.
-  void _reorder(List<Object> rows, List<Object> layers, int from, int to) {
-    final moved = rows[from];
-    var length = 1;
-    if (moved is LayerFolder && !_collapsed.contains(moved.id)) {
-      while (from + length < rows.length &&
-          moved.layers.contains(_rowId(rows[from + length]))) {
-        length++;
-      }
+  /// Range les lignes de la barre : une ligne emmène tout ce qui est
+  /// dessous elle dans l'arbre, déplié ou non. Un calque ne quitte pas son
+  /// dossier en glissant : on l'en sort depuis sa fiche.
+  void _reorder(List<_Row> tree, List<_Row> shown, int from, int to) {
+    final moved = shown[from];
+    final rest = [...shown]..removeAt(from);
+    final before = to < rest.length ? rest[to] : null;
+    final start = tree.indexOf(moved);
+    var end = start + 1;
+    while (end < tree.length && tree[end].depth > moved.depth) {
+      end++;
     }
-    final block = rows.sublist(from, from + length);
-    final rest = [...rows]..removeRange(from, from + length);
-    final at = (to > from ? to - (length - 1) : to).clamp(0, rest.length);
-    rest.insertAll(at, block);
-    final ids = [
-      for (final row in rest)
-        if (row is LayerFolder) ...[
-          if (_collapsed.contains(row.id))
-            for (final l in layers)
-              if (row.layers.contains(_idOf(l))) _idOf(l),
-        ] else
-          _idOf(row),
-    ];
-    ref.read(layerEditorProvider(_tripId)).reorder(ids);
+    final block = tree.sublist(start, end);
+    // Posé parmi ce qu'il emmène : il ne bouge pas.
+    if (before != null && block.contains(before)) return;
+    final others = [...tree]..removeRange(start, end);
+    final at = before == null ? others.length : others.indexOf(before);
+    others.insertAll(at < 0 ? others.length : at, block);
+    final ids = <String>{
+      for (final row in others)
+        if (row.item is! LayerFolder) _idOf(row.item),
+    };
+    ref.read(layerEditorProvider(_tripId)).reorder(ids.toList());
   }
 
-  /// L'id d'une ligne de la barre : dossier, esquisse ou composition.
-  static String _rowId(Object row) => row is LayerFolder ? row.id : _idOf(row);
-
-  /// Les lignes de la barre : chaque dossier à la place de son premier
-  /// calque, ses calques dessous s'il est déplié ; un dossier vide en haut.
-  List<Object> _rows(List<Object> layers, List<LayerFolder> folders) {
-    final present = {for (final l in layers) _idOf(l)};
+  /// L'arbre de la barre, tout déplié : les dossiers (à la place de leur
+  /// premier calque ; vides, en haut), les fusions, les calques. Sous un
+  /// dossier, ses calques ; sous une fusion, les calques qu'elle met à la
+  /// suite, qui ne sont montrés que là.
+  List<_Row> _tree(
+    List<Object> layers,
+    List<LayerFolder> folders,
+    List<StoredComposition> compositions,
+  ) {
+    final byId = {for (final l in layers) _idOf(l): l};
+    final composed = {
+      for (final c in compositions)
+        for (final p in c.pieces) p.layer.value,
+    };
+    bool shownAtTop(Object l) =>
+        !(l is StoredSketch && composed.contains(l.id.value));
     final folderOf = {
       for (final f in folders)
-        for (final id in f.layers) id: f,
+        for (final id in f.layers)
+          if (byId[id] case final l? when shownAtTop(l)) id: f,
     };
+    final rows = <_Row>[];
+    void add(Object item, int depth, String parent) {
+      final key = '$parent/${item is LayerFolder ? item.id : _idOf(item)}';
+      rows.add((item: item, depth: depth, key: key));
+      if (item is LayerFolder) {
+        for (final l in layers) {
+          if (folderOf[_idOf(l)]?.id == item.id) add(l, depth + 1, key);
+        }
+      } else if (item is StoredComposition) {
+        for (final p in item.pieces) {
+          if (byId[p.layer.value] case final l?) add(l, depth + 1, key);
+        }
+      }
+    }
+
+    for (final f in folders) {
+      if (!folderOf.values.contains(f)) add(f, 0, '');
+    }
     final shown = <String>{};
-    return [
-      for (final f in folders)
-        if (!f.layers.any(present.contains)) f,
-      for (final l in layers)
-        if (folderOf[_idOf(l)] case final f?) ...[
-          if (shown.add(f.id)) ...[
-            f,
-            if (!_collapsed.contains(f.id))
-              for (final m in layers)
-                if (folderOf[_idOf(m)]?.id == f.id) m,
-          ],
-        ] else
-          l,
-    ];
+    for (final l in layers) {
+      if (!shownAtTop(l)) continue;
+      if (folderOf[_idOf(l)] case final f?) {
+        if (shown.add(f.id)) add(f, 0, '');
+      } else {
+        add(l, 0, '');
+      }
+    }
+    return rows;
   }
+
+  /// Les lignes de [tree] que la barre montre : rien sous ce qui est replié.
+  List<_Row> _shown(List<_Row> tree) {
+    final out = <_Row>[];
+    int? folded;
+    for (final row in tree) {
+      if (folded != null && row.depth > folded) continue;
+      folded = null;
+      out.add(row);
+      final container =
+          row.item is LayerFolder || row.item is StoredComposition;
+      if (container && !_expanded.contains(row.key)) folded = row.depth;
+    }
+    return out;
+  }
+
+  /// Touche un dossier ou une fusion : il se déplie, sa fiche s'ouvre ; ou
+  /// il se replie, sa fiche se ferme.
+  void _toggleBranch(String key) => setState(() {
+    if (_expanded.remove(key)) {
+      if (_open == key) _open = null;
+    } else {
+      _expanded.add(key);
+      _open = key;
+    }
+  });
 
   /// Le menu « Ranger dans un dossier » d'un calque, ouvert en [at].
   Future<void> _fileMenu(
@@ -298,10 +346,10 @@ class _LayersRailState extends ConsumerState<LayersRail> {
       _idOf,
     );
     final folders = ref.watch(layerFoldersProvider(_tripId));
-    final rows = _rows(layers, folders);
+    final tree = _tree(layers, folders, compositions);
+    final rows = _shown(tree);
     String folderName(LayerFolder f) =>
         f.title ?? 'Dossier ${folders.indexOf(f) + 1}';
-    final inFolder = {for (final f in folders) ...f.layers};
     void fileMenu(String layer, RelativeRect at) =>
         _fileMenu(layer, at, folders, folderName);
     final composedBorn = [...compositions]
@@ -466,17 +514,22 @@ class _LayersRailState extends ConsumerState<LayersRail> {
                       padding: const EdgeInsets.symmetric(vertical: 4),
                       itemCount: rows.length,
                       onReorderItem: (from, to) =>
-                          _reorder(rows, layers, from, to),
+                          _reorder(tree, rows, from, to),
                       itemBuilder: (context, i) {
-                        final layer = rows[i];
+                        final row = rows[i];
+                        final layer = row.item;
+                        final key = row.key;
+                        void close() {
+                          if (_open == key) setState(() => _open = null);
+                        }
+
                         if (layer is LayerFolder) {
                           final members = [
                             for (final id in layer.layers)
                               if (layers.any((l) => _idOf(l) == id)) id,
                           ];
-                          final expanded = !_collapsed.contains(layer.id);
                           return ReorderableDragStartListener(
-                            key: ValueKey(layer.id),
+                            key: ValueKey(key),
                             index: i,
                             child: _LayerEntry(
                               rank: folders.indexOf(layer) + 1,
@@ -488,28 +541,13 @@ class _LayersRailState extends ConsumerState<LayersRail> {
                               },
                               mobility: null,
                               folder: true,
-                              expanded: expanded,
-                              open: _open == layer.id,
+                              expanded: _expanded.contains(key),
+                              open: _open == key,
                               visible: members.any(
                                 (id) => !hidden.contains(Id<StoredSketch>(id)),
                               ),
-                              onTap: composing != null
-                                  ? () {}
-                                  : () => setState(
-                                      () => _open = _open == layer.id
-                                          ? null
-                                          : layer.id,
-                                    ),
-                              onClose: () {
-                                if (_open == layer.id) {
-                                  setState(() => _open = null);
-                                }
-                              },
-                              onExpand: () => setState(
-                                () => expanded
-                                    ? _collapsed.add(layer.id)
-                                    : _collapsed.remove(layer.id),
-                              ),
+                              onTap: () => _toggleBranch(key),
+                              onClose: close,
                               onRename: () {
                                 setState(() => _open = null);
                                 _renameFolder(layer, folderName(layer));
@@ -528,13 +566,16 @@ class _LayersRailState extends ConsumerState<LayersRail> {
                             ),
                           );
                         }
-                        final nested = inFolder.contains(_idOf(layer));
                         if (layer is StoredComposition) {
+                          final pieces = [
+                            for (final p in layer.pieces) p.layer.value,
+                          ];
                           return ReorderableDragStartListener(
-                            key: ValueKey(layer.id),
+                            key: ValueKey(key),
                             index: i,
                             child: _LayerEntry(
-                              nested: nested,
+                              depth: row.depth,
+                              expanded: _expanded.contains(key),
                               onFile: (at) => fileMenu(layer.id.value, at),
                               rank: composedBorn.indexOf(layer) + 1,
                               name: compositionName(layer),
@@ -546,18 +587,15 @@ class _LayersRailState extends ConsumerState<LayersRail> {
                               pieces: piecesOf(layer),
                               mobility: null,
                               composite: true,
-                              open: _open == layer.id,
-                              visible: true,
-                              onTap: () => setState(
-                                () =>
-                                    _open = _open == layer.id ? null : layer.id,
+                              open: _open == key,
+                              visible: pieces.any(
+                                (id) => !hidden.contains(Id<StoredSketch>(id)),
                               ),
-                              onClose: () {
-                                if (_open == layer.id) {
-                                  setState(() => _open = null);
-                                }
-                              },
-                              onToggle: null,
+                              onTap: () => _toggleBranch(key),
+                              onClose: close,
+                              onToggle: () => ref
+                                  .read(layerEditorProvider(_tripId))
+                                  .toggleAllHidden(pieces),
                               onDelete: () => _dropComposition(layer),
                             ),
                           );
@@ -565,10 +603,10 @@ class _LayersRailState extends ConsumerState<LayersRail> {
                         final plan = layer as StoredSketch;
                         final pickedAt = composing?.indexOf(plan.id);
                         return ReorderableDragStartListener(
-                          key: ValueKey(plan.id),
+                          key: ValueKey(key),
                           index: i,
                           child: _LayerEntry(
-                            nested: nested,
+                            depth: row.depth,
                             onFile: (at) => fileMenu(plan.id.value, at),
                             picked: pickedAt == null || pickedAt < 0
                                 ? null
@@ -580,14 +618,12 @@ class _LayersRailState extends ConsumerState<LayersRail> {
                             mobility:
                                 plan.edges.firstOrNull?.mobilities.first.value,
                             source: plan.edges.firstOrNull?.sources.first.value,
-                            open: _open == plan.id,
+                            open: _open == key,
                             visible: !hidden.contains(plan.id),
                             onTap: composing != null
                                 ? () => _pick(plan.id)
                                 : () => setState(
-                                    () => _open = _open == plan.id
-                                        ? null
-                                        : plan.id,
+                                    () => _open = _open == key ? null : key,
                                   ),
                             onCompose: () => setState(() {
                               _open = null;
@@ -604,11 +640,7 @@ class _LayersRailState extends ConsumerState<LayersRail> {
                                     );
                                   }
                                 : null,
-                            onClose: () {
-                              if (_open == plan.id) {
-                                setState(() => _open = null);
-                              }
-                            },
+                            onClose: close,
                             onToggle: () => ref
                                 .read(layerEditorProvider(_tripId))
                                 .toggleHidden(plan.id.value),
@@ -627,6 +659,11 @@ class _LayersRailState extends ConsumerState<LayersRail> {
     );
   }
 }
+
+/// Une ligne de la barre : un dossier, une fusion ou un calque, à sa
+/// profondeur dans l'arbre. [key] : son chemin depuis le haut, unique même
+/// pour un calque montré sous deux fusions.
+typedef _Row = ({Object item, int depth, String key});
 
 /// Une trace GPS : un calque d'une ligne, enregistré par la géolocalisation.
 bool _isTrace(StoredSketch plan) =>
@@ -652,8 +689,7 @@ class _LayerEntry extends StatefulWidget {
     this.onConfront,
     this.folder = false,
     this.expanded = false,
-    this.nested = false,
-    this.onExpand,
+    this.depth = 0,
     this.onRename,
     this.onFile,
     required this.open,
@@ -704,11 +740,9 @@ class _LayerEntry extends StatefulWidget {
   final bool folder;
   final bool expanded;
 
-  /// Un calque rangé dans un dossier, montré sous lui.
-  final bool nested;
-
-  /// Déplie ou replie le dossier.
-  final VoidCallback? onExpand;
+  /// Sa profondeur dans l'arbre : 0 en haut, 1 sous un dossier ou une
+  /// fusion, et ainsi de suite.
+  final int depth;
 
   /// Nomme le dossier.
   final VoidCallback? onRename;
@@ -794,8 +828,6 @@ class _LayerEntryState extends State<_LayerEntry> {
                         onFollow: widget.onFollow,
                         followed: widget.followed,
                         pieces: widget.pieces,
-                        expanded: widget.expanded,
-                        onExpand: widget.onExpand,
                         onRename: widget.onRename,
                         onFile: widget.onFile,
                         onDelete: widget.onDelete,
@@ -818,8 +850,12 @@ class _LayerEntryState extends State<_LayerEntry> {
               radius: 18,
               child: Container(
                 padding: const EdgeInsets.symmetric(vertical: 4),
-                // Sous son dossier : un filet à gauche le rattache à lui.
-                decoration: widget.nested
+                // Sous un dossier ou une fusion : un filet à gauche le
+                // rattache à lui, décalé d'autant qu'il est profond.
+                margin: EdgeInsets.only(
+                  left: widget.depth > 1 ? (widget.depth - 1) * 3.0 : 0,
+                ),
+                decoration: widget.depth > 0
                     ? BoxDecoration(
                         border: Border(
                           left: BorderSide(color: scheme.outline, width: 2),
@@ -1031,8 +1067,6 @@ class _LayerCard extends StatelessWidget {
     this.onFollow,
     this.followed = false,
     this.pieces,
-    this.expanded = false,
-    this.onExpand,
     this.onRename,
     this.onFile,
   });
@@ -1048,8 +1082,6 @@ class _LayerCard extends StatelessWidget {
   final VoidCallback? onFollow;
   final bool followed;
   final Widget? pieces;
-  final bool expanded;
-  final VoidCallback? onExpand;
   final VoidCallback? onRename;
   final void Function(RelativeRect at)? onFile;
 
@@ -1079,12 +1111,6 @@ class _LayerCard extends StatelessWidget {
               ],
             ),
             const SizedBox(width: 4),
-            if (onExpand != null)
-              IconButton(
-                tooltip: expanded ? 'Replier' : 'Déplier',
-                icon: Icon(expanded ? Icons.unfold_less : Icons.unfold_more),
-                onPressed: onExpand,
-              ),
             if (onRename != null)
               IconButton(
                 tooltip: 'Nommer',
