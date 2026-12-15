@@ -149,10 +149,11 @@ class _ContentCarouselPickerState extends ConsumerState<ContentCarouselPicker>
 /// en avant.
 ///
 /// Les gestes, sans poignée :
-/// - maintenir un bloc le soulève, et le glisser le pose sur la case où il
-///   doit aller ;
-/// - le maintenir sans bouger passe en sélection : une case à cocher sur
-///   chaque bloc, et en bas de quoi retirer la sélection ou en sortir ;
+/// - appuyer sur un bloc et le glisser, tout de suite, le pose sur la case où
+///   il doit aller ;
+/// - le maintenir sans bouger le sélectionne, dès que l'appui long est
+///   reconnu : une case à cocher sur chaque bloc, et en bas de quoi retirer
+///   la sélection ou l'annuler. Plus rien de coché, la sélection s'en va ;
 /// - toucher une note l'ouvre pour l'écrire, une photo pour la voir en
 ///   grand et la retoucher.
 class ContentGridPicker extends ConsumerStatefulWidget {
@@ -171,20 +172,14 @@ class _ContentGridPickerState extends ConsumerState<ContentGridPicker>
   /// La plus petite case : en dessous, une colonne de moins.
   static const double _minTile = 100;
 
-  /// En deçà de ce déplacement, un bloc soulevé puis relâché n'a pas été
-  /// glissé : c'était un appui long, qui sélectionne.
-  static const double _stillDistance = 8;
-
   /// Le bloc soulevé, le temps qu'on le déplace : sa case s'efface.
   int? _moving;
 
-  /// Le chemin parcouru par le bloc soulevé.
-  double _travelled = 0;
-
-  /// En sélection : les cases à cocher sont là, et la barre du bas propose
-  /// de retirer ou d'annuler.
-  bool _selecting = false;
+  /// Les blocs cochés. Tant qu'il y en a, on est en sélection : les cases à
+  /// cocher sont là, et la barre du bas propose de retirer ou d'annuler.
   final Set<ContentBlockId> _selected = {};
+
+  bool get _selecting => _selected.isNotEmpty;
 
   @override
   ContentContainer get container => widget.container;
@@ -193,10 +188,7 @@ class _ContentGridPickerState extends ConsumerState<ContentGridPicker>
     if (!_selected.remove(id)) _selected.add(id);
   });
 
-  void _cancelSelection() => setState(() {
-    _selecting = false;
-    _selected.clear();
-  });
+  void _cancelSelection() => setState(_selected.clear);
 
   void _open(ContentBlock block) => switch (block) {
     final ImageBlock image => showContentImage(
@@ -342,16 +334,14 @@ class _ContentGridPickerState extends ConsumerState<ContentGridPicker>
             ),
             Expanded(
               child: Text(
-                count == 0
-                    ? 'Aucun contenu choisi'
-                    : '$count choisi${count > 1 ? 's' : ''}',
+                '$count choisi${count > 1 ? 's' : ''}',
                 textAlign: TextAlign.center,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
             ),
             FilledButton.icon(
-              onPressed: count == 0 ? null : _removeSelected,
+              onPressed: _removeSelected,
               style: FilledButton.styleFrom(
                 backgroundColor: scheme.error,
                 foregroundColor: scheme.onError,
@@ -385,12 +375,10 @@ class _ContentGridPickerState extends ConsumerState<ContentGridPicker>
     return DragTarget<int>(
       onWillAcceptWithDetails: (details) => details.data != index,
       onAcceptWithDetails: (details) => _reorder(blocks, details.data, index),
-      builder: (context, candidates, _) => LongPressDraggable<int>(
+      // Glisser dès l'appui : le bloc part dès que le doigt bouge. S'il ne
+      // bouge pas, l'appui long le sélectionne, sans attendre qu'on lâche.
+      builder: (context, candidates, _) => Draggable<int>(
         data: index,
-        // Assez court pour que glisser vienne naturellement, assez long pour
-        // ne pas prendre un défilement de la grille.
-        delay: const Duration(milliseconds: 300),
-        hapticFeedbackOnStart: true,
         feedback: SizedBox.square(
           dimension: tile * 1.08,
           child: Material(
@@ -400,54 +388,48 @@ class _ContentGridPickerState extends ConsumerState<ContentGridPicker>
             child: tileOf(),
           ),
         ),
-        onDragStarted: () => setState(() {
-          _moving = index;
-          _travelled = 0;
-        }),
-        onDragUpdate: (details) => _travelled += details.delta.distance,
-        onDragEnd: (details) {
-          final still = !details.wasAccepted && _travelled < _stillDistance;
-          setState(() {
-            _moving = null;
-            // Maintenu sans bouger : la sélection commence par lui, ou il y
-            // entre (ou en sort) si elle est déjà là.
-            if (still) {
-              _selecting = true;
-              if (!_selected.remove(block.id)) _selected.add(block.id);
-            }
-          });
+        onDragStarted: () {
+          HapticFeedback.selectionClick();
+          setState(() => _moving = index);
         },
-        child: Opacity(
-          opacity: _moving == index ? 0.3 : 1,
-          child: DecoratedBox(
-            position: DecorationPosition.foreground,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8),
-              border: candidates.isNotEmpty || selected
-                  ? Border.all(
-                      color: Theme.of(context).colorScheme.primary,
-                      width: 3,
-                    )
-                  : null,
-            ),
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                tileOf(
-                  onTap: _selecting
-                      ? () => _toggle(block.id)
-                      : () => _open(block),
-                ),
-                if (_selecting)
-                  Positioned(
-                    top: 4,
-                    left: 4,
-                    child: _SelectBox(
-                      selected: selected,
-                      onTap: () => _toggle(block.id),
-                    ),
+        onDragEnd: (_) => setState(() => _moving = null),
+        child: GestureDetector(
+          onLongPress: () {
+            HapticFeedback.mediumImpact();
+            _toggle(block.id);
+          },
+          child: Opacity(
+            opacity: _moving == index ? 0.3 : 1,
+            child: DecoratedBox(
+              position: DecorationPosition.foreground,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(8),
+                border: candidates.isNotEmpty || selected
+                    ? Border.all(
+                        color: Theme.of(context).colorScheme.primary,
+                        width: 3,
+                      )
+                    : null,
+              ),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  tileOf(
+                    onTap: _selecting
+                        ? () => _toggle(block.id)
+                        : () => _open(block),
                   ),
-              ],
+                  if (_selecting)
+                    Positioned(
+                      top: 4,
+                      left: 4,
+                      child: _SelectBox(
+                        selected: selected,
+                        onTap: () => _toggle(block.id),
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ),
