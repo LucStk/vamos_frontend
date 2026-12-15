@@ -13,7 +13,7 @@ import 'package:vamos_cartographie/domain_features/user_profile/providers/favori
 /// jour de façon optimiste : l'icône change tout de suite, et un échec se dit
 /// par une notification.
 ///
-/// Partagé par le bouton et l'entrée de menu de la fiche ([TripMenu]).
+/// Partagé par les boutons des cartes et de la barre du voyage.
 Future<void> toggleFavoriteTrip(
   WidgetRef ref,
   TripId tripId, {

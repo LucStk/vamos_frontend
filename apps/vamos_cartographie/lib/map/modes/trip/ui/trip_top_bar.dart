@@ -4,7 +4,7 @@ import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:vamos_cartographie/domain_features/trip/injection/trip_store.dart';
 import 'package:vamos_cartographie/domain_features/trip/injection/trip_travel_stats_provider.dart';
 import 'package:vamos_cartographie/domain_features/trip/presentation/trip_header.dart';
-import 'package:vamos_cartographie/domain_features/trip/presentation/trip_menu.dart';
+import 'package:vamos_cartographie/domain_features/trip/presentation/trip_favorite_button.dart';
 import 'package:vamos_cartographie/domain_features/trip/presentation/trip_status_button.dart';
 import 'package:vamos_cartographie/map/entities/day/sheet_pages/run_stats.dart'
     show formatDistance;
@@ -13,9 +13,9 @@ import 'package:vamos_cartographie/map/ui/chrome/dialog/info_dialog_subtitle.dar
 import 'package:vamos_cartographie/map/ui/chrome/sheets/sheet_metrics.dart';
 
 /// Le haut de l'écran d'un voyage : à gauche le retour ([onBack]), puis la
-/// barre du voyage (son titre, modifiable par son propriétaire, ses chiffres,
-/// son menu, et son statut s'il est prévu ou en cours, sur le haut du cadre).
-/// Au bout du titre, qui l'a créé, en compact.
+/// barre du voyage : son titre, modifiable par son propriétaire, sur toute
+/// la ligne ; dessous ses chiffres et qui l'a créé ; son statut posé sur le
+/// bas du cadre. Hors du cadre, à droite, de quoi suivre le voyage.
 class TripTopBar extends ConsumerWidget {
   const TripTopBar({super.key, required this.mode, required this.onBack});
 
@@ -43,6 +43,7 @@ class TripTopBar extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Material(
                   elevation: kSheetElevation,
@@ -56,64 +57,85 @@ class TripTopBar extends ConsumerWidget {
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  // Le statut (prévu, en cours) chevauche le haut du cadre :
-                  // il ne prend pas de place dans la barre.
+                  // Le statut se pose sur le bas du cadre, au milieu : il ne
+                  // prend pas de place dans la barre. La marge du bas le
+                  // garde dans la barre pour le toucher.
                   child: Stack(
-                    clipBehavior: Clip.none,
                     children: [
-                      Material(
-                        elevation: kSheetElevation,
-                        borderRadius: BorderRadius.circular(16),
-                        color: theme.colorScheme.surface,
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(14, 6, 4, 8),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: Material(
+                          elevation: kSheetElevation,
+                          borderRadius: BorderRadius.circular(16),
+                          color: theme.colorScheme.surface,
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(14, 6, 8, 14),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                // Le titre, sur toute la ligne.
+                                TripHeader(
+                                  title: trip.title,
+                                  placeholder: 'Voyage sans titre',
+                                  canEdit: !mode.readOnly,
+                                  onRename: (title) async {
+                                    ref
+                                        .read(tripStoreProvider.notifier)
+                                        .updateTrip(
+                                          trip.copyWith(title: title),
+                                        );
+                                    return null;
+                                  },
+                                ),
+                                // Dessous : ses chiffres (durée, distance,
+                                // mobilité principale), et qui l'a créé.
+                                Row(
                                   children: [
-                                    TripHeader(
-                                      title: trip.title,
-                                      placeholder: 'Voyage sans titre',
-                                      canEdit: !mode.readOnly,
-                                      onRename: (title) async {
-                                        ref
-                                            .read(tripStoreProvider.notifier)
-                                            .updateTrip(
-                                              trip.copyWith(title: title),
-                                            );
-                                        return null;
-                                      },
+                                    Expanded(
+                                      child: stats.isEmpty
+                                          ? const SizedBox.shrink()
+                                          : InfoDialogSubtitle(
+                                              values: [
+                                                '${stats.totalDays} jour${stats.totalDays > 1 ? 's' : ''}',
+                                                formatDistance(
+                                                  stats.totalDistanceM,
+                                                ),
+                                              ],
+                                              mobility: mainMobility,
+                                            ),
                                     ),
-                                    // Sa durée, sa distance, sa mobilité
-                                    // principale.
-                                    if (!stats.isEmpty)
-                                      InfoDialogSubtitle(
-                                        values: [
-                                          '${stats.totalDays} jour${stats.totalDays > 1 ? 's' : ''}',
-                                          formatDistance(stats.totalDistanceM),
-                                        ],
-                                        mobility: mainMobility,
-                                      ),
+                                    TripAuthorBar(tripId: mode.tripId),
                                   ],
                                 ),
-                              ),
-                              // Qui l'a créé, en compact : la barre garde sa
-                              // hauteur.
-                              TripAuthorBar(tripId: mode.tripId),
-                              TripMenu(tripId: mode.tripId),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       ),
                       Positioned(
-                        top: -10,
-                        left: 12,
-                        child: TripStatusBadge(status: trip.status),
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        child: Center(
+                          child: TripStatusBadge(
+                            status: trip.status,
+                            onTap: mode.readOnly
+                                ? null
+                                : () => showTripStatusPicker(context, trip),
+                          ),
+                        ),
                       ),
                     ],
+                  ),
+                ),
+                // Hors du cadre, en haut à droite : suivre le voyage (sauf
+                // le sien, où le bouton ne s'affiche pas).
+                Padding(
+                  padding: const EdgeInsets.only(left: 4),
+                  child: TripFavoriteButton(
+                    tripId: mode.tripId,
+                    askVisitorToSignIn: true,
                   ),
                 ),
               ],

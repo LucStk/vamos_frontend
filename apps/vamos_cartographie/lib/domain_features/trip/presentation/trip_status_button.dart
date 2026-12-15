@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/domain_features/trip/injection/trip_store.dart';
-import 'package:vamos_cartographie/ui_kit/inputs/options_menu_button.dart';
 
 /// L'icône et le nom d'un statut.
 (IconData, String) _face(TripStatus status) => switch (status) {
@@ -11,38 +10,30 @@ import 'package:vamos_cartographie/ui_kit/inputs/options_menu_button.dart';
   TripStatus.finished => (Icons.flag_outlined, status.label),
 };
 
-/// Où en est le voyage, en pastille : seulement s'il est prévu ou en cours.
-/// Terminé ou non dit, rien : c'est l'état ordinaire d'un voyage qu'on lit,
-/// il n'a pas à prendre de place.
+/// Où en est le voyage, en pastille.
 ///
-/// Le propriétaire le change depuis le menu du voyage, ou depuis sa
-/// bibliothèque ([showTripStatusPicker]).
+/// Pour un lecteur, seulement s'il est prévu ou en cours : terminé ou non
+/// dit, rien, c'est l'état ordinaire d'un voyage qu'on lit. Pour son
+/// propriétaire ([onTap]), toujours là, avec une flèche : l'appui ouvre le
+/// choix du statut ([showTripStatusPicker]).
 class TripStatusBadge extends StatelessWidget {
-  const TripStatusBadge({super.key, required this.status});
+  const TripStatusBadge({super.key, required this.status, this.onTap});
 
   final TripStatus? status;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final status = this.status;
-    if (status == null || status == TripStatus.finished) {
+    if (onTap == null && (status == null || status == TripStatus.finished)) {
       return const SizedBox.shrink();
     }
-    final (icon, label) = _face(status);
-    return _Chip(icon: icon, label: label);
+    final (icon, label) = status == null
+        ? (Icons.flag_outlined, 'Statut')
+        : _face(status);
+    return _Chip(icon: icon, label: label, onTap: onTap);
   }
 }
-
-/// Une entrée de menu d'options qui ouvre le choix du statut de [trip].
-PopupMenuEntry<void> tripStatusMenuItem(BuildContext context, Trip trip) =>
-    optionsMenuItem(
-      icon: Icons.flag_outlined,
-      label: 'Changer le statut',
-      // Le menu se referme d'abord : la boîte s'ouvre une fois qu'il est parti.
-      onTap: () => Future(() {
-        if (context.mounted) showTripStatusPicker(context, trip);
-      }),
-    );
 
 /// Le choix du statut de [trip] : prévu, en cours, terminé, ou aucun. Un
 /// choix l'enregistre et referme la boîte.
@@ -93,10 +84,13 @@ class _StatusPicker extends ConsumerWidget {
 }
 
 class _Chip extends StatelessWidget {
-  const _Chip({required this.icon, required this.label});
+  const _Chip({required this.icon, required this.label, this.onTap});
 
   final IconData icon;
   final String label;
+
+  /// Le statut se change d'un appui : la flèche le promet.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -108,18 +102,23 @@ class _Chip extends StatelessWidget {
       color: theme.colorScheme.secondaryContainer,
       borderRadius: const BorderRadius.all(Radius.circular(16)),
       clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(8, 3, 10, 3),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 14, color: onColor),
-            const SizedBox(width: 4),
-            Text(
-              label,
-              style: theme.textTheme.labelSmall?.copyWith(color: onColor),
-            ),
-          ],
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(8, 3, onTap == null ? 10 : 4, 3),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 14, color: onColor),
+              const SizedBox(width: 4),
+              Text(
+                label,
+                style: theme.textTheme.labelSmall?.copyWith(color: onColor),
+              ),
+              if (onTap != null)
+                Icon(Icons.arrow_drop_down, size: 16, color: onColor),
+            ],
+          ),
         ),
       ),
     );
