@@ -40,14 +40,15 @@ ModeView tripReadyView(TripReadyMode m) => ModeView(
       // rattache : les deux se manipulent, sans bouton pour les activer.
       (ref, cam) => visibleWaypointAnchors(ref, m.tripId, cam),
       (ref, cam) => dayJunctionItems(ref, m.tripId, cam),
-      // Les plans non validés, en fond gris transparent que le doigt ne voit
-      // pas : la route se lit par-dessus. Seulement sur son propre voyage :
-      // on ne montre pas à un visiteur ce que l'auteur n'a pas encore décidé.
-      // Les épingles, elles, ne sont qu'à l'édition.
+      (ref, cam) => tripRouteItems(ref, m.tripId, cam),
+      // Les calques, sous la route : seules leurs parties pas encore validées
+      // en dépassent, en fond gris transparent que le doigt ne voit pas.
+      // Seulement sur son propre voyage : on ne montre pas à un visiteur ce
+      // que l'auteur n'a pas encore décidé. Les épingles, elles, ne sont qu'à
+      // l'édition.
       (ref, cam) => m.readOnly
           ? const <StoredPlanItem>[]
           : storedPlanItems(ref, m.tripId, cam, muted: true),
-      (ref, cam) => tripRouteItems(ref, m.tripId, cam),
     ],
     // Un jour sélectionné : le reste de la route s'efface.
     traits: [(ref, cam) => dimOutsideSelectedDay(ref, m.tripId, cam)],

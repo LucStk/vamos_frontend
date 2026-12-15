@@ -7,12 +7,13 @@ import 'package:vamos_cartographie/map/objects/route/segment/appearance/segment_
 
 /// Comment se dessine une portion de route de mobilité [mobility].
 ///
-/// L'auteur voit ses calques : la route est une sélection bleue posée sous
-/// eux, et ce sont eux qui disent la mobilité. Un visiteur ne les voit pas :
-/// la route prend alors la couleur de ses mobilités.
+/// En édition, l'auteur voit ses calques : la route est une sélection bleue
+/// posée sous eux, et ce sont eux qui disent la mobilité. En lecture (auteur
+/// comme visiteur), la route prend la couleur de ses mobilités ; les calques
+/// de l'auteur n'y sont qu'un fond gris, sous elle.
 SegmentAppearance routeAppearance(Ref ref, MobilityType mobility) {
-  final visitor = ref.watch(
-    mapModeProvider.select((m) => m is TripReadyMode && m.readOnly),
+  final reading = ref.watch(
+    mapModeProvider.select((m) => m is TripReadyMode),
   );
-  return visitor ? MobilityAppearances.of(mobility) : SegmentAppearance.route;
+  return reading ? MobilityAppearances.of(mobility) : SegmentAppearance.route;
 }
