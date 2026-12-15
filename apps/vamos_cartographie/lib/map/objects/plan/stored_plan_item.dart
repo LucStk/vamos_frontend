@@ -10,6 +10,10 @@ import 'package:vamos_cartographie/map/objects/sketch_trace/sketch_segment_item.
 ///
 /// Un peu plus fine que le tracé en cours, qui est la version vivante de la
 /// même chose. Désignée, elle s'épaissit.
+///
+/// [muted] : en lecture du voyage, ce n'est qu'un fond. Grise et
+/// transparente, sans la couleur de sa mobilité, et le doigt ne la voit pas :
+/// on ne la touche que dans l'édition.
 final class StoredPlanItem extends LineItem {
   StoredPlanItem({
     required this.object,
@@ -18,6 +22,7 @@ final class StoredPlanItem extends LineItem {
     required this.source,
     required this.polyline,
     this.focused = false,
+    this.muted = false,
   });
 
   @override
@@ -41,6 +46,13 @@ final class StoredPlanItem extends LineItem {
   /// touchée.
   final bool focused;
 
+  /// Voir la documentation de la classe.
+  final bool muted;
+
+  @override
+  bool isHitAt(WorldOffset p, double zoomScale) =>
+      !muted && super.isHitAt(p, zoomScale);
+
   @override
   HitDetail? hitDetail(WorldOffset p) => RouteHitDetail(polyline.project(p));
 
@@ -60,10 +72,17 @@ final class StoredPlanItem extends LineItem {
   }) => SketchSegmentStyle.build(
     path,
     // Le moteur a déjà lissé le poids : il n'y a qu'à composer.
-    radius:
-        (2.5 + 2 * (focused ? 1.0 : context.weights[VisualTrait.selected])).px,
+    radius: muted
+        ? 2.5.px
+        : (2.5 +
+                  2 *
+                      (focused
+                          ? 1.0
+                          : context.weights[VisualTrait.selected]))
+              .px,
     time: context.time,
-    tint: MobilityAppearances.of(mobility).color,
+    // Sans teinte, le style rend son gris transparent.
+    tint: muted ? null : MobilityAppearances.of(mobility).color,
     source: source,
   );
 }

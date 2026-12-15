@@ -13,7 +13,6 @@ import 'package:trip_map_modes/src/modes/trip/commands/edit_trip_command.dart';
 import 'package:trip_map_modes/src/modes/trip_edit/waypoint/commands/waypoint_command.dart';
 import 'package:trip_map_modes/src/modes/trip_edit/sketch/sketch_edition_mode.dart';
 import 'package:trip_map_modes/src/modes/trip_edit/trip_edit_mode.dart';
-import 'package:trip_map_modes/src/modes/shared/slots/lifted_point_slot.dart';
 import 'package:trip_application/trip_application.dart';
 
 final class TripReadyMode extends TripMode {
@@ -132,16 +131,9 @@ final class TripReadyMode extends TripMode {
         return _placeCursor(position);
       }
       if (e is MapSearchResult) return Transition.stay();
-      // Un tracé non validé : le toucher prend le crayon, pour repasser
-      // dessus.
-      // Une portion de tracé gardé, ou un pin : le toucher passe en édition,
-      // où il est désigné et son menu ouvert.
-      if (e is MapPlanEdge || e is MapPin) {
-        return Transition.to(
-          TripEditMode(tripId),
-        ).and<MapObject>(selectionSlot, e);
-      }
-      if (e is MapPlanTip) return SketchEdition.takePencil(tripId);
+      // Les plans non validés et les épingles ne sont pas dans la scène de
+      // lecture : on ne passe en édition que par le bouton prévu, jamais en
+      // touchant la route.
       final end = g.hit?.narrow<RouteElements>();
       if (end != null && (e is MapTripStart || e is MapTripEnd)) {
         return _placeCursor(end.point, anchor: end);
@@ -289,25 +281,6 @@ final class TripReadyMode extends TripMode {
       }
       return Transition.set<WaypointId>(pendingWaypointSlot, dragged);
     });
-  }
-
-  /// Glisser (propriétaire) depuis le bout d'un calque le prolonge ; depuis
-  /// un pin, le déplace. La route elle-même ne se manipule que par ses
-  /// calques. En lecture seule, rien : la carte se déplace comme d'habitude.
-  @override
-  Transition onDragStart(DragStartGesture g) {
-    if (readOnly) return Transition.stay();
-    return switch (g.source) {
-      // Depuis son bout, on le prolonge.
-      HitObject(object: final MapPlanTip tip) => SketchEdition.continueFromTip(
-        tip,
-      ),
-      // Un pin se déplace en édition, où le geste s'annule.
-      HitObject(object: MapPin()) => Transition.to(
-        TripEditMode(tripId),
-      ).and(liftedPointSlot, true),
-      _ => Transition.stay(),
-    };
   }
 
   Transition deleteTripRoute() => Transition.run(

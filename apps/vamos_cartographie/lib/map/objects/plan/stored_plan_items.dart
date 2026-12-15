@@ -22,12 +22,14 @@ import 'package:vamos_cartographie/map/objects/shared/mobility_runs.dart';
 /// temps qu'on en dessine un.
 ///
 /// Chaque arête se désigne d'un toucher : `TripEditMode` la sélectionne, et le
-/// dock propose d'en faire quelque chose.
+/// dock propose d'en faire quelque chose. [muted] : en lecture, un fond gris
+/// transparent que le doigt ne voit pas.
 List<StoredPlanItem> storedPlanItems(
   Ref ref,
   TripId tripId,
   MapCameraReader camera, {
   SketchTarget? except,
+  bool muted = false,
 }) {
   // La gomme montre ce qu'elle laisse avant que le disque ne l'ait. Sinon,
   // pas encore lu ou illisible : la carte montre la route seule.
@@ -76,6 +78,7 @@ List<StoredPlanItem> storedPlanItems(
             source: source,
             polyline: RoutePolyline(world),
             focused: focus.contains(plan.id),
+            muted: muted,
           ),
         );
       }
