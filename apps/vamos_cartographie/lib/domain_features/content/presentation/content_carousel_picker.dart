@@ -172,8 +172,27 @@ class _ContentGridPickerState extends ConsumerState<ContentGridPicker>
   /// La plus petite case : en dessous, une colonne de moins.
   static const double _minTile = 100;
 
-  /// Le bloc soulevé, le temps qu'on le déplace : sa case s'efface.
-  int? _moving;
+  /// L'ordre montré pendant qu'on glisse un bloc : le bloc soulevé y est
+  /// déjà à la place où il tomberait, et les autres s'écartent pour la lui
+  /// faire. Null hors glissement.
+  List<ContentBlock>? _preview;
+
+  /// Le bloc soulevé.
+  ContentBlockId? _moving;
+
+  /// La grille (pour situer le doigt) et son défilement (pour la faire
+  /// défiler quand le bloc soulevé approche d'un bord).
+  final _gridKey = GlobalKey();
+  final _scroll = ScrollController();
+
+  /// Les cases se poussent en douceur.
+  static const _shift = Duration(milliseconds: 180);
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
 
   /// Les blocs cochés. Tant qu'il y en a, on est en sélection : les cases à
   /// cocher sont là, et la barre du bas propose de retirer ou d'annuler.
@@ -253,25 +272,12 @@ class _ContentGridPickerState extends ConsumerState<ContentGridPicker>
               );
               final tile =
                   (constraints.maxWidth - _gap * (columns - 1)) / columns;
-              return GridView.builder(
-                padding: const EdgeInsets.only(bottom: 16),
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: columns,
-                  mainAxisSpacing: _gap,
-                  crossAxisSpacing: _gap,
-                ),
-                itemCount: blocks.length + 1,
-                itemBuilder: (context, i) {
-                  if (i == 0) {
-                    return _AddMenu(
-                      size: tile,
-                      busy: _uploading,
-                      onAddImages: _addImages,
-                      onAddNote: _addNote,
-                    );
-                  }
-                  return _cell(blocks, i - 1, tile, firstImage);
-                },
+              return _grid(
+                blocks,
+                columns: columns,
+                tile: tile,
+                viewport: constraints.maxHeight,
+                firstImage: firstImage,
               );
             },
           ),
@@ -290,8 +296,9 @@ class _ContentGridPickerState extends ConsumerState<ContentGridPicker>
         onPressed: () => _explainComposition(
           context,
           gestures:
-              'Maintenez un bloc puis glissez-le pour le déplacer ; '
-              'maintenez-le sans bouger pour en sélectionner plusieurs. '
+              'Appuyez sur un bloc et glissez-le : les autres s’écartent '
+              'pour lui faire place. Maintenez-le sans bouger pour en '
+              'sélectionner plusieurs. '
               'Touchez une note pour l’écrire, une photo pour la voir en '
               'grand et la retoucher.',
         ),
@@ -355,15 +362,135 @@ class _ContentGridPickerState extends ConsumerState<ContentGridPicker>
     );
   }
 
-  /// La case d'un bloc : on l'y soulève, elle reçoit le bloc qu'on y pose et
-  /// montre qu'elle le recevra tant qu'il la survole.
+  /// La case [slot] de la grille, la première étant celle de l'ajout.
+  Offset _slotOffset(int slot, int columns, double tile) => Offset(
+    (slot % columns) * (tile + _gap),
+    (slot ~/ columns) * (tile + _gap),
+  );
+
+  /// Les blocs posés à leur case, qui glissent vers la nouvelle quand
+  /// l'ordre montré change. Toute la grille reçoit le bloc soulevé : c'est
+  /// la position du doigt, pas la case survolée, qui dit où il tombera.
+  Widget _grid(
+    List<ContentBlock> blocks, {
+    required int columns,
+    required double tile,
+    required double viewport,
+    required ContentBlockId? firstImage,
+  }) {
+    final shown = _preview ?? blocks;
+    final rows = (shown.length + 1 + columns - 1) ~/ columns;
+    final height = rows * tile + (rows - 1) * _gap;
+
+    return DragTarget<ContentBlockId>(
+      onMove: (details) => _hover(
+        details.offset,
+        columns: columns,
+        tile: tile,
+        viewport: viewport,
+      ),
+      onAcceptWithDetails: (details) => _drop(blocks, details.data),
+      builder: (context, _, _) => SingleChildScrollView(
+        controller: _scroll,
+        padding: const EdgeInsets.only(bottom: 16),
+        child: SizedBox(
+          key: _gridKey,
+          height: height,
+          child: Stack(
+            children: [
+              Positioned(
+                left: 0,
+                top: 0,
+                width: tile,
+                height: tile,
+                child: _AddMenu(
+                  size: tile,
+                  busy: _uploading,
+                  onAddImages: _addImages,
+                  onAddNote: _addNote,
+                ),
+              ),
+              for (final (i, block) in shown.indexed)
+                AnimatedPositioned(
+                  // La clé suit le bloc : il glisse d'une case à l'autre au
+                  // lieu d'être redessiné ailleurs.
+                  key: ValueKey(block.id),
+                  duration: _shift,
+                  curve: Curves.easeOut,
+                  left: _slotOffset(i + 1, columns, tile).dx,
+                  top: _slotOffset(i + 1, columns, tile).dy,
+                  width: tile,
+                  height: tile,
+                  child: _cell(blocks, block, tile, firstImage),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Le bloc soulevé survole la grille, son coin en [feedback] : il prend la
+  /// case sous son centre, et les autres s'écartent.
+  void _hover(
+    Offset feedback, {
+    required int columns,
+    required double tile,
+    required double viewport,
+  }) {
+    final preview = _preview;
+    final box = _gridKey.currentContext?.findRenderObject() as RenderBox?;
+    if (preview == null || box == null) return;
+
+    final center = box.globalToLocal(feedback) + Offset(tile, tile) * 0.54;
+    final column = (center.dx / (tile + _gap)).floor().clamp(0, columns - 1);
+    final row = max(0, (center.dy / (tile + _gap)).floor());
+    // La case de l'ajout reste la première : on tombe au plus tôt juste
+    // après elle.
+    final index = (row * columns + column - 1).clamp(0, preview.length - 1);
+    final from = preview.indexWhere((b) => b.id == _moving);
+    if (from >= 0 && from != index) {
+      setState(() {
+        final next = [...preview];
+        next.insert(index, next.removeAt(from));
+        _preview = next;
+      });
+    }
+
+    // Près d'un bord de la vue, la grille défile sous le bloc soulevé.
+    if (!_scroll.hasClients) return;
+    final inView = center.dy - _scroll.offset;
+    const edge = 48.0;
+    final step = inView < edge
+        ? -12.0
+        : inView > viewport - edge
+        ? 12.0
+        : 0.0;
+    if (step != 0) {
+      _scroll.jumpTo(
+        (_scroll.offset + step).clamp(0, _scroll.position.maxScrollExtent),
+      );
+    }
+  }
+
+  /// Le bloc soulevé est lâché sur la grille : l'ordre montré devient
+  /// l'ordre enregistré.
+  void _drop(List<ContentBlock> blocks, ContentBlockId id) {
+    final preview = _preview;
+    if (preview == null) return;
+    final from = blocks.indexWhere((b) => b.id == id);
+    final to = preview.indexWhere((b) => b.id == id);
+    if (from >= 0 && to >= 0 && from != to) _reorder(blocks, from, to);
+  }
+
+  /// La case d'un bloc : on l'y soulève tout de suite, ou on la coche par un
+  /// appui long.
   Widget _cell(
     List<ContentBlock> blocks,
-    int index,
+    ContentBlock block,
     double tile,
     ContentBlockId? firstImage,
   ) {
-    final block = blocks[index];
     final selected = _selected.contains(block.id);
     Widget tileOf({VoidCallback? onTap}) => _Tile(
       block: block,
@@ -372,70 +499,91 @@ class _ContentGridPickerState extends ConsumerState<ContentGridPicker>
       onTap: onTap ?? () {},
     );
 
-    return DragTarget<int>(
-      onWillAcceptWithDetails: (details) => details.data != index,
-      onAcceptWithDetails: (details) => _reorder(blocks, details.data, index),
-      // Glisser dès l'appui : le bloc part dès que le doigt bouge. S'il ne
-      // bouge pas, l'appui long le sélectionne, sans attendre qu'on lâche.
-      builder: (context, candidates, _) => Draggable<int>(
-        data: index,
-        feedback: SizedBox.square(
-          dimension: tile * 1.08,
-          child: Material(
-            elevation: 10,
-            borderRadius: BorderRadius.circular(8),
-            clipBehavior: Clip.antiAlias,
-            child: tileOf(),
-          ),
+    // Glisser dès l'appui : le bloc part dès que le doigt bouge. S'il ne
+    // bouge pas, l'appui long le sélectionne, sans attendre qu'on lâche.
+    return Draggable<ContentBlockId>(
+      data: block.id,
+      // Sa case reste, vide, à la place où il tombera : le Draggable, lui,
+      // doit rester monté jusqu'au bout du geste.
+      childWhenDragging: const _DropGap(),
+      feedback: SizedBox.square(
+        dimension: tile * 1.08,
+        child: Material(
+          elevation: 10,
+          borderRadius: BorderRadius.circular(8),
+          clipBehavior: Clip.antiAlias,
+          child: tileOf(),
         ),
-        onDragStarted: () {
-          HapticFeedback.selectionClick();
-          setState(() => _moving = index);
+      ),
+      onDragStarted: () {
+        HapticFeedback.selectionClick();
+        setState(() {
+          _moving = block.id;
+          _preview = [...blocks];
+        });
+      },
+      // Lâché ailleurs que sur la grille : chacun revient à sa place.
+      onDragEnd: (_) => setState(() {
+        _moving = null;
+        _preview = null;
+      }),
+      child: GestureDetector(
+        onLongPress: () {
+          HapticFeedback.mediumImpact();
+          _toggle(block.id);
         },
-        onDragEnd: (_) => setState(() => _moving = null),
-        child: GestureDetector(
-          onLongPress: () {
-            HapticFeedback.mediumImpact();
-            _toggle(block.id);
-          },
-          child: Opacity(
-            opacity: _moving == index ? 0.3 : 1,
-            child: DecoratedBox(
-              position: DecorationPosition.foreground,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8),
-                border: candidates.isNotEmpty || selected
-                    ? Border.all(
-                        color: Theme.of(context).colorScheme.primary,
-                        width: 3,
-                      )
-                    : null,
+        child: DecoratedBox(
+          position: DecorationPosition.foreground,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(8),
+            border: selected
+                ? Border.all(
+                    color: Theme.of(context).colorScheme.primary,
+                    width: 3,
+                  )
+                : null,
+          ),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              tileOf(
+                onTap: _selecting
+                    ? () => _toggle(block.id)
+                    : () => _open(block),
               ),
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  tileOf(
-                    onTap: _selecting
-                        ? () => _toggle(block.id)
-                        : () => _open(block),
+              if (_selecting)
+                Positioned(
+                  top: 4,
+                  left: 4,
+                  child: _SelectBox(
+                    selected: selected,
+                    onTap: () => _toggle(block.id),
                   ),
-                  if (_selecting)
-                    Positioned(
-                      top: 4,
-                      left: 4,
-                      child: _SelectBox(
-                        selected: selected,
-                        onTap: () => _toggle(block.id),
-                      ),
-                    ),
-                ],
-              ),
-            ),
+                ),
+            ],
           ),
         ),
       ),
     );
   }
+}
+
+/// La place où tombera le bloc soulevé : une case vide, en pointillé
+/// discret.
+class _DropGap extends StatelessWidget {
+  const _DropGap();
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(8),
+      color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
+      border: Border.all(
+        color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.5),
+        width: 2,
+      ),
+    ),
+  );
 }
 
 /// La case à cocher d'un bloc, en sélection : ronde, lisible sur une photo
