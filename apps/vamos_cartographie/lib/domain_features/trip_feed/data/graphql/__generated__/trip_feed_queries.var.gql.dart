@@ -40,7 +40,11 @@ class GTripFeedVars {
     return _$result;
   }
 
-  GTripFeedVars copyWith({_i1.GTripFeedTab? tab, int? offset, int? limit}) {
+  GTripFeedVars copyWith({
+    _i1.GTripFeedTab? tab,
+    int? offset,
+    int? limit,
+  }) {
     return GTripFeedVars(
       tab: tab ?? this.tab,
       offset: offset ?? this.offset,

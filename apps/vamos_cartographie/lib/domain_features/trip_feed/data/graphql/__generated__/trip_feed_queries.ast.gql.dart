@@ -52,93 +52,78 @@ const TripFeed = _i1.OperationDefinitionNode(
     ),
   ],
   directives: [],
-  selectionSet: _i1.SelectionSetNode(
-    selections: [
-      _i1.FieldNode(
-        name: _i1.NameNode(value: 'tripFeed'),
-        alias: null,
-        arguments: [
-          _i1.ArgumentNode(
-            name: _i1.NameNode(value: 'tab'),
-            value: _i1.VariableNode(name: _i1.NameNode(value: 'tab')),
-          ),
-          _i1.ArgumentNode(
-            name: _i1.NameNode(value: 'offset'),
-            value: _i1.VariableNode(name: _i1.NameNode(value: 'offset')),
-          ),
-          _i1.ArgumentNode(
-            name: _i1.NameNode(value: 'limit'),
-            value: _i1.VariableNode(name: _i1.NameNode(value: 'limit')),
-          ),
-        ],
-        directives: [],
-        selectionSet: _i1.SelectionSetNode(
-          selections: [
+  selectionSet: _i1.SelectionSetNode(selections: [
+    _i1.FieldNode(
+      name: _i1.NameNode(value: 'tripFeed'),
+      alias: null,
+      arguments: [
+        _i1.ArgumentNode(
+          name: _i1.NameNode(value: 'tab'),
+          value: _i1.VariableNode(name: _i1.NameNode(value: 'tab')),
+        ),
+        _i1.ArgumentNode(
+          name: _i1.NameNode(value: 'offset'),
+          value: _i1.VariableNode(name: _i1.NameNode(value: 'offset')),
+        ),
+        _i1.ArgumentNode(
+          name: _i1.NameNode(value: 'limit'),
+          value: _i1.VariableNode(name: _i1.NameNode(value: 'limit')),
+        ),
+      ],
+      directives: [],
+      selectionSet: _i1.SelectionSetNode(selections: [
+        _i1.FieldNode(
+          name: _i1.NameNode(value: 'hasMore'),
+          alias: null,
+          arguments: [],
+          directives: [],
+          selectionSet: null,
+        ),
+        _i1.FieldNode(
+          name: _i1.NameNode(value: 'trips'),
+          alias: null,
+          arguments: [],
+          directives: [],
+          selectionSet: _i1.SelectionSetNode(selections: [
             _i1.FieldNode(
-              name: _i1.NameNode(value: 'hasMore'),
+              name: _i1.NameNode(value: 'daysCount'),
               alias: null,
               arguments: [],
               directives: [],
               selectionSet: null,
             ),
             _i1.FieldNode(
-              name: _i1.NameNode(value: 'trips'),
+              name: _i1.NameNode(value: 'lengthM'),
               alias: null,
               arguments: [],
               directives: [],
-              selectionSet: _i1.SelectionSetNode(
-                selections: [
-                  _i1.FieldNode(
-                    name: _i1.NameNode(value: 'daysCount'),
-                    alias: null,
-                    arguments: [],
-                    directives: [],
-                    selectionSet: null,
-                  ),
-                  _i1.FieldNode(
-                    name: _i1.NameNode(value: 'lengthM'),
-                    alias: null,
-                    arguments: [],
-                    directives: [],
-                    selectionSet: null,
-                  ),
-                  _i1.FieldNode(
-                    name: _i1.NameNode(value: 'mainMobility'),
-                    alias: null,
-                    arguments: [],
-                    directives: [],
-                    selectionSet: null,
-                  ),
-                  _i1.FieldNode(
-                    name: _i1.NameNode(value: 'trip'),
-                    alias: null,
-                    arguments: [],
-                    directives: [],
-                    selectionSet: _i1.SelectionSetNode(
-                      selections: [
-                        _i1.FragmentSpreadNode(
-                          name: _i1.NameNode(value: 'TripSummary'),
-                          directives: [],
-                        ),
-                        _i1.FieldNode(
-                          name: _i1.NameNode(value: '__typename'),
-                          alias: null,
-                          arguments: [],
-                          directives: [],
-                          selectionSet: null,
-                        ),
-                      ],
-                    ),
-                  ),
-                  _i1.FieldNode(
-                    name: _i1.NameNode(value: '__typename'),
-                    alias: null,
-                    arguments: [],
-                    directives: [],
-                    selectionSet: null,
-                  ),
-                ],
-              ),
+              selectionSet: null,
+            ),
+            _i1.FieldNode(
+              name: _i1.NameNode(value: 'mainMobility'),
+              alias: null,
+              arguments: [],
+              directives: [],
+              selectionSet: null,
+            ),
+            _i1.FieldNode(
+              name: _i1.NameNode(value: 'trip'),
+              alias: null,
+              arguments: [],
+              directives: [],
+              selectionSet: _i1.SelectionSetNode(selections: [
+                _i1.FragmentSpreadNode(
+                  name: _i1.NameNode(value: 'TripSummary'),
+                  directives: [],
+                ),
+                _i1.FieldNode(
+                  name: _i1.NameNode(value: '__typename'),
+                  alias: null,
+                  arguments: [],
+                  directives: [],
+                  selectionSet: null,
+                ),
+              ]),
             ),
             _i1.FieldNode(
               name: _i1.NameNode(value: '__typename'),
@@ -147,41 +132,43 @@ const TripFeed = _i1.OperationDefinitionNode(
               directives: [],
               selectionSet: null,
             ),
-          ],
+          ]),
         ),
-      ),
-      _i1.FieldNode(
-        name: _i1.NameNode(value: '__typename'),
-        alias: null,
-        arguments: [],
-        directives: [],
-        selectionSet: null,
-      ),
-    ],
-  ),
+        _i1.FieldNode(
+          name: _i1.NameNode(value: '__typename'),
+          alias: null,
+          arguments: [],
+          directives: [],
+          selectionSet: null,
+        ),
+      ]),
+    ),
+    _i1.FieldNode(
+      name: _i1.NameNode(value: '__typename'),
+      alias: null,
+      arguments: [],
+      directives: [],
+      selectionSet: null,
+    ),
+  ]),
 );
-const document = _i1.DocumentNode(
-  definitions: [
-    TripFeed,
-    _i2.TripSummary,
-    _i2.TripFull,
-    _i3.PinDetails,
-    _i4.LatLng,
-    _i4.Bounds,
-    _i5.MobilitySpan,
-    _i5.EditSpan,
-    _i5.PreviewMobilitySpan,
-    _i5.PreviewEditSpan,
-    _i5.TripRoute,
-    _i5.TripRouteEditing,
-    _i5.EditRouteResult,
-    _i5.RoutePreviewResult,
-    _i6.DayNoteDetails,
-    _i6.StayDetails,
-    _i6.WaypointDetails,
-    _i7.StoredFile,
-    _i7.UploadConfigFields,
-    _i8.UserProfileDetails,
-    _i8.CreateProfileResult,
-  ],
-);
+const document = _i1.DocumentNode(definitions: [
+  TripFeed,
+  _i2.TripSummary,
+  _i2.TripFull,
+  _i3.PinDetails,
+  _i4.LatLng,
+  _i4.Bounds,
+  _i5.MobilitySpan,
+  _i5.EditSpan,
+  _i5.TripRoute,
+  _i5.TripRouteEditing,
+  _i5.EditRouteResult,
+  _i6.DayNoteDetails,
+  _i6.StayDetails,
+  _i6.WaypointDetails,
+  _i7.StoredFile,
+  _i7.UploadConfigFields,
+  _i8.UserProfileDetails,
+  _i8.CreateProfileResult,
+]);

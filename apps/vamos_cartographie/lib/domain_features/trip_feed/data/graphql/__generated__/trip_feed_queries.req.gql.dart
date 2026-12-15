@@ -42,8 +42,10 @@ class GTripFeedReq
 
   final String? requestId;
 
-  final _i2.GTripFeedData? Function(_i2.GTripFeedData?, _i2.GTripFeedData?)?
-  updateResult;
+  final _i2.GTripFeedData? Function(
+    _i2.GTripFeedData?,
+    _i2.GTripFeedData?,
+  )? updateResult;
 
   final _i2.GTripFeedData? optimisticResponse;
 
@@ -57,14 +59,12 @@ class GTripFeedReq
 
   final _i4.Context? context;
 
-  static const _i5.DocumentNode _document = _i5.DocumentNode(
-    definitions: [
-      _i6.TripFeed,
-      _i7.TripSummary,
-      _i8.StoredFile,
-      _i9.UserProfileDetails,
-    ],
-  );
+  static const _i5.DocumentNode _document = _i5.DocumentNode(definitions: [
+    _i6.TripFeed,
+    _i7.TripSummary,
+    _i8.StoredFile,
+    _i9.UserProfileDetails,
+  ]);
 
   static const _i4.Operation _operation = _i4.Operation(
     document: _document,
@@ -72,10 +72,10 @@ class GTripFeedReq
   );
 
   _i4.Request get execRequest => _i4.Request(
-    operation: operation,
-    variables: varsToJson(),
-    context: context ?? const _i4.Context(),
-  );
+        operation: operation,
+        variables: varsToJson(),
+        context: context ?? const _i4.Context(),
+      );
 
   _i2.GTripFeedData? parseData(Map<String, dynamic> json) =>
       _i2.GTripFeedData.fromJson(json);
@@ -85,8 +85,7 @@ class GTripFeedReq
   Map<String, dynamic> dataToJson(_i2.GTripFeedData data) => data.toJson();
 
   _i1.OperationRequest<_i2.GTripFeedData, _i3.GTripFeedVars> transformOperation(
-    _i4.Operation Function(_i4.Operation) transform,
-  ) {
+      _i4.Operation Function(_i4.Operation) transform) {
     return GTripFeedReq(
       vars: vars,
       operation: transform(operation),
@@ -106,8 +105,10 @@ class GTripFeedReq
     _i4.Operation? operation,
     String? requestId,
     bool requestIdIsSet = false,
-    _i2.GTripFeedData? Function(_i2.GTripFeedData?, _i2.GTripFeedData?)?
-    updateResult,
+    _i2.GTripFeedData? Function(
+      _i2.GTripFeedData?,
+      _i2.GTripFeedData?,
+    )? updateResult,
     bool updateResultIsSet = false,
     _i2.GTripFeedData? optimisticResponse,
     bool optimisticResponseIsSet = false,
@@ -124,9 +125,8 @@ class GTripFeedReq
     return GTripFeedReq(
       vars: vars ?? this.vars,
       operation: operation ?? this.operation,
-      requestId: requestId != null || requestIdIsSet
-          ? requestId
-          : this.requestId,
+      requestId:
+          requestId != null || requestIdIsSet ? requestId : this.requestId,
       updateResult: updateResult != null || updateResultIsSet
           ? updateResult
           : this.updateResult,
@@ -135,12 +135,12 @@ class GTripFeedReq
           : this.optimisticResponse,
       updateCacheHandlerKey:
           updateCacheHandlerKey != null || updateCacheHandlerKeyIsSet
-          ? updateCacheHandlerKey
-          : this.updateCacheHandlerKey,
+              ? updateCacheHandlerKey
+              : this.updateCacheHandlerKey,
       updateCacheHandlerContext:
           updateCacheHandlerContext != null || updateCacheHandlerContextIsSet
-          ? updateCacheHandlerContext
-          : this.updateCacheHandlerContext,
+              ? updateCacheHandlerContext
+              : this.updateCacheHandlerContext,
       fetchPolicy: fetchPolicy != null || fetchPolicyIsSet
           ? fetchPolicy
           : this.fetchPolicy,
@@ -160,9 +160,7 @@ class GTripFeedReq
             optimisticResponse == other.optimisticResponse &&
             updateCacheHandlerKey == other.updateCacheHandlerKey &&
             _gqlUtils.deepEquals(
-              updateCacheHandlerContext,
-              other.updateCacheHandlerContext,
-            ) &&
+                updateCacheHandlerContext, other.updateCacheHandlerContext) &&
             fetchPolicy == other.fetchPolicy &&
             executeOnListen == other.executeOnListen &&
             context == other.context);
@@ -171,18 +169,17 @@ class GTripFeedReq
   @override
   int get hashCode {
     return Object.hash(
-      runtimeType,
-      _gqlUtils.deepHash(varsToJson()),
-      operation,
-      requestId,
-      updateResult,
-      optimisticResponse,
-      updateCacheHandlerKey,
-      _gqlUtils.deepHash(updateCacheHandlerContext),
-      fetchPolicy,
-      executeOnListen,
-      context,
-    );
+        runtimeType,
+        _gqlUtils.deepHash(varsToJson()),
+        operation,
+        requestId,
+        updateResult,
+        optimisticResponse,
+        updateCacheHandlerKey,
+        _gqlUtils.deepHash(updateCacheHandlerContext),
+        fetchPolicy,
+        executeOnListen,
+        context);
   }
 
   @override

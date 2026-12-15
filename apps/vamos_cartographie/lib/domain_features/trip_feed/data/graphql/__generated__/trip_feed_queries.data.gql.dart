@@ -11,13 +11,15 @@ import 'package:vamos_cartographie/domain_features/trip/data/graphql/__generated
     as _i2;
 
 class GTripFeedData {
-  const GTripFeedData({required this.tripFeed, this.G__typename = 'Query'});
+  const GTripFeedData({
+    required this.tripFeed,
+    this.G__typename = 'Query',
+  });
 
   factory GTripFeedData.fromJson(Map<String, dynamic> json) {
     return GTripFeedData(
       tripFeed: GTripFeedData_tripFeed.fromJson(
-        (json['tripFeed'] as Map<String, dynamic>),
-      ),
+          (json['tripFeed'] as Map<String, dynamic>)),
       G__typename: (json['__typename'] as String),
     );
   }
@@ -73,11 +75,8 @@ class GTripFeedData_tripFeed {
     return GTripFeedData_tripFeed(
       hasMore: (json['hasMore'] as bool),
       trips: (json['trips'] as List<dynamic>)
-          .map(
-            (_$e) => GTripFeedData_tripFeed_trips.fromJson(
-              (_$e as Map<String, dynamic>),
-            ),
-          )
+          .map((_$e) => GTripFeedData_tripFeed_trips.fromJson(
+              (_$e as Map<String, dynamic>)))
           .toList(),
       G__typename: (json['__typename'] as String),
     );
@@ -121,11 +120,7 @@ class GTripFeedData_tripFeed {
   @override
   int get hashCode {
     return Object.hash(
-      runtimeType,
-      hasMore,
-      _gqlUtils.listHash(trips),
-      G__typename,
-    );
+        runtimeType, hasMore, _gqlUtils.listHash(trips), G__typename);
   }
 
   @override
@@ -150,9 +145,8 @@ class GTripFeedData_tripFeed_trips {
       mainMobility: json['mainMobility'] == null
           ? null
           : _i1.GMobilityType.fromJson((json['mainMobility'] as String)),
-      trip: _i2.GTripSummaryData.fromJson(
-        (json['trip'] as Map<String, dynamic>),
-      ),
+      trip:
+          _i2.GTripSummaryData.fromJson((json['trip'] as Map<String, dynamic>)),
       G__typename: (json['__typename'] as String),
     );
   }
@@ -172,9 +166,8 @@ class GTripFeedData_tripFeed_trips {
     _$result['daysCount'] = this.daysCount;
     _$result['lengthM'] = this.lengthM;
     final _$mainMobilityValue = this.mainMobility;
-    _$result['mainMobility'] = _$mainMobilityValue == null
-        ? null
-        : _$mainMobilityValue.toJson();
+    _$result['mainMobility'] =
+        _$mainMobilityValue == null ? null : _$mainMobilityValue.toJson();
     _$result['trip'] = this.trip.toJson();
     _$result['__typename'] = this.G__typename;
     return _$result;
@@ -213,13 +206,7 @@ class GTripFeedData_tripFeed_trips {
   @override
   int get hashCode {
     return Object.hash(
-      runtimeType,
-      daysCount,
-      lengthM,
-      mainMobility,
-      trip,
-      G__typename,
-    );
+        runtimeType, daysCount, lengthM, mainMobility, trip, G__typename);
   }
 
   @override
