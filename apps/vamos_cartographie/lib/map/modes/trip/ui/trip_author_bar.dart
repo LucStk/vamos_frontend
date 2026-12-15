@@ -9,13 +9,12 @@ import 'package:vamos_cartographie/map/ui/chrome/profile_capsule.dart';
 import 'package:vamos_cartographie/routing/routes/auth_routes.dart';
 import 'package:vamos_cartographie/ui_kit/inputs/options_menu_button.dart';
 
-/// Qui a créé le voyage qu'on regarde : sa capsule, en haut à côté du bouton
-/// du compte (`SearchTopSheet.besideAccount`). Elle s'ouvre sur son profil,
-/// et son menu propose de le suivre.
+/// Qui a créé le voyage qu'on regarde : sa capsule, sous la barre du voyage
+/// (`TripTopBar`). Elle s'ouvre sur son profil, et son menu propose de le
+/// suivre.
 ///
-/// À n'afficher que pour le voyage de quelqu'un d'autre : c'est l'écran qui
-/// en décide (`isTripOwnedProvider`). La mise en favori du voyage, elle, est
-/// dans le menu de sa fiche : elle porte sur le voyage, pas sur l'auteur.
+/// La mise en favori du voyage, elle, est dans le menu de la barre : elle
+/// porte sur le voyage, pas sur l'auteur.
 class TripAuthorBar extends ConsumerWidget {
   const TripAuthorBar({super.key, required this.tripId});
 
@@ -32,7 +31,7 @@ class TripAuthorBar extends ConsumerWidget {
 
     return ConstrainedBox(
       // Un nom long rétrécit la capsule plutôt que de déborder, et ne vient
-      // pas recouvrir le groupe de la recherche, à droite sur la même ligne.
+      // pas recouvrir les contrôles de la carte, à droite sur la même ligne.
       constraints: BoxConstraints(
         maxWidth: MediaQuery.sizeOf(context).width * 0.5,
       ),
@@ -46,8 +45,7 @@ class TripAuthorBar extends ConsumerWidget {
 }
 
 /// Le menu de la capsule. Absent quand il n'aurait rien à proposer : un
-/// visiteur ne peut pas suivre, et sur son propre voyage la capsule ne
-/// s'affiche pas.
+/// visiteur ne peut pas suivre, ni l'auteur se suivre lui-même.
 class _AuthorMenu extends ConsumerWidget {
   const _AuthorMenu({required this.profile});
 

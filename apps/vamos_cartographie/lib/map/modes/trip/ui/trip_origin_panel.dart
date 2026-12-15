@@ -5,15 +5,15 @@ import 'package:riverpod_annotation/experimental/scope.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/route_store.dart';
 import 'package:vamos_cartographie/map/camera/map_camera_provider.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
-import 'package:vamos_cartographie/map/modes/trip/ui/trip_ready_dock.dart';
+import 'package:vamos_cartographie/map/modes/trip/ui/trip_notebook.dart';
 import 'package:vamos_cartographie/map/ui/chrome/sheets/sheet_metrics.dart';
 import 'package:vamos_cartographie/map/ui/chrome/toolbox/tool_panel.dart';
 
 /// Le voyage n'a encore que son départ : de quoi le déplacer, ou commencer à
 /// tracer depuis lui.
 ///
-/// Posé au-dessus du dock (la fiche repliée), qu'il laisse intact : on peut
-/// toujours ouvrir la fiche. Un lieu cherché pose le curseur, dont le panneau
+/// Posé au-dessus du carnet, qu'il laisse intact : on peut toujours
+/// l'ouvrir. Un lieu cherché pose le curseur, dont le panneau
 /// propose alors d'y aller ; toucher la carte, lui, ramène à l'exploration.
 @Dependencies([modeSelection, ModeMachine])
 class TripOriginPanel extends ConsumerWidget {
@@ -42,7 +42,7 @@ class TripOriginPanel extends ConsumerWidget {
             12,
             0,
             12,
-            TripReadyDock.clearance + 12,
+            TripNotebookButton.clearance + 12,
           ),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: kSheetMaxWidth),

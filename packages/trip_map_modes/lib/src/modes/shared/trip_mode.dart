@@ -1,4 +1,3 @@
-import 'package:trip_map_modes/src/objects/objects.dart';
 import 'package:map_engine/map_engine.dart';
 import 'package:trip_map_modes/src/modes/app_mode.dart';
 import 'package:trip_map_modes/src/modes/shared/commands/camera_command.dart';
@@ -57,19 +56,12 @@ abstract class TripMode extends AppMode {
   /// Ouvre le trip, sans rien de sélectionné : une sélection restée de la
   /// dernière visite ne doit pas revenir.
   ///
-  /// [showInfo] l'ouvre au contraire sur sa fiche (la sélection porte le trip
-  /// lui-même) : c'est le cas depuis son tracé, en exploration.
-  ///
   /// [focus] cadre la caméra sur le voyage une fois chargé ([FocusTrip]) :
   /// c'est le cas quand on arrive d'ailleurs (clic sur la carte, voyage
   /// choisi dans un profil), là où la carte ne montre pas encore le voyage.
   /// On le laisse à `false` pour un simple retour à la lecture (sortie
   /// d'édition, d'un outil), qui ne doit pas rebouger la vue.
-  static Transition open(
-    TripId id, {
-    bool focus = false,
-    bool showInfo = false,
-  }) =>
+  static Transition open(TripId id, {bool focus = false}) =>
       Transition.to(TripLoadingMode(id)).running<TripEntry>(
         ResolveTripEntry(id),
         then: (current, entry) {
@@ -85,10 +77,9 @@ abstract class TripMode extends AppMode {
             ),
           };
           // Aucune fiche d'ouverte en arrivant (ni jour, ni morceau, ni
-          // étape), sauf celle du trip si on la demande : sa sélection
-          // l'ouvre.
+          // étape).
           final opened = next
-              .and<MapObject>(selectionSlot, showInfo ? MapTrip(id) : null)
+              .and<MapObject>(selectionSlot, null)
               // Le crayon part dans la modalité du dernier tracé de la route,
               // celle que montre son arrivée. L'engine ne la sème qu'à défaut
               // de choix : cette branche repasse à chaque retour à la lecture,

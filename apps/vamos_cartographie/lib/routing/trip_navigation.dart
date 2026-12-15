@@ -13,9 +13,52 @@ import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 /// Un seul chemin pour « voir ce voyage » depuis une page : le cadrage vient
 /// de [TripMode.open], donc du même mécanisme que le clic sur un voyage de la
 /// carte, et il n'y a rien à redire ici de la caméra.
+///
+/// La page d'où l'on part est retenue ([tripOpenedFromProvider]) : le retour
+/// du voyage y ramène ([leaveTrip]).
 void openTripOnMap(BuildContext context, WidgetRef ref, TripId tripId) {
+  final location = GoRouter.of(
+    context,
+  ).routerDelegate.currentConfiguration.uri.toString();
+  ref.read(tripOpenedFromProvider)
+    ..tripId = tripId
+    ..location = location == '/' ? null : location;
   ref.applyTransition(TripMode.open(tripId, focus: true));
   backToMap(context);
+}
+
+/// La page qui a ouvert un voyage sur la carte (l'Atlas, la Découverte, un
+/// profil), pour que son retour y ramène.
+///
+/// Écrit à la main (pas de génération) : un simple porteur, que personne
+/// n'observe. Il s'oublie dès que la carte revient à l'exploration, de
+/// quelque façon que ce soit : le voyage rouvert ensuite depuis la carte
+/// reviendra à la carte.
+class TripOpenedFrom {
+  TripId? tripId;
+  String? location;
+}
+
+final tripOpenedFromProvider = Provider<TripOpenedFrom>((ref) {
+  final from = TripOpenedFrom();
+  ref.listen(mapModeProvider, (_, next) {
+    if (next is ExploreMode) {
+      from
+        ..tripId = null
+        ..location = null;
+    }
+  });
+  return from;
+});
+
+/// Quitte le voyage que montre [mode] : vers la page qui l'avait ouvert s'il
+/// y en a une, sinon vers l'exploration. Dans les deux cas la carte revient à
+/// l'exploration, le voyage en avant.
+void leaveTrip(BuildContext context, WidgetRef ref, TripReadyMode mode) {
+  final from = ref.read(tripOpenedFromProvider);
+  final location = from.tripId == mode.tripId ? from.location : null;
+  ref.applyTransition(mode.toExplore);
+  if (location != null) context.go(location);
 }
 
 /// Supprime [tripId]. Si la carte le montrait (lecture, édition, chargement,

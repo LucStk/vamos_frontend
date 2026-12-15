@@ -29,7 +29,7 @@ final class TripLoadingMode extends TripMode {
   Transition get back => Transition.to(ExploreMode());
 
   /// Relance le chargement.
-  Transition get retry => TripMode.open(tripId, showInfo: true);
+  Transition get retry => TripMode.open(tripId, focus: true);
 
   /// Retour à l'explorateur.
   Transition get toExplore => Transition.to(ExploreMode());

@@ -11,10 +11,9 @@ class ExploreMode extends AppMode {
 
   @override
   Transition onTap(TapGesture g) => switch (g.element) {
-    // Un tracé : on entre aussitôt dans le voyage, sa fiche ouverte. Pas de
-    // cadrage : le tracé est déjà sous le doigt, la lecture cadre le voyage
-    // au-dessus de sa fiche.
-    MapTrip e => TripMode.open(e.id, showInfo: true),
+    // Un tracé : on entre aussitôt dans le voyage, cadré sur lui : il n'a
+    // plus de fiche pour le faire.
+    MapTrip e => TripMode.open(e.id, focus: true),
     // La position de l'utilisateur : son menu s'ouvre au-dessus d'elle. Le
     // menu porte l'objet touché ([HitObject]) et non un point ([HitGeo]) :
     // l'interface y propose ce qu'on fait de sa position, qui n'est pas

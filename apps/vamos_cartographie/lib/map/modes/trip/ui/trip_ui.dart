@@ -3,27 +3,25 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:trip_application/trip_application.dart';
+import 'package:vamos_cartographie/domain_features/content/domain/content_container.dart';
+import 'package:vamos_cartographie/domain_features/content/injection/content_providers.dart';
+import 'package:vamos_cartographie/domain_features/content/presentation/content_story_view.dart';
 import 'package:vamos_cartographie/domain_features/domain_features.dart';
 import 'package:vamos_cartographie/domain_features/waypoint/injection/waypoint_queries.dart';
 import 'package:vamos_cartographie/map/entities/day/dialog/day_of_waypoint.dart';
 import 'package:vamos_cartographie/domain_features/day/providers/day_providers.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/route_store.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/span_queries.dart';
-import 'package:vamos_cartographie/domain_features/trip/injection/trip_store.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/entities/day/dialog/day_info_dialog.dart';
 import 'package:vamos_cartographie/map/entities/waypoint/dialog/waypoint_info_dialog.dart';
-import 'package:vamos_cartographie/map/modes/shared/search_top_sheet.dart';
-import 'package:vamos_cartographie/map/modes/trip/ui/trip_author_bar.dart';
-import 'package:vamos_cartographie/map/modes/trip/ui/trip_chrome_visibility.dart';
 import 'package:vamos_cartographie/map/modes/trip/ui/trip_cursor_menu.dart';
 import 'package:vamos_cartographie/map/modes/trip/ui/trip_edit_menus.dart';
-import 'package:vamos_cartographie/map/modes/trip/ui/trip_info_dialog.dart';
-import 'package:vamos_cartographie/map/modes/trip/ui/trip_ready_dock.dart';
+import 'package:vamos_cartographie/map/modes/trip/ui/trip_notebook.dart';
 import 'package:vamos_cartographie/map/modes/trip/ui/trip_selection_camera.dart';
-import 'package:vamos_cartographie/map/ui/chrome/dialog/info_dialog.dart';
-import 'package:vamos_cartographie/map/ui/shared/controls/map_control_button_shell.dart';
+import 'package:vamos_cartographie/map/modes/trip/ui/trip_top_bar.dart';
 import 'package:vamos_cartographie/map/ui/shared/controls/map_style_button.dart';
+import 'package:vamos_cartographie/routing/trip_navigation.dart';
 
 class TripReadyUi extends ConsumerStatefulWidget {
   const TripReadyUi(this.mode, {super.key});
@@ -66,10 +64,9 @@ class _TripReadyUiState extends ConsumerState<TripReadyUi> {
         : ref.watch(modeSlotProvider(searchResultMarkerSlot));
 
     // Une fiche ouverte cadre elle-même ce qu'elle montre, à chaque fois
-    // qu'elle se pose ([_onSheetSettled]). Plus rien d'ouvert (la fiche du
-    // voyage repliée en bouton, une fiche refermée) : la carte reprend tout
-    // le voyage, au-dessus du bouton. Sauf pour un curseur qu'on vient de
-    // poser : la caméra va à lui.
+    // qu'elle se pose ([_onSheetSettled]). Plus rien d'ouvert (une fiche
+    // refermée) : la carte reprend tout le voyage, au-dessus du carnet. Sauf
+    // pour un curseur qu'on vient de poser : la caméra va à lui.
     ref.listen(modeSelectionProvider, (previous, next) {
       if (next != null || previous == null) return;
       if (ref.read(modeSlotProvider(searchResultMarkerSlot)) != null) return;
@@ -85,21 +82,21 @@ class _TripReadyUiState extends ConsumerState<TripReadyUi> {
         padding: selectionFramePadding(
           context,
           covered: MediaQuery.paddingOf(context).bottom +
-              TripReadyDock.clearance,
+              TripNotebookButton.clearance,
         ),
         keepZoom: zoomAlreadyChosenFor(ref, whole),
       );
     });
 
-    // Le voyage, un jour, un de ses morceaux et un waypoint sont des fiches
-    // sans croix ni flèche :
+    // Un jour, un de ses morceaux et un waypoint sont des fiches sans croix
+    // ni flèche :
     // - glissées de côté, elles passent à leur voisine : jour précédent ou
     //   suivant ; morceau précédent ou suivant sur la route (découpée par
     //   jours) ; étape précédente ou suivante (ordre des ancres) ;
     // - tirées vers le bas (leur barre, elle, règle leur taille), elles se
     //   ferment et l'on remonte d'un niveau, à la même taille :
-    //   morceau ou étape → son jour (s'il y a des jours) ou la fiche du
-    //   voyage ; jour → la fiche du voyage ; voyage → l'exploration.
+    //   morceau ou étape → son jour (s'il y a des jours) ou le voyage, sans
+    //   fiche ; jour → le voyage, sans fiche.
     final days = ref.watch(routeDaysProvider(mode.tripId));
     final hasDays = days.length > 1;
     VoidCallback select(MapObject object) => () => ref.applyTransition(
@@ -107,19 +104,12 @@ class _TripReadyUiState extends ConsumerState<TripReadyUi> {
     );
     VoidCallback goToDay(RouteDay day) =>
         select(MapDaySegment(tripId: mode.tripId, endsAt: day.endsAt));
-    // La fiche du voyage, au-dessus de tout le reste.
-    void toTrip() => ref.applyTransition(mode.showInfo);
+    // Le voyage lui-même n'a plus de fiche : sa barre est en haut de
+    // l'écran, son contenu dans le carnet.
+    void toTrip() => ref.applyTransition(mode.closeSheet);
 
     Widget? dialog;
     switch (selected) {
-      case MapTrip():
-        dialog = TripInfoDialog(
-          key: const ValueKey('trip_dialog'),
-          mode: mode,
-          // Tirée vers le bas : on quitte le voyage, qui reste en avant.
-          onClose: () => ref.applyTransition(mode.toExplore),
-          onSettle: _onSheetSettled,
-        );
       case MapWaypoint(:final id):
         final waypoint = ref.watch(waypointProvider(mode.tripId, id));
         final day = dayOfWaypoint(waypoint, days);
@@ -227,10 +217,6 @@ class _TripReadyUiState extends ConsumerState<TripReadyUi> {
         break;
     }
     final infoOpen = dialog != null;
-    final title = ref.watch(
-      tripRequiredProvider(mode.tripId).select((t) => t.title),
-    );
-    final hideChrome = ref.watch(tripDialogHidesChromeProvider);
     // Un voyage qui n'a que son départ : on y trace, on déplace l'origine,
     // mais on n'y pose pas d'étape — il n'y a pas encore de route où
     // l'accrocher.
@@ -240,70 +226,74 @@ class _TripReadyUiState extends ConsumerState<TripReadyUi> {
       ).select((s) => s.route?.current.geometry.isNotEmpty ?? false),
     );
 
-    // Son voyage : le crayon mène à l'édition du tracé, sur tous les écrans
-    // du voyage.
-    final edit = mode.readOnly
-        ? null
-        : MapControlButton(
-            icon: const Icon(Icons.edit),
-            tooltip: 'Modifier le tracé',
-            onPressed: () {
-              // La fiche ouverte se rouvrira à la même hauteur en revenant
-              // de l'édition.
-              if (ref.read(modeSelectionProvider) != null) {
-                keepInfoDialogHeightForReturn();
-              }
-              ref.applyTransition(mode.edit);
-            },
+    // Le contenu du voyage : un lecteur le lit, son auteur le compose.
+    final container = tripContainer(mode.tripId);
+    final contentEmpty =
+        mode.readOnly &&
+        (ref.watch(contentBlocksProvider(container)).value?.isEmpty ?? false);
+    void openNotebook() {
+      if (!mode.readOnly) {
+        showTripNotebookEditor(context, mode.tripId);
+      } else if (contentEmpty) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            const SnackBar(
+              content: Text('Ce voyage n’a pas encore de contenu'),
+            ),
           );
+      } else {
+        showContentStory(context, container: container);
+      }
+    }
 
-    // Chaque enfant a sa clé : en retirer un (recherche) ou en ajouter un
+    // Chaque enfant a sa clé : en retirer un (le carnet) ou en ajouter un
     // (dialog) ne décale pas les autres, dont l'état est conservé.
     return Stack(
       fit: StackFit.expand,
       children: [
-        // Jour, morceau, waypoint : la carte reste dégagée, seul le crayon
-        // reste, en haut à droite. En premier : une fiche à pleine hauteur
+        // En haut : le retour, la barre du voyage, la capsule de qui l'a
+        // créé, et le fond de carte. En premier : une fiche à pleine hauteur
         // passe par-dessus.
-        if (hideChrome && edit != null)
-          KeyedSubtree(
-            key: const ValueKey('edit'),
-            child: SafeArea(
-              child: Align(
-                alignment: Alignment.topRight,
-                child: Padding(padding: const EdgeInsets.all(12), child: edit),
-              ),
-            ),
+        KeyedSubtree(
+          key: const ValueKey('top_bar'),
+          child: TripTopBar(
+            mode: mode,
+            onBack: () => leaveTrip(context, ref, mode),
+            below: const [MapStyleButton(dropDown: true, showNetworks: false)],
           ),
-        // Sinon, en haut : le compte et, pour le voyage de quelqu'un
-        // d'autre, qui l'a créé (le suivre, mettre le voyage en favori) ; à
-        // droite, la recherche et la position, puis le crayon et le fond de
-        // carte.
-        if (!hideChrome)
-          KeyedSubtree(
-            key: const ValueKey('search'),
-            // Un résultat de recherche pose le curseur et referme la fiche.
-            child: SearchTopSheet(
-              onPicked: mode.readOnly ? null : mode.placeCursorAt,
-              besideAccount: mode.readOnly
-                  ? TripAuthorBar(tripId: mode.tripId)
-                  : null,
-              below: [
-                ?edit,
-                const MapStyleButton(dropDown: true, showNetworks: false),
-              ],
-            ),
-          ),
+        ),
         // Une fiche ouverte, qui porte ses propres boutons.
         ?dialog,
-        // Rien d'ouvert : la fiche du voyage, repliée en bouton. Pas pendant
-        // que le curseur est posé : son menu porte alors les actions.
+        // Rien d'ouvert : en bas à gauche le carnet, en bas à droite (son
+        // voyage) l'édition. Pas pendant que le curseur est posé : son menu
+        // porte alors les actions.
         if (cursor == null && !infoOpen)
           KeyedSubtree(
-            key: const ValueKey('dock'),
-            child: TripReadyDock(
-              title: title,
-              onOpen: () => ref.applyTransition(mode.showInfo),
+            key: const ValueKey('bottom'),
+            child: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(TripNotebookButton.margin),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    TripNotebookButton(
+                      tooltip: mode.readOnly
+                          ? 'Lire le carnet du voyage'
+                          : 'Composer le carnet du voyage',
+                      onTap: openNotebook,
+                    ),
+                    const Spacer(),
+                    if (!mode.readOnly)
+                      FloatingActionButton(
+                        heroTag: null,
+                        tooltip: 'Modifier le voyage',
+                        onPressed: () => ref.applyTransition(mode.edit),
+                        child: const Icon(Icons.edit),
+                      ),
+                  ],
+                ),
+              ),
             ),
           ),
         // Le curseur posé : son menu, au-dessus de lui. Toucher la carte dans

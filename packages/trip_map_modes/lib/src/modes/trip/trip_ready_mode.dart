@@ -20,12 +20,6 @@ final class TripReadyMode extends TripMode {
   const TripReadyMode(super.tripId, {this.readOnly = true});
   final bool readOnly;
 
-  /// Ouvre la fiche du voyage (la sélection porte alors le trip lui-même).
-  Transition get showInfo => Transition.set<MapObject>(
-    selectionSlot,
-    MapTrip(tripId),
-  ).clearSlot(searchResultMarkerSlot);
-
   /// Ferme la fiche ouverte, quelle qu'elle soit : plus rien n'est sélectionné.
   Transition get closeSheet => Transition.set<MapObject>(selectionSlot, null);
 
