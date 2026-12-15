@@ -8,6 +8,7 @@ import 'package:vamos_cartographie/domain_features/content/domain/content_block.
 import 'package:vamos_cartographie/domain_features/content/domain/content_container.dart';
 import 'package:vamos_cartographie/domain_features/content/injection/content_providers.dart';
 import 'package:vamos_cartographie/domain_features/content/presentation/content_block_editors.dart';
+import 'package:vamos_cartographie/domain_features/content/presentation/content_image_viewer.dart';
 import 'package:vamos_cartographie/domain_features/content/presentation/content_story_view.dart';
 import 'package:vamos_cartographie/domain_features/stored_file/injection/injection.dart';
 import 'package:vamos_cartographie/ui_kit/inputs/options_menu_button.dart';
@@ -106,7 +107,12 @@ class _ContentCarouselPickerState extends ConsumerState<ContentCarouselPicker>
               icon: const Icon(Icons.info_outline),
               tooltip: 'Comment composer le contenu',
               visualDensity: VisualDensity.compact,
-              onPressed: () => _explainComposition(context),
+              onPressed: () => _explainComposition(
+                context,
+                gestures:
+                    'Glissez la poignée d’un bloc pour le déplacer. Touchez '
+                    'un bloc pour l’écrire ou le retirer.',
+              ),
             ),
             const Spacer(),
             if (blocks.isNotEmpty)
@@ -139,12 +145,16 @@ class _ContentCarouselPickerState extends ConsumerState<ContentCarouselPicker>
 
 /// Le contenu d'un objet du voyage, à composer en grand (le carnet du
 /// voyage) : les blocs en grille, lignes et colonnes, qui défile vers le bas.
-/// Le bouton d'ajout ouvre la grille, l'aperçu la ferme, au centre et mis en
-/// avant.
+/// Le bouton d'ajout ouvre la grille, l'aperçu est en bas, au centre et mis
+/// en avant.
 ///
-/// Mêmes gestes que la rangée ([ContentCarouselPicker]) : on saisit la
-/// poignée d'un bloc et on le pose sur la case où il doit aller ; toucher un
-/// bloc l'ouvre pour l'écrire ou le retirer.
+/// Les gestes, sans poignée :
+/// - maintenir un bloc le soulève, et le glisser le pose sur la case où il
+///   doit aller ;
+/// - le maintenir sans bouger passe en sélection : une case à cocher sur
+///   chaque bloc, et en bas de quoi retirer la sélection ou en sortir ;
+/// - toucher une note l'ouvre pour l'écrire, une photo pour la voir en
+///   grand et la retoucher.
 class ContentGridPicker extends ConsumerStatefulWidget {
   const ContentGridPicker({super.key, required this.container});
 
@@ -161,16 +171,83 @@ class _ContentGridPickerState extends ConsumerState<ContentGridPicker>
   /// La plus petite case : en dessous, une colonne de moins.
   static const double _minTile = 100;
 
-  /// Le bloc saisi, le temps qu'on le déplace : sa case s'efface.
+  /// En deçà de ce déplacement, un bloc soulevé puis relâché n'a pas été
+  /// glissé : c'était un appui long, qui sélectionne.
+  static const double _stillDistance = 8;
+
+  /// Le bloc soulevé, le temps qu'on le déplace : sa case s'efface.
   int? _moving;
+
+  /// Le chemin parcouru par le bloc soulevé.
+  double _travelled = 0;
+
+  /// En sélection : les cases à cocher sont là, et la barre du bas propose
+  /// de retirer ou d'annuler.
+  bool _selecting = false;
+  final Set<ContentBlockId> _selected = {};
 
   @override
   ContentContainer get container => widget.container;
+
+  void _toggle(ContentBlockId id) => setState(() {
+    if (!_selected.remove(id)) _selected.add(id);
+  });
+
+  void _cancelSelection() => setState(() {
+    _selecting = false;
+    _selected.clear();
+  });
+
+  void _open(ContentBlock block) => switch (block) {
+    final ImageBlock image => showContentImage(
+      context,
+      container: container,
+      block: image,
+    ),
+    NoteBlock() => editContentBlock(
+      context,
+      ref,
+      container: container,
+      block: block,
+    ),
+  };
+
+  Future<void> _removeSelected() async {
+    final count = _selected.length;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(
+          count > 1 ? 'Retirer ces $count contenus ?' : 'Retirer ce contenu ?',
+        ),
+        content: const Text('Les notes et photos retirées seront perdues.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Annuler'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Retirer'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    final ids = [..._selected];
+    _cancelSelection();
+    for (final id in ids) {
+      await removeContentBlock(ref, container, id);
+      if (!mounted) return;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final blocks = watchBlocks();
     final firstImage = coverOf(blocks)?.id;
+    // Un bloc retiré ailleurs ne reste pas sélectionné.
+    _selected.removeWhere((id) => !blocks.any((b) => b.id == id));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -201,47 +278,95 @@ class _ContentGridPickerState extends ConsumerState<ContentGridPicker>
                       onAddNote: _addNote,
                     );
                   }
-                  final index = i - 1;
-                  return _cell(blocks, index, tile, firstImage);
+                  return _cell(blocks, i - 1, tile, firstImage);
                 },
               );
             },
           ),
         ),
         const SizedBox(height: 12),
-        Row(
-          children: [
-            IconButton(
-              icon: const Icon(Icons.info_outline),
-              tooltip: 'Comment composer le contenu',
-              onPressed: () => _explainComposition(context),
-            ),
-            Expanded(
-              child: Center(
-                child: FilledButton.icon(
-                  onPressed: blocks.isEmpty
-                      ? null
-                      : () => showContentStory(context, container: container),
-                  icon: const Icon(Icons.play_circle_outline),
-                  label: const Text('Aperçu'),
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size(200, 52),
-                    textStyle: Theme.of(context).textTheme.titleMedium,
-                    elevation: 3,
-                  ),
-                ),
-              ),
-            ),
-            // Le pendant du « i » : l'aperçu reste au centre.
-            const SizedBox(width: 48),
-          ],
-        ),
+        _selecting ? _selectionBar() : _previewBar(blocks),
       ],
     );
   }
 
-  /// La case d'un bloc : elle reçoit le bloc qu'on y pose, et montre qu'elle
-  /// le recevra tant qu'il la survole.
+  Widget _previewBar(List<ContentBlock> blocks) => Row(
+    children: [
+      IconButton(
+        icon: const Icon(Icons.info_outline),
+        tooltip: 'Comment composer le contenu',
+        onPressed: () => _explainComposition(
+          context,
+          gestures:
+              'Maintenez un bloc puis glissez-le pour le déplacer ; '
+              'maintenez-le sans bouger pour en sélectionner plusieurs. '
+              'Touchez une note pour l’écrire, une photo pour la voir en '
+              'grand et la retoucher.',
+        ),
+      ),
+      Expanded(
+        child: Center(
+          child: FilledButton.icon(
+            onPressed: blocks.isEmpty
+                ? null
+                : () => showContentStory(context, container: container),
+            icon: const Icon(Icons.play_circle_outline),
+            label: const Text('Aperçu'),
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(200, 52),
+              textStyle: Theme.of(context).textTheme.titleMedium,
+              elevation: 3,
+            ),
+          ),
+        ),
+      ),
+      // Le pendant du « i » : l'aperçu reste au centre.
+      const SizedBox(width: 48),
+    ],
+  );
+
+  Widget _selectionBar() {
+    final scheme = Theme.of(context).colorScheme;
+    final count = _selected.length;
+    return Material(
+      elevation: 3,
+      borderRadius: BorderRadius.circular(16),
+      color: scheme.surfaceContainerHigh,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+        child: Row(
+          children: [
+            TextButton(
+              onPressed: _cancelSelection,
+              child: const Text('Annuler'),
+            ),
+            Expanded(
+              child: Text(
+                count == 0
+                    ? 'Aucun contenu choisi'
+                    : '$count choisi${count > 1 ? 's' : ''}',
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            FilledButton.icon(
+              onPressed: count == 0 ? null : _removeSelected,
+              style: FilledButton.styleFrom(
+                backgroundColor: scheme.error,
+                foregroundColor: scheme.onError,
+              ),
+              icon: const Icon(Icons.delete_outline),
+              label: const Text('Supprimer'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// La case d'un bloc : on l'y soulève, elle reçoit le bloc qu'on y pose et
+  /// montre qu'elle le recevra tant qu'il la survole.
   Widget _cell(
     List<ContentBlock> blocks,
     int index,
@@ -249,52 +374,81 @@ class _ContentGridPickerState extends ConsumerState<ContentGridPicker>
     ContentBlockId? firstImage,
   ) {
     final block = blocks[index];
-    Widget tileOf({Widget? handle}) => _Tile(
+    final selected = _selected.contains(block.id);
+    Widget tileOf({VoidCallback? onTap}) => _Tile(
       block: block,
       size: tile,
       isCover: block.id == firstImage,
-      onTap: () =>
-          editContentBlock(context, ref, container: container, block: block),
-      dragHandle: handle,
+      onTap: onTap ?? () {},
     );
 
     return DragTarget<int>(
       onWillAcceptWithDetails: (details) => details.data != index,
       onAcceptWithDetails: (details) => _reorder(blocks, details.data, index),
-      builder: (context, candidates, _) => Opacity(
-        opacity: _moving == index ? 0.3 : 1,
-        child: DecoratedBox(
-          position: DecorationPosition.foreground,
-          decoration: candidates.isEmpty
-              ? const BoxDecoration()
-              : BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.primary,
-                    width: 3,
-                  ),
+      builder: (context, candidates, _) => LongPressDraggable<int>(
+        data: index,
+        // Assez court pour que glisser vienne naturellement, assez long pour
+        // ne pas prendre un défilement de la grille.
+        delay: const Duration(milliseconds: 300),
+        hapticFeedbackOnStart: true,
+        feedback: SizedBox.square(
+          dimension: tile * 1.08,
+          child: Material(
+            elevation: 10,
+            borderRadius: BorderRadius.circular(8),
+            clipBehavior: Clip.antiAlias,
+            child: tileOf(),
+          ),
+        ),
+        onDragStarted: () => setState(() {
+          _moving = index;
+          _travelled = 0;
+        }),
+        onDragUpdate: (details) => _travelled += details.delta.distance,
+        onDragEnd: (details) {
+          final still = !details.wasAccepted && _travelled < _stillDistance;
+          setState(() {
+            _moving = null;
+            // Maintenu sans bouger : la sélection commence par lui, ou il y
+            // entre (ou en sort) si elle est déjà là.
+            if (still) {
+              _selecting = true;
+              if (!_selected.remove(block.id)) _selected.add(block.id);
+            }
+          });
+        },
+        child: Opacity(
+          opacity: _moving == index ? 0.3 : 1,
+          child: DecoratedBox(
+            position: DecorationPosition.foreground,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8),
+              border: candidates.isNotEmpty || selected
+                  ? Border.all(
+                      color: Theme.of(context).colorScheme.primary,
+                      width: 3,
+                    )
+                  : null,
+            ),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                tileOf(
+                  onTap: _selecting
+                      ? () => _toggle(block.id)
+                      : () => _open(block),
                 ),
-          child: tileOf(
-            handle: blocks.length > 1
-                ? Draggable<int>(
-                    data: index,
-                    feedback: SizedBox.square(
-                      dimension: tile,
-                      child: Material(
-                        elevation: 8,
-                        borderRadius: BorderRadius.circular(8),
-                        clipBehavior: Clip.antiAlias,
-                        child: tileOf(),
-                      ),
+                if (_selecting)
+                  Positioned(
+                    top: 4,
+                    left: 4,
+                    child: _SelectBox(
+                      selected: selected,
+                      onTap: () => _toggle(block.id),
                     ),
-                    onDragStarted: () {
-                      HapticFeedback.selectionClick();
-                      setState(() => _moving = index);
-                    },
-                    onDragEnd: (_) => setState(() => _moving = null),
-                    child: const _DragHandle(),
-                  )
-                : null,
+                  ),
+              ],
+            ),
           ),
         ),
       ),
@@ -302,18 +456,53 @@ class _ContentGridPickerState extends ConsumerState<ContentGridPicker>
   }
 }
 
+/// La case à cocher d'un bloc, en sélection : ronde, lisible sur une photo
+/// comme sur une note.
+class _SelectBox extends StatelessWidget {
+  const _SelectBox({required this.selected, required this.onTap});
+
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 24,
+        height: 24,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: selected
+              ? scheme.primary
+              : Colors.white.withValues(alpha: 0.85),
+          border: Border.all(
+            color: selected ? scheme.primary : scheme.outline,
+            width: 2,
+          ),
+        ),
+        child: selected
+            ? Icon(Icons.check, size: 16, color: scheme.onPrimary)
+            : null,
+      ),
+    );
+  }
+}
+
 /// Ce que disait le paragraphe sous la rangée : au « i » de le donner, à
 /// qui le demande.
-Future<void> _explainComposition(BuildContext context) => showDialog<void>(
+Future<void> _explainComposition(
+  BuildContext context, {
+  required String gestures,
+}) => showDialog<void>(
   context: context,
   builder: (context) => AlertDialog(
     icon: const Icon(Icons.info_outline),
-    content: const Text(
+    content: Text(
       'Ajoutez des photos et des notes : leur ordre est celui que verront '
       'vos lecteurs. La première photo sert de couverture, la première note '
-      'de description.\n\n'
-      'Glissez la poignée d’un bloc pour le déplacer. Touchez un bloc pour '
-      'l’écrire ou le retirer.',
+      'de description.\n\n$gestures',
     ),
     actions: [
       TextButton(

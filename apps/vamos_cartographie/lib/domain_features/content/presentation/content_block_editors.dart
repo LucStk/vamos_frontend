@@ -50,7 +50,12 @@ Future<void> editContentBlock(
   if (result == null || !context.mounted) return;
 
   if (result is _Remove) {
-    await _askRemove(context, ref, container: container, block: block);
+    await askRemoveContentBlock(
+      context,
+      ref,
+      container: container,
+      block: block,
+    );
     return;
   }
   switch (result) {
@@ -67,7 +72,8 @@ Future<void> editContentBlock(
   }
 }
 
-Future<void> _askRemove(
+/// Demande confirmation, puis retire [block]. Rend vrai s'il a été retiré.
+Future<bool> askRemoveContentBlock(
   BuildContext context,
   WidgetRef ref, {
   required ContentContainer container,
@@ -95,8 +101,9 @@ Future<void> _askRemove(
       ],
     ),
   );
-  if (confirmed != true) return;
-  await removeContentBlock(ref, container, block.id);
+  if (confirmed != true) return false;
+  final removed = await removeContentBlock(ref, container, block.id);
+  return removed.isRight();
 }
 
 /// Une page de carnet : son papier, sa marge, et dans le coin de quoi la

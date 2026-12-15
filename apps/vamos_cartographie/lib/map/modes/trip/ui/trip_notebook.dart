@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/domain_features/content/domain/content_container.dart';
@@ -139,8 +141,8 @@ class _NotebookPainter extends CustomPainter {
 /// modifier et réordonner ses notes et ses photos, en grille — avec, en bas
 /// au centre, de quoi le voir rendu comme le verront ses lecteurs.
 ///
-/// Un dialog qui couvre presque tout l'écran, sur une page de cahier, et se
-/// ferme par sa croix.
+/// Un dialog qui couvre presque tout l'écran, sur une feuille de papier
+/// blanc cassé un peu froissée, et se ferme par sa croix.
 Future<void> showTripNotebookEditor(BuildContext context, TripId tripId) {
   final container = tripContainer(tripId);
   return showDialog<void>(
@@ -153,14 +155,13 @@ Future<void> showTripNotebookEditor(BuildContext context, TripId tripId) {
         backgroundColor: _NotebookPaper.paper,
         child: SizedBox.expand(
           child: CustomPaint(
+            // Peint une fois : la grille qui défile au-dessus ne le
+            // redessine pas.
             painter: _NotebookPaper(),
+            isComplex: true,
+            willChange: false,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                _NotebookPaper.margin + 12,
-                8,
-                8,
-                16,
-              ),
+              padding: const EdgeInsets.fromLTRB(20, 8, 8, 16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -196,41 +197,84 @@ Future<void> showTripNotebookEditor(BuildContext context, TripId tripId) {
   );
 }
 
-/// Une page de cahier, peinte plutôt que chargée : papier crème, lignes
-/// bleues, marge rouge, et les trous de la reliure le long du bord gauche.
+/// Une feuille de carnet, peinte plutôt que chargée : un blanc cassé, des
+/// plis à peine marqués, et le grain des fibres du papier. Le hasard est
+/// figé (graine fixe) : la feuille est la même à chaque ouverture.
 class _NotebookPaper extends CustomPainter {
-  static const paper = Color(0xFFFBF7EC);
-
-  /// Distance de la marge au bord gauche.
-  static const margin = 44.0;
-
-  static const _lineGap = 28.0;
-  static const _firstLine = 64.0;
+  static const paper = Color(0xFFF6F2E8);
 
   @override
   void paint(Canvas canvas, Size size) {
-    final line = Paint()
-      ..color = const Color(0xFF9CB8D9).withValues(alpha: 0.55)
-      ..strokeWidth = 1;
-    for (var y = _firstLine; y < size.height; y += _lineGap) {
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), line);
+    final random = Random(7);
+    final w = size.width;
+    final h = size.height;
+
+    // Les plis : de larges taches de lumière et d'ombre, très douces.
+    for (var i = 0; i < 7; i++) {
+      final center = Offset(random.nextDouble() * w, random.nextDouble() * h);
+      final radius = (0.25 + random.nextDouble() * 0.35) * max(w, h);
+      final light = i.isEven;
+      final tint = light ? Colors.white : const Color(0xFF8C7B5E);
+      canvas.drawCircle(
+        center,
+        radius,
+        Paint()
+          ..shader = RadialGradient(
+            // La même teinte jusqu'au bord, de plus en plus transparente :
+            // vers `Colors.transparent` (un noir), le dégradé grisaillerait.
+            colors: [
+              tint.withValues(alpha: light ? 0.5 : 0.1),
+              tint.withValues(alpha: 0),
+            ],
+          ).createShader(Rect.fromCircle(center: center, radius: radius)),
+      );
     }
-    canvas.drawLine(
-      const Offset(margin, 0),
-      Offset(margin, size.height),
-      Paint()
-        ..color = const Color(0xFFE08A8A).withValues(alpha: 0.8)
-        ..strokeWidth = 1.5,
-    );
-    // Les trous de la reliure, régulièrement espacés.
-    final hole = Paint()..color = const Color(0xFFE6E0D2);
-    final rim = Paint()
-      ..color = const Color(0xFFCFC6B2)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1;
-    for (var y = 36.0; y < size.height - 16; y += 56) {
-      canvas.drawCircle(Offset(18, y), 6, hole);
-      canvas.drawCircle(Offset(18, y), 6, rim);
+
+    // Les arêtes des plis : de longues lignes brisées, claire et sombre
+    // côte à côte, comme une feuille qu'on a dépliée.
+    for (var i = 0; i < 5; i++) {
+      var point = Offset(random.nextDouble() * w, random.nextDouble() * h);
+      final angle = random.nextDouble() * pi;
+      final path = Path()..moveTo(point.dx, point.dy);
+      for (var k = 0; k < 4; k++) {
+        final a = angle + (random.nextDouble() - 0.5) * 0.6;
+        final length = 60 + random.nextDouble() * 120;
+        point += Offset(cos(a), sin(a)) * length;
+        path.lineTo(point.dx, point.dy);
+      }
+      canvas.drawPath(
+        path,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.2
+          ..color = const Color(0xFF8C7B5E).withValues(alpha: 0.08),
+      );
+      canvas.drawPath(
+        path.shift(const Offset(1.2, 1.2)),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.2
+          ..color = Colors.white.withValues(alpha: 0.35),
+      );
+    }
+
+    // Les fibres : de petits traits clairs et sombres, dans tous les sens.
+    final fibres = (w * h / 450).round();
+    final dark = Paint()
+      ..color = const Color(0xFF7A6A50).withValues(alpha: 0.07)
+      ..strokeWidth = 0.7;
+    final light = Paint()
+      ..color = Colors.white.withValues(alpha: 0.6)
+      ..strokeWidth = 0.7;
+    for (var i = 0; i < fibres; i++) {
+      final start = Offset(random.nextDouble() * w, random.nextDouble() * h);
+      final a = random.nextDouble() * pi;
+      final length = 2 + random.nextDouble() * 6;
+      canvas.drawLine(
+        start,
+        start + Offset(cos(a), sin(a)) * length,
+        i.isEven ? dark : light,
+      );
     }
   }
 

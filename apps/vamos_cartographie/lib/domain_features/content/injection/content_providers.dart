@@ -117,6 +117,35 @@ Future<Either<Failure, void>> removeContentBlock(
   () => ref.read(contentRemoteDatasourceProvider).remove(blockId),
 );
 
+/// Remplace la photo de [block] par [fileId] (une retouche), à la même place
+/// et avec la même légende.
+///
+/// Le serveur ne sait pas changer le fichier d'un bloc : on ajoute la photo
+/// retouchée, on la met à la place de l'ancienne, puis on retire l'ancienne.
+Future<Either<Failure, void>> replaceContentImage(
+  WidgetRef ref,
+  ContentContainer container,
+  ImageBlock block, {
+  required StoredFileId fileId,
+}) => _write(ref, container, () async {
+  final source = ref.read(contentRemoteDatasourceProvider);
+  final blocks = await source.blocks(container);
+  final added = await source.addImage(
+    container,
+    fileId: fileId,
+    caption: block.caption,
+  );
+  if (added == null) return null;
+  await source.reorder(
+    container,
+    blockIds: [
+      for (final b in blocks) b.id == block.id ? added.id : b.id,
+      block.id,
+    ],
+  );
+  return source.remove(block.id);
+});
+
 Future<Either<Failure, void>> _write(
   WidgetRef ref,
   ContentContainer container,
