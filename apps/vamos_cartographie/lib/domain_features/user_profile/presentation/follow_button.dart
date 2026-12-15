@@ -6,7 +6,6 @@ import 'package:vamos_cartographie/core/injection/notification_provider.dart';
 import 'package:vamos_cartographie/domain_features/auth/providers/providers.dart';
 import 'package:vamos_cartographie/domain_features/user_profile/providers/follow_providers.dart';
 import 'package:vamos_cartographie/domain_features/user_profile/providers/follow_state.dart';
-import 'package:vamos_cartographie/ui_kit/inputs/options_menu_button.dart';
 import 'package:vamos_cartographie/ui_kit/ui_kit.dart';
 
 /// Suit-on [profile], ou non ? Null quand la question ne se pose pas : un
@@ -90,20 +89,3 @@ class FollowButton extends ConsumerWidget {
           );
   }
 }
-
-/// La même chose dans un menu d'options : l'entrée « Suivre » / « Ne plus
-/// suivre » de la capsule d'un auteur.
-///
-/// [following] se lit avec [watchFollowing] dans le `build` de l'appelant, et
-/// non ici : l'entrée n'est construite qu'à l'ouverture du menu, où un
-/// `ref.watch` n'aurait rien à quoi se raccrocher.
-PopupMenuEntry<void> followMenuItem(
-  BuildContext context,
-  WidgetRef ref,
-  UserProfile profile, {
-  required bool following,
-}) => optionsMenuItem(
-  icon: following ? Icons.person_remove_outlined : Icons.person_add_alt,
-  label: following ? 'Ne plus suivre' : 'Suivre',
-  onTap: () => toggleFollow(context, ref, profile, following: following),
-);

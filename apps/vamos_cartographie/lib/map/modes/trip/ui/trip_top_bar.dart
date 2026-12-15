@@ -15,7 +15,7 @@ import 'package:vamos_cartographie/map/ui/chrome/sheets/sheet_metrics.dart';
 /// Le haut de l'écran d'un voyage : à gauche le retour ([onBack]), puis la
 /// barre du voyage (son titre, modifiable par son propriétaire, ses chiffres,
 /// son menu, et son statut s'il est prévu ou en cours, sur le haut du cadre).
-/// Dessous, la capsule de qui l'a créé.
+/// Au bout du titre, qui l'a créé, en compact.
 class TripTopBar extends ConsumerWidget {
   const TripTopBar({super.key, required this.mode, required this.onBack});
 
@@ -100,6 +100,9 @@ class TripTopBar extends ConsumerWidget {
                                   ],
                                 ),
                               ),
+                              // Qui l'a créé, en compact : la barre garde sa
+                              // hauteur.
+                              TripAuthorBar(tripId: mode.tripId),
                               TripMenu(tripId: mode.tripId),
                             ],
                           ),
@@ -114,11 +117,6 @@ class TripTopBar extends ConsumerWidget {
                   ),
                 ),
               ],
-            ),
-            const SizedBox(height: 8),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TripAuthorBar(tripId: mode.tripId),
             ),
           ],
         ),
