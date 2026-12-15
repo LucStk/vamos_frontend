@@ -13,7 +13,6 @@ import 'package:vamos_cartographie/domain_features/day/providers/day_providers.d
 import 'package:vamos_cartographie/domain_features/route/injection/route_store.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/span_queries.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
-import 'package:vamos_cartographie/map/modes/shared/search_top_sheet.dart';
 import 'package:vamos_cartographie/map/entities/day/dialog/day_info_dialog.dart';
 import 'package:vamos_cartographie/map/entities/waypoint/dialog/waypoint_info_dialog.dart';
 import 'package:vamos_cartographie/map/modes/trip/ui/trip_cursor_menu.dart';
@@ -254,27 +253,18 @@ class _TripReadyUiState extends ConsumerState<TripReadyUi> {
       fit: StackFit.expand,
       children: [
         // En haut : le retour, la barre du voyage, la capsule de qui l'a
-        // créé et, à droite, la recherche, la position et le fond de carte. En premier : une fiche à pleine hauteur
-        // passe par-dessus.
+        // créé. En premier : une fiche à pleine hauteur passe par-dessus.
         KeyedSubtree(
           key: const ValueKey('top_bar'),
           child: TripTopBar(
             mode: mode,
             onBack: () => leaveTrip(context, ref, mode),
-            below: [
-              // Un lieu cherché pose le curseur (son voyage) et referme la
-              // fiche ouverte.
-              SearchLocationGroup(
-                onPicked: mode.readOnly ? null : mode.placeCursorAt,
-              ),
-              const MapStyleButton(dropDown: true, showNetworks: false),
-            ],
           ),
         ),
         // Une fiche ouverte, qui porte ses propres boutons.
         ?dialog,
-        // Rien d'ouvert : en bas à gauche le carnet, en bas à droite (son
-        // voyage) l'édition. Pas pendant que le curseur est posé : son menu
+        // Rien d'ouvert : en bas à gauche le carnet, et au-dessus de lui le
+        // fond de carte ; en bas à droite (son voyage) l'édition. Pas pendant que le curseur est posé : son menu
         // porte alors les actions.
         if (cursor == null && !infoOpen)
           KeyedSubtree(
@@ -285,11 +275,19 @@ class _TripReadyUiState extends ConsumerState<TripReadyUi> {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    TripNotebookButton(
-                      tooltip: mode.readOnly
-                          ? 'Lire le carnet du voyage'
-                          : 'Composer le carnet du voyage',
-                      onTap: openNotebook,
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const MapStyleButton(showNetworks: false),
+                        const SizedBox(height: 12),
+                        TripNotebookButton(
+                          tooltip: mode.readOnly
+                              ? 'Lire le carnet du voyage'
+                              : 'Composer le carnet du voyage',
+                          onTap: openNotebook,
+                        ),
+                      ],
                     ),
                     const Spacer(),
                     if (!mode.readOnly)

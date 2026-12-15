@@ -6,16 +6,14 @@ import 'package:vamos_cartographie/domain_features/auth/providers/providers.dart
 import 'package:vamos_cartographie/domain_features/trip/injection/favorite_state.dart';
 import 'package:vamos_cartographie/domain_features/trip/injection/trip_store.dart';
 import 'package:vamos_cartographie/domain_features/trip/presentation/trip_favorite_button.dart';
+import 'package:vamos_cartographie/domain_features/trip/presentation/trip_status_button.dart';
 import 'package:vamos_cartographie/ui_kit/inputs/options_menu_button.dart';
 
-/// Le menu de la fiche d'un voyage, à droite de son titre : ce qu'on peut
-/// faire du voyage sans le modifier — aujourd'hui, le suivre.
+/// Le menu du voyage, au bout de sa barre (les trois points).
 ///
-/// Absent quand il n'aurait rien à proposer : son propriétaire le retrouve
-/// déjà dans ses voyages, et il n'y a pas d'autre entrée pour l'instant.
-///
-/// Un visiteur, lui, voit l'entrée : l'appui lui propose de se connecter, là
-/// où une entrée absente passerait pour un oubli.
+/// Son propriétaire y change le statut du voyage. Les autres peuvent le
+/// suivre ; un visiteur voit aussi l'entrée, dont l'appui lui propose de se
+/// connecter, là où une entrée absente passerait pour un oubli.
 class TripMenu extends ConsumerWidget {
   const TripMenu({super.key, required this.tripId});
 
@@ -24,7 +22,12 @@ class TripMenu extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (ref.watch(isTripOwnedProvider(tripId))) {
-      return const SizedBox.shrink();
+      final trip = ref.watch(tripRequiredProvider(tripId));
+      return OptionsMenuButton(
+        tooltip: 'Actions sur le voyage',
+        iconSize: 24,
+        itemBuilder: (_) => [tripStatusMenuItem(context, trip)],
+      );
     }
 
     final signedIn = ref.watch(currentUserIdProvider) != null;

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:stored_file_application/stored_file_application.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/domain_features/trip/presentation/trip_header.dart';
+import 'package:vamos_cartographie/domain_features/trip/presentation/trip_status_button.dart';
 import 'package:vamos_cartographie/ui_kit/theme/theme.dart';
 
 class TripCard extends StatelessWidget {
@@ -139,6 +140,11 @@ class TripCard extends StatelessWidget {
               top: 12,
               right: 12,
               child: _TripCardMenu(
+                // Son propriétaire, qui peut le supprimer, en change aussi le
+                // statut.
+                onChangeStatus: onDelete == null
+                    ? null
+                    : () => showTripStatusPicker(context, trip),
                 onDelete: onDelete == null
                     ? null
                     : () => _confirmDelete(context),
@@ -154,8 +160,13 @@ class TripCard extends StatelessWidget {
 /// Menu « ... » posé sur la couverture : fond sombre translucide pour rester
 /// lisible quelle que soit la photo.
 class _TripCardMenu extends StatelessWidget {
-  const _TripCardMenu({this.onDelete, this.onRemoveFavorite});
+  const _TripCardMenu({
+    this.onChangeStatus,
+    this.onDelete,
+    this.onRemoveFavorite,
+  });
 
+  final VoidCallback? onChangeStatus;
   final VoidCallback? onDelete;
   final VoidCallback? onRemoveFavorite;
 
@@ -181,6 +192,17 @@ class _TripCardMenu extends StatelessWidget {
                 contentPadding: EdgeInsets.zero,
                 leading: Icon(Icons.bookmark_remove_outlined),
                 title: Text('Retirer des favoris'),
+              ),
+            ),
+          if (onChangeStatus case final change?)
+            PopupMenuItem<void>(
+              // Le menu se referme d'abord : la boîte s'ouvre ensuite.
+              onTap: () => Future(change),
+              child: const ListTile(
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(Icons.flag_outlined),
+                title: Text('Changer le statut'),
               ),
             ),
           if (onDelete case final delete?)

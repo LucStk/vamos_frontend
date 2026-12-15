@@ -4,120 +4,121 @@ import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/domain_features/trip/injection/trip_store.dart';
 import 'package:vamos_cartographie/ui_kit/inputs/options_menu_button.dart';
 
-/// Où en est le voyage : prévu, en cours, terminé.
+/// L'icône et le nom d'un statut.
+(IconData, String) _face(TripStatus status) => switch (status) {
+  TripStatus.planned => (Icons.event_outlined, status.label),
+  TripStatus.ongoing => (Icons.explore_outlined, status.label),
+  TripStatus.finished => (Icons.flag_outlined, status.label),
+};
+
+/// Où en est le voyage, en pastille : seulement s'il est prévu ou en cours.
+/// Terminé ou non dit, rien : c'est l'état ordinaire d'un voyage qu'on lit,
+/// il n'a pas à prendre de place.
 ///
-/// Le propriétaire le change d'un menu ; les autres le lisent. Un voyage dont
-/// le statut n'a pas été dit n'affiche rien pour un lecteur — mieux que
-/// « statut inconnu », qui occuperait la place sans rien apprendre.
-class TripStatusButton extends ConsumerWidget {
-  const TripStatusButton({
-    super.key,
-    required this.trip,
-    this.editable = false,
-  });
+/// Le propriétaire le change depuis le menu du voyage, ou depuis sa
+/// bibliothèque ([showTripStatusPicker]).
+class TripStatusBadge extends StatelessWidget {
+  const TripStatusBadge({super.key, required this.status});
+
+  final TripStatus? status;
+
+  @override
+  Widget build(BuildContext context) {
+    final status = this.status;
+    if (status == null || status == TripStatus.finished) {
+      return const SizedBox.shrink();
+    }
+    final (icon, label) = _face(status);
+    return _Chip(icon: icon, label: label);
+  }
+}
+
+/// Une entrée de menu d'options qui ouvre le choix du statut de [trip].
+PopupMenuEntry<void> tripStatusMenuItem(BuildContext context, Trip trip) =>
+    optionsMenuItem(
+      icon: Icons.flag_outlined,
+      label: 'Changer le statut',
+      // Le menu se referme d'abord : la boîte s'ouvre une fois qu'il est parti.
+      onTap: () => Future(() {
+        if (context.mounted) showTripStatusPicker(context, trip);
+      }),
+    );
+
+/// Le choix du statut de [trip] : prévu, en cours, terminé, ou aucun. Un
+/// choix l'enregistre et referme la boîte.
+Future<void> showTripStatusPicker(BuildContext context, Trip trip) =>
+    showDialog<void>(
+      context: context,
+      builder: (_) => _StatusPicker(trip: trip),
+    );
+
+class _StatusPicker extends ConsumerWidget {
+  const _StatusPicker({required this.trip});
 
   final Trip trip;
-  final bool editable;
-
-  static (IconData, String) _face(TripStatus? status) => switch (status) {
-    TripStatus.planned => (Icons.event_outlined, TripStatus.planned.label),
-    TripStatus.ongoing => (Icons.explore_outlined, TripStatus.ongoing.label),
-    TripStatus.finished => (Icons.flag_outlined, TripStatus.finished.label),
-    null => (Icons.help_outline, 'Statut'),
-  };
-
-  void _set(WidgetRef ref, TripStatus? status) => ref
-      .read(tripStoreProvider.notifier)
-      .updateTrip(trip.copyWith(status: status));
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final status = trip.status;
-    final (icon, label) = _face(status);
-
-    if (!editable) {
-      if (status == null) return const SizedBox.shrink();
-      return _Chip(icon: icon, label: label);
+    void choose(TripStatus? status) {
+      if (status != trip.status) {
+        ref
+            .read(tripStoreProvider.notifier)
+            .updateTrip(trip.copyWith(status: status));
+      }
+      Navigator.of(context).pop();
     }
 
-    // Même boîte que les autres menus d'options : arrondie, et ouverte par
-    // une animation.
-    return PopupMenuButton<void>(
-      tooltip: 'Changer le statut',
-      padding: EdgeInsets.zero,
-      offset: const Offset(0, 40),
-      clipBehavior: Clip.antiAlias,
-      shape: optionsMenuShape,
-      popUpAnimationStyle: optionsMenuAnimation,
-      itemBuilder: (_) => [
-        for (final choice in TripStatus.values)
-          PopupMenuItem<void>(
-            onTap: () => _set(ref, choice),
-            child: ListTile(
-              dense: true,
-              contentPadding: EdgeInsets.zero,
-              leading: Icon(_face(choice).$1),
-              title: Text(choice.label),
-              trailing: choice == status ? const Icon(Icons.check) : null,
-            ),
-          ),
+    Widget option(TripStatus? status) {
+      final (icon, label) = status == null
+          ? (Icons.remove, 'Aucun')
+          : _face(status);
+      return ListTile(
+        leading: Icon(icon),
+        title: Text(label),
+        trailing: status == trip.status ? const Icon(Icons.check) : null,
+        onTap: () => choose(status),
+      );
+    }
+
+    return SimpleDialog(
+      title: const Text('Statut du voyage'),
+      children: [
+        for (final status in TripStatus.values) option(status),
         // Revenir à « rien dit » : un voyage qu'on ne sait plus situer ne doit
         // pas rester coincé sur un état choisi par erreur.
-        if (status != null)
-          PopupMenuItem<void>(
-            onTap: () => _set(ref, null),
-            child: const ListTile(
-              dense: true,
-              contentPadding: EdgeInsets.zero,
-              leading: Icon(Icons.remove),
-              title: Text('Aucun'),
-            ),
-          ),
+        option(null),
       ],
-      child: _Chip(icon: icon, label: label, showsArrow: true),
     );
   }
 }
 
 class _Chip extends StatelessWidget {
-  const _Chip({
-    required this.icon,
-    required this.label,
-    this.showsArrow = false,
-  });
+  const _Chip({required this.icon, required this.label});
 
   final IconData icon;
   final String label;
-
-  /// La flèche ne s'affiche que si l'on peut changer le statut : sinon elle
-  /// promettrait un menu qui n'existe pas.
-  final bool showsArrow;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final onColor = theme.colorScheme.onSecondaryContainer;
 
-    // Pas d'InkWell ici : quand la pastille ouvre un menu, c'est le bouton
-    // qui l'entoure qui prend l'appui, et deux surfaces tactiles empilées se
-    // disputeraient le geste.
     return Material(
+      elevation: 2,
       color: theme.colorScheme.secondaryContainer,
       borderRadius: const BorderRadius.all(Radius.circular(16)),
       clipBehavior: Clip.antiAlias,
       child: Padding(
-        padding: EdgeInsets.fromLTRB(10, 6, showsArrow ? 6 : 12, 6),
+        padding: const EdgeInsets.fromLTRB(8, 3, 10, 3),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 16, color: onColor),
-            const SizedBox(width: 6),
+            Icon(icon, size: 14, color: onColor),
+            const SizedBox(width: 4),
             Text(
               label,
-              style: theme.textTheme.labelLarge?.copyWith(color: onColor),
+              style: theme.textTheme.labelSmall?.copyWith(color: onColor),
             ),
-            if (showsArrow)
-              Icon(Icons.arrow_drop_down, size: 18, color: onColor),
           ],
         ),
       ),
