@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -33,29 +35,17 @@ class ContentCarouselPicker extends ConsumerStatefulWidget {
       _ContentCarouselPickerState();
 }
 
-class _ContentCarouselPickerState
-    extends ConsumerState<ContentCarouselPicker> {
+class _ContentCarouselPickerState extends ConsumerState<ContentCarouselPicker>
+    with _ContentComposer<ContentCarouselPicker> {
   static const double _tile = 80;
   static const double _gap = 8;
 
-  /// L'ordre montré depuis le relâcher jusqu'à la réponse du serveur : sans
-  /// lui la rangée reviendrait à l'ancien ordre le temps du rechargement.
-  List<ContentBlock>? _dragged;
-
-  /// Un envoi de photo est en cours : le bouton se fait patienter.
-  bool _uploading = false;
+  @override
+  ContentContainer get container => widget.container;
 
   @override
   Widget build(BuildContext context) {
-    final blocksAsync = ref.watch(contentBlocksProvider(widget.container));
-
-    ref.listen(contentBlocksProvider(widget.container), (_, next) {
-      // Le serveur a répondu : son ordre fait foi, l'ordre local s'effface.
-      if (next.isLoading || !next.hasValue || _dragged == null) return;
-      setState(() => _dragged = null);
-    });
-
-    final blocks = _dragged ?? blocksAsync.value ?? const <ContentBlock>[];
+    final blocks = watchBlocks();
     final firstImage = coverOf(blocks)?.id;
 
     return Column(
@@ -116,7 +106,7 @@ class _ContentCarouselPickerState
               icon: const Icon(Icons.info_outline),
               tooltip: 'Comment composer le contenu',
               visualDensity: VisualDensity.compact,
-              onPressed: () => _explain(context),
+              onPressed: () => _explainComposition(context),
             ),
             const Spacer(),
             if (blocks.isNotEmpty)
@@ -125,73 +115,6 @@ class _ContentCarouselPickerState
         ),
       ],
     );
-  }
-
-  /// Ce que disait le paragraphe sous la rangée : au « i » de le donner, à
-  /// qui le demande.
-  Future<void> _explain(BuildContext context) => showDialog<void>(
-    context: context,
-    builder: (context) => AlertDialog(
-      icon: const Icon(Icons.info_outline),
-      content: const Text(
-        'Ajoutez des photos et des notes : leur ordre est celui que verront '
-        'vos lecteurs. La première photo sert de couverture, la première note '
-        'de description.\n\n'
-        'Glissez la poignée d’un bloc pour le déplacer. Touchez un bloc pour '
-        'l’écrire ou le retirer.',
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Compris'),
-        ),
-      ],
-    ),
-  );
-
-  /// `onReorderItem` corrige déjà l'index d'arrivée du retrait du bloc
-  /// déplacé, et ne nous appelle pas quand la position ne change pas.
-  void _reorder(List<ContentBlock> blocks, int from, int to) {
-    final next = [...blocks];
-    next.insert(to, next.removeAt(from));
-    setState(() => _dragged = next);
-    reorderContent(
-      ref,
-      widget.container,
-      blockIds: [for (final block in next) block.id],
-    );
-  }
-
-  Future<void> _addNote() async {
-    final note = await askContentNote(context);
-    if (note == null || !mounted) return;
-    await addContentNote(
-      ref,
-      widget.container,
-      title: note.title,
-      text: note.text,
-    );
-  }
-
-  Future<void> _addImages() async {
-    final files = await pickImages();
-    if (files.isEmpty || !mounted) return;
-
-    setState(() => _uploading = true);
-    final uploader = ref.read(storedFileStoreProvider.notifier);
-    for (final file in files) {
-      // L'envoi rend un fichier que rien ne possède : c'est le bloc qui le
-      // porte ensuite, et son rang.
-      final uploaded = await uploader.uploadUnattached(file);
-      if (!mounted) return;
-      // Les deux branches rendent un Future<void> : fold exige un même type
-      // des deux côtés.
-      await uploaded.fold((_) async {}, (fileId) async {
-        await addContentImage(ref, widget.container, fileId: fileId);
-      });
-      if (!mounted) return;
-    }
-    setState(() => _uploading = false);
   }
 
   /// Le bloc saisi se soulève : plus grand, avec une ombre.
@@ -212,6 +135,260 @@ class _ContentCarouselPickerState
           );
         },
       );
+}
+
+/// Le contenu d'un objet du voyage, à composer en grand (le carnet du
+/// voyage) : les blocs en grille, lignes et colonnes, qui défile vers le bas.
+/// Le bouton d'ajout ouvre la grille, l'aperçu la ferme, au centre et mis en
+/// avant.
+///
+/// Mêmes gestes que la rangée ([ContentCarouselPicker]) : on saisit la
+/// poignée d'un bloc et on le pose sur la case où il doit aller ; toucher un
+/// bloc l'ouvre pour l'écrire ou le retirer.
+class ContentGridPicker extends ConsumerStatefulWidget {
+  const ContentGridPicker({super.key, required this.container});
+
+  final ContentContainer container;
+
+  @override
+  ConsumerState<ContentGridPicker> createState() => _ContentGridPickerState();
+}
+
+class _ContentGridPickerState extends ConsumerState<ContentGridPicker>
+    with _ContentComposer<ContentGridPicker> {
+  static const double _gap = 10;
+
+  /// La plus petite case : en dessous, une colonne de moins.
+  static const double _minTile = 100;
+
+  /// Le bloc saisi, le temps qu'on le déplace : sa case s'efface.
+  int? _moving;
+
+  @override
+  ContentContainer get container => widget.container;
+
+  @override
+  Widget build(BuildContext context) {
+    final blocks = watchBlocks();
+    final firstImage = coverOf(blocks)?.id;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final columns = max(
+                3,
+                ((constraints.maxWidth + _gap) / (_minTile + _gap)).floor(),
+              );
+              final tile =
+                  (constraints.maxWidth - _gap * (columns - 1)) / columns;
+              return GridView.builder(
+                padding: const EdgeInsets.only(bottom: 16),
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: columns,
+                  mainAxisSpacing: _gap,
+                  crossAxisSpacing: _gap,
+                ),
+                itemCount: blocks.length + 1,
+                itemBuilder: (context, i) {
+                  if (i == 0) {
+                    return _AddMenu(
+                      size: tile,
+                      busy: _uploading,
+                      onAddImages: _addImages,
+                      onAddNote: _addNote,
+                    );
+                  }
+                  final index = i - 1;
+                  return _cell(blocks, index, tile, firstImage);
+                },
+              );
+            },
+          ),
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            IconButton(
+              icon: const Icon(Icons.info_outline),
+              tooltip: 'Comment composer le contenu',
+              onPressed: () => _explainComposition(context),
+            ),
+            Expanded(
+              child: Center(
+                child: FilledButton.icon(
+                  onPressed: blocks.isEmpty
+                      ? null
+                      : () => showContentStory(context, container: container),
+                  icon: const Icon(Icons.play_circle_outline),
+                  label: const Text('Aperçu'),
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(200, 52),
+                    textStyle: Theme.of(context).textTheme.titleMedium,
+                    elevation: 3,
+                  ),
+                ),
+              ),
+            ),
+            // Le pendant du « i » : l'aperçu reste au centre.
+            const SizedBox(width: 48),
+          ],
+        ),
+      ],
+    );
+  }
+
+  /// La case d'un bloc : elle reçoit le bloc qu'on y pose, et montre qu'elle
+  /// le recevra tant qu'il la survole.
+  Widget _cell(
+    List<ContentBlock> blocks,
+    int index,
+    double tile,
+    ContentBlockId? firstImage,
+  ) {
+    final block = blocks[index];
+    Widget tileOf({Widget? handle}) => _Tile(
+      block: block,
+      size: tile,
+      isCover: block.id == firstImage,
+      onTap: () =>
+          editContentBlock(context, ref, container: container, block: block),
+      dragHandle: handle,
+    );
+
+    return DragTarget<int>(
+      onWillAcceptWithDetails: (details) => details.data != index,
+      onAcceptWithDetails: (details) => _reorder(blocks, details.data, index),
+      builder: (context, candidates, _) => Opacity(
+        opacity: _moving == index ? 0.3 : 1,
+        child: DecoratedBox(
+          position: DecorationPosition.foreground,
+          decoration: candidates.isEmpty
+              ? const BoxDecoration()
+              : BoxDecoration(
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: Theme.of(context).colorScheme.primary,
+                    width: 3,
+                  ),
+                ),
+          child: tileOf(
+            handle: blocks.length > 1
+                ? Draggable<int>(
+                    data: index,
+                    feedback: SizedBox.square(
+                      dimension: tile,
+                      child: Material(
+                        elevation: 8,
+                        borderRadius: BorderRadius.circular(8),
+                        clipBehavior: Clip.antiAlias,
+                        child: tileOf(),
+                      ),
+                    ),
+                    onDragStarted: () {
+                      HapticFeedback.selectionClick();
+                      setState(() => _moving = index);
+                    },
+                    onDragEnd: (_) => setState(() => _moving = null),
+                    child: const _DragHandle(),
+                  )
+                : null,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Ce que disait le paragraphe sous la rangée : au « i » de le donner, à
+/// qui le demande.
+Future<void> _explainComposition(BuildContext context) => showDialog<void>(
+  context: context,
+  builder: (context) => AlertDialog(
+    icon: const Icon(Icons.info_outline),
+    content: const Text(
+      'Ajoutez des photos et des notes : leur ordre est celui que verront '
+      'vos lecteurs. La première photo sert de couverture, la première note '
+      'de description.\n\n'
+      'Glissez la poignée d’un bloc pour le déplacer. Touchez un bloc pour '
+      'l’écrire ou le retirer.',
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.of(context).pop(),
+        child: const Text('Compris'),
+      ),
+    ],
+  ),
+);
+
+/// Ce que partagent la rangée et la grille : la liste des blocs, dans l'ordre
+/// local le temps d'un déplacement, et de quoi ajouter, réordonner.
+mixin _ContentComposer<W extends ConsumerStatefulWidget> on ConsumerState<W> {
+  ContentContainer get container;
+
+  /// L'ordre montré depuis le relâcher jusqu'à la réponse du serveur : sans
+  /// lui la rangée reviendrait à l'ancien ordre le temps du rechargement.
+  List<ContentBlock>? _dragged;
+
+  /// Un envoi de photo est en cours : le bouton se fait patienter.
+  bool _uploading = false;
+
+  /// Les blocs à montrer. À appeler dans `build`.
+  List<ContentBlock> watchBlocks() {
+    final blocksAsync = ref.watch(contentBlocksProvider(container));
+
+    ref.listen(contentBlocksProvider(container), (_, next) {
+      // Le serveur a répondu : son ordre fait foi, l'ordre local s'effface.
+      if (next.isLoading || !next.hasValue || _dragged == null) return;
+      setState(() => _dragged = null);
+    });
+
+    return _dragged ?? blocksAsync.value ?? const <ContentBlock>[];
+  }
+
+  /// Déplace le bloc de [from] à [to], index d'arrivée une fois le bloc
+  /// retiré : c'est ce que donne déjà `onReorderItem`, qui ne nous appelle
+  /// pas quand la position ne change pas.
+  void _reorder(List<ContentBlock> blocks, int from, int to) {
+    final next = [...blocks];
+    next.insert(to, next.removeAt(from));
+    setState(() => _dragged = next);
+    reorderContent(
+      ref,
+      container,
+      blockIds: [for (final block in next) block.id],
+    );
+  }
+
+  Future<void> _addNote() async {
+    final note = await askContentNote(context);
+    if (note == null || !mounted) return;
+    await addContentNote(ref, container, title: note.title, text: note.text);
+  }
+
+  Future<void> _addImages() async {
+    final files = await pickImages();
+    if (files.isEmpty || !mounted) return;
+
+    setState(() => _uploading = true);
+    final uploader = ref.read(storedFileStoreProvider.notifier);
+    for (final file in files) {
+      // L'envoi rend un fichier que rien ne possède : c'est le bloc qui le
+      // porte ensuite, et son rang.
+      final uploaded = await uploader.uploadUnattached(file);
+      if (!mounted) return;
+      // Les deux branches rendent un Future<void> : fold exige un même type
+      // des deux côtés.
+      await uploaded.fold((_) async {}, (fileId) async {
+        await addContentImage(ref, container, fileId: fileId);
+      });
+      if (!mounted) return;
+    }
+    setState(() => _uploading = false);
+  }
 }
 
 /// Un bloc dans la rangée : la photo, ou la note en vignette de texte.

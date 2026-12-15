@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vamos_cartographie/domain_features/content/domain/content_block.dart';
@@ -102,6 +103,10 @@ Future<void> _askRemove(
 /// refermer (ou l'arracher). On n'y renonce pas à ce qu'on vient d'écrire :
 /// la refermer le garde, par la croix comme par le geste de retour — c'est
 /// [onClose] qui décide alors quoi rendre.
+///
+/// Au clavier, Entrée la referme aussi, en gardant ce qui est écrit ;
+/// Maj+Entrée passe à la ligne. Le clavier d'un téléphone, lui, ne passe pas
+/// par là : son retour à la ligne reste un retour à la ligne.
 class _PaperPage extends StatelessWidget {
   const _PaperPage({
     required this.children,
@@ -130,53 +135,59 @@ class _PaperPage extends StatelessWidget {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) onClose();
       },
-      child: Dialog(
-        clipBehavior: Clip.antiAlias,
-        // Le papier : la plus claire des surfaces du thème.
-        backgroundColor: Theme.of(context).colorScheme.surfaceContainerLowest,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 520),
-          child: PaperLines(
-            margin: _margin,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Haut de page : rien d'écrit, juste les deux gestes.
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    if (remove != null)
+      child: CallbackShortcuts(
+        bindings: {
+          const SingleActivator(LogicalKeyboardKey.enter): onClose,
+          const SingleActivator(LogicalKeyboardKey.numpadEnter): onClose,
+        },
+        child: Dialog(
+          clipBehavior: Clip.antiAlias,
+          // Le papier : la plus claire des surfaces du thème.
+          backgroundColor: Theme.of(context).colorScheme.surfaceContainerLowest,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 520),
+            child: PaperLines(
+              margin: _margin,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Haut de page : rien d'écrit, juste les deux gestes.
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      if (remove != null)
+                        IconButton(
+                          icon: const Icon(Icons.delete_outline),
+                          tooltip: 'Retirer',
+                          visualDensity: VisualDensity.compact,
+                          onPressed: remove,
+                        ),
                       IconButton(
-                        icon: const Icon(Icons.delete_outline),
-                        tooltip: 'Retirer',
+                        icon: const Icon(Icons.close),
+                        tooltip: 'Fermer',
                         visualDensity: VisualDensity.compact,
-                        onPressed: remove,
+                        onPressed: onClose,
                       ),
-                    IconButton(
-                      icon: const Icon(Icons.close),
-                      tooltip: 'Fermer',
-                      visualDensity: VisualDensity.compact,
-                      onPressed: onClose,
-                    ),
-                  ],
-                ),
-                // Une page bien remplie défile, elle ne déborde pas.
-                Flexible(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.only(
-                      left: _margin + 12,
-                      right: 20,
-                      bottom: 24,
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: children,
+                    ],
+                  ),
+                  // Une page bien remplie défile, elle ne déborde pas.
+                  Flexible(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.only(
+                        left: _margin + 12,
+                        right: 20,
+                        bottom: 24,
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: children,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

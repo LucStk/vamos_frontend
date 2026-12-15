@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/domain_features/content/domain/content_container.dart';
 import 'package:vamos_cartographie/domain_features/content/presentation/content_carousel_picker.dart';
-import 'package:vamos_cartographie/domain_features/content/presentation/content_story_view.dart';
 
 /// Le carnet du voyage, en bas à gauche de l'écran : un petit carnet à
 /// spirale. Le toucher ouvre le contenu du voyage — à lire pour un lecteur, à
@@ -137,36 +136,104 @@ class _NotebookPainter extends CustomPainter {
 }
 
 /// Le carnet de l'auteur : composer le contenu du voyage — ajouter, retirer,
-/// modifier et réordonner ses notes et ses photos — avec de quoi le voir
-/// rendu comme le verront ses lecteurs.
+/// modifier et réordonner ses notes et ses photos, en grille — avec, en bas
+/// au centre, de quoi le voir rendu comme le verront ses lecteurs.
+///
+/// Un dialog qui couvre presque tout l'écran, sur une page de cahier, et se
+/// ferme par sa croix.
 Future<void> showTripNotebookEditor(BuildContext context, TripId tripId) {
   final container = tripContainer(tripId);
-  return showModalBottomSheet<void>(
+  return showDialog<void>(
     context: context,
-    showDragHandle: true,
-    useSafeArea: true,
-    isScrollControlled: true,
-    builder: (context) => Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'Carnet du voyage',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
+    builder: (context) {
+      final theme = Theme.of(context);
+      return Dialog(
+        insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+        clipBehavior: Clip.antiAlias,
+        backgroundColor: _NotebookPaper.paper,
+        child: SizedBox.expand(
+          child: CustomPaint(
+            painter: _NotebookPaper(),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                _NotebookPaper.margin + 12,
+                8,
+                8,
+                16,
               ),
-              ContentPreviewButton(container: container),
-            ],
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Carnet du voyage',
+                          style: theme.textTheme.titleLarge,
+                        ),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.close),
+                        tooltip: 'Fermer',
+                        onPressed: () => Navigator.of(context).pop(),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: ContentGridPicker(container: container),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
-          const SizedBox(height: 12),
-          ContentCarouselPicker(container: container),
-        ],
-      ),
-    ),
+        ),
+      );
+    },
   );
+}
+
+/// Une page de cahier, peinte plutôt que chargée : papier crème, lignes
+/// bleues, marge rouge, et les trous de la reliure le long du bord gauche.
+class _NotebookPaper extends CustomPainter {
+  static const paper = Color(0xFFFBF7EC);
+
+  /// Distance de la marge au bord gauche.
+  static const margin = 44.0;
+
+  static const _lineGap = 28.0;
+  static const _firstLine = 64.0;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final line = Paint()
+      ..color = const Color(0xFF9CB8D9).withValues(alpha: 0.55)
+      ..strokeWidth = 1;
+    for (var y = _firstLine; y < size.height; y += _lineGap) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), line);
+    }
+    canvas.drawLine(
+      const Offset(margin, 0),
+      Offset(margin, size.height),
+      Paint()
+        ..color = const Color(0xFFE08A8A).withValues(alpha: 0.8)
+        ..strokeWidth = 1.5,
+    );
+    // Les trous de la reliure, régulièrement espacés.
+    final hole = Paint()..color = const Color(0xFFE6E0D2);
+    final rim = Paint()
+      ..color = const Color(0xFFCFC6B2)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+    for (var y = 36.0; y < size.height - 16; y += 56) {
+      canvas.drawCircle(Offset(18, y), 6, hole);
+      canvas.drawCircle(Offset(18, y), 6, rim);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_NotebookPaper old) => false;
 }
