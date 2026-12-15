@@ -44,32 +44,7 @@ class SearchTopSheet extends ConsumerStatefulWidget {
 }
 
 class _SearchTopSheetState extends ConsumerState<SearchTopSheet> {
-  final _search = OverlayPortalController();
   final _account = OverlayPortalController();
-
-  void _onPlaceSelected(PlaceResult r) {
-    _search.hide();
-    final point = ref.read(mapCameraProvider).latLngToWorldOffset(r.position);
-    ref.applyTransition(
-      widget.onPicked?.call(point) ??
-          Transition.set(
-            searchResultMarkerSlot,
-            SearchResultMarker(point: point),
-          ),
-    );
-    // Un lieu sans emprise (adresse, commerce) : on centre
-    // sur lui, sans dézoomer.
-    final bounds = r.bbox;
-    ref
-        .read(cameraDirectorProvider)
-        .submit(
-          CameraRequest(
-            bounds != null
-                ? FitBounds(bounds)
-                : FocusPoint(r.position, minZoom: 14),
-          ),
-        );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -107,15 +82,7 @@ class _SearchTopSheetState extends ConsumerState<SearchTopSheet> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  OverlayPortal(
-                    controller: _search,
-                    overlayChildBuilder: (_) => SearchPanel(
-                      origin: () => ref.read(mapCameraProvider).center,
-                      onPlaceSelected: _onPlaceSelected,
-                      onClose: _search.hide,
-                    ),
-                    child: _SearchGroup(onSearch: _search.show),
-                  ),
+                  SearchLocationGroup(onPicked: widget.onPicked),
                   for (final control in widget.below) ...[
                     const SizedBox(height: 12),
                     control,
@@ -126,6 +93,64 @@ class _SearchTopSheetState extends ConsumerState<SearchTopSheet> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// La loupe (qui ouvre `SearchPanel` au milieu de l'écran) et, dessous, la
+/// position ([UserLocationButton]) : une seule pilule.
+class SearchLocationGroup extends ConsumerStatefulWidget {
+  const SearchLocationGroup({super.key, this.onPicked});
+
+  /// Ce que fait le choix d'un résultat à la position donnée. Par défaut : le
+  /// curseur de recherche est posé dessus.
+  final Transition Function(WorldOffset point)? onPicked;
+
+  @override
+  ConsumerState<SearchLocationGroup> createState() =>
+      _SearchLocationGroupState();
+}
+
+class _SearchLocationGroupState extends ConsumerState<SearchLocationGroup> {
+  final _search = OverlayPortalController();
+
+  void _onPlaceSelected(PlaceResult r) {
+    _search.hide();
+    final point = ref.read(mapCameraProvider).latLngToWorldOffset(r.position);
+    ref.applyTransition(
+      widget.onPicked?.call(point) ??
+          Transition.set(
+            searchResultMarkerSlot,
+            SearchResultMarker(point: point),
+          ),
+    );
+    // Un lieu sans emprise (adresse, commerce) : on centre
+    // sur lui, sans dézoomer.
+    final bounds = r.bbox;
+    ref
+        .read(cameraDirectorProvider)
+        .submit(
+          CameraRequest(
+            bounds != null
+                ? FitBounds(bounds)
+                : FocusPoint(r.position, minZoom: 14),
+          ),
+        );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Le panneau s'ouvre dans la surcouche de l'écran, par-dessus le reste
+    // de l'interface, tout en restant dans cet arbre de widgets (les
+    // providers du mode restent accessibles).
+    return OverlayPortal(
+      controller: _search,
+      overlayChildBuilder: (_) => SearchPanel(
+        origin: () => ref.read(mapCameraProvider).center,
+        onPlaceSelected: _onPlaceSelected,
+        onClose: _search.hide,
+      ),
+      child: _SearchGroup(onSearch: _search.show),
     );
   }
 }

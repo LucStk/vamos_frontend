@@ -30,7 +30,7 @@ class TripTopBar extends ConsumerWidget {
   /// voyage (l'Atlas, par exemple).
   final VoidCallback onBack;
 
-  /// Sous la barre, à droite, de gauche à droite.
+  /// Sous la barre, à droite, de haut en bas.
   final List<Widget> below;
 
   @override
@@ -125,10 +125,15 @@ class TripTopBar extends ConsumerWidget {
                     child: TripAuthorBar(tripId: mode.tripId),
                   ),
                 ),
-                for (final control in below) ...[
-                  const SizedBox(width: 8),
-                  control,
-                ],
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (final (i, control) in below.indexed) ...[
+                      if (i > 0) const SizedBox(height: 12),
+                      control,
+                    ],
+                  ],
+                ),
               ],
             ),
           ],

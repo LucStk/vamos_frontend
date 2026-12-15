@@ -13,6 +13,7 @@ import 'package:vamos_cartographie/domain_features/day/providers/day_providers.d
 import 'package:vamos_cartographie/domain_features/route/injection/route_store.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/span_queries.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
+import 'package:vamos_cartographie/map/modes/shared/search_top_sheet.dart';
 import 'package:vamos_cartographie/map/entities/day/dialog/day_info_dialog.dart';
 import 'package:vamos_cartographie/map/entities/waypoint/dialog/waypoint_info_dialog.dart';
 import 'package:vamos_cartographie/map/modes/trip/ui/trip_cursor_menu.dart';
@@ -253,14 +254,21 @@ class _TripReadyUiState extends ConsumerState<TripReadyUi> {
       fit: StackFit.expand,
       children: [
         // En haut : le retour, la barre du voyage, la capsule de qui l'a
-        // créé, et le fond de carte. En premier : une fiche à pleine hauteur
+        // créé et, à droite, la recherche, la position et le fond de carte. En premier : une fiche à pleine hauteur
         // passe par-dessus.
         KeyedSubtree(
           key: const ValueKey('top_bar'),
           child: TripTopBar(
             mode: mode,
             onBack: () => leaveTrip(context, ref, mode),
-            below: const [MapStyleButton(dropDown: true, showNetworks: false)],
+            below: [
+              // Un lieu cherché pose le curseur (son voyage) et referme la
+              // fiche ouverte.
+              SearchLocationGroup(
+                onPicked: mode.readOnly ? null : mode.placeCursorAt,
+              ),
+              const MapStyleButton(dropDown: true, showNetworks: false),
+            ],
           ),
         ),
         // Une fiche ouverte, qui porte ses propres boutons.
