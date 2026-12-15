@@ -1301,6 +1301,44 @@ class GTripDiscoveryFilters {
   }
 }
 
+enum GTripFeedTab {
+  FOR_YOU,
+  TRENDING,
+  FOLLOWING,
+  NEW,
+  gUnknownEnumValue;
+
+  static GTripFeedTab fromJson(String value) {
+    switch (value) {
+      case r'FOR_YOU':
+        return GTripFeedTab.FOR_YOU;
+      case r'TRENDING':
+        return GTripFeedTab.TRENDING;
+      case r'FOLLOWING':
+        return GTripFeedTab.FOLLOWING;
+      case r'NEW':
+        return GTripFeedTab.NEW;
+      default:
+        return GTripFeedTab.gUnknownEnumValue;
+    }
+  }
+
+  String toJson() {
+    switch (this) {
+      case GTripFeedTab.FOR_YOU:
+        return r'FOR_YOU';
+      case GTripFeedTab.TRENDING:
+        return r'TRENDING';
+      case GTripFeedTab.FOLLOWING:
+        return r'FOLLOWING';
+      case GTripFeedTab.NEW:
+        return r'NEW';
+      case GTripFeedTab.gUnknownEnumValue:
+        return r'gUnknownEnumValue';
+    }
+  }
+}
+
 enum GTripStatus {
   PLANNED,
   ONGOING,

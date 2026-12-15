@@ -53,6 +53,27 @@ void main() {
 
       expect(window.last, lessThan(window.first));
     });
+
+    group('en grille', () {
+      ({int first, int last}) cards({required double offset, int count = 20}) =>
+          visibleRows(
+            scrollOffset: offset,
+            viewportHeight: 400,
+            rowHeight: 196,
+            count: count,
+            columns: 3,
+          );
+
+      test('les lignes visibles comptent avec toutes leurs cartes', () {
+        // Trois lignes à l'écran, trois cartes par ligne.
+        expect(cards(offset: 0), (first: 0, last: 8));
+        expect(cards(offset: 196), (first: 3, last: 11));
+      });
+
+      test("la dernière ligne, incomplète, s'arrête à la dernière carte", () {
+        expect(cards(offset: 196 * 6, count: 20), (first: 18, last: 19));
+      });
+    });
   });
 
   group('AtlasPlate', () {

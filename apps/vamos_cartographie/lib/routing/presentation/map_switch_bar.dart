@@ -1,21 +1,24 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Les deux façons de trouver des voyages.
+/// Les trois façons de trouver des voyages.
 enum MapView {
   /// La carte qu'on promène : les voyages apparaissent à l'échelle de la vue.
   explore('/'),
 
   /// Des planches qu'on consulte, territoire par territoire, la bibliothèque
   /// dessous.
-  atlas('/atlas');
+  atlas('/atlas'),
+
+  /// Sans carte : des voyages proposés, par onglet.
+  discover('/decouverte');
 
   const MapView(this.path);
 
   final String path;
 }
 
-/// La bascule entre l'Explorer et l'Atlas, en bas de l'écran.
+/// La bascule entre l'Explorer, l'Atlas et la Découverte, en bas de l'écran.
 ///
 /// Deux noms d'objets et non deux verbes voisins : ce qui distingue les deux
 /// vues n'est pas qu'on explore d'un côté et pas de l'autre, c'est qui conduit
@@ -49,6 +52,11 @@ class MapSwitchBar extends StatelessWidget {
           icon: Icon(Icons.layers_outlined),
           selectedIcon: Icon(Icons.layers),
           label: 'Atlas',
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.auto_awesome_outlined),
+          selectedIcon: Icon(Icons.auto_awesome),
+          label: 'Découverte',
         ),
       ],
     );

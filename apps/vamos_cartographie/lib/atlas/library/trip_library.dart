@@ -2,20 +2,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/atlas/providers/atlas_providers.dart';
-import 'package:vamos_cartographie/domain_features/trip/presentation/trip_summary_card.dart';
+import 'package:vamos_cartographie/domain_features/trip/presentation/trip_grid_card.dart';
 import 'package:vamos_cartographie/routing/trip_navigation.dart';
 
 /// La bibliothèque : les deux tiers inférieurs de l'écran.
 ///
-/// Les mêmes cartes résumé que l'Explorer, une par ligne, à faire défiler. Le
-/// numéro de chaque carte est celui de son tracé sur la planche, et **seules
-/// les lignes visibles ici sont tracées là-haut** : c'est le défilement qui
-/// décide de ce que la carte montre.
+/// Une grille de cartes verticales, deux ou trois par ligne selon la largeur,
+/// à faire défiler. Le numéro de chaque carte est celui de son tracé sur la
+/// planche, et **seules les cartes visibles ici sont tracées là-haut** : c'est
+/// le défilement qui décide de ce que la carte montre.
 ///
-/// La hauteur de ligne est **fixe** (`itemExtent`), et c'est ce qui rend cette
-/// synchronisation tenable : la fenêtre visible se calcule par une division
-/// (`visibleRows`) au lieu de demander à chaque ligne si elle est à l'écran.
-/// Elle n'est réémise qu'au changement de ligne, pas à chaque pixel.
+/// La hauteur de ligne est **fixe** (`mainAxisExtent`, tirée de la largeur), et
+/// c'est ce qui rend cette synchronisation tenable : la fenêtre visible se
+/// calcule par une division (`visibleRows`) au lieu de demander à chaque carte
+/// si elle est à l'écran. Elle n'est réémise qu'au changement de ligne, pas à
+/// chaque pixel.
 class TripLibrary extends ConsumerStatefulWidget {
   const TripLibrary({super.key});
 
@@ -24,11 +25,15 @@ class TripLibrary extends ConsumerStatefulWidget {
 }
 
 class _TripLibraryState extends ConsumerState<TripLibrary> {
-  /// Une carte résumé (196, comme dans l'Explorer) et l'air entre deux.
-  static const _rowHeight = 208.0;
+  static const _padding = EdgeInsets.fromLTRB(12, 4, 12, 12);
 
   final _controller = ScrollController();
   double _viewport = 0;
+
+  /// Tirés de la largeur par le `LayoutBuilder` : une carte et l'air sous elle,
+  /// et le nombre de cartes par ligne.
+  double _rowHeight = 0;
+  int _columns = 1;
 
   /// Dernier nombre de lignes signalé : l'arrivée d'une page change la
   /// fenêtre visible autant qu'un défilement.
@@ -50,10 +55,11 @@ class _TripLibraryState extends ConsumerState<TripLibrary> {
   void _report() {
     if (!mounted || !_controller.hasClients || _viewport <= 0) return;
     final window = visibleRows(
-      scrollOffset: _controller.offset,
+      scrollOffset: _controller.offset - _padding.top,
       viewportHeight: _viewport,
       rowHeight: _rowHeight,
       count: ref.read(atlasLibraryProvider).trips.length,
+      columns: _columns,
     );
     ref.read(atlasVisibleRowsProvider.notifier).set(window);
   }
@@ -80,11 +86,20 @@ class _TripLibraryState extends ConsumerState<TripLibrary> {
         Expanded(
           child: LayoutBuilder(
             builder: (context, constraints) {
-              // La fenêtre visible dépend de la hauteur disponible : on la
+              // La fenêtre visible dépend de la taille disponible : on la
               // retient ici, et on la réémet quand elle change (rotation,
               // clavier) ou quand la liste arrive.
-              if (_viewport != constraints.maxHeight) {
+              final grid = TripGridCard.gridDelegate(
+                constraints.maxWidth,
+                _padding,
+              );
+              final rowHeight = grid.mainAxisExtent! + grid.mainAxisSpacing;
+              if (_viewport != constraints.maxHeight ||
+                  _rowHeight != rowHeight ||
+                  _columns != grid.crossAxisCount) {
                 _viewport = constraints.maxHeight;
+                _rowHeight = rowHeight;
+                _columns = grid.crossAxisCount;
                 WidgetsBinding.instance.addPostFrameCallback((_) => _report());
               }
               // La liste reste montée, même vide. La démonter pour un
@@ -93,15 +108,13 @@ class _TripLibraryState extends ConsumerState<TripLibrary> {
               // chaque clic sur la planche. Le sablier se pose par-dessus.
               return Stack(
                 children: [
-                  ListView.builder(
+                  GridView.builder(
                     controller: _controller,
-                    padding: const EdgeInsets.only(bottom: 12),
-                    itemExtent: _rowHeight,
+                    padding: _padding,
+                    gridDelegate: grid,
                     itemCount: library.trips.length,
-                    itemBuilder: (context, index) => _Row(
-                      trip: library.trips[index],
-                      number: index + 1,
-                    ),
+                    itemBuilder: (context, index) =>
+                        _Card(trip: library.trips[index], number: index + 1),
                   ),
                   if (library.trips.isEmpty)
                     Positioned.fill(
@@ -119,21 +132,18 @@ class _TripLibraryState extends ConsumerState<TripLibrary> {
   }
 }
 
-class _Row extends ConsumerWidget {
-  const _Row({required this.trip, required this.number});
+class _Card extends ConsumerWidget {
+  const _Card({required this.trip, required this.number});
 
   final VisibleTrip trip;
   final int number;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
-      child: TripSummaryCard(
-        trip: trip,
-        badge: number,
-        onTap: () => openTripOnMap(context, ref, trip.id),
-      ),
+    return TripGridCard(
+      trip: trip,
+      badge: number,
+      onTap: () => openTripOnMap(context, ref, trip.id),
     );
   }
 }

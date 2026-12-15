@@ -7,3 +7,4 @@ export 'src/trip_bundle.dart';
 export 'src/day/day.dart';
 export 'src/discovery/discovery.dart';
 export 'src/atlas/atlas.dart';
+export 'src/feed/feed.dart';
