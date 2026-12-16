@@ -322,6 +322,49 @@ mixin PlanEditor implements StateWriter<PlanStore> {
   void removeLinePoint(Id<StoredSketch> id, int index) =>
       _reshapeLine(id, (line) => [...line]..removeAt(index));
 
+  /// Le bout [index] de la ligne [id] est lâché sur le bout [ontoIndex] de
+  /// la ligne [onto]. De même mobilité, elles n'en font plus qu'une, qui
+  /// garde l'id et le titre de [id] ; sinon le bout se pose seulement sur
+  /// l'autre. Un pas de l'historique.
+  void joinLines(
+    Id<StoredSketch> id,
+    int index,
+    Id<StoredSketch> onto,
+    int ontoIndex,
+  ) => _after(
+    () => _recording(() async {
+      final plans = await plansRepo.load(tripId);
+      final plan = _planOf(plans, id);
+      final other = _planOf(plans, onto);
+      if (plan == null || other == null || id == onto) return;
+      if (plan.edges.length != 1 || other.edges.length != 1) return;
+      final line = plan.line;
+      final otherLine = other.line;
+      if (index != 0 && index != line.length - 1) return;
+      if (ontoIndex != 0 && ontoIndex != otherLine.length - 1) return;
+      final at = otherLine[ontoIndex];
+
+      if (plan.mobility != other.mobility) {
+        await plansRepo.save(
+          tripId,
+          _line(id, [...line]..[index] = at, plan.mobility, title: plan.title),
+        );
+        plansChanged();
+        return;
+      }
+      // Le bout lâché finit la ligne, et l'autre ligne part du bout touché.
+      final head = index == 0 ? line.reversed.toList() : line;
+      final tail = ontoIndex == 0 ? otherLine : otherLine.reversed.toList();
+      final joined = [...head.sublist(0, head.length - 1), ...tail];
+      await plansRepo.save(
+        tripId,
+        _line(id, joined, plan.mobility, title: plan.title),
+      );
+      await plansRepo.remove(tripId, onto);
+      plansChanged();
+    }),
+  );
+
   void _reshapeLine(
     Id<StoredSketch> id,
     List<LatLng> Function(List<LatLng> line) change,
@@ -417,11 +460,7 @@ mixin PlanEditor implements StateWriter<PlanStore> {
       final at = state.draft?.target;
       final end = at == null
           ? null
-          : planAnchorAt(
-              planId: at.planId,
-              edgeId: at.edgeId,
-              position: 1e9,
-            );
+          : planAnchorAt(planId: at.planId, edgeId: at.edgeId, position: 1e9);
       _apply(
         end == null
             ? state.choosing(type)
@@ -586,7 +625,9 @@ mixin PlanEditor implements StateWriter<PlanStore> {
         final touched = <Id<StoredSketch>>{};
         for (final (seam, points) in todo) {
           final plan = plans[seam.planId];
-          final edge = plan?.edges.where((e) => e.id == seam.edgeId).firstOrNull;
+          final edge = plan?.edges
+              .where((e) => e.id == seam.edgeId)
+              .firstOrNull;
           if (plan == null || edge == null) continue;
           if (seam.vertex + 1 > edge.pointCount - 1) continue;
           plans[plan.id] = plan.withSplicedEdge(
@@ -627,10 +668,10 @@ mixin PlanEditor implements StateWriter<PlanStore> {
     Id<StoredSketch> planId,
     Id<StoredEdge> edgeId,
   ) async {
-    final (plan, edge) = _edgeOf(
-      await plansRepo.load(tripId),
-      (planId: planId, edgeId: edgeId),
-    );
+    final (plan, edge) = _edgeOf(await plansRepo.load(tripId), (
+      planId: planId,
+      edgeId: edgeId,
+    ));
     if (plan == null || edge == null) return null;
     return plan.draftOf(edge, projector: projector);
   }

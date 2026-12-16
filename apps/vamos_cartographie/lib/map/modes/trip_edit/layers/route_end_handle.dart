@@ -6,7 +6,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/route_store.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/stored_sketches_store.dart';
+import 'package:riverpod_annotation/experimental/scope.dart';
 import 'package:vamos_cartographie/map/camera/map_camera_provider.dart';
+import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/layers/hidden_layers.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/layers/route_cursor.dart';
 
@@ -15,7 +17,11 @@ import 'package:vamos_cartographie/map/modes/trip_edit/layers/route_cursor.dart'
 /// recule sur ce qu'elle a parcouru, ou avance de calque en calque. Lâché, le
 /// serveur confirme. Sans route, il est au départ du voyage.
 ///
-/// À placer dans un `Stack` qui couvre la carte : il s'y positionne.
+/// Rien de dessiné ici : la fin de la route est un objet de la scène
+/// ([MapTripEnd], ou [MapTripStart] sans route), que `TripEditMode` laisse
+/// glisser en tenant [routeEndDragSlot]. Ce widget suit ce geste, et fait
+/// bouger la route.
+@Dependencies([ModeMachine])
 class RouteEndHandle extends ConsumerStatefulWidget {
   const RouteEndHandle({super.key, required this.tripId});
 
@@ -26,59 +32,53 @@ class RouteEndHandle extends ConsumerStatefulWidget {
 }
 
 class _RouteEndHandleState extends ConsumerState<RouteEndHandle> {
-  /// Où est le doigt tant qu'on tient le curseur, à l'écran.
-  Offset? _finger;
-
   /// Où le curseur colle, sur le calque le plus proche du doigt.
   LatLng? _snap;
 
   /// La route telle qu'elle était quand on l'a saisie, et sa fin d'alors.
   /// Pendant le geste, la route suit le curseur : sa fin du moment est donc
-  /// le curseur lui-même, et ne dit pas d'où l'on est parti.
+  /// le curseur lui-même, et ne dit pas d'où l'on est parti. Null : rien de
+  /// tenu.
   List<LatLng> _before = const [];
   WorldOffset? _grabbed;
 
-  static const _size = 30.0;
+  /// Lâché à moins de tant de pixels de là où on l'a pris : sur place.
+  static const _inPlacePx = 15.0;
 
   /// À moins de tant de pixels de la route, le lâcher est sur elle.
   static const _onRoutePx = 24.0;
 
   @override
   Widget build(BuildContext context) {
-    final route = ref.watch(
-      routeStoreProvider(widget.tripId).select((s) => s.route?.current),
-    );
-    if (route == null) return const SizedBox.shrink();
-    final geometry = route.geometry;
-    final camera = ref.watch(mapCameraProvider);
-    final end = camera.latLngToWorldOffset(
-      geometry.isEmpty ? route.startPoint : geometry.last,
-    );
+    ref.listen(modeSlotProvider(routeEndDragSlot), (previous, next) {
+      if (next == null) {
+        if (previous != null && !previous.dropped) _cancel();
+        return;
+      }
+      // Un geste neuf : le précédent, s'il y en a un, a été lâché.
+      if (previous == null || previous.dropped) _grab(next);
+      if (_grabbed == null) return;
+      final camera = ref.read(mapCameraProvider);
+      _drag(camera.worldToScreen(next.at).value);
+      if (next.dropped) _drop();
+    });
+    return const SizedBox.shrink();
+  }
 
-    return ListenableBuilder(
-      listenable: camera.changes,
-      builder: (context, _) {
-        final snap = _snap;
-        final at = snap != null
-            ? camera.worldToScreen(camera.latLngToWorldOffset(snap)).value
-            : _finger ?? camera.worldToScreen(end).value;
-        return Positioned(
-          left: at.dx - _size / 2,
-          top: at.dy - _size / 2,
-          child: GestureDetector(
-            onPanStart: (_) => setState(() {
-              _finger = camera.worldToScreen(end).value;
-              _before = geometry;
-              _grabbed = end;
-            }),
-            onPanUpdate: (d) => _drag(_finger! + d.delta),
-            onPanEnd: (_) => _drop(),
-            onPanCancel: _cancel,
-            child: _Knob(held: _finger != null),
-          ),
+  /// Saisit la fin de la route ; au départ du voyage, seulement s'il n'y a
+  /// pas encore de route.
+  void _grab(RouteEndDrag drag) {
+    _grabbed = null;
+    final route = ref.read(routeStoreProvider(widget.tripId)).route?.current;
+    if (route == null) return;
+    final geometry = route.geometry;
+    if (drag.fromStart && geometry.isNotEmpty) return;
+    _before = geometry;
+    _grabbed = ref
+        .read(mapCameraProvider)
+        .latLngToWorldOffset(
+          geometry.isEmpty ? route.startPoint : geometry.last,
         );
-      },
-    );
   }
 
   List<StoredSketch> get _plans =>
@@ -93,10 +93,7 @@ class _RouteEndHandleState extends ConsumerState<RouteEndHandle> {
       for (final p in plans)
         if (!hidden.contains(p.id) && p.edges.length == 1) p.line,
     ]);
-    setState(() {
-      _finger = finger;
-      _snap = snap;
-    });
+    _snap = snap;
     final editor = ref.read(routeStoreProvider(widget.tripId).notifier);
     if (snap == null) {
       editor.releaseCursor();
@@ -106,10 +103,8 @@ class _RouteEndHandleState extends ConsumerState<RouteEndHandle> {
   }
 
   void _cancel() {
-    setState(() {
-      _finger = null;
-      _snap = null;
-    });
+    _snap = null;
+    _grabbed = null;
     ref.read(routeStoreProvider(widget.tripId).notifier).releaseCursor();
   }
 
@@ -117,10 +112,8 @@ class _RouteEndHandleState extends ConsumerState<RouteEndHandle> {
     final snap = _snap;
     final geometry = _before;
     final end = _grabbed;
-    setState(() {
-      _finger = null;
-      _snap = null;
-    });
+    _snap = null;
+    _grabbed = null;
     final editor = ref.read(routeStoreProvider(widget.tripId).notifier);
     final camera = ref.read(mapCameraProvider);
     Offset screenOf(LatLng p) =>
@@ -130,7 +123,7 @@ class _RouteEndHandleState extends ConsumerState<RouteEndHandle> {
     if (snap == null ||
         end == null ||
         (camera.worldToScreen(end).value - screenOf(snap)).distance <
-            _size / 2) {
+            _inPlacePx) {
       editor.releaseCursor();
       return;
     }
@@ -188,30 +181,4 @@ LatLng? nearestOnLayers(
   }
   if (best == null) return null;
   return camera.worldOffsetToLatLng(camera.screenToWorld(ScreenOffset(best)));
-}
-
-class _Knob extends StatelessWidget {
-  const _Knob({required this.held});
-
-  final bool held;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return AnimatedScale(
-      scale: held ? 1.2 : 1,
-      duration: const Duration(milliseconds: 120),
-      child: Container(
-        width: _RouteEndHandleState._size,
-        height: _RouteEndHandleState._size,
-        decoration: BoxDecoration(
-          color: scheme.primary,
-          shape: BoxShape.circle,
-          border: Border.all(color: scheme.onPrimary, width: 2),
-          boxShadow: const [BoxShadow(blurRadius: 4, color: Colors.black26)],
-        ),
-        child: Icon(Icons.sports_score, size: 18, color: scheme.onPrimary),
-      ),
-    );
-  }
 }

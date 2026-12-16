@@ -49,7 +49,7 @@ ModeView viewFor(AppMode mode) => switch (mode) {
   // Seul panneau de la famille à dépendre des slots, et non du mode.
   TripEditMode m => tripEditView(
     m,
-    tripEditScene(m.tripId),
+    tripEditScene(m.tripId, handles: true),
     panel: (slots) => tripEditPanel(m, slots),
     // Un résultat de recherche pose le curseur et abandonne l'étape
     // sélectionnée.

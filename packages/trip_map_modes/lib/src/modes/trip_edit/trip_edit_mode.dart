@@ -9,8 +9,29 @@ import 'package:trip_map_modes/src/modes/shared/slots/selection_slot.dart';
 import 'package:trip_map_modes/src/modes/shared/trip_mode.dart';
 import 'package:trip_map_modes/src/modes/trip/commands/edit_trip_command.dart';
 import 'package:trip_map_modes/src/modes/trip/trip_ready_mode.dart';
+import 'package:trip_map_modes/src/modes/trip_edit/sketch/sketch_lining_mode.dart';
 import 'package:trip_map_modes/src/modes/trip_edit/waypoint/commands/waypoint_command.dart';
 import 'package:trip_application/trip_application.dart';
+
+/// La fin de la route, tenue au doigt, en [at] : l'application la colle au
+/// calque le plus proche, et la route la suit. [dropped] : lâchée là.
+///
+/// Saisie au départ du voyage ([fromStart]), elle ne vaut que tant que la
+/// route n'a aucun point : c'est alors là qu'elle finit.
+final class RouteEndDrag {
+  const RouteEndDrag({
+    required this.at,
+    this.fromStart = false,
+    this.dropped = false,
+  });
+
+  final WorldOffset at;
+  final bool fromStart;
+  final bool dropped;
+}
+
+/// La fin de la route, tenue au doigt.
+const routeEndDragSlot = Slot<RouteEndDrag>('routeEndDrag');
 
 /// Édition du trip, aucun outil actif : les gestes agissent sur les objets
 /// existants de la carte.
@@ -22,7 +43,12 @@ import 'package:trip_application/trip_application.dart';
 /// - Étape : la toucher ou la glisser la sélectionne (halo et ancre
 ///   apparaissent) ; la glisser la déplace (ou glisse son ancre le long de la
 ///   route), relâcher enregistre. Tout autre geste sur la carte la désélectionne.
-final class TripEditMode extends TripMode {
+/// - Fin de la route : la glisser l'avance ou la recule sur les calques
+///   ([routeEndDragSlot]).
+/// - Ligne : ses bouts se glissent sans l'outil Lignes, et la désignent ;
+///   désignée, tous ses points et le milieu de ses segments se glissent
+///   aussi (voir [LineReshaping]).
+final class TripEditMode extends TripMode with LineReshaping {
   const TripEditMode(super.tripId);
 
   /// Un panneau est ouvert (curseur ou étape sélectionnée) ?
@@ -163,6 +189,12 @@ final class TripEditMode extends TripMode {
       // Une portion de tracé gardé, ou un pin : le toucher les désigne, et
       // leur menu s'ouvre.
       final MapPlanEdge edge => _select(edge),
+      // Un point d'une ligne : la ligne entière.
+      MapLineVertex(:final planId, :final edgeId) ||
+      MapLineMidpoint(
+        :final planId,
+        :final edgeId,
+      ) => _select(MapPlanEdge(tripId: tripId, planId: planId, edgeId: edgeId)),
       // Toucher le pin dont le menu est ouvert le referme.
       final MapPin pin => Transition.withState(
         (st) => st.slots.get(selectionSlot) == pin ? deselect : _select(pin),
@@ -194,6 +226,21 @@ final class TripEditMode extends TripMode {
     HitObject(object: MapWaypointAnchor(:final waypointId)) => _select(
       MapWaypoint(id: waypointId, tripId: tripId),
     ),
+    HitObject(object: final o && (MapTripEnd() || MapTripStart())) =>
+      Transition.set(
+        routeEndDragSlot,
+        RouteEndDrag(at: g.world, fromStart: o is MapTripStart),
+      ),
+    // Un point d'une ligne se glisse, et la ligne est désignée : ses autres
+    // points paraissent.
+    HitObject(
+      object: final o &&
+          (MapLineVertex(:final planId, :final edgeId) ||
+              MapLineMidpoint(:final planId, :final edgeId)),
+    ) =>
+      _select(
+        MapPlanEdge(tripId: tripId, planId: planId, edgeId: edgeId),
+      ).and(lineToolSlot, LineReshaping.grabbed(o, g.world)),
     _ => Transition.stay(),
   };
 
@@ -212,6 +259,8 @@ final class TripEditMode extends TripMode {
     g.detail,
   )) {
     (MapSearchResult(), _) => _dragCursor(g),
+    (MapLineVertex() || MapLineMidpoint(), _) => dragLinePoint(g),
+    (MapTripEnd() || MapTripStart(), _) => _dragRouteEnd(g.world),
     (MapPin(:final id), _) => Transition.run(
       PatchPinPosition(tripId: tripId, pinId: id, position: g.position.world),
     ),
@@ -239,6 +288,8 @@ final class TripEditMode extends TripMode {
   /// lâché est désigné : son menu revient, comme celui du curseur.
   @override
   Transition onDragEnd(DragEndGesture g) => switch (g.source.object) {
+    MapLineVertex() || MapLineMidpoint() => dropLinePoint(),
+    MapTripEnd() || MapTripStart() => _dragRouteEnd(g.world, dropped: true),
     final MapPin pin => Transition.set<MapObject>(selectionSlot, pin)
         .clearSlot(searchResultMarkerSlot)
         .clearSlot(liftedPointSlot)
@@ -254,8 +305,19 @@ final class TripEditMode extends TripMode {
   };
 
   @override
-  Transition onDragCancel(DragCancelGesture g) =>
-      Transition.set(liftedPointSlot, null);
+  Transition onDragCancel(DragCancelGesture g) => Transition.set(
+    liftedPointSlot,
+    null,
+  ).clearSlot(lineToolSlot).clearSlot(routeEndDragSlot);
+
+  Transition _dragRouteEnd(WorldOffset at, {bool dropped = false}) =>
+      Transition.withSlot<RouteEndDrag>(
+        routeEndDragSlot,
+        (d) => Transition.set(
+          routeEndDragSlot,
+          RouteEndDrag(at: at, fromStart: d.fromStart, dropped: dropped),
+        ),
+      );
 
   /// Où une étape glissée se pose : sur l'objet survolé, sauf un tracé
   /// gardé — il n'est cible que pour le crayon.

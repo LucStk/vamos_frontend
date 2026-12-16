@@ -13,9 +13,9 @@ import 'package:vamos_cartographie/map/ui/chrome/dialog/info_dialog_subtitle.dar
 import 'package:vamos_cartographie/map/ui/chrome/sheets/sheet_metrics.dart';
 
 /// Le haut de l'écran d'un voyage : à gauche le retour ([onBack]), puis la
-/// barre du voyage : son titre, modifiable par son propriétaire, sur toute
-/// la ligne ; dessous ses chiffres et qui l'a créé ; son statut posé sur le
-/// bas du cadre. Hors du cadre, à droite, de quoi suivre le voyage.
+/// barre du voyage : son titre, modifiable par son propriétaire, sur le reste de
+/// la ligne, et en haut à gauche du cadre de quoi suivre le voyage ; dessous
+/// ses chiffres et qui l'a créé ; son statut posé sur le bas du cadre.
 class TripTopBar extends ConsumerWidget {
   const TripTopBar({super.key, required this.mode, required this.onBack});
 
@@ -74,19 +74,33 @@ class TripTopBar extends ConsumerWidget {
                               mainAxisSize: MainAxisSize.min,
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                // Le titre, sur toute la ligne.
-                                TripHeader(
-                                  title: trip.title,
-                                  placeholder: 'Voyage sans titre',
-                                  canEdit: !mode.readOnly,
-                                  onRename: (title) async {
-                                    ref
-                                        .read(tripStoreProvider.notifier)
-                                        .updateTrip(
-                                          trip.copyWith(title: title),
-                                        );
-                                    return null;
-                                  },
+                                // En haut à gauche, de quoi suivre le
+                                // voyage (sauf le sien, où le bouton ne
+                                // s'affiche pas) ; le titre sur le reste de
+                                // la ligne.
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    TripFavoriteButton(
+                                      tripId: mode.tripId,
+                                      askVisitorToSignIn: true,
+                                    ),
+                                    Expanded(
+                                      child: TripHeader(
+                                        title: trip.title,
+                                        placeholder: 'Voyage sans titre',
+                                        canEdit: !mode.readOnly,
+                                        onRename: (title) async {
+                                          ref
+                                              .read(tripStoreProvider.notifier)
+                                              .updateTrip(
+                                                trip.copyWith(title: title),
+                                              );
+                                          return null;
+                                        },
+                                      ),
+                                    ),
+                                  ],
                                 ),
                                 // Dessous : ses chiffres (durée, distance,
                                 // mobilité principale), et qui l'a créé.
@@ -127,15 +141,6 @@ class TripTopBar extends ConsumerWidget {
                         ),
                       ),
                     ],
-                  ),
-                ),
-                // Hors du cadre, en haut à droite : suivre le voyage (sauf
-                // le sien, où le bouton ne s'affiche pas).
-                Padding(
-                  padding: const EdgeInsets.only(left: 4),
-                  child: TripFavoriteButton(
-                    tripId: mode.tripId,
-                    askVisitorToSignIn: true,
                   ),
                 ),
               ],

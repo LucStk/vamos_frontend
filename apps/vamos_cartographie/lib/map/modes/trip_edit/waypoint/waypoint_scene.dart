@@ -6,6 +6,7 @@ import 'package:vamos_cartographie/map/modes/trip_edit/waypoint/waypoints_edit.d
 import 'package:vamos_cartographie/map/objects/annotations/providers/localization_item_provider.dart';
 import 'package:vamos_cartographie/map/objects/annotations/providers/search_result_item_provider.dart';
 import 'package:vamos_cartographie/map/objects/pin/providers/pin_item_provider.dart';
+import 'package:vamos_cartographie/map/objects/plan/line_draft_items.dart';
 import 'package:vamos_cartographie/map/objects/plan/stored_plan_items.dart';
 import 'package:vamos_cartographie/map/objects/route/route.dart';
 import 'package:vamos_cartographie/map/objects/waypoint/providers/waypoint_item_provider.dart';
@@ -22,14 +23,26 @@ bool cursorCovers<T extends MapObject>(Ref ref) => ref.watch(
 /// La scène de l'édition du trip sans outil actif ([TripEditMode]) : la
 /// route, ses étapes et leurs ancres, le curseur et la position de
 /// l'utilisateur.
-SceneSpec tripEditScene(TripId tripId) => SceneSpec(
+///
+/// Les outils la reprennent sous ce qu'ils montrent ; sans outil
+/// ([handles]), la fin de la route passe devant tout pour la glisser, et les
+/// lignes montrent ce qui s'en saisit (voir [lineToolItems]).
+SceneSpec tripEditScene(TripId tripId, {bool handles = false}) => SceneSpec(
   layers: [
+    if (handles) ...[
+      (ref, cam) => [
+        if (!cursorCovers<MapTripEnd>(ref))
+          ?ref.watch(tripEndItemProvider(tripId, cam))?.asHandle,
+      ],
+      (ref, cam) => lineToolItems(ref, tripId, cam, tool: false),
+    ],
     (ref, cam) => [?ref.watch(searchResultItemProvider(cam))],
     (ref, cam) => [?ref.watch(localizationItemProvider(cam))],
-    (ref, cam) => [
-      if (!cursorCovers<MapTripEnd>(ref))
-        ?ref.watch(tripEndItemProvider(tripId, cam)),
-    ],
+    if (!handles)
+      (ref, cam) => [
+        if (!cursorCovers<MapTripEnd>(ref))
+          ?ref.watch(tripEndItemProvider(tripId, cam)),
+      ],
     (ref, cam) => [
       if (!cursorCovers<MapTripStart>(ref))
         ?ref.watch(tripOriginItemProvider(tripId, cam)),

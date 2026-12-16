@@ -12,7 +12,21 @@ final class TripEndItem extends PointItem {
     required this.worldPosition,
     required this.polyline,
     required this.ongoingMobility,
+    this.zIndex = ZIndex.content,
   });
+
+  /// La même arrivée, devant tout ce qui se saisit : c'est là qu'on prend
+  /// la fin de la route pour la glisser.
+  TripEndItem get asHandle => TripEndItem(
+    object: object,
+    worldPosition: worldPosition,
+    polyline: polyline,
+    ongoingMobility: ongoingMobility,
+    zIndex: ZIndex.handle,
+  );
+
+  @override
+  final int zIndex;
   @override
   final MapTripEnd object;
 
