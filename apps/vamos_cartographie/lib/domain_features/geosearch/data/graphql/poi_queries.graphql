@@ -1,0 +1,19 @@
+#import "/core/graphql/geo_fields.graphql"
+
+query PointsOfInterest(
+    $bounds: BoundsInput!
+    $categories: [String!]!
+    $limit: Int!
+) {
+    pointsOfInterest(bounds: $bounds, categories: $categories, limit: $limit) {
+        truncated
+        points {
+            id
+            category
+            name
+            position {
+                ...LatLng
+            }
+        }
+    }
+}

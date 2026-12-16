@@ -21,6 +21,11 @@ class ExploreMode extends AppMode {
     MapLocalization e => Transition.overlay(
       TapMenu(HitObject(object: e, point: e.position)),
     ),
+    // Un point d'intérêt : son menu (nom, catégorie) s'ouvre au-dessus de
+    // lui.
+    MapPoi e => Transition.overlay(
+      TapMenu(HitObject(object: e, point: e.position)),
+    ),
     // À côté des tracés : rien à faire.
     _ => Transition.stay(),
   };

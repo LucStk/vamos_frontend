@@ -34,6 +34,13 @@ type AtlasPageType {
   hasMore: Boolean!
 }
 
+input BoundsInput {
+  minLng: Float!
+  minLat: Float!
+  maxLng: Float!
+  maxLat: Float!
+}
+
 type BoundsType {
   minLng: Float!
   minLat: Float!
@@ -302,6 +309,18 @@ type PlaceResult {
   bounds: BoundsType
 }
 
+type PointOfInterest {
+  id: String!
+  category: String!
+  name: String
+  position: LatLngType!
+}
+
+type PointsOfInterestResponse {
+  points: [PointOfInterest!]!
+  truncated: Boolean!
+}
+
 type ProposalWaysType {
   spans: [WaySpanType!]!
 }
@@ -325,6 +344,12 @@ type Query {
   de `origin`. Lecture seule : c'est une Query, pas une Mutation.
   """
   searchPlaces(q: String!, origin: LatLngInput = null, limit: Int! = 8, radiusKm: Float = null, mode: SearchMode! = AUTO): SearchResponse!
+
+  """
+  Points d'intérêt OpenStreetMap (eau, camping, abri...) dans `bounds`, au plus
+  1° de côté, via Overpass.
+  """
+  pointsOfInterest(bounds: BoundsInput!, categories: [String!]!, limit: Int! = 300): PointsOfInterestResponse!
   finalDayNote(tripId: UUID!): DayNoteType
   runNotes(tripId: UUID!): [RunNoteType!]!
   routeInsights(tripId: UUID!): RouteInsightsType

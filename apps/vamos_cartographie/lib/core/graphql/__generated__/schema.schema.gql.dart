@@ -171,6 +171,76 @@ enum GAnnotationType {
   }
 }
 
+class GBoundsInput {
+  const GBoundsInput({
+    required this.minLng,
+    required this.minLat,
+    required this.maxLng,
+    required this.maxLat,
+  });
+
+  factory GBoundsInput.fromJson(Map<String, dynamic> json) {
+    return GBoundsInput(
+      minLng: (json['minLng'] as num).toDouble(),
+      minLat: (json['minLat'] as num).toDouble(),
+      maxLng: (json['maxLng'] as num).toDouble(),
+      maxLat: (json['maxLat'] as num).toDouble(),
+    );
+  }
+
+  final double minLng;
+
+  final double minLat;
+
+  final double maxLng;
+
+  final double maxLat;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    final _$minLngValue = this.minLng;
+    _$result['minLng'] = _$minLngValue;
+    final _$minLatValue = this.minLat;
+    _$result['minLat'] = _$minLatValue;
+    final _$maxLngValue = this.maxLng;
+    _$result['maxLng'] = _$maxLngValue;
+    final _$maxLatValue = this.maxLat;
+    _$result['maxLat'] = _$maxLatValue;
+    return _$result;
+  }
+
+  GBoundsInput copyWith({
+    double? minLng,
+    double? minLat,
+    double? maxLng,
+    double? maxLat,
+  }) {
+    return GBoundsInput(
+      minLng: minLng ?? this.minLng,
+      minLat: minLat ?? this.minLat,
+      maxLng: maxLng ?? this.maxLng,
+      maxLat: maxLat ?? this.maxLat,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GBoundsInput &&
+            _gqlUtils.deepEquals(toJson(), other.toJson()));
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(runtimeType, _gqlUtils.deepHash(toJson()));
+  }
+
+  @override
+  String toString() {
+    return 'GBoundsInput(minLng: $minLng, minLat: $minLat, maxLng: $maxLng, maxLat: $maxLat)';
+  }
+}
+
 enum GContentBlockKind {
   IMAGE,
   NOTE,

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:domain_core/domain_core.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:vamos_cartographie/domain_features/geosearch/data/geosearch_failures.dart';
 import 'package:vamos_cartographie/domain_features/geosearch/data/geosearch_remote_datasource.dart';
@@ -7,6 +8,7 @@ import 'package:vamos_cartographie/domain_features/geosearch/data/mappers/geosea
 import 'package:vamos_cartographie/domain_features/geosearch/data/mappers/geosearch_mappers.dart';
 import 'package:vamos_cartographie/domain_features/geosearch/domain/geosearch_repository.dart';
 import 'package:vamos_cartographie/domain_features/geosearch/domain/place_result.dart';
+import 'package:vamos_cartographie/domain_features/geosearch/domain/point_of_interest.dart';
 
 class GeosearchRepositoryImpl implements GeosearchRepository {
   const GeosearchRepositoryImpl(this._datasource);
@@ -38,4 +40,26 @@ class GeosearchRepositoryImpl implements GeosearchRepository {
       throw const SearchUnavailableFailure();
     }
   }
+
+  @override
+  Future<PoiPage> pointsOfInterest(
+    MapLatLngBounds bounds,
+    Set<PoiCategory> categories,
+  ) async {
+    try {
+      final data = await _datasource.pointsOfInterest(
+        bounds: bounds,
+        categories: [for (final c in categories) c.key],
+        limit: _poiLimit,
+      );
+      return poiPageFromData(data);
+    } on GeosearchRequestException catch (e) {
+      throw e.toFailure();
+    } on TimeoutException {
+      throw const PoiUnavailableFailure();
+    }
+  }
+
+  /// Au-delà, la carte serait illisible ; le serveur accepte jusqu'à 500.
+  static const _poiLimit = 300;
 }

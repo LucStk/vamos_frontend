@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:vamos_cartographie/domain_features/auth/presentation/sign_in_required_dialog.dart';
 import 'package:vamos_cartographie/domain_features/auth/providers/auth_providers.dart';
+import 'package:vamos_cartographie/domain_features/geosearch/injection/poi_layer_provider.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/modes/place_origin/ui/trip_title_dialog.dart';
 import 'package:vamos_cartographie/map/ui/shared/menus/map_point_menu.dart';
@@ -17,6 +18,9 @@ enum ExploreMenuKind {
 
   /// La position de l'utilisateur, touchée ([ExploreMode.onTap]).
   location,
+
+  /// Un point d'intérêt OpenStreetMap, touché ([ExploreMode.onTap]).
+  poi,
 }
 
 /// Le menu de l'explorateur ouvert dans l'overlay du moteur : ce sur quoi il
@@ -26,6 +30,7 @@ enum ExploreMenuKind {
   final kind = switch (overlay.object) {
     null => ExploreMenuKind.point,
     MapLocalization() => ExploreMenuKind.location,
+    MapPoi() => ExploreMenuKind.poi,
     _ => null,
   };
   return kind == null ? null : (kind: kind, at: overlay.position);
@@ -54,7 +59,7 @@ class ExploreMenu extends ConsumerWidget {
           onTap: () => _startTrip(context, ref, at),
         ),
       ],
-      ExploreMenuKind.location => [
+      ExploreMenuKind.location || ExploreMenuKind.poi => [
         MapMenuAction(
           icon: Icons.flag_outlined,
           label: 'Commencer un voyage ici',
@@ -62,12 +67,35 @@ class ExploreMenu extends ConsumerWidget {
         ),
       ],
     };
+
+    // Un point d'intérêt : son nom, et sa catégorie dessous ; sans nom, la
+    // catégorie seule.
+    final overlay = ref.watch(modeOverlayProvider);
+    final poiId = switch (overlay) {
+      TapMenu(object: MapPoi(:final id)) => id,
+      _ => null,
+    };
+    final poi = poiId == null
+        ? null
+        : ref.watch(
+            poiLayerProvider.select(
+              (s) => s.points.where((p) => p.id == poiId).firstOrNull,
+            ),
+          );
+
     final title = switch (menu.kind) {
       ExploreMenuKind.point => null,
       ExploreMenuKind.location => 'Votre position',
+      ExploreMenuKind.poi => poi?.name ?? poi?.category.label,
     };
+    final description = poi?.name != null ? poi!.category.label : null;
 
-    return MapPointMenu(at: at, title: title, actions: actions);
+    return MapPointMenu(
+      at: at,
+      title: title,
+      description: description,
+      actions: actions,
+    );
   }
 
   /// Demande le titre, puis crée le voyage sur [point] et l'ouvre. Le menu se

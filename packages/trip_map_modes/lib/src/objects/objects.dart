@@ -14,3 +14,4 @@ export 'route/day_junction.dart';
 export 'annotation/search_result.dart';
 export 'annotation/terrain_annotation_objects.dart';
 export 'annotation/user_location_objects.dart';
+export 'annotation/poi_object.dart';

@@ -1,0 +1,21 @@
+import 'package:domain_core/domain_core.dart';
+import 'package:map_engine/map_engine.dart';
+
+/// Un point d'intérêt OpenStreetMap (point d'eau, camping...) affiché en
+/// exploration. Le reste de ce qu'on en sait (nom, catégorie) vit côté
+/// application, retrouvé par [id].
+final class MapPoi extends MapObject {
+  const MapPoi({required this.id, required this.position});
+
+  /// Identifiant OSM : "node/123", "way/456".
+  final String id;
+
+  /// Où se pose le menu quand on le touche.
+  final WorldOffset position;
+
+  @override
+  bool operator ==(Object other) => other is MapPoi && other.id == id;
+
+  @override
+  int get hashCode => id.hashCode;
+}
