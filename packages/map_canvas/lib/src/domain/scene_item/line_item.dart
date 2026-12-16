@@ -16,15 +16,13 @@ abstract class LineItem extends SceneItem {
     return distanceToPolyline(p.value, worldSegments) <= r;
   }
 
-  Path get path {
-    final path = Path();
-    for (final (start, end) in worldSegments) {
-      path
-        ..moveTo(start.dx, start.dy)
-        ..lineTo(end.dx, end.dy);
-    }
-    return path;
-  }
+  /// Les segments bout à bout forment un seul contour (un `moveTo` par
+  /// rupture, pas par segment) : un contour par segment coûtait ses deux
+  /// bouts à la tessellation et empêchait toute simplification. Avec ses
+  /// niveaux de détail ([LodPath]), calculé au premier accès.
+  late final Path path = LodPath.polylines(
+    polylineRuns([for (final (a, b) in worldSegments) (a.value, b.value)]),
+  );
 
   @override
   WorldOffset hitPoint(WorldOffset p) => worldSegments

@@ -40,14 +40,20 @@ class _MapScreenState extends ConsumerState<MapScreen>
           return Stack(
             children: [
               MapGestureBridge(),
-              const ModeUi(),
+              // L'interface a sa propre couche : une animation d'un bouton ne
+              // repeint pas tout l'écran, et ce qui s'anime ailleurs (la barre
+              // de chargement) ne la repeint pas.
+              const RepaintBoundary(child: ModeUi()),
 
               if (discovering)
                 const Positioned(
                   top: 0,
                   left: 0,
                   right: 0,
-                  child: SafeArea(child: LinearProgressIndicator()),
+                  // Animée à chaque frame : isolée du reste.
+                  child: SafeArea(
+                    child: RepaintBoundary(child: LinearProgressIndicator()),
+                  ),
                 ),
             ],
           );

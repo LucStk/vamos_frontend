@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:domain_core/domain_core.dart';
 import 'package:map_canvas/src/domain/draw_command/draw_command.dart';
 import 'package:map_canvas/src/domain/length.dart';
+import 'package:map_canvas/src/domain/lod_path.dart';
 import 'package:map_canvas/src/domain/map_paint_context.dart';
 import 'package:map_engine/map_engine.dart';
 

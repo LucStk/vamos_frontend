@@ -6,4 +6,5 @@ export 'scene_item/scene_item.dart';
 export 'style_resolver.dart';
 export 'icon/icon_glyph.dart';
 export 'icon/glyph_paths.dart';
+export 'lod_path.dart';
 export "visual_trait.dart";
