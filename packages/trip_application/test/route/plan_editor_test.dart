@@ -740,6 +740,42 @@ void main() {
       await editor.writes;
       expect(repo.plans, isEmpty);
     });
+
+    const other = Id<StoredSketch>('autre');
+
+    test('un bout lâché sur celui d\'une ligne de même mobilité les joint, '
+        'et s\'annule', () async {
+      editor.startLine(id, _w(0, 0), _w(2, 0));
+      editor.startLine(other, _w(4, 1), _w(3, 0));
+      await editor.writes;
+
+      // Le départ de la première sur le départ de la seconde.
+      editor.joinLines(id, 0, other, 0);
+      await editor.writes;
+      expect(repo.plans.single.id, id);
+      expect(line(), const [LatLng(0, 2), LatLng(1, 4), LatLng(0, 3)]);
+
+      editor.undo();
+      await editor.writes;
+      expect(repo.plans, hasLength(2));
+    });
+
+    test(
+      'de mobilités différentes, le bout se pose seulement sur l\'autre',
+      () async {
+        editor.chooseMobility(MobilityType.bike);
+        editor.startLine(id, _w(0, 0), _w(2, 0));
+        editor.chooseMobility(MobilityType.train);
+        editor.startLine(other, _w(3, 0), _w(4, 1));
+        await editor.writes;
+
+        editor.joinLines(id, 1, other, 0);
+        await editor.writes;
+        expect(repo.plans, hasLength(2));
+        final plan = repo.plans.firstWhere((p) => p.id == id);
+        expect(plan.line, const [LatLng(0, 0), LatLng(0, 3)]);
+      },
+    );
   });
 
   group('calcul', () {

@@ -55,8 +55,12 @@ final class MapPlanEdge extends MapObject {
 
   /// La même arête, que le doigt ne saisit pas : on la touche, mais la
   /// glisser déplace la carte.
-  MapPlanEdge get held =>
-      MapPlanEdge(tripId: tripId, planId: planId, edgeId: edgeId, draggable: false);
+  MapPlanEdge get held => MapPlanEdge(
+    tripId: tripId,
+    planId: planId,
+    edgeId: edgeId,
+    draggable: false,
+  );
 
   /// Elle ne suit pas le doigt : elle reste donc sous lui, et le trait qui en
   /// part peut y revenir.
@@ -159,13 +163,28 @@ final class MapEraser extends MapObject {
   int get hashCode => (MapEraser).hashCode;
 }
 
-/// Un point d'un calque ligne, dans l'outil Lignes : le glisser le
-/// déplace, le toucher ouvre son menu.
+/// Un point d'un calque ligne : le glisser le déplace, le toucher ouvre son
+/// menu dans l'outil Lignes.
+///
+/// Ses bouts ([tip]) se saisissent même sans l'outil, et le bout d'une autre
+/// ligne les attire : lâché dessus, les deux lignes n'en font qu'une.
 final class MapLineVertex extends MapObject {
-  const MapLineVertex({required this.planId, required this.index});
+  const MapLineVertex({
+    required this.planId,
+    required this.edgeId,
+    required this.index,
+    this.tip = false,
+  });
 
   final Id<StoredSketch> planId;
+
+  /// L'arête unique de la ligne : c'est elle qu'on désigne en saisissant un
+  /// de ses points.
+  final Id<StoredEdge> edgeId;
   final int index;
+
+  /// Le premier ou le dernier point de la ligne.
+  final bool tip;
 
   @override
   bool get isDraggable => true;
@@ -174,8 +193,9 @@ final class MapLineVertex extends MapObject {
   @override
   bool get isMovedByDrag => false;
 
+  /// Un bout attire le bout glissé d'une autre ligne.
   @override
-  bool get isDropTarget => false;
+  bool get isDropTarget => tip;
 
   @override
   bool operator ==(Object other) =>
@@ -188,9 +208,14 @@ final class MapLineVertex extends MapObject {
 /// Le milieu du segment [index] d'un calque ligne : le glisser y ajoute un
 /// point.
 final class MapLineMidpoint extends MapObject {
-  const MapLineMidpoint({required this.planId, required this.index});
+  const MapLineMidpoint({
+    required this.planId,
+    required this.edgeId,
+    required this.index,
+  });
 
   final Id<StoredSketch> planId;
+  final Id<StoredEdge> edgeId;
   final int index;
 
   @override

@@ -9,23 +9,41 @@ import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/layers/hidden_layers.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/stored_sketches_store.dart';
 
-/// Ce que l'outil Lignes montre : le premier point d'une ligne à venir,
-/// puis, sur chaque calque ligne visible, ses points à glisser et le milieu
-/// de chaque segment, d'où l'on tire un point de plus. Le point glissé se
-/// voit sous le doigt, avec sa ligne telle qu'elle sera.
-List<SceneItem> lineToolItems(Ref ref, TripId tripId, MapCameraReader camera) {
-  final tool = ref.watch(modeSlotProvider(lineToolSlot));
+/// Ce que l'outil Lignes montre ([tool]) : le premier point d'une ligne à
+/// venir, puis, sur chaque calque ligne visible, ses points à glisser et le
+/// milieu de chaque segment, d'où l'on tire un point de plus. Le point glissé
+/// se voit sous le doigt, avec sa ligne telle qu'elle sera.
+///
+/// Sans l'outil, seule la ligne désignée montre ses points ; les bouts des
+/// autres, invisibles, se saisissent quand même.
+List<SceneItem> lineToolItems(
+  Ref ref,
+  TripId tripId,
+  MapCameraReader camera, {
+  bool tool = true,
+}) {
+  final held = ref.watch(modeSlotProvider(lineToolSlot));
   final plans = ref.watch(storedSketchesProvider(tripId)).value ?? const [];
   final hidden = ref.watch(hiddenLayersProvider(tripId));
-  final drag = tool?.drag;
+  final selected = tool
+      ? null
+      : switch (ref.watch(modeSelectionProvider)) {
+          MapPlanEdge(:final planId) => planId,
+          _ => null,
+        };
+  final drag = held?.drag;
   return [
-    if (tool?.start case final start?)
+    if (held?.start case final start?)
       _PointItem(object: const MapLineDraft(), worldPosition: start),
     for (final plan in plans)
       if (!hidden.contains(plan.id) && _isLine(plan))
-        ..._handles(plan.id, [
-          for (final p in plan.line) camera.latLngToWorldOffset(p),
-        ], drag?.line == plan.id ? drag : null),
+        ..._handles(
+          plan.id,
+          plan.edge.id,
+          [for (final p in plan.line) camera.latLngToWorldOffset(p)],
+          drag?.line == plan.id ? drag : null,
+          tipsOnly: !tool && selected != plan.id && drag?.line != plan.id,
+        ),
   ];
 }
 
@@ -34,11 +52,30 @@ bool _isLine(StoredSketch plan) =>
     plan.edges.length == 1 &&
     plan.edge.sources.every((s) => s.value == GeometrySource.lined);
 
+/// [tipsOnly] : les deux bouts seuls, invisibles mais à saisir.
 List<SceneItem> _handles(
   Id<StoredSketch> id,
+  Id<StoredEdge> edgeId,
   List<WorldOffset> points,
-  LineDrag? drag,
-) {
+  LineDrag? drag, {
+  bool tipsOnly = false,
+}) {
+  final last = points.length - 1;
+  if (tipsOnly) {
+    return [
+      for (final i in {0, last})
+        _PointItem(
+          object: MapLineVertex(
+            planId: id,
+            edgeId: edgeId,
+            index: i,
+            tip: true,
+          ),
+          worldPosition: points[i],
+          hidden: true,
+        ),
+    ];
+  }
   // La ligne telle qu'elle sera au lever du doigt.
   final shown = switch (drag) {
     null => points,
@@ -53,13 +90,18 @@ List<SceneItem> _handles(
   return [
     for (var i = 0; i < points.length; i++)
       _PointItem(
-        object: MapLineVertex(planId: id, index: i),
+        object: MapLineVertex(
+          planId: id,
+          edgeId: edgeId,
+          index: i,
+          tip: i == 0 || i == last,
+        ),
         worldPosition: points[i],
       ),
     if (drag == null)
       for (var i = 0; i + 1 < points.length; i++)
         _PointItem(
-          object: MapLineMidpoint(planId: id, index: i),
+          object: MapLineMidpoint(planId: id, edgeId: edgeId, index: i),
           worldPosition: WorldOffset(
             (points[i].value + points[i + 1].value) / 2,
           ),
@@ -106,12 +148,14 @@ final class _LineItem extends LineItem {
 }
 
 /// Un point de la ligne, plein, ou le milieu d'un segment ([mid]), plus
-/// petit et pâle. Large sous le doigt.
+/// petit et pâle. Large sous le doigt. [hidden] : rien de dessiné, mais il se
+/// saisit.
 final class _PointItem extends PointItem {
   _PointItem({
     required this.object,
     required this.worldPosition,
     this.mid = false,
+    this.hidden = false,
   });
 
   @override
@@ -121,6 +165,7 @@ final class _PointItem extends PointItem {
   final WorldOffset worldPosition;
 
   final bool mid;
+  final bool hidden;
 
   @override
   ScreenLength get visualRadius => mid ? 4.px : 6.px;
@@ -134,16 +179,23 @@ final class _PointItem extends PointItem {
   @override
   DrawCommand toDrawCommand({
     MapPaintContext context = const MapPaintContext(),
-  }) => DrawGroup([
-    DrawCircle(
-      center: worldPosition,
-      radius: visualRadius,
-      style: Fill(mid ? const Color(0xB3FFFFFF) : const Color(0xFFFFFFFF)),
-    ),
-    DrawCircle(
-      center: worldPosition,
-      radius: visualRadius,
-      style: Stroke(mid ? _color.withValues(alpha: 0.6) : _color, width: 2.px),
-    ),
-  ]);
+  }) => hidden
+      ? const DrawGroup([])
+      : DrawGroup([
+          DrawCircle(
+            center: worldPosition,
+            radius: visualRadius,
+            style: Fill(
+              mid ? const Color(0xB3FFFFFF) : const Color(0xFFFFFFFF),
+            ),
+          ),
+          DrawCircle(
+            center: worldPosition,
+            radius: visualRadius,
+            style: Stroke(
+              mid ? _color.withValues(alpha: 0.6) : _color,
+              width: 2.px,
+            ),
+          ),
+        ]);
 }

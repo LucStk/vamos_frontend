@@ -8,6 +8,8 @@ import 'package:vamos_cartographie/domain_features/trip/injection/recent_trips_p
 import 'package:vamos_cartographie/domain_features/trip/injection/trip_store.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/modes/mode_view.dart';
+import 'package:vamos_cartographie/map/modes/toolbox_entrance.dart';
+import 'package:vamos_cartographie/map/modes/trip_edit/trip_edit_ui.dart';
 
 @Dependencies([ModeMachine])
 class ModeUi extends ConsumerWidget {
@@ -34,6 +36,25 @@ class ModeUi extends ConsumerWidget {
           );
     });
 
-    return viewFor(mode).ui();
+    // La boîte à outils de l'édition glisse depuis le bord droit en entrant,
+    // et y repart en sortant ; d'une UI à l'autre hors d'elle, rien ne
+    // bouge : elles gardent la même clé.
+    final ui = viewFor(mode).ui();
+    return AnimatedSwitcher(
+      duration: ToolboxEntrance.duration,
+      layoutBuilder: _layout,
+      transitionBuilder: _transition,
+      child: KeyedSubtree(key: ValueKey(ui is TripEditUi), child: ui),
+    );
   }
+
+  static Widget _layout(Widget? current, List<Widget> previous) =>
+      Stack(children: [...previous, ?current]);
+
+  static Widget _transition(Widget child, Animation<double> animation) =>
+      ToolboxEntrance(
+        animation: animation,
+        toolbox: child.key == const ValueKey(true),
+        child: child,
+      );
 }

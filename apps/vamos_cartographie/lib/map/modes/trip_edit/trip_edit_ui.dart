@@ -6,6 +6,7 @@ import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:riverpod_annotation/experimental/scope.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/modes/shared/search_top_sheet.dart';
+import 'package:vamos_cartographie/map/modes/toolbox_entrance.dart';
 import 'package:vamos_cartographie/map/modes/trip/ui/trip_chrome_visibility.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/layers/layers_rail.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/layers/route_cursor.dart';
@@ -41,8 +42,10 @@ final class PanelSlots {
 /// UI de toute la famille « édition du trip ».
 ///
 /// En bas, la barre d'outils ([TripEditToolbar]) : retour au voyage, crayon,
-/// gomme, annuler et rétablir. Le panneau de l'outil ou de l'action ouverte
-/// (avec sa croix) se déploie au-dessus d'elle ([EditDock]).
+/// gomme, annuler et rétablir. Elle glisse depuis le bord droit de l'écran en
+/// entrant dans l'édition, et y repart en sortant ([ToolboxEntrance]). Le
+/// panneau de l'outil ou de l'action ouverte (avec sa croix) se déploie
+/// au-dessus d'elle ([EditDock]).
 ///
 /// Ne décide de rien : `viewFor` lui donne le panneau à montrer et ce que fait
 /// le choix d'un résultat de recherche. Ne lit que ce qui décide du panneau ;
@@ -69,7 +72,11 @@ class TripEditUi extends ConsumerWidget {
       busy: ref.watch(modeBusyProvider),
     );
     final dock = panel?.call(slots);
-    final hideChrome = ref.watch(tripDialogHidesChromeProvider);
+    // La boîte à outils qui s'en va : seul le dock repart, en glissant.
+    final motion = ToolboxEntrance.of(context);
+    final leaving = motion?.leaving ?? false;
+    final dialogHides = ref.watch(tripDialogHidesChromeProvider);
+    final hideChrome = dialogHides || leaving;
     // Un pin ou le curseur porté au doigt : son menu revient au lâcher.
     final lifted = ref.watch(modeSlotProvider(liftedPointSlot)) ?? false;
 
@@ -87,8 +94,9 @@ class TripEditUi extends ConsumerWidget {
               ],
             ),
           ),
-        // La fin de la route, à glisser pour l'avancer ou la reculer.
-        if (!hideChrome && mode is TripEditMode)
+        // La fin de la route, glissée sur la carte pour l'avancer ou la
+        // reculer : ce qui fait suivre la route.
+        if (!leaving && mode is TripEditMode)
           KeyedSubtree(
             key: const ValueKey('route-end'),
             child: RouteEndHandle(tripId: mode.tripId),
@@ -155,21 +163,25 @@ class TripEditUi extends ConsumerWidget {
           ),
         KeyedSubtree(
           key: const ValueKey('dock'),
-          child: EditDock(
-            panel: dock?.panel,
-            panelKey: dock?.key,
-            toolbar: TripEditToolbar(mode),
-            // Les calques, toujours là, au-dessus des outils.
-            aboveToolbar: hideChrome
-                ? null
-                : LayersRail(tripId: mode.tripId, mode: mode),
-            // Comme le retour système : fermer le panneau d'abord, quitter
-            // l'édition ensuite.
-            onBack: () => ref.applyTransition(mode.back),
-            onClose: () => ref.applyTransition(mode.closeTool),
+          child: (motion?.slide ?? _still)(
+            EditDock(
+              panel: dock?.panel,
+              panelKey: dock?.key,
+              toolbar: TripEditToolbar(mode),
+              // Les calques, toujours là, au-dessus des outils.
+              aboveToolbar: dialogHides
+                  ? null
+                  : LayersRail(tripId: mode.tripId, mode: mode),
+              // Comme le retour système : fermer le panneau d'abord, quitter
+              // l'édition ensuite.
+              onBack: () => ref.applyTransition(mode.back),
+              onClose: () => ref.applyTransition(mode.closeTool),
+            ),
           ),
         ),
       ],
     );
   }
+
+  static Widget _still(Widget child) => child;
 }

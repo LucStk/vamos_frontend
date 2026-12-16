@@ -23,21 +23,35 @@ final class LineTool {
 
 /// Un point d'une ligne glissé : déplacé, ou ajouté au milieu d'un segment
 /// ([insert]). Il sera le point [index] de la ligne [line], en [at].
+///
+/// Un bout ([tip]) est attiré par ce qu'il survole : une autre ligne, un
+/// calque, la route, un pin. Sur le bout d'une autre ligne ([onto]), le
+/// lâcher joint les deux lignes, si elles ont la même mobilité.
 final class LineDrag {
   const LineDrag({
     required this.line,
     required this.index,
     required this.at,
     this.insert = false,
+    this.tip = false,
+    this.onto,
   });
 
   final Id<StoredSketch> line;
   final int index;
   final WorldOffset at;
   final bool insert;
+  final bool tip;
+  final LinePoint? onto;
 
-  LineDrag to(WorldOffset point) =>
-      LineDrag(line: line, index: index, at: point, insert: insert);
+  LineDrag to(WorldOffset point, {LinePoint? onto}) => LineDrag(
+    line: line,
+    index: index,
+    at: point,
+    insert: insert,
+    tip: tip,
+    onto: onto,
+  );
 }
 
 /// Un point d'une ligne, et où il est.
@@ -52,18 +66,99 @@ final class LinePoint {
 /// Ce que l'outil Lignes a en main.
 const lineToolSlot = Slot<LineTool>('lineTool');
 
+/// Reprendre une ligne posée en glissant ses points : l'outil Lignes le fait
+/// pour tous ses points, l'édition sans outil pour ses bouts, et pour tous
+/// ceux de la ligne désignée.
+mixin LineReshaping on TripMode {
+  /// Ce que saisir [object] en [at] met sous le doigt : un point, un
+  /// milieu de segment, ou rien.
+  static LineTool? grabbed(MapObject object, WorldOffset at) =>
+      switch (object) {
+        MapLineVertex(:final planId, :final index, :final tip) => LineTool(
+          drag: LineDrag(line: planId, index: index, at: at, tip: tip),
+        ),
+        MapLineMidpoint(:final planId, :final index) => LineTool(
+          drag: LineDrag(line: planId, index: index + 1, at: at, insert: true),
+        ),
+        _ => null,
+      };
+
+  /// Le point suit le doigt ; un bout colle à ce qu'il survole.
+  Transition dragLinePoint(DragUpdateGesture g) =>
+      Transition.withSlot<LineTool>(
+        lineToolSlot,
+        (t) => switch (t.drag) {
+          final d? => Transition.set(
+            lineToolSlot,
+            LineTool(drag: _follow(d, g)),
+          ),
+          null => null,
+        },
+      );
+
+  static LineDrag _follow(LineDrag d, DragUpdateGesture g) {
+    if (!d.tip) return d.to(g.world);
+    return switch (g.target) {
+      // Le bout d'une autre ligne : les deux se joindront au lâcher.
+      HitObject(
+        object: MapLineVertex(:final planId, :final index, tip: true),
+        :final point,
+      )
+          when planId != d.line =>
+        d.to(
+          point,
+          onto: LinePoint(line: planId, index: index, at: point),
+        ),
+      // Une autre ligne ou un autre calque, la route, un pin : le bout s'y
+      // pose.
+      HitObject(object: MapPlanEdge(:final planId), :final point)
+          when planId != d.line =>
+        d.to(point),
+      HitObject(object: MapPin() || RouteElements(), :final point) => d.to(
+        point,
+      ),
+      _ => d.to(g.world),
+    };
+  }
+
+  /// Le point glissé se pose là où il colle, ou là où le doigt se lève.
+  Transition dropLinePoint() => Transition.withSlot<LineTool>(
+    lineToolSlot,
+    (t) => switch (t.drag) {
+      final d? => Transition.set(lineToolSlot, null).dispatching(
+        PlanDispatch(
+          tripId,
+          (s) => switch (d) {
+            LineDrag(:final onto?) => s.joinLines(
+              d.line,
+              d.index,
+              onto.line,
+              onto.index,
+            ),
+            LineDrag(insert: true) => s.insertLinePoint(d.line, d.index, d.at),
+            _ => s.moveLinePoint(d.line, d.index, d.at),
+          },
+        ),
+      ),
+      null => null,
+    },
+  );
+}
+
 /// L'outil Lignes en main : poser des lignes, n'importe où, et reprendre
 /// celles qui sont posées.
 ///
 /// - Toucher la carte, ou un calque, pose le premier point d'une ligne ; le
 ///   toucher suivant pose le second, et la ligne est un calque.
 /// - Les points de chaque ligne se glissent, départ et arrivée compris ;
-///   glisser le milieu d'un segment y ajoute un point.
+///   glisser le milieu d'un segment y ajoute un point. Un bout colle à ce
+///   qu'il survole, et lâché sur le bout d'une autre ligne de même mobilité,
+///   les deux n'en font qu'une (voir [LineReshaping]).
 /// - Toucher un point ouvre son menu, pour le supprimer.
 ///
 /// Glisser ailleurs déplace la carte. Comme la gomme, l'outil touche aux
 /// plans gardés : ce n'est pas un `SketchToolMode`.
-final class SketchLining extends TripMode {
+final class SketchLining extends TripMode with LineReshaping {
   const SketchLining(super.tripId);
 
   @override
@@ -90,9 +185,12 @@ final class SketchLining extends TripMode {
         ),
       ),
     HitObject(object: MapLineMidpoint()) => Transition.stay(),
-    HitObject(object: MapPlanEdge() || MapPlanTip(), :final point) => _pose(
-      point,
-    ),
+    // Sur un calque, la route ou un pin, le point s'y pose.
+    HitObject(
+      object: MapPlanEdge() || MapPlanTip() || MapPin() || RouteElements(),
+      :final point,
+    ) =>
+      _pose(point),
     null => _pose(g.world),
     _ => Transition.stay(),
   };
@@ -116,46 +214,19 @@ final class SketchLining extends TripMode {
     );
   });
 
-  @override
-  Transition onDragStart(DragStartGesture g) => switch (g.sourceObject) {
-    MapLineVertex(:final planId, :final index) => _drag(
-      LineDrag(line: planId, index: index, at: g.world),
-    ),
-    MapLineMidpoint(:final planId, :final index) => _drag(
-      LineDrag(line: planId, index: index + 1, at: g.world, insert: true),
-    ),
-    _ => Transition.stay(),
-  };
-
   /// Saisir un point abandonne un premier point posé et un menu ouvert.
-  Transition _drag(LineDrag drag) =>
-      Transition.set(lineToolSlot, LineTool(drag: drag));
+  @override
+  Transition onDragStart(DragStartGesture g) =>
+      switch (LineReshaping.grabbed(g.sourceObject, g.world)) {
+        final tool? => Transition.set(lineToolSlot, tool),
+        null => Transition.stay(),
+      };
 
   @override
-  Transition onDragging(DragUpdateGesture g) => Transition.withSlot<LineTool>(
-    lineToolSlot,
-    (t) => switch (t.drag) {
-      final d? => Transition.set(lineToolSlot, LineTool(drag: d.to(g.world))),
-      null => null,
-    },
-  );
+  Transition onDragging(DragUpdateGesture g) => dragLinePoint(g);
 
-  /// Le point glissé se pose là où le doigt se lève.
   @override
-  Transition onDragEnd(DragEndGesture g) => Transition.withSlot<LineTool>(
-    lineToolSlot,
-    (t) => switch (t.drag) {
-      final d? => Transition.set(lineToolSlot, null).dispatching(
-        PlanDispatch(
-          tripId,
-          (s) => d.insert
-              ? s.insertLinePoint(d.line, d.index, g.world)
-              : s.moveLinePoint(d.line, d.index, g.world),
-        ),
-      ),
-      null => null,
-    },
-  );
+  Transition onDragEnd(DragEndGesture g) => dropLinePoint();
 
   @override
   Transition onDragCancel(DragCancelGesture g) =>

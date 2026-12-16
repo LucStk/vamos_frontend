@@ -21,10 +21,11 @@ import 'package:vamos_cartographie/map/ui/chrome/sheets/sheet_metrics.dart';
 ///   toucher ouvre le choix des mobilités) et la baguette, qui recale la
 ///   dernière portion du tracé sur les voies. Le reprendre le repose et
 ///   referme sa boîte ;
+/// - **les lignes**, à côté du crayon, posent une ligne point par point,
+///   n'importe où. Leur boîte porte, comme celle du crayon, la mobilité des
+///   lignes à venir. Les reprendre les repose ;
 /// - **la gomme** efface les tracés gardés là où l'on frotte. La reprendre la
 ///   repose ;
-/// - **les lignes** posent une ligne point par point, n'importe où. Les
-///   reprendre les repose ;
 /// - **Annuler / Rétablir**, sur ce qu'ont fait le crayon et la gomme.
 class TripEditToolbar extends ConsumerStatefulWidget {
   const TripEditToolbar(this.mode, {super.key});
@@ -39,7 +40,10 @@ class _TripEditToolbarState extends ConsumerState<TripEditToolbar> {
   /// La boîte de mobilité se referme seule au bout de ce temps.
   static const _boxLifetime = Duration(seconds: 3);
 
-  final _box = OverlayPortalController();
+  /// Le choix des mobilités, sous le crayon ou sous les lignes : un par
+  /// outil, chacun n'étant attaché qu'à la boîte de son outil.
+  final _pencilBox = OverlayPortalController();
+  final _linesBox = OverlayPortalController();
 
   /// Un appui dans la boîte ou sur la mobilité n'est pas un appui « ailleurs ».
   final _boxGroup = Object();
@@ -48,12 +52,17 @@ class _TripEditToolbarState extends ConsumerState<TripEditToolbar> {
 
   TripId get _tripId => widget.mode.tripId;
 
-  /// Le crayon reposé, d'ici ou d'ailleurs : sa boîte se referme, et le
-  /// choix des mobilités avec elle.
+  /// Le choix des mobilités de l'outil en main.
+  OverlayPortalController get _box =>
+      widget.mode is SketchLining ? _linesBox : _pencilBox;
+
+  /// Le crayon ou les lignes reposés, d'ici ou d'ailleurs : leur boîte se
+  /// referme, et le choix des mobilités avec elle.
   @override
   void didUpdateWidget(TripEditToolbar old) {
     super.didUpdateWidget(old);
-    if (widget.mode is! SketchToolMode && _box.isShowing) {
+    if ((_pencilBox.isShowing && widget.mode is! SketchToolMode) ||
+        (_linesBox.isShowing && widget.mode is! SketchLining)) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _closeBox());
     }
   }
@@ -72,7 +81,10 @@ class _TripEditToolbarState extends ConsumerState<TripEditToolbar> {
 
   void _closeBox() {
     _boxTimer?.cancel();
-    if (mounted && _box.isShowing) _box.hide();
+    if (!mounted) return;
+    for (final box in [_pencilBox, _linesBox]) {
+      if (box.isShowing) box.hide();
+    }
   }
 
   /// Retour : vers la lecture, en abandonnant l'outil ouvert. Sans outil,
@@ -164,6 +176,30 @@ class _TripEditToolbarState extends ConsumerState<TripEditToolbar> {
       icon: glyph ?? Icon(icon),
     );
 
+    // La mobilité en cours ; le choix des mobilités flotte au-dessus d'elle,
+    // et un appui sur l'un ou l'autre ne compte pas comme « ailleurs ».
+    Widget mobilityButton(OverlayPortalController box) => TapRegion(
+      groupId: _boxGroup,
+      child: OverlayPortal.overlayChildLayoutBuilder(
+        controller: box,
+        overlayChildBuilder: (_, info) => _MobilityBox(
+          pencil: info,
+          group: _boxGroup,
+          selected: mobility,
+          onChosen: _chooseMobility,
+          onTapOutside: _closeBox,
+        ),
+        child: tool(
+          glyph: Icon(
+            MobilityTypeStyle.from(mobility).icon,
+            color: MobilityTypeStyle.from(mobility).color,
+          ),
+          tooltip: 'Mobilité',
+          onPressed: () => box.isShowing ? _closeBox() : _openBox(),
+        ),
+      ),
+    );
+
     return Material(
       elevation: kSheetElevation,
       color: scheme.surface,
@@ -188,33 +224,18 @@ class _TripEditToolbarState extends ConsumerState<TripEditToolbar> {
                 active: pencilInHand,
                 onPressed: _pencil,
               ),
-              extras: [
-                // La mobilité en cours ; le choix des mobilités flotte
-                // au-dessus d'elle, et un appui sur l'un ou l'autre ne compte
-                // pas comme « ailleurs ».
-                TapRegion(
-                  groupId: _boxGroup,
-                  child: OverlayPortal.overlayChildLayoutBuilder(
-                    controller: _box,
-                    overlayChildBuilder: (_, info) => _MobilityBox(
-                      pencil: info,
-                      group: _boxGroup,
-                      selected: mobility,
-                      onChosen: _chooseMobility,
-                      onTapOutside: _closeBox,
-                    ),
-                    child: tool(
-                      glyph: Icon(
-                        MobilityTypeStyle.from(mobility).icon,
-                        color: MobilityTypeStyle.from(mobility).color,
-                      ),
-                      tooltip: 'Mobilité',
-                      onPressed: () =>
-                          _box.isShowing ? _closeBox() : _openBox(),
-                    ),
-                  ),
-                ),
-              ],
+              extras: [mobilityButton(_pencilBox)],
+            ),
+            // Les lignes, à côté du crayon, et comme lui leur mobilité.
+            _ToolBox(
+              open: widget.mode is SketchLining,
+              tool: tool(
+                icon: Icons.polyline,
+                tooltip: 'Lignes',
+                active: widget.mode is SketchLining,
+                onPressed: _lines,
+              ),
+              extras: [mobilityButton(_linesBox)],
             ),
             _ToolBox(
               open: widget.mode is SketchErasing,
@@ -224,16 +245,6 @@ class _TripEditToolbarState extends ConsumerState<TripEditToolbar> {
                 tooltip: 'Gomme',
                 active: widget.mode is SketchErasing,
                 onPressed: _eraser,
-              ),
-              extras: const [],
-            ),
-            _ToolBox(
-              open: widget.mode is SketchLining,
-              tool: tool(
-                icon: Icons.polyline,
-                tooltip: 'Lignes',
-                active: widget.mode is SketchLining,
-                onPressed: _lines,
               ),
               extras: const [],
             ),
@@ -300,7 +311,8 @@ class _ToolBox extends StatelessWidget {
   }
 }
 
-/// Le choix de la mobilité du crayon, au-dessus de la mobilité en cours. Un appui ailleurs le
+/// Le choix de la mobilité du crayon ou des lignes, au-dessus de la mobilité
+/// en cours. Un appui ailleurs le
 /// referme, sans être retenu : on peut aussitôt tracer sur la carte.
 class _MobilityBox extends StatelessWidget {
   const _MobilityBox({
