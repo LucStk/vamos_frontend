@@ -4,6 +4,7 @@ import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:vamos_cartographie/map/modes/explore/ui/explore_menu.dart';
 import 'package:vamos_cartographie/map/modes/shared/search_top_sheet.dart';
 import 'package:vamos_cartographie/map/ui/shared/controls/map_style_button.dart';
+import 'package:vamos_cartographie/map/ui/shared/controls/poi_button.dart';
 import 'package:vamos_cartographie/routing/presentation/map_switch_bar.dart';
 
 class ExploreUi extends StatelessWidget {
@@ -26,6 +27,11 @@ class ExploreUi extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Les points d'intérêt, au-dessus du fond de carte.
+              const Padding(
+                padding: EdgeInsets.fromLTRB(12, 0, 12, 12),
+                child: PoiButton(),
+              ),
               // Le fond de carte, en bas à gauche, au-dessus de la barre.
               const Padding(
                 padding: EdgeInsets.fromLTRB(12, 0, 12, 12),

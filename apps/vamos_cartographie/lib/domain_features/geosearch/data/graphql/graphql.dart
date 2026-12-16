@@ -4,3 +4,6 @@ export "__generated__/geosearch_fields.req.gql.dart";
 export "__generated__/geosearch_queries.data.gql.dart";
 export "__generated__/geosearch_queries.req.gql.dart";
 export "__generated__/geosearch_queries.var.gql.dart";
+export "__generated__/poi_queries.data.gql.dart";
+export "__generated__/poi_queries.req.gql.dart";
+export "__generated__/poi_queries.var.gql.dart";

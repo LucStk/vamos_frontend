@@ -4,8 +4,10 @@ import 'package:vamos_cartographie/core/mappers/geometry_mappers/bounds_mapper.d
 import 'package:vamos_cartographie/core/mappers/geometry_mappers/position_mapper.dart';
 import 'package:vamos_cartographie/domain_features/geosearch/data/graphql/__generated__/geosearch_fields.data.gql.dart';
 import 'package:vamos_cartographie/domain_features/geosearch/data/graphql/__generated__/geosearch_queries.data.gql.dart';
+import 'package:vamos_cartographie/domain_features/geosearch/data/graphql/__generated__/poi_queries.data.gql.dart';
 import 'package:vamos_cartographie/domain_features/geosearch/domain/geosearch_repository.dart';
 import 'package:vamos_cartographie/domain_features/geosearch/domain/place_result.dart';
+import 'package:vamos_cartographie/domain_features/geosearch/domain/point_of_interest.dart';
 
 GSearchMode searchModeToGql(SearchMode mode) => switch (mode) {
   SearchMode.auto => GSearchMode.AUTO,
@@ -33,5 +35,24 @@ SearchResponse searchResponseFromData(GSearchPlacesData data) {
         ? null
         : SearchCategory(key: category.key, label: category.label),
     results: response.results.map(placeFromFields).toList(),
+  );
+}
+
+/// Les points d'une catégorie inconnue de cette version de l'app sont
+/// laissés de côté.
+PoiPage poiPageFromData(GPointsOfInterestData data) {
+  final response = data.pointsOfInterest;
+  return PoiPage(
+    truncated: response.truncated,
+    points: [
+      for (final p in response.points)
+        if (PoiCategory.fromKey(p.category) case final category?)
+          PointOfInterest(
+            id: p.id,
+            category: category,
+            name: p.name,
+            position: p.position.toLatLng(),
+          ),
+    ],
   );
 }

@@ -1,7 +1,9 @@
+import 'package:domain_core/domain_core.dart';
 import 'package:ferry/ferry.dart';
 import 'package:gql_tristate_value/gql_tristate_value.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:vamos_cartographie/core/graphql/graphql.dart' show GSearchMode;
+import 'package:vamos_cartographie/core/graphql/graphql.dart'
+    show GBoundsInput, GSearchMode;
 import 'package:vamos_cartographie/core/mappers/geometry_mappers/position_mapper.dart';
 
 import 'graphql/graphql.dart';
@@ -47,10 +49,39 @@ class GeosearchRemoteDatasource {
       fetchPolicy: FetchPolicy.NoCache,
     );
 
-    final response = await _client
-        .request(request)
-        .first
-        .timeout(const Duration(seconds: 10));
+    return _send(request);
+  }
+
+  /// Les points d'intérêt de [categories] (clés du serveur) dans [bounds].
+  Future<GPointsOfInterestData> pointsOfInterest({
+    required MapLatLngBounds bounds,
+    required List<String> categories,
+    required int limit,
+  }) {
+    final request = GPointsOfInterestReq(
+      vars: GPointsOfInterestVars(
+        bounds: GBoundsInput(
+          minLng: bounds.west,
+          minLat: bounds.south,
+          maxLng: bounds.east,
+          maxLat: bounds.north,
+        ),
+        categories: categories,
+        limit: limit,
+      ),
+      // Le serveur garde déjà les zones en cache, et la couche garde la
+      // dernière réponse : rien à normaliser.
+      fetchPolicy: FetchPolicy.NoCache,
+    );
+    // Overpass peut prendre plusieurs secondes sur une zone dense.
+    return _send(request, timeout: const Duration(seconds: 35));
+  }
+
+  Future<TData> _send<TData, TVars>(
+    OperationRequest<TData, TVars> request, {
+    Duration timeout = const Duration(seconds: 10),
+  }) async {
+    final response = await _client.request(request).first.timeout(timeout);
 
     if (response.hasErrors) {
       final errors = response.graphqlErrors;
