@@ -10,6 +10,7 @@ workspace:
   - packages/map_canvas
   - packages/map_engine
   - packages/sketch_matching
+  - packages/terrain_elevation
   - packages/stored_file_application
   - packages/trip_application
   - packages/trip_map_modes

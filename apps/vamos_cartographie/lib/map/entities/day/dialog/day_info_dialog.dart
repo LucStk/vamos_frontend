@@ -12,6 +12,7 @@ import 'package:vamos_cartographie/domain_features/trip/presentation/mobility_ty
 import 'package:vamos_cartographie/domain_features/waypoint/injection/waypoint_queries.dart';
 import 'package:vamos_cartographie/domain_features/waypoint/injection/waypoint_store.dart';
 import 'package:vamos_cartographie/map/entities/day/dialog/day_stats.dart';
+import 'package:vamos_cartographie/map/entities/day/dialog/run_elevation_section.dart';
 import 'package:vamos_cartographie/map/entities/day/sheet_pages/run_stats.dart';
 import 'package:vamos_cartographie/map/ui/chrome/dialog/info_dialog.dart';
 import 'package:vamos_cartographie/map/ui/chrome/dialog/info_dialog_header.dart';
@@ -238,12 +239,15 @@ class _DayInfoDialogState extends ConsumerState<DayInfoDialog> {
             'Ce morceau n’existe plus : la route a changé.',
             style: theme.textTheme.bodyMedium,
           )
-        else
+        else ...[
+          if (insightsMobilities.contains(stats.mobility))
+            RunElevationSection(runKey: key, color: style!.color),
           _Content(
             container: runContainer(_tripId, stayId: _stayId, spanId: spanId),
             editable: _editable,
             available: _stayKnown,
           ),
+        ],
       ],
     );
   }

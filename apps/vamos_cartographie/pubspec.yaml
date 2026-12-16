@@ -24,6 +24,8 @@ dependencies:
     path: ../../packages/trip_map_modes
   sketch_matching:
     path: ../../packages/sketch_matching
+  terrain_elevation:
+    path: ../../packages/terrain_elevation
   domain_core:
     path: ../../packages/domain_core
   trip_application:
