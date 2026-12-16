@@ -9,7 +9,8 @@ import 'package:vamos_cartographie/map/modes/shared/helpers/section_slice.dart';
 
 /// Ce qu'on sait d'un morceau de journée, calculé depuis la route affichée.
 ///
-/// Le dénivelé n'y est pas : la route ne porte pas encore d'altitudes.
+/// Le dénivelé n'y est pas : il demande de charger des tuiles d'élévation,
+/// voir `runElevationProvider`.
 typedef RunStats = ({double distanceM, MobilityType mobility});
 
 /// Suit le morceau [key] ; null si le jour n'a plus ce span (route modifiée
