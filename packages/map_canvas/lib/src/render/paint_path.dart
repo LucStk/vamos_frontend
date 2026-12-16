@@ -9,22 +9,23 @@ import 'package:map_canvas/src/render/paint_pass.dart';
 
 void paintPath(PaintPass p, DrawPath c) {
   final style = c.style;
+  final path = p.detailed(c.path);
 
   if (style is Stroke) {
     final dash = style.dash;
     if (dash != null && dash.isNotEmpty) {
       if (p.isDependent) {
-        _paintDashedInPixels(p, c.path, style, dash);
+        _paintDashedInPixels(p, path, style, dash);
       } else {
         // Passe invariante : motif et épaisseur sont déjà en unités monde.
-        final dashed = dashPath(c.path, [for (final d in dash) p.toWorld(d)]);
+        final dashed = dashPath(path, [for (final d in dash) p.toWorld(d)]);
         p.canvas.drawPath(dashed, p.paintFor(style));
       }
       return;
     }
   }
 
-  p.canvas.drawPath(c.path, p.paintFor(style));
+  p.canvas.drawPath(path, p.paintFor(style));
 }
 
 /// Pointille [path] en pixels écran, autour d'une origine locale.

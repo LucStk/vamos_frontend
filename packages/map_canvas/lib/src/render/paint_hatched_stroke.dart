@@ -12,9 +12,10 @@ void paintHatchedStroke(PaintPass p, DrawHatchedStroke c) {
   final z = p.zoomScale!;
   final w = c.widthPx / z;
   final edge = c.edgePx / z;
+  final path = p.detailed(c.path);
 
   // Zone de travail : emprise du trait, limitée à ce qui est visible.
-  final bounds = c.path.getBounds().inflate(w / 2 + 1 / z);
+  final bounds = path.getBounds().inflate(w / 2 + 1 / z);
   final visible = canvas.getLocalClipBounds();
   final area = visible.isFinite ? bounds.intersect(visible) : bounds;
   if (area.isEmpty) return;
@@ -28,13 +29,13 @@ void paintHatchedStroke(PaintPass p, DrawHatchedStroke c) {
     ..strokeJoin = StrokeJoin.round
     ..isAntiAlias = true;
   canvas.drawPath(
-    c.path,
+    path,
     stroke
       ..color = c.edgeColor
       ..strokeWidth = w,
   );
   canvas.drawPath(
-    c.path,
+    path,
     stroke
       ..color = c.fillColor
       ..strokeWidth = max(w - 2 * edge, 0),

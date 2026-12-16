@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:domain_core/domain_core.dart';
+import 'package:map_canvas/map_canvas.dart';
 
 /// Chemin passant par les sommets de [segments], chaque angle remplacé par
 /// un raccord tangent aux deux côtés. Les portions droites restent droites.
@@ -14,16 +15,32 @@ Path roundedPolylinePath(
   required double radius,
 }) {
   final pts = _vertices(segments);
+  if (pts.isEmpty) return Path();
+  // Simplifiée selon le zoom à la peinture (`LodPath`) : l'arrondi se refait
+  // sur les sommets gardés.
+  return LodPath.polylines([
+    pts,
+  ], build: (points, kept) => _rounded(points, kept, radius));
+}
+
+/// Le chemin arrondi qui relie les sommets [kept] de [pts].
+///
+/// Un angle n'est jamais arrondi plus que ses côtés d'ORIGINE ne le
+/// permettent : sur une trace dense dont on a écarté des sommets, les côtés
+/// gardés sont longs, et un raccord à leur mi-longueur couperait le virage.
+/// Quand rien n'est écarté, c'est exactement l'arrondi d'avant.
+Path _rounded(List<Offset> pts, List<int> kept, double radius) {
   final path = Path();
-  if (pts.isEmpty) return path;
-  if (pts.length == 1) return path..moveTo(pts.first.dx, pts.first.dy);
+  final first = pts[kept.first];
+  if (kept.length == 1) return path..moveTo(first.dx, first.dy);
 
-  path.moveTo(pts.first.dx, pts.first.dy);
+  path.moveTo(first.dx, first.dy);
 
-  for (var i = 1; i < pts.length - 1; i++) {
-    final a = pts[i - 1];
+  for (var k = 1; k < kept.length - 1; k++) {
+    final i = kept[k];
+    final a = pts[kept[k - 1]];
     final b = pts[i];
-    final c = pts[i + 1];
+    final c = pts[kept[k + 1]];
 
     final v1 = a - b;
     final v2 = c - b;
@@ -32,7 +49,11 @@ Path roundedPolylinePath(
 
     // Jamais plus de la moitié du côté le plus court : deux virages voisins
     // ne peuvent pas empiéter l'un sur l'autre, même sur un zigzag serré.
-    final d = math.min(radius, math.min(l1, l2) / 2);
+    final original = math.min(
+      (pts[i - 1] - b).distance,
+      (pts[i + 1] - b).distance,
+    );
+    final d = math.min(radius, math.min(original, math.min(l1, l2)) / 2);
 
     final p1 = b + v1 * (d / l1);
     final p2 = b + v2 * (d / l2);
@@ -43,7 +64,8 @@ Path roundedPolylinePath(
     path.quadraticBezierTo(b.dx, b.dy, p2.dx, p2.dy);
   }
 
-  path.lineTo(pts.last.dx, pts.last.dy);
+  final last = pts[kept.last];
+  path.lineTo(last.dx, last.dy);
   return path;
 }
 

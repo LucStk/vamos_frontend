@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:map_canvas/src/domain/length.dart';
+import 'package:map_canvas/src/domain/lod_path.dart';
 import 'package:map_canvas/src/domain/paint_spec.dart';
 
 /// État d'une passe de rendu : canvas, zoom, et pinceaux réutilisés
@@ -27,6 +28,14 @@ final class PaintPass {
 
   /// Pinceau par défaut, jamais modifié : sert aux `saveLayer`.
   final Paint layerPaint = Paint();
+
+  /// Le niveau de détail de [path] pour ce zoom ([LodPath]), ou [path] tel
+  /// quel. La passe invariante n'a pas de zoom : elle garde tout.
+  Path detailed(Path path) {
+    final z = zoomScale;
+    if (z == null) return path;
+    return LodPath.of(path)?.at(z) ?? path;
+  }
 
   double toWorld(Length l) => switch (l) {
     ScreenLength(:final value) => value / zoomScale!,
