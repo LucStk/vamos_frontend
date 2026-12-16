@@ -4,6 +4,8 @@ import 'dart:ui';
 import 'package:domain_core/domain_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:map_canvas/map_canvas.dart';
+// ignore: implementation_imports
+import 'package:map_canvas/src/render/paint_path.dart' show dashPolylines;
 import 'package:vamos_cartographie/map/objects/route/segment/geometry/rounded_polyline.dart';
 
 /// Distance de [p] à la polyligne [line].
@@ -85,7 +87,7 @@ void main() {
 
       // Mêmes bornes, à moins d'un demi-pixel près.
       final full = LodPath.polylines([dense]).getBounds();
-      final coarse = lod.at(z10).getBounds();
+      final coarse = lod.at(z10).path.getBounds();
       expect((coarse.top - full.top).abs() * z10, lessThan(0.5));
       expect((coarse.bottom - full.bottom).abs() * z10, lessThan(0.5));
     });
@@ -98,10 +100,58 @@ void main() {
       final path = roundedPolylinePath(segments, radius: 12);
       final lod = LodPath.of(path);
       expect(lod, isNotNull);
-      final coarse = lod!.at(math.pow(2, 12).toDouble()).getBounds();
+      final coarse = lod!.at(math.pow(2, 12).toDouble()).path.getBounds();
       final full = path.getBounds();
       expect((coarse.left - full.left).abs(), lessThan(1e-9));
       expect((coarse.right - full.right).abs(), lessThan(1e-9));
+    });
+  });
+
+  group('dashPolylines', () {
+    /// Les morceaux tracés : (début, fin) de chaque contour.
+    List<(Offset, Offset)> dashes(Path path) => [
+      for (final m in path.computeMetrics())
+        if (m.length > 0)
+          (
+            m.getTangentForOffset(0)!.position,
+            m.getTangentForOffset(m.length)!.position,
+          ),
+    ];
+
+    test('tirets réguliers, le motif continue à travers les sommets', () {
+      final out = dashPolylines(
+        [
+          const [Offset(0, 0), Offset(7, 0), Offset(20, 0)],
+        ],
+        [4, 2],
+      );
+      expect(dashes(out), const [
+        (Offset(0, 0), Offset(4, 0)),
+        (Offset(6, 0), Offset(10, 0)),
+        (Offset(12, 0), Offset(16, 0)),
+        (Offset(18, 0), Offset(20, 0)),
+      ]);
+    });
+
+    test('un tiret qui passe un coin le suit', () {
+      final out = dashPolylines(
+        [
+          const [Offset(0, 0), Offset(3, 0), Offset(3, 10)],
+        ],
+        [5, 5],
+      );
+      final metrics = out.computeMetrics().toList();
+      expect(metrics.first.length, closeTo(5, 1e-9));
+    });
+
+    test('motif inutilisable : la polyligne pleine', () {
+      final out = dashPolylines(
+        [
+          const [Offset(0, 0), Offset(10, 0)],
+        ],
+        [0, 0],
+      );
+      expect(dashes(out), const [(Offset(0, 0), Offset(10, 0))]);
     });
   });
 }

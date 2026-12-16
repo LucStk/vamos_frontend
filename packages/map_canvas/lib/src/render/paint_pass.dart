@@ -29,13 +29,16 @@ final class PaintPass {
   /// Pinceau par défaut, jamais modifié : sert aux `saveLayer`.
   final Paint layerPaint = Paint();
 
-  /// Le niveau de détail de [path] pour ce zoom ([LodPath]), ou [path] tel
-  /// quel. La passe invariante n'a pas de zoom : elle garde tout.
-  Path detailed(Path path) {
+  /// Le niveau de détail de [path] pour ce zoom ([LodPath]) ; null s'il
+  /// n'en a pas. La passe invariante n'a pas de zoom : elle garde tout.
+  LodLevel? levelOf(Path path) {
     final z = zoomScale;
-    if (z == null) return path;
-    return LodPath.of(path)?.at(z) ?? path;
+    if (z == null) return null;
+    return LodPath.of(path)?.at(z);
   }
+
+  /// Le tracé de [path] au niveau de détail de ce zoom, ou [path] tel quel.
+  Path detailed(Path path) => levelOf(path)?.path ?? path;
 
   double toWorld(Length l) => switch (l) {
     ScreenLength(:final value) => value / zoomScale!,

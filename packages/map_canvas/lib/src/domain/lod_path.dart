@@ -1,14 +1,46 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
-/// Construit le tracé d'une polyligne à partir des sommets gardés.
+/// Construit les sommets dessinés d'une polyligne à partir des sommets
+/// gardés.
 ///
 /// [points] : tous les sommets, en unités monde. [kept] : les indices des
 /// sommets à relier, dans l'ordre, le premier et le dernier toujours inclus.
 /// Le constructeur peut regarder les sommets écartés (par exemple pour ne
 /// pas arrondir un angle plus que la géométrie d'origine ne le permet).
-typedef PolylinePathBuilder =
-    Path Function(List<Offset> points, List<int> kept);
+/// [tolerance] : l'écart permis, en unités monde, pour aplatir une courbe.
+///
+/// Il renvoie une suite de points reliés par des segments droits : une
+/// courbe y est déjà aplatie. Le pointillé se calcule alors sur ces points,
+/// sans découper de `Path`.
+typedef PolylineBuilder =
+    List<Offset> Function(
+      List<Offset> points,
+      List<int> kept,
+      double tolerance,
+    );
+
+/// Un niveau de détail : ses polylignes, et le `Path` qui les relie.
+final class LodLevel {
+  LodLevel(this.lines) : path = _pathOf(lines);
+
+  /// Les polylignes dessinées, en unités monde, courbes aplaties.
+  final List<List<Offset>> lines;
+
+  final Path path;
+
+  static Path _pathOf(List<List<Offset>> lines) {
+    final path = Path();
+    for (final line in lines) {
+      if (line.isEmpty) continue;
+      path.moveTo(line.first.dx, line.first.dy);
+      for (final p in line.skip(1)) {
+        path.lineTo(p.dx, p.dy);
+      }
+    }
+    return path;
+  }
+}
 
 /// Le tracé d'une polyligne à plusieurs niveaux de détail.
 ///
@@ -30,10 +62,10 @@ final class LodPath {
   /// Le tracé complet des [lines], avec ses niveaux de détail attachés.
   static Path polylines(
     List<List<Offset>> lines, {
-    PolylinePathBuilder build = straightPolylinePath,
+    PolylineBuilder build = straightPolyline,
   }) {
     final lod = LodPath._(lines, build);
-    final full = lod._compose(null);
+    final full = lod._compose(null).path;
     _attached[full] = lod;
     return full;
   }
@@ -49,48 +81,41 @@ final class LodPath {
   static const tolerancePx = 0.25;
 
   final List<List<Offset>> _lines;
-  final PolylinePathBuilder _build;
-  final _byLevel = <int, Path>{};
+  final PolylineBuilder _build;
+  final _byLevel = <int, LodLevel>{};
 
-  /// Le tracé simplifié pour l'échelle monde → écran [zoomScale].
-  Path at(double zoomScale) {
+  /// Le niveau de détail pour l'échelle monde → écran [zoomScale].
+  LodLevel at(double zoomScale) {
     final level = (math.log(zoomScale) / math.ln2).floor();
     return _byLevel[level] ??= _compose(
       tolerancePx / math.pow(2, level).toDouble(),
     );
   }
 
+  /// Le tracé complet garde tous les sommets, et aplatit ses courbes comme
+  /// au zoom 22 : plus fin que tout ce que la carte affiche.
+  static final _fullTolerance = tolerancePx / math.pow(2, 22).toDouble();
+
   /// [tolerance] en unités monde ; null : tous les sommets.
-  Path _compose(double? tolerance) {
-    final paths = [
-      for (final line in _lines)
-        if (line.isNotEmpty)
-          _build(
-            line,
-            tolerance == null
-                ? List<int>.generate(line.length, (i) => i)
-                : simplifiedIndices(line, tolerance),
-          ),
-    ];
-    if (paths.length == 1) return paths.single;
-    final out = Path();
-    for (final p in paths) {
-      out.addPath(p, Offset.zero);
-    }
-    return out;
-  }
+  LodLevel _compose(double? tolerance) => LodLevel([
+    for (final line in _lines)
+      if (line.isNotEmpty)
+        _build(
+          line,
+          tolerance == null
+              ? List<int>.generate(line.length, (i) => i)
+              : simplifiedIndices(line, tolerance),
+          tolerance ?? _fullTolerance,
+        ),
+  ]);
 }
 
-/// Relie les sommets gardés par des segments droits.
-Path straightPolylinePath(List<Offset> points, List<int> kept) {
-  final path = Path();
-  final first = points[kept.first];
-  path.moveTo(first.dx, first.dy);
-  for (final i in kept.skip(1)) {
-    path.lineTo(points[i].dx, points[i].dy);
-  }
-  return path;
-}
+/// Les sommets gardés, reliés par des segments droits.
+List<Offset> straightPolyline(
+  List<Offset> points,
+  List<int> kept,
+  double tolerance,
+) => [for (final i in kept) points[i]];
 
 /// Indices des sommets gardés par Douglas-Peucker : aucun sommet écarté
 /// n'est à plus de [tolerance] du tracé simplifié. Le premier et le dernier

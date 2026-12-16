@@ -18,23 +18,30 @@ Path roundedPolylinePath(
   if (pts.isEmpty) return Path();
   // Simplifiée selon le zoom à la peinture (`LodPath`) : l'arrondi se refait
   // sur les sommets gardés.
-  return LodPath.polylines([
-    pts,
-  ], build: (points, kept) => _rounded(points, kept, radius));
+  return LodPath.polylines(
+    [pts],
+    build: (points, kept, tolerance) =>
+        _rounded(points, kept, radius, tolerance),
+  );
 }
 
-/// Le chemin arrondi qui relie les sommets [kept] de [pts].
+/// Les points du chemin arrondi qui relie les sommets [kept] de [pts].
 ///
 /// Un angle n'est jamais arrondi plus que ses côtés d'ORIGINE ne le
 /// permettent : sur une trace dense dont on a écarté des sommets, les côtés
 /// gardés sont longs, et un raccord à leur mi-longueur couperait le virage.
-/// Quand rien n'est écarté, c'est exactement l'arrondi d'avant.
-Path _rounded(List<Offset> pts, List<int> kept, double radius) {
-  final path = Path();
-  final first = pts[kept.first];
-  if (kept.length == 1) return path..moveTo(first.dx, first.dy);
-
-  path.moveTo(first.dx, first.dy);
+/// Quand rien n'est écarté, c'est l'arrondi d'avant.
+///
+/// Chaque raccord est aplati en segments, à moins de [tolerance] (unités
+/// monde) de la courbe.
+List<Offset> _rounded(
+  List<Offset> pts,
+  List<int> kept,
+  double radius,
+  double tolerance,
+) {
+  final out = [pts[kept.first]];
+  if (kept.length == 1) return out;
 
   for (var k = 1; k < kept.length - 1; k++) {
     final i = kept[k];
@@ -58,15 +65,33 @@ Path _rounded(List<Offset> pts, List<int> kept, double radius) {
     final p1 = b + v1 * (d / l1);
     final p2 = b + v2 * (d / l2);
 
-    path.lineTo(p1.dx, p1.dy);
+    out.add(p1);
     // Point de contrôle sur le sommet : la quadratique est tangente aux
     // deux côtés, et ne dépasse jamais le triangle p1-b-p2.
-    path.quadraticBezierTo(b.dx, b.dy, p2.dx, p2.dy);
+    _addQuadratic(out, p1, b, p2, tolerance);
   }
 
-  final last = pts[kept.last];
-  path.lineTo(last.dx, last.dy);
-  return path;
+  out.add(pts[kept.last]);
+  return out;
+}
+
+/// Ajoute la quadratique [p0]-[c]-[p2] aplatie, sans [p0]. Sa flèche (écart
+/// maximal à la corde) vaut `|p0 - 2c + p2| / 4` ; n segments la divisent
+/// par n² : on en prend juste assez pour passer sous [tolerance].
+void _addQuadratic(
+  List<Offset> out,
+  Offset p0,
+  Offset c,
+  Offset p2,
+  double tolerance,
+) {
+  final sag = (p0 - c * 2 + p2).distance / 4;
+  final n = math.sqrt(sag / tolerance).ceil().clamp(1, 16);
+  for (var k = 1; k <= n; k++) {
+    final t = k / n;
+    final u = 1 - t;
+    out.add(p0 * (u * u) + c * (2 * u * t) + p2 * (t * t));
+  }
 }
 
 /// Sommets de la polyligne, doublons consécutifs écartés : un sommet
