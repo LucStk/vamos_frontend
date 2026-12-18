@@ -100,12 +100,32 @@ mixin PlanEditor implements StateWriter<PlanStore> {
 
   /// Reprend l'arête gardée [edgeId] là où elle s'arrête : le crayon s'y pose,
   /// et le trait qui suit la prolonge.
+  ///
+  /// Rien si le crayon y est déjà posé pour ouvrir un calque neuf dans une
+  /// autre mobilité (voir [chooseMobility]) : son bout est sous le crayon, et
+  /// le saisir ne doit pas rouvrir le calque qu'on vient de fermer, dans son
+  /// ancienne mobilité. Revenu à la sienne, on le prolonge.
   void continuePlan({
     required Id<StoredSketch> planId,
     required Id<StoredEdge> edgeId,
   }) {
     final (plan, edge) = _edgeOf(keptPlans, (planId: planId, edgeId: edgeId));
     if (plan == null || edge == null) return;
+    if (state.draft
+        case SketchDraft(
+          target: null,
+          points: [],
+          startAnchor: PlanSketchAnchor(
+            planId: final at,
+            spot: PlanVertexSpot(edgeId: final on, :final vertex),
+          ),
+        )
+        when at == planId &&
+            on == edgeId &&
+            vertex == plan.lineOf(edge).length - 1 &&
+            state.mobility != edge.mobilities.lastOrNull?.value) {
+      return;
+    }
     adopt(plan.draftOf(edge, projector: projector));
   }
 
