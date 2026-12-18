@@ -15,14 +15,14 @@ class TripNotebookButton extends StatelessWidget {
     required this.onTap,
   });
 
-  static const size = Size(70, 45);
+  static const size = Size(46, 60);
 
   /// Marge autour du carnet et des boutons du bas de l'écran.
   static const margin = 12.0;
 
   /// Hauteur à laisser libre au-dessus du bas de l'écran : le carnet et sa
   /// marge.
-  static const clearance = 45.0 + 2 * margin;
+  static const clearance = 60.0 + 2 * margin;
 
   final String tooltip;
   final VoidCallback onTap;
@@ -38,7 +38,7 @@ class TripNotebookButton extends StatelessWidget {
         child: CustomPaint(
           size: size,
           painter: _NotebookPainter(
-            cover: scheme.primary,
+            cover: Colors.amber.shade400,
             label: scheme.surface,
             ink: scheme.outlineVariant,
             page: Colors.white,
@@ -50,7 +50,8 @@ class TripNotebookButton extends StatelessWidget {
   }
 }
 
-/// Un carnet vu de face, à l'italienne, sa spirale en haut.
+/// Un carnet vu de face, à la française (plus haut que large), sa spirale
+/// en haut.
 class _NotebookPainter extends CustomPainter {
   _NotebookPainter({
     required this.cover,
@@ -94,23 +95,23 @@ class _NotebookPainter extends CustomPainter {
 
     // L'étiquette, et ses deux lignes à écrire.
     final labelRect = RRect.fromLTRBR(
-      w * 0.24,
-      h * 0.45,
-      w * 0.72,
-      h * 0.78,
+      w * 0.18,
+      h * 0.38,
+      w * 0.76,
+      h * 0.62,
       const Radius.circular(2),
     );
     canvas.drawRRect(labelRect, Paint()..color = label);
     final line = Paint()
       ..color = ink
       ..strokeWidth = 1;
-    for (final y in [h * 0.56, h * 0.67]) {
-      canvas.drawLine(Offset(w * 0.29, y), Offset(w * 0.67, y), line);
+    for (final y in [h * 0.46, h * 0.54]) {
+      canvas.drawLine(Offset(w * 0.25, y), Offset(w * 0.69, y), line);
     }
 
     // La spirale : un trou dans la couverture, et l'anneau qui passe
     // par-dessus le bord.
-    const rings = 8;
+    const rings = 5;
     final step = (w - 3 - 12) / (rings - 1);
     final hole = Paint()..color = Colors.black.withValues(alpha: 0.45);
     final wire = Paint()
