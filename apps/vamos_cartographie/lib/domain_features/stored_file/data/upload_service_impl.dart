@@ -38,7 +38,13 @@ class UploadServiceImpl implements UploadService {
         config.uploadUrl,
         data: file.openRead(),
         options: Options(
-          headers: {'Content-Type': config.contentType, 'Content-Length': size},
+          // `x-amz-acl` est signé dans l'URL par le backend : sans lui le S3
+          // refuse l'envoi, et avec lui l'image est lisible par l'app.
+          headers: {
+            'Content-Type': config.contentType,
+            'Content-Length': size,
+            'x-amz-acl': 'public-read',
+          },
         ),
         cancelToken: cancelToken,
         onSendProgress: onProgress,
