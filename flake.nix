@@ -110,7 +110,7 @@
             nodejs
 
             # Android development
-            jdk17
+            jdk21
             runPhone
             runPreview
             gen
@@ -130,7 +130,9 @@
             # Android SDK
             export ANDROID_HOME="${androidSdk.androidsdk}/libexec/android-sdk"
             export ANDROID_SDK_ROOT="$ANDROID_HOME"
-            export JAVA_HOME="${pkgs.jdk17}"
+            # JDK 21 : le lint de la build release (lintVitalAnalyzeRelease) plante
+            # sous Java 17 (NoSuchMethodError List.removeLast).
+            export JAVA_HOME="${pkgs.jdk21}"
 
             # GSettings
             export XDG_DATA_DIRS="${pkgs.gsettings-desktop-schemas}/share/gsettings-schemas/${pkgs.gsettings-desktop-schemas.name}:${pkgs.gtk3}/share/gsettings-schemas/${pkgs.gtk3.name}:$XDG_DATA_DIRS"
