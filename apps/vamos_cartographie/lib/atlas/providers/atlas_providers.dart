@@ -1,4 +1,3 @@
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -41,7 +40,8 @@ class AtlasFrame extends _$AtlasFrame {
   void up(TerritoryId parent) => state = parent;
 }
 
-/// L'arbre entier des territoires, téléchargé une fois par lancement.
+/// L'arbre entier des territoires, gardé sur l'appareil d'un lancement à
+/// l'autre.
 ///
 /// Mesuré sur les contours réellement stockés, une région pèse une quarantaine
 /// de points : les 4 600 régions du monde tiennent en trois mégaoctets. Tout
@@ -54,13 +54,15 @@ class AtlasFrame extends _$AtlasFrame {
 /// calculer côté serveur, donc plus de raison de couper l'ossature des
 /// contours comme du temps de la requête GraphQL.
 ///
-/// **En mémoire et non sur disque** : un cache disque demanderait
-/// `path_provider` et un format à écrire, et ce qu'il économise — le
-/// téléchargement d'un démarrage à froid — se mesure avant de se construire.
+/// **Un flux** : l'arbre du cache sort tout de suite au lancement, puis
+/// celui du serveur le remplace s'il a changé (voir
+/// `TerritoryFileDatasource`). Les planches et la recherche suivent.
 @Riverpod(keepAlive: true)
-Future<TerritoryAtlas> territoryAtlas(Ref ref) async {
-  final result = await ref.read(atlasRepositoryProvider).territoryAtlas();
-  return result.fold((failure) => throw failure, (atlas) => atlas);
+Stream<TerritoryAtlas> territoryAtlas(Ref ref) {
+  return ref
+      .read(atlasRepositoryProvider)
+      .territoryAtlas()
+      .map((result) => result.fold((failure) => throw failure, (a) => a));
 }
 
 /// La planche du cadre courant : son contour, ses enfants, ses ancêtres.
@@ -230,32 +232,35 @@ class AtlasLibrary extends _$AtlasLibrary {
     _inFlight = false;
     if (!ref.mounted || generation != _generation) return;
 
-    result.fold((failure) {
-      debugPrint('tripsInTerritories : $failure');
-      state = AtlasLibraryState(
-        trips: state.trips,
-        totalCount: state.totalCount,
-        hasMore: false,
-      );
-    }, (page) {
-      _ingest(page);
-      final arrived = [
-        for (final t in page.trips)
-          VisibleTrip(
-            id: t.id,
-            score: t.score,
-            preview: t.preview,
-            daysCount: t.daysCount,
-            lengthM: t.lengthM,
-            mainMobility: t.mainMobility,
-          ),
-      ];
-      state = AtlasLibraryState(
-        trips: from == 0 ? arrived : [...state.trips, ...arrived],
-        totalCount: page.totalCount,
-        hasMore: page.hasMore,
-      );
-    });
+    result.fold(
+      (failure) {
+        debugPrint('tripsInTerritories : $failure');
+        state = AtlasLibraryState(
+          trips: state.trips,
+          totalCount: state.totalCount,
+          hasMore: false,
+        );
+      },
+      (page) {
+        _ingest(page);
+        final arrived = [
+          for (final t in page.trips)
+            VisibleTrip(
+              id: t.id,
+              score: t.score,
+              preview: t.preview,
+              daysCount: t.daysCount,
+              lengthM: t.lengthM,
+              mainMobility: t.mainMobility,
+            ),
+        ];
+        state = AtlasLibraryState(
+          trips: from == 0 ? arrived : [...state.trips, ...arrived],
+          totalCount: page.totalCount,
+          hasMore: page.hasMore,
+        );
+      },
+    );
   }
 
   /// Titres, photos et auteurs rejoignent les stores, comme pour la
@@ -300,7 +305,5 @@ List<AtlasTripRow> atlasVisibleTrips(Ref ref) {
 
   final first = window.first.clamp(0, trips.length - 1);
   final last = window.last.clamp(0, trips.length - 1);
-  return [
-    for (var i = first; i <= last; i++) (index: i, trip: trips[i]),
-  ];
+  return [for (var i = first; i <= last; i++) (index: i, trip: trips[i])];
 }

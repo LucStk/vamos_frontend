@@ -70,7 +70,8 @@ abstract class _$AtlasFrame extends $Notifier<TerritoryId?> {
   }
 }
 
-/// L'arbre entier des territoires, téléchargé une fois par lancement.
+/// L'arbre entier des territoires, gardé sur l'appareil d'un lancement à
+/// l'autre.
 ///
 /// Mesuré sur les contours réellement stockés, une région pèse une quarantaine
 /// de points : les 4 600 régions du monde tiennent en trois mégaoctets. Tout
@@ -83,14 +84,15 @@ abstract class _$AtlasFrame extends $Notifier<TerritoryId?> {
 /// calculer côté serveur, donc plus de raison de couper l'ossature des
 /// contours comme du temps de la requête GraphQL.
 ///
-/// **En mémoire et non sur disque** : un cache disque demanderait
-/// `path_provider` et un format à écrire, et ce qu'il économise — le
-/// téléchargement d'un démarrage à froid — se mesure avant de se construire.
+/// **Un flux** : l'arbre du cache sort tout de suite au lancement, puis
+/// celui du serveur le remplace s'il a changé (voir
+/// `TerritoryFileDatasource`). Les planches et la recherche suivent.
 
 @ProviderFor(territoryAtlas)
 final territoryAtlasProvider = TerritoryAtlasProvider._();
 
-/// L'arbre entier des territoires, téléchargé une fois par lancement.
+/// L'arbre entier des territoires, gardé sur l'appareil d'un lancement à
+/// l'autre.
 ///
 /// Mesuré sur les contours réellement stockés, une région pèse une quarantaine
 /// de points : les 4 600 régions du monde tiennent en trois mégaoctets. Tout
@@ -103,19 +105,20 @@ final territoryAtlasProvider = TerritoryAtlasProvider._();
 /// calculer côté serveur, donc plus de raison de couper l'ossature des
 /// contours comme du temps de la requête GraphQL.
 ///
-/// **En mémoire et non sur disque** : un cache disque demanderait
-/// `path_provider` et un format à écrire, et ce qu'il économise — le
-/// téléchargement d'un démarrage à froid — se mesure avant de se construire.
+/// **Un flux** : l'arbre du cache sort tout de suite au lancement, puis
+/// celui du serveur le remplace s'il a changé (voir
+/// `TerritoryFileDatasource`). Les planches et la recherche suivent.
 
 final class TerritoryAtlasProvider
     extends
         $FunctionalProvider<
           AsyncValue<TerritoryAtlas>,
           TerritoryAtlas,
-          FutureOr<TerritoryAtlas>
+          Stream<TerritoryAtlas>
         >
-    with $FutureModifier<TerritoryAtlas>, $FutureProvider<TerritoryAtlas> {
-  /// L'arbre entier des territoires, téléchargé une fois par lancement.
+    with $FutureModifier<TerritoryAtlas>, $StreamProvider<TerritoryAtlas> {
+  /// L'arbre entier des territoires, gardé sur l'appareil d'un lancement à
+  /// l'autre.
   ///
   /// Mesuré sur les contours réellement stockés, une région pèse une quarantaine
   /// de points : les 4 600 régions du monde tiennent en trois mégaoctets. Tout
@@ -128,9 +131,9 @@ final class TerritoryAtlasProvider
   /// calculer côté serveur, donc plus de raison de couper l'ossature des
   /// contours comme du temps de la requête GraphQL.
   ///
-  /// **En mémoire et non sur disque** : un cache disque demanderait
-  /// `path_provider` et un format à écrire, et ce qu'il économise — le
-  /// téléchargement d'un démarrage à froid — se mesure avant de se construire.
+  /// **Un flux** : l'arbre du cache sort tout de suite au lancement, puis
+  /// celui du serveur le remplace s'il a changé (voir
+  /// `TerritoryFileDatasource`). Les planches et la recherche suivent.
   TerritoryAtlasProvider._()
     : super(
         from: null,
@@ -147,17 +150,17 @@ final class TerritoryAtlasProvider
 
   @$internal
   @override
-  $FutureProviderElement<TerritoryAtlas> $createElement(
+  $StreamProviderElement<TerritoryAtlas> $createElement(
     $ProviderPointer pointer,
-  ) => $FutureProviderElement(pointer);
+  ) => $StreamProviderElement(pointer);
 
   @override
-  FutureOr<TerritoryAtlas> create(Ref ref) {
+  Stream<TerritoryAtlas> create(Ref ref) {
     return territoryAtlas(ref);
   }
 }
 
-String _$territoryAtlasHash() => r'375149446d7391cfeb132556e57ae9e16a7bd87b';
+String _$territoryAtlasHash() => r'506ff73b44c98b9f32da5ffef6fe8fa66ee01ffe';
 
 /// La planche du cadre courant : son contour, ses enfants, ses ancêtres.
 ///

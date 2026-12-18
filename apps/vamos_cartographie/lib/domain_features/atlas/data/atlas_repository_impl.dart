@@ -2,6 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:domain_core/domain_core.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/core/erreur_handler.dart';
+import 'package:vamos_cartographie/core/errors/exceptions_mappers/exceptions_mappers.dart';
 import 'package:vamos_cartographie/domain_features/atlas/data/atlas_mappers.dart';
 import 'package:vamos_cartographie/domain_features/atlas/data/atlas_remote_datasource.dart';
 import 'package:vamos_cartographie/domain_features/atlas/data/territory_file_datasource.dart';
@@ -13,8 +14,14 @@ class AtlasRepositoryImpl extends AtlasRepository {
   final TerritoryFileDatasource territories;
 
   @override
-  Future<Either<Failure, TerritoryAtlas>> territoryAtlas() {
-    return guard(territories.territoryAtlas);
+  Stream<Either<Failure, TerritoryAtlas>> territoryAtlas() async* {
+    try {
+      await for (final atlas in territories.territoryAtlas()) {
+        yield Right(atlas);
+      }
+    } catch (e, s) {
+      yield Left(ExceptionMapper.fromException(e, stackTrace: s));
+    }
   }
 
   @override
