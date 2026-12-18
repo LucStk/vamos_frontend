@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:domain_core/domain_core.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:test/test.dart';
@@ -19,9 +21,14 @@ final class _Repo implements LayersRepository {
   @override
   LayerArrangement arrangementOf(TripId tripId) => arrangement;
 
+  /// Ce que le serveur met à répondre : la mémoire change avant.
+  Future<void> server = Future.value();
+
   @override
-  Future<void> arrange(TripId tripId, LayerArrangement arrangement) async =>
-      this.arrangement = arrangement;
+  Future<void> arrange(TripId tripId, LayerArrangement arrangement) async {
+    this.arrangement = arrangement;
+    await server;
+  }
 
   @override
   List<StoredComposition> compositionsOf(TripId tripId) => compositions;
@@ -316,6 +323,17 @@ void main() {
       await both.writes;
       expect(repo.arrangement.order, ['a', 'b']);
       expect(repo.arrangement.hidden, {'b'});
+    });
+
+    test('Annuler n\'attend pas le serveur', () async {
+      both.reorder(['a', 'b']);
+      await both.writes;
+      repo.server = Completer<void>().future;
+
+      both.undo();
+      await both.writes;
+      expect(repo.arrangement.order, isEmpty);
+      expect(both.history.state.canRedo, isTrue);
     });
 
     test('une composition suivie puis oubliée revient, suivie', () async {

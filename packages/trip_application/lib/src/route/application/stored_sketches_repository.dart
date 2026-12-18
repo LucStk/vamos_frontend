@@ -14,9 +14,11 @@ abstract interface class StoredSketchesRepository {
   /// Les plans gardés, du plus récemment modifié au plus ancien.
   Future<List<StoredSketch>> load(TripId tripId);
 
-  /// Ajoute le plan, ou remplace celui qui a le même id.
+  /// Ajoute le plan, ou remplace celui qui a le même id. Rend la main dès
+  /// que [load] le voit : l'écriture au serveur suit, sans qu'on l'attende.
   Future<void> save(TripId tripId, StoredSketch plan);
 
+  /// Retire le plan, avec la même promptitude que [save].
   Future<void> remove(TripId tripId, Id<StoredSketch> planId);
 
   /// Le serveur calcule l'itinéraire qui passe par [points], dans l'ordre, et
