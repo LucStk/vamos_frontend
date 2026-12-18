@@ -45,3 +45,4 @@ apps/auth_test/web/*
 apps/auth_test/ios/*
 # Widget Preview related
 .widget_preview/
+apps/vamos_cartographie/.env.dev
