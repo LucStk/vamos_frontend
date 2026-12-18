@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:vamos_cartographie/app_services/app_update/presentation/update_banner.dart';
 import 'package:vamos_cartographie/app_services/connectivity/presentation/backend_health_banner.dart';
 import 'package:vamos_cartographie/app_services/notification/presentation/notification_view.dart';
 import 'package:vamos_cartographie/routing/app_router.dart';
@@ -31,7 +32,7 @@ class CartographieApp extends ConsumerWidget {
       locale: const Locale('fr', 'FR'),
       builder: (context, child) {
         return NotificationListenerWidget(
-          child: BackendHealthBanner(child: child!),
+          child: BackendHealthBanner(child: UpdateBanner(child: child!)),
         );
       },
     );
