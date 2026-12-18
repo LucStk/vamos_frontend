@@ -1,9 +1,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Absente du manifeste principal, la build release n'aurait aucun accès
+         réseau (seules les builds debug et profile la déclaraient). -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
     <application
-        android:label="vamos_cartographie"
+        android:label="Vamos"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
