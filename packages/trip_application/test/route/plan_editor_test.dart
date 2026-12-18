@@ -876,6 +876,49 @@ void main() {
       expect(edge.mobilities.map((s) => s.value), [MobilityType.train]);
     });
 
+    test('le crayon repris sur le bout du calque fermé garde la nouvelle '
+        'mobilité', () async {
+      editor.chooseMobility(MobilityType.walk);
+      editor.start(_anchor);
+      _stroke(editor, [_w(1, 0), _w(2, 0)]);
+      await editor.writes;
+      final first = repo.plans.single;
+
+      editor.chooseMobility(MobilityType.bike);
+      await editor.writes;
+      // Le bout du calque fermé est sous le crayon : c'est lui qu'on saisit.
+      editor.continuePlan(planId: first.id, edgeId: first.edges.single.id);
+      _stroke(editor, [_w(3, 0), _w(4, 0)]);
+      await editor.writes;
+
+      expect(editor.state.mobility, MobilityType.bike);
+      expect(repo.plans, hasLength(2));
+      final host = repo.plans.firstWhere((p) => p.id == first.id);
+      expect(host.line, first.line);
+      final next = repo.plans.firstWhere((p) => p.id != first.id);
+      expect(next.edges.single.mobilities.map((s) => s.value),
+          [MobilityType.bike]);
+    });
+
+    test('revenu à la mobilité du calque fermé, son bout le prolonge',
+        () async {
+      editor.chooseMobility(MobilityType.walk);
+      editor.start(_anchor);
+      _stroke(editor, [_w(1, 0), _w(2, 0)]);
+      await editor.writes;
+      final first = repo.plans.single;
+
+      editor.chooseMobility(MobilityType.bike);
+      await editor.writes;
+      editor.chooseMobility(MobilityType.walk);
+      editor.continuePlan(planId: first.id, edgeId: first.edges.single.id);
+      _stroke(editor, [_w(3, 0)]);
+      await editor.writes;
+
+      expect(repo.plans, hasLength(1));
+      expect(repo.plans.single.line.last, const LatLng(0, 3));
+    });
+
     test('choisir la même mobilité ne coupe rien', () async {
       editor.chooseMobility(MobilityType.bike);
       editor.start(_anchor);
