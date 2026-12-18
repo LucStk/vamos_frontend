@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:domain_core/domain_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -50,28 +52,36 @@ class TripHistoryNotifier extends Notifier<PlanHistory>
   Future<void> replayPlan(PlanStep step, {required bool back}) =>
       ref.read(planStoreProvider(tripId).notifier).replayPlan(step, back: back);
 
+  // Les pins et les étapes se remettent tout de suite, ici ; le serveur suit,
+  // dans leur file, et un refus les fait revenir. Annuler ne l'attend pas :
+  // c'est ce qui rend Annuler et Rétablir optimistes.
+
   @override
-  Future<void> movePin(PinId pin, LatLng to) =>
-      ref.read(pinStoreProvider(tripId).notifier).movePin(pin, to);
+  Future<void> movePin(PinId pin, LatLng to) async =>
+      unawaited(ref.read(pinStoreProvider(tripId).notifier).movePin(pin, to));
 
   @override
   Future<void> restoreLayers(LayerSnapshot snapshot) =>
       ref.read(layerEditorProvider(tripId)).restoreLayers(snapshot);
 
   @override
-  Future<void> setWaypoint(WaypointFields waypoint) => ref
-      .read(waypointStoreProvider(tripId).notifier)
-      .updateWaypoint(WaypointPatchModel.fromFields(waypoint));
+  Future<void> setWaypoint(WaypointFields waypoint) async => unawaited(
+    ref
+        .read(waypointStoreProvider(tripId).notifier)
+        .updateWaypoint(WaypointPatchModel.fromFields(waypoint)),
+  );
 
   @override
-  Future<void> setPinText(PinId pin, PinText text) => ref
-      .read(pinStoreProvider(tripId).notifier)
-      .editPin(
-        pin,
-        title: text.title,
-        description: text.description,
-        kind: text.kind,
-      );
+  Future<void> setPinText(PinId pin, PinText text) async => unawaited(
+    ref
+        .read(pinStoreProvider(tripId).notifier)
+        .editPin(
+          pin,
+          title: text.title,
+          description: text.description,
+          kind: text.kind,
+        ),
+  );
 
   @override
   void reportFailure(String what, Object error, StackTrace stack) =>

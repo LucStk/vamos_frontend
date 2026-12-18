@@ -119,6 +119,11 @@ RouteSketchesRepositoryImpl routeSketchesRepository(Ref ref) {
   final probed = <TripId>{};
   return RouteSketchesRepositoryImpl(
     ref.watch(clientProvider),
+    // Le serveur a refusé un geste : la carte montre de nouveau ce qu'il garde.
+    onPlansReverted: (tripId, error, stack) {
+      debugPrint('Plan non gardé au serveur, remis : $error\n$stack');
+      ref.invalidate(storedSketchesProvider(tripId));
+    },
     onLayerChanged: (tripId, layer, plans, written) {
       final route = ref.read(routeStoreProvider(tripId)).route?.current;
       if (route == null) return;

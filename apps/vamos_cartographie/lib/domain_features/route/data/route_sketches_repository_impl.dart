@@ -24,6 +24,12 @@ import 'package:vamos_cartographie/domain_features/route/injection/stored_sketch
 /// dans l'ordre où elles ont été faites. Le serveur garde de toute façon la
 /// modification la plus récente, même si deux écritures se croisaient.
 ///
+/// Optimiste : [save] et [remove] rendent la main dès la mémoire changée,
+/// sans attendre le serveur. Le crayon, la gomme et Annuler n'ont ainsi
+/// jamais à attendre le réseau. Comme un `GraphNode`, chaque plan garde la
+/// dernière valeur que le serveur a confirmée : si sa dernière écriture est
+/// refusée, il y revient, et [onPlansReverted] le dit.
+///
 /// Le rangement des calques et leurs compositions arrivent avec eux, et
 /// s'écrivent de la même façon.
 final class RouteSketchesRepositoryImpl
@@ -32,6 +38,7 @@ final class RouteSketchesRepositoryImpl
     this._client, {
     StoredSketchesStore? device,
     this.onLayerChanged,
+    this.onPlansReverted,
   }) : _device = device ?? const StoredSketchesStore();
 
   final Client _client;
@@ -46,6 +53,11 @@ final class RouteSketchesRepositoryImpl
     Future<void> written,
   )?
   onLayerChanged;
+
+  /// Le serveur a refusé une écriture : les plans de ce voyage sont revenus,
+  /// en mémoire, à ce qu'il en garde. Ce qui les lit doit les relire.
+  final void Function(TripId tripId, Object error, StackTrace stack)?
+  onPlansReverted;
 
   /// Là où les plans étaient gardés avant : relu une fois par voyage, pour
   /// que rien de ce qui y était ne se perde.
@@ -62,6 +74,14 @@ final class RouteSketchesRepositoryImpl
 
   /// La dernière écriture partie pour chaque voyage : la suivante l'attend.
   final _pending = <TripId, Future<void>>{};
+
+  /// Les plans de chaque voyage tels que le serveur les a confirmés : ce
+  /// qu'on remet quand il refuse une écriture.
+  final _confirmed = <TripId, Map<Id<StoredSketch>, StoredSketch>>{};
+
+  /// La dernière écriture de chaque plan. Seule elle peut le faire revenir :
+  /// une plus ancienne refusée est de toute façon dépassée par elle.
+  final _latest = <(TripId, Id<StoredSketch>), Future<void>>{};
 
   @override
   Future<List<StoredSketch>> load(TripId tripId) async {
@@ -85,8 +105,8 @@ final class RouteSketchesRepositoryImpl
     ];
     _loaded[tripId] = Future.value(now);
     final written = _send(tripId, () => _upload(tripId, plan));
+    _settle(tripId, plan.id, written, confirmed: plan);
     onLayerChanged?.call(tripId, plan.id, now, written);
-    await written;
   }
 
   @override
@@ -108,12 +128,55 @@ final class RouteSketchesRepositoryImpl
         ),
       ),
     );
+    _settle(tripId, planId, written, confirmed: null);
     onLayerChanged?.call(tripId, planId, now, written);
-    await written;
+  }
+
+  /// Suit l'écriture [written] du plan [planId] : gardée, [confirmed] devient
+  /// ce que le serveur en sait (null : il ne l'a plus) ; refusée, et si rien
+  /// de plus récent n'a été écrit de ce plan, la mémoire revient à ce qu'il
+  /// en sait.
+  void _settle(
+    TripId tripId,
+    Id<StoredSketch> planId,
+    Future<void> written, {
+    required StoredSketch? confirmed,
+  }) {
+    final key = (tripId, planId);
+    _latest[key] = written;
+    final server = _confirmed[tripId];
+    written.then(
+      (_) {
+        if (confirmed == null) {
+          server?.remove(planId);
+        } else {
+          server?[planId] = confirmed;
+        }
+        if (identical(_latest[key], written)) _latest.remove(key);
+      },
+      onError: (Object e, StackTrace stack) async {
+        if (!identical(_latest[key], written)) return;
+        _latest.remove(key);
+        final loaded = _loaded[tripId];
+        // Relus depuis : la mémoire est déjà celle du serveur.
+        if (loaded == null || !identical(server, _confirmed[tripId])) return;
+        final kept = server?[planId];
+        final plans = await loaded;
+        _loaded[tripId] = Future.value([
+          ?kept,
+          for (final p in plans)
+            if (p.id != planId) p,
+        ]);
+        onPlansReverted?.call(tripId, e, stack);
+      },
+    );
   }
 
   @override
-  void forget(TripId tripId) => _loaded.remove(tripId);
+  void forget(TripId tripId) {
+    _loaded.remove(tripId);
+    _confirmed.remove(tripId);
+  }
 
   /// Part à la suite des écritures déjà parties ; le calque calculé entre en
   /// mémoire quand le serveur l'a gardé.
@@ -142,6 +205,7 @@ final class RouteSketchesRepositoryImpl
       ),
     );
     final plan = _fromServer(data.routeLayer.sketch);
+    _confirmed[tripId]?[plan.id] = plan;
     final plans = await load(tripId);
     _loaded[tripId] = Future.value([
       plan,
@@ -236,7 +300,9 @@ final class RouteSketchesRepositoryImpl
       hidden: hidden,
       folders: _foldersFromServer(folders.layerFolders),
     );
-    return _adoptDevicePlans(tripId, plans);
+    final adopted = await _adoptDevicePlans(tripId, plans);
+    _confirmed[tripId] = {for (final p in adopted) p.id: p};
+    return adopted;
   }
 
   /// Les dossiers tels que le serveur les garde ; un dossier qu'on ne relit

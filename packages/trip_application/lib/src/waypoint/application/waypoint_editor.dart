@@ -58,17 +58,31 @@ mixin WaypointEditor on OptimisticRunner<WaypointStore> {
   Future<Either<Failure, WaypointRemoteModel>> updateWaypoint(
     WaypointFields waypoint,
   ) async {
-    final server = state.waypointStore.get(waypoint.id)?.serverValue;
+    final node = state.waypointStore.get(waypoint.id);
+    final server = node?.serverValue;
     final changes = WaypointChanges.between(server, waypoint);
 
-    if (changes.isEmpty && server is WaypointRemoteModel) {
+    // Rien à faire, ni ici ni au serveur. Un patch local, lui (Annuler juste
+    // après un geste encore en route), doit tout de même être défait.
+    if (changes.isEmpty &&
+        server is WaypointRemoteModel &&
+        identical(node?.current, server)) {
       return Right(server);
     }
 
     return await run(
       entityKey: waypoint.id,
       onApply: (gs) => gs.setWaypoint(waypoint),
-      remote: (_) => waypointRepo.updateWaypoint(waypoint, changes),
+      remote: (_) async {
+        // Lu à son tour dans la file : une écriture d'avant a pu changer ce
+        // que le serveur sait.
+        final known = state.waypointStore.get(waypoint.id)?.serverValue;
+        final changes = WaypointChanges.between(known, waypoint);
+        if (changes.isEmpty && known is WaypointRemoteModel) {
+          return Right(known);
+        }
+        return waypointRepo.updateWaypoint(waypoint, changes);
+      },
       onSuccess: (gs, serverValue) => gs.setWaypoint(serverValue),
       onError: (gs, Failure failure) => gs.rollbackWaypoint(waypoint.id),
     );

@@ -273,6 +273,9 @@ mixin LayerEditor {
   /// Remet les calques comme [snapshot] les montre : c'est ce qu'Annuler et
   /// Rétablir font d'un geste sur eux, dossiers compris. Le masquage reste
   /// tel qu'il est.
+  ///
+  /// Rend la main dès les calques remis en mémoire : Annuler n'attend pas le
+  /// serveur.
   Future<void> restoreLayers(LayerSnapshot snapshot) async {
     final current = [...layersRepo.compositionsOf(tripId)];
     final followed = _followedIn(current);
@@ -293,7 +296,7 @@ mixin LayerEditor {
       )),
     ];
     layersChanged();
-    await Future.wait(writes);
+    _write('Calques non remis', Future.wait(writes));
   }
 
   /// Ce que l'historique retient des calques, tels qu'ils sont.
