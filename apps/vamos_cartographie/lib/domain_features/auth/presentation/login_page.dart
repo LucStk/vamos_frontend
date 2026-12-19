@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../routing/routes/auth_routes.dart';
 import '/domain_features/auth/providers/auth_controller.dart';
-import '/l10n/app_localizations.dart';
+import '/l10n/l10n.dart';
 import '/ui_kit/ui_kit.dart';
 import 'widgets/auth_layout.dart';
 
@@ -30,8 +30,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       // connexion réussie, et le message ne s'affichait jamais.
       if (next case AsyncError(:final error)) {
         final message = error is Failure
-            ? error.message
-            : AppLocalizations.of(context).loginGenericError;
+            ? context.l10n.failure(error)
+            : context.l10n.loginGenericError;
 
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
@@ -69,7 +69,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   Widget build(BuildContext context) {
     final authState = ref.watch(authControllerProvider);
     final isLoading = authState.isLoading;
-    final l10n = AppLocalizations.of(context);
+    final l10n = context.l10n;
 
     return AuthLayout(
       formKey: _formKey,

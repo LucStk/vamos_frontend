@@ -1529,4 +1529,40 @@ class AppLocalizationsFr extends AppLocalizations {
   String shareOfLength(int percent, String distance) {
     return '$percent % · $distance';
   }
+
+  @override
+  String get errorBadInput => 'Une des valeurs saisies n\'est pas acceptée.';
+
+  @override
+  String get errorOutdatedApp =>
+      'Cette version de l\'application n\'est plus comprise par le serveur. Mettez-la à jour.';
+
+  @override
+  String get errorCannotFollowSelf =>
+      'Vous ne pouvez pas vous suivre vous-même.';
+
+  @override
+  String get errorStayAlreadyHere => 'Une halte existe déjà à cette étape.';
+
+  @override
+  String errorStayNightsOutOfRange(int min, int max) {
+    return 'Une halte dure de $min à $max nuits.';
+  }
+
+  @override
+  String get errorDayOutOfStay => 'Cette journée n\'appartient pas à la halte.';
+
+  @override
+  String get errorInvalidSketch => 'Ce tracé est invalide.';
+
+  @override
+  String get errorInvalidComposition => 'Cet assemblage est invalide.';
+
+  @override
+  String get errorInsightsUnavailable =>
+      'Les informations du parcours sont indisponibles pour le moment.';
+
+  @override
+  String get errorServer =>
+      'Le serveur a rencontré une erreur. Réessayez plus tard.';
 }

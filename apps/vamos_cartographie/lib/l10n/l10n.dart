@@ -80,7 +80,34 @@ extension AppFormats on AppLocalizations {
       RoutingFailureReason.unknown => errorRoutingUnknown,
     },
     UnexpectedFailure() => errorUnexpected,
-    // Le message du serveur, en attendant ses codes d'erreur.
+    ServerFailure(:final code, :final details) => _serverError(code, details),
     _ => failure.message,
   };
+
+  /// Le texte d'un code d'erreur du serveur (`errors[].extensions.code`).
+  /// Un code inconnu de cette version donne le message générique.
+  String _serverError(String? code, Map<String, Object?> details) =>
+      switch (code) {
+        'BAD_USER_INPUT' => errorBadInput,
+        'GRAPHQL_VALIDATION_FAILED' => errorOutdatedApp,
+        'NOT_FOUND' => errorNotFound,
+        'TRIP_DELETED' => errorTripDeleted,
+        'CANNOT_FOLLOW_SELF' => errorCannotFollowSelf,
+        'STAY_ALREADY_HERE' => errorStayAlreadyHere,
+        'STAY_NIGHTS_OUT_OF_RANGE' => errorStayNightsOutOfRange(
+          details['min'] as int? ?? 1,
+          details['max'] as int? ?? 365,
+        ),
+        'DAY_OUT_OF_STAY' => errorDayOutOfStay,
+        'STALE_ROUTE' => errorStaleRoute,
+        'INVALID_ANCHOR' => errorInvalidRouteAnchor,
+        'INVALID_EDIT' => errorInvalidRouteEdit,
+        'INVALID_SKETCH' => errorInvalidSketch,
+        'INVALID_COMPOSITION' => errorInvalidComposition,
+        'INSIGHTS_UNAVAILABLE' => errorInsightsUnavailable,
+        'SEARCH_UNAVAILABLE' => searchServiceUnavailable,
+        'POI_UNAVAILABLE' => poiUnavailable,
+        'UNAUTHENTICATED' => errorAuthRequired,
+        _ => errorServer,
+      };
 }

@@ -8,6 +8,8 @@ import 'package:vamos_cartographie/core/errors/exceptions_mappers/exceptions_map
 import 'package:vamos_cartographie/core/errors/exceptions_mappers/graphql_error_mapper.dart';
 import 'package:vamos_cartographie/core/domain/notification_type.dart';
 import 'package:vamos_cartographie/core/injection/notification_provider.dart';
+import 'package:vamos_cartographie/l10n/app_locale_provider.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 Future<Either<Failure, T>> guard<T>(
   Future<T> Function() action, {
@@ -57,12 +59,13 @@ class ErrorHandler implements ErrorLogger {
         );
   }
 
-  /// Un échec inattendu ne porte qu'un message technique : on ne le montre
-  /// pas tel quel.
-  static String _userMessage(Failure failure) => switch (failure) {
-    UnexpectedFailure() => 'Une erreur inattendue est survenue.',
-    _ => failure.message,
-  };
+  /// Le texte traduit de l'échec : un échec inattendu ne porte qu'un
+  /// message technique, qu'on ne montre pas tel quel.
+  String _userMessage(Failure failure) {
+    final container = _container;
+    if (container == null) return failure.message;
+    return container.read(appLocalizationsProvider).failure(failure);
+  }
 
   /// Une exception non rattrapée (Flutter, zone) : la console seulement. En
   /// faire une notification en montrerait aussi pour chaque erreur de mise en

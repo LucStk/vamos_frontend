@@ -738,5 +738,25 @@
         "type": "String"
       }
     }
-  }
+  },
+  "errorBadInput": "Une des valeurs saisies n'est pas acceptée.",
+  "errorOutdatedApp": "Cette version de l'application n'est plus comprise par le serveur. Mettez-la à jour.",
+  "errorCannotFollowSelf": "Vous ne pouvez pas vous suivre vous-même.",
+  "errorStayAlreadyHere": "Une halte existe déjà à cette étape.",
+  "errorStayNightsOutOfRange": "Une halte dure de {min} à {max} nuits.",
+  "@errorStayNightsOutOfRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "errorDayOutOfStay": "Cette journée n'appartient pas à la halte.",
+  "errorInvalidSketch": "Ce tracé est invalide.",
+  "errorInvalidComposition": "Cet assemblage est invalide.",
+  "errorInsightsUnavailable": "Les informations du parcours sont indisponibles pour le moment.",
+  "errorServer": "Le serveur a rencontré une erreur. Réessayez plus tard."
 }

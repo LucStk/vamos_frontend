@@ -1508,4 +1508,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String shareOfLength(int percent, String distance) {
     return '$percent% · $distance';
   }
+
+  @override
+  String get errorBadInput => 'One of the values entered is not accepted.';
+
+  @override
+  String get errorOutdatedApp =>
+      'The server no longer understands this version of the app. Please update it.';
+
+  @override
+  String get errorCannotFollowSelf => 'You cannot follow yourself.';
+
+  @override
+  String get errorStayAlreadyHere =>
+      'There is already a stop at this waypoint.';
+
+  @override
+  String errorStayNightsOutOfRange(int min, int max) {
+    return 'A stop lasts from $min to $max nights.';
+  }
+
+  @override
+  String get errorDayOutOfStay => 'This day does not belong to the stop.';
+
+  @override
+  String get errorInvalidSketch => 'This line is not valid.';
+
+  @override
+  String get errorInvalidComposition => 'This assembly is not valid.';
+
+  @override
+  String get errorInsightsUnavailable =>
+      'The route details are unavailable for the moment.';
+
+  @override
+  String get errorServer => 'The server ran into an error. Try again later.';
 }

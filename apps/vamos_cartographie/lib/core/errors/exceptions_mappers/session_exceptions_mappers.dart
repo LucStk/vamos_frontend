@@ -5,6 +5,9 @@ import 'package:gql_exec/gql_exec.dart';
 typedef _SessionFactory = SessionFailure Function(String message);
 
 final Map<String, _SessionFactory> _sessionFailureByCode = {
+  // Le seul code que le serveur envoie ; les trois autres restent pour
+  // d'anciennes versions.
+  'UNAUTHENTICATED': (m) => RessourceNeedAuth(message: m),
   'AUTHENTICATION_REQUIRED': (m) => RessourceNeedAuth(message: m),
   'INVALID_TOKEN': (m) => RessourceNeedAuth(message: m),
   'TOKEN_EXPIRED': (m) => RessourceNeedAuth(message: m),

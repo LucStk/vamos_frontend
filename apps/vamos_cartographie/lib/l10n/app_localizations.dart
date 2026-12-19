@@ -2770,6 +2770,66 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{percent} % · {distance}'**
   String shareOfLength(int percent, String distance);
+
+  /// No description provided for @errorBadInput.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une des valeurs saisies n\'est pas acceptée.'**
+  String get errorBadInput;
+
+  /// No description provided for @errorOutdatedApp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette version de l\'application n\'est plus comprise par le serveur. Mettez-la à jour.'**
+  String get errorOutdatedApp;
+
+  /// No description provided for @errorCannotFollowSelf.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous ne pouvez pas vous suivre vous-même.'**
+  String get errorCannotFollowSelf;
+
+  /// No description provided for @errorStayAlreadyHere.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une halte existe déjà à cette étape.'**
+  String get errorStayAlreadyHere;
+
+  /// No description provided for @errorStayNightsOutOfRange.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une halte dure de {min} à {max} nuits.'**
+  String errorStayNightsOutOfRange(int min, int max);
+
+  /// No description provided for @errorDayOutOfStay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette journée n\'appartient pas à la halte.'**
+  String get errorDayOutOfStay;
+
+  /// No description provided for @errorInvalidSketch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce tracé est invalide.'**
+  String get errorInvalidSketch;
+
+  /// No description provided for @errorInvalidComposition.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cet assemblage est invalide.'**
+  String get errorInvalidComposition;
+
+  /// No description provided for @errorInsightsUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les informations du parcours sont indisponibles pour le moment.'**
+  String get errorInsightsUnavailable;
+
+  /// No description provided for @errorServer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le serveur a rencontré une erreur. Réessayez plus tard.'**
+  String get errorServer;
 }
 
 class _AppLocalizationsDelegate

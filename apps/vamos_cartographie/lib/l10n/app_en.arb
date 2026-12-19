@@ -445,5 +445,15 @@
   "insightsSurface": "Surface",
   "insightsCoverage": "Known for {percent}% of the route: the rest is freehand or off the network.",
   "insightsOthers": "Others",
-  "shareOfLength": "{percent}% · {distance}"
+  "shareOfLength": "{percent}% · {distance}",
+  "errorBadInput": "One of the values entered is not accepted.",
+  "errorOutdatedApp": "The server no longer understands this version of the app. Please update it.",
+  "errorCannotFollowSelf": "You cannot follow yourself.",
+  "errorStayAlreadyHere": "There is already a stop at this waypoint.",
+  "errorStayNightsOutOfRange": "A stop lasts from {min} to {max} nights.",
+  "errorDayOutOfStay": "This day does not belong to the stop.",
+  "errorInvalidSketch": "This line is not valid.",
+  "errorInvalidComposition": "This assembly is not valid.",
+  "errorInsightsUnavailable": "The route details are unavailable for the moment.",
+  "errorServer": "The server ran into an error. Try again later."
 }

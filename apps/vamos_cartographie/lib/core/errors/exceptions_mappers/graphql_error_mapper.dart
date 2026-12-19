@@ -15,6 +15,10 @@ Failure graphqlExceptionsMappers(List<GraphQLError> errors) {
     'TRIP_DELETED' => TripDeletedFailure(
       title: error.extensions?['title'] as String? ?? '',
     ),
-    _ => ServerFailure(error.message),
+    final code => ServerFailure(
+      error.message,
+      code: code is String ? code : null,
+      details: error.extensions ?? const {},
+    ),
   };
 }
