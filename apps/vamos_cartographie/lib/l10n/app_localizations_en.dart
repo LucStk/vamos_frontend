@@ -1288,4 +1288,224 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pinEditTitle => 'Edit the pin';
+
+  @override
+  String get dayUnnumbered => 'Day';
+
+  @override
+  String dayNumbered(int number) {
+    return 'Day $number';
+  }
+
+  @override
+  String get dayPrevious => 'Previous day';
+
+  @override
+  String get dayNext => 'Next day';
+
+  @override
+  String get legPrevious => 'Previous leg';
+
+  @override
+  String get legNext => 'Next leg';
+
+  @override
+  String get leg => 'Leg';
+
+  @override
+  String get legGone => 'This leg no longer exists: the route has changed.';
+
+  @override
+  String get contentAvailableAfterStay =>
+      'Content available once the stop is saved.';
+
+  @override
+  String get ascent => 'Elevation gain';
+
+  @override
+  String get descent => 'Elevation loss';
+
+  @override
+  String get waypointPrevious => 'Previous waypoint';
+
+  @override
+  String get waypointNext => 'Next waypoint';
+
+  @override
+  String get newPosition => 'New position';
+
+  @override
+  String get stageEnd => 'End of stage';
+
+  @override
+  String get originPlaceHint =>
+      'Tap the map or search for a place to set the start.';
+
+  @override
+  String get originAdjustHint => 'Move the point to adjust the start.';
+
+  @override
+  String get originStartHere => 'Start here';
+
+  @override
+  String get originDragHint => 'Drag on the map to move the start.';
+
+  @override
+  String get commonDone => 'Done';
+
+  @override
+  String get tripTitleLabel => 'Trip title';
+
+  @override
+  String get commonSkip => 'Skip';
+
+  @override
+  String get commonCreate => 'Create';
+
+  @override
+  String get startTripHere => 'Start a trip here';
+
+  @override
+  String get yourLocation => 'Your location';
+
+  @override
+  String get roadMotorway => 'Motorway';
+
+  @override
+  String get roadTrunk => 'Expressway';
+
+  @override
+  String get roadPrimary => 'Main road';
+
+  @override
+  String get roadSecondary => 'Secondary road';
+
+  @override
+  String get roadTertiary => 'Minor road';
+
+  @override
+  String get roadLocal => 'Street or local road';
+
+  @override
+  String get roadService => 'Service road';
+
+  @override
+  String get roadTrack => 'Track';
+
+  @override
+  String get roadMountainBike => 'Off-road (MTB)';
+
+  @override
+  String get roadCycleway => 'Cycle path';
+
+  @override
+  String get roadPath => 'Trail or footpath';
+
+  @override
+  String get roadSteps => 'Steps';
+
+  @override
+  String get roadFerry => 'Ferry';
+
+  @override
+  String get roadOther => 'Other';
+
+  @override
+  String get surfacePavedSmooth => 'Smooth pavement';
+
+  @override
+  String get surfacePaved => 'Paved';
+
+  @override
+  String get surfacePavedRough => 'Rough pavement';
+
+  @override
+  String get surfaceCompacted => 'Compacted dirt';
+
+  @override
+  String get surfaceDirt => 'Dirt';
+
+  @override
+  String get surfaceGravel => 'Gravel';
+
+  @override
+  String get surfacePath => 'Trail';
+
+  @override
+  String get surfaceImpassable => 'Impassable';
+
+  @override
+  String get surfaceUnknown => 'Unknown';
+
+  @override
+  String get cycleSeparated => 'Cycle track';
+
+  @override
+  String get cycleLane => 'Cycle lane';
+
+  @override
+  String get cycleShared => 'Shared lane';
+
+  @override
+  String get cycleNone => 'No infrastructure';
+
+  @override
+  String get insightsRecomputeFailed =>
+      'The recalculation failed, try again in a moment.';
+
+  @override
+  String get insightsLoadFailed => 'Could not load the route details.';
+
+  @override
+  String get insightsTitle => 'Route';
+
+  @override
+  String get insightsNotComputed =>
+      'Elevation and road types have not been calculated yet.';
+
+  @override
+  String get insightsCompute => 'Calculate';
+
+  @override
+  String get insightsStale =>
+      'The route has changed since the last calculation: these values may be out of date.';
+
+  @override
+  String get insightsRecompute => 'Recalculate';
+
+  @override
+  String get insightsNoElevation => 'No elevation data for this route.';
+
+  @override
+  String get insightsElevationFailed =>
+      'The elevation could not be calculated.';
+
+  @override
+  String get insightsNoWays =>
+      'No roads to analyze: the line is freehand or off the network.';
+
+  @override
+  String get insightsWaysFailed => 'The road types could not be calculated.';
+
+  @override
+  String get insightsRoadKind => 'Road type';
+
+  @override
+  String get insightsCycle => 'Cycling infrastructure';
+
+  @override
+  String get insightsSurface => 'Surface';
+
+  @override
+  String insightsCoverage(int percent) {
+    return 'Known for $percent% of the route: the rest is freehand or off the network.';
+  }
+
+  @override
+  String get insightsOthers => 'Others';
+
+  @override
+  String shareOfLength(int percent, String distance) {
+    return '$percent% · $distance';
+  }
 }

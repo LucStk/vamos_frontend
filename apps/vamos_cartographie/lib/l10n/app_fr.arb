@@ -645,5 +645,98 @@
   "pinOnLayer": "Posé sur un calque : il deviendra une étape quand la route y passera.",
   "pinDeleteTitle": "Supprimer ce pin ?",
   "pinDeleteMessage": "Il disparaîtra du voyage.",
-  "pinEditTitle": "Modifier le pin"
+  "pinEditTitle": "Modifier le pin",
+  "dayUnnumbered": "Journée",
+  "dayNumbered": "Jour {number}",
+  "@dayNumbered": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "dayPrevious": "Jour précédent",
+  "dayNext": "Jour suivant",
+  "legPrevious": "Morceau précédent",
+  "legNext": "Morceau suivant",
+  "leg": "Morceau",
+  "legGone": "Ce morceau n’existe plus : la route a changé.",
+  "contentAvailableAfterStay": "Contenu disponible dès que la halte est enregistrée.",
+  "ascent": "Dénivelé positif",
+  "descent": "Dénivelé négatif",
+  "waypointPrevious": "Étape précédente",
+  "waypointNext": "Étape suivante",
+  "newPosition": "Nouvelle position",
+  "stageEnd": "Fin d'étape",
+  "originPlaceHint": "Touchez la carte ou cherchez un lieu pour poser le départ.",
+  "originAdjustHint": "Déplacez le point pour ajuster le départ.",
+  "originStartHere": "Commencer ici",
+  "originDragHint": "Glissez sur la carte pour déplacer le départ.",
+  "commonDone": "Terminer",
+  "tripTitleLabel": "Titre du voyage",
+  "commonSkip": "Passer",
+  "commonCreate": "Créer",
+  "startTripHere": "Commencer un voyage ici",
+  "yourLocation": "Votre position",
+  "roadMotorway": "Autoroute",
+  "roadTrunk": "Voie rapide",
+  "roadPrimary": "Route nationale",
+  "roadSecondary": "Route départementale",
+  "roadTertiary": "Route secondaire",
+  "roadLocal": "Rue ou voie communale",
+  "roadService": "Voie de service",
+  "roadTrack": "Chemin",
+  "roadMountainBike": "Tout terrain (VTT)",
+  "roadCycleway": "Piste cyclable",
+  "roadPath": "Sentier ou voie piétonne",
+  "roadSteps": "Escaliers",
+  "roadFerry": "Bac",
+  "roadOther": "Autre",
+  "surfacePavedSmooth": "Revêtement lisse",
+  "surfacePaved": "Revêtu",
+  "surfacePavedRough": "Revêtu irrégulier",
+  "surfaceCompacted": "Terre compactée",
+  "surfaceDirt": "Terre",
+  "surfaceGravel": "Gravier",
+  "surfacePath": "Sentier",
+  "surfaceImpassable": "Impraticable",
+  "surfaceUnknown": "Inconnu",
+  "cycleSeparated": "Piste cyclable",
+  "cycleLane": "Bande cyclable",
+  "cycleShared": "Voie partagée",
+  "cycleNone": "Sans aménagement",
+  "insightsRecomputeFailed": "Le recalcul a échoué, réessaie dans un instant.",
+  "insightsLoadFailed": "Impossible de charger les informations du parcours.",
+  "insightsTitle": "Parcours",
+  "insightsNotComputed": "Le dénivelé et la nature des voies ne sont pas encore calculés.",
+  "insightsCompute": "Calculer",
+  "insightsStale": "La route a changé depuis le dernier calcul : ces valeurs peuvent ne plus correspondre.",
+  "insightsRecompute": "Recalculer",
+  "insightsNoElevation": "Pas de données d’altitude pour ce parcours.",
+  "insightsElevationFailed": "Le dénivelé n'a pas pu être calculé.",
+  "insightsNoWays": "Aucune voie à analyser : le tracé est à main levée ou hors réseau.",
+  "insightsWaysFailed": "La nature des voies n'a pas pu être calculée.",
+  "insightsRoadKind": "Type de voie",
+  "insightsCycle": "Aménagement cyclable",
+  "insightsSurface": "Revêtement",
+  "insightsCoverage": "Nature connue sur {percent} % du parcours : le reste est tracé à main levée ou hors du réseau.",
+  "@insightsCoverage": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "insightsOthers": "Autres",
+  "shareOfLength": "{percent} % · {distance}",
+  "@shareOfLength": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      },
+      "distance": {
+        "type": "String"
+      }
+    }
+  }
 }

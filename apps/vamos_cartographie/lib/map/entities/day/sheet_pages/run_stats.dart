@@ -6,6 +6,7 @@ import 'package:vamos_cartographie/domain_features/day/providers/day_providers.d
 import 'package:vamos_cartographie/domain_features/route/injection/route_store.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/span_queries.dart';
 import 'package:vamos_cartographie/map/modes/shared/helpers/section_slice.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 /// Ce qu'on sait d'un morceau de journée, calculé depuis la route affichée.
 ///
@@ -53,6 +54,6 @@ double _lengthM(List<LatLng> points) {
 }
 
 /// « 850 m », « 12,4 km ».
-String formatDistance(double meters) => meters < 1000
-    ? '${meters.round()} m'
-    : '${(meters / 1000).toStringAsFixed(1).replaceAll('.', ',')} km';
+String formatDistance(AppLocalizations l10n, double meters) => meters < 1000
+    ? l10n.meters(meters)
+    : l10n.kilometers(meters / 1000);

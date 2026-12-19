@@ -8,6 +8,7 @@ import 'package:vamos_cartographie/domain_features/trip/presentation/mobility_ty
 import 'package:vamos_cartographie/map/entities/common/elevation_chart.dart';
 import 'package:vamos_cartographie/map/entities/common/stats/stat_item.dart';
 import 'package:vamos_cartographie/map/entities/trip/sheet_pages/stats/route_insights_labels.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 /// Le parcours d'une modalité à pied ou à vélo : profil d'élévation, nature
 /// des voies (type de route, revêtement, aménagement cyclable).
@@ -47,7 +48,7 @@ class _MobilityInsightsPanelState extends ConsumerState<MobilityInsightsPanel> {
       _busy = false;
       _failure = failure == null
           ? null
-          : 'Le recalcul a échoué, réessaie dans un instant.';
+          : context.l10n.insightsRecomputeFailed;
     });
   }
 
@@ -66,9 +67,9 @@ class _MobilityInsightsPanelState extends ConsumerState<MobilityInsightsPanel> {
       ),
       error: (_, _) => _Notice(
         icon: Icons.cloud_off_outlined,
-        message: 'Impossible de charger les informations du parcours.',
+        message: context.l10n.insightsLoadFailed,
         action: _RecomputeButton(
-          label: 'Réessayer',
+          label: context.l10n.commonRetry,
           busy: false,
           onPressed: () => ref.invalidate(routeInsightsProvider(widget.tripId)),
         ),
@@ -80,7 +81,7 @@ class _MobilityInsightsPanelState extends ConsumerState<MobilityInsightsPanel> {
           children: [
             const Divider(height: 28),
             Text(
-              'Parcours',
+              context.l10n.insightsTitle,
               style: theme.textTheme.labelLarge?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -89,12 +90,10 @@ class _MobilityInsightsPanelState extends ConsumerState<MobilityInsightsPanel> {
             if (insights == null)
               _Notice(
                 icon: Icons.hourglass_empty,
-                message:
-                    'Le dénivelé et la nature des voies ne sont pas encore '
-                    'calculés.',
+                message: context.l10n.insightsNotComputed,
                 action: widget.editable
                     ? _RecomputeButton(
-                        label: 'Calculer',
+                        label: context.l10n.insightsCompute,
                         busy: _busy,
                         onPressed: _recompute,
                       )
@@ -104,12 +103,10 @@ class _MobilityInsightsPanelState extends ConsumerState<MobilityInsightsPanel> {
               if (insights.isStale)
                 _Notice(
                   icon: Icons.update,
-                  message:
-                      'La route a changé depuis le dernier calcul : ces '
-                      'valeurs peuvent ne plus correspondre.',
+                  message: context.l10n.insightsStale,
                   action: widget.editable
                       ? _RecomputeButton(
-                          label: 'Recalculer',
+                          label: context.l10n.insightsRecompute,
                           busy: _busy,
                           onPressed: _recompute,
                         )
@@ -121,7 +118,7 @@ class _MobilityInsightsPanelState extends ConsumerState<MobilityInsightsPanel> {
                 color: widget.mobility.display.color,
                 recompute: widget.editable
                     ? _RecomputeButton(
-                        label: 'Réessayer',
+                        label: context.l10n.commonRetry,
                         busy: _busy,
                         onPressed: _recompute,
                       )
@@ -134,7 +131,7 @@ class _MobilityInsightsPanelState extends ConsumerState<MobilityInsightsPanel> {
                 error: insights.waysError,
                 recompute: widget.editable
                     ? _RecomputeButton(
-                        label: 'Réessayer',
+                        label: context.l10n.commonRetry,
                         busy: _busy,
                         onPressed: _recompute,
                       )
@@ -180,7 +177,9 @@ class _ElevationSection extends StatelessWidget {
     if (m == null || !m.hasElevation) {
       return _Notice(
         icon: Icons.terrain,
-        message: error ?? 'Pas de données d’altitude pour ce parcours.',
+        message: error == null
+            ? context.l10n.insightsNoElevation
+            : context.l10n.insightsElevationFailed,
         action: recompute,
       );
     }
@@ -193,16 +192,16 @@ class _ElevationSection extends StatelessWidget {
             Expanded(
               child: _MiniFigure(
                 icon: Icons.trending_up,
-                label: 'Dénivelé positif',
-                value: _meters(m.ascentM),
+                label: context.l10n.ascent,
+                value: _meters(context.l10n, m.ascentM),
               ),
             ),
             const SizedBox(width: 8),
             Expanded(
               child: _MiniFigure(
                 icon: Icons.trending_down,
-                label: 'Dénivelé négatif',
-                value: _meters(m.descentM),
+                label: context.l10n.descent,
+                value: _meters(context.l10n, m.descentM),
               ),
             ),
           ],
@@ -211,14 +210,18 @@ class _ElevationSection extends StatelessWidget {
         ElevationChart(points: m.profile, color: color),
         if (error != null) ...[
           const SizedBox(height: 8),
-          _Notice(icon: Icons.info_outline, message: error!),
+          _Notice(
+            icon: Icons.info_outline,
+            message: context.l10n.insightsElevationFailed,
+          ),
         ],
       ],
     );
   }
 }
 
-String _meters(double? v) => v == null ? '—' : '${v.round()} m';
+String _meters(AppLocalizations l10n, double? v) =>
+    v == null ? '—' : l10n.meters(v);
 
 class _MiniFigure extends StatelessWidget {
   const _MiniFigure({
@@ -290,10 +293,9 @@ class _WaysSection extends StatelessWidget {
     if (m == null || !m.hasWays) {
       return _Notice(
         icon: Icons.alt_route,
-        message:
-            error ??
-            'Aucune voie à analyser : le tracé est à main levée ou hors '
-                'réseau.',
+        message: error == null
+            ? context.l10n.insightsNoWays
+            : context.l10n.insightsWaysFailed,
         action: recompute,
       );
     }
@@ -306,29 +308,28 @@ class _WaysSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _ShareList(
-          title: 'Type de voie',
+          title: context.l10n.insightsRoadKind,
           shares: m.roadKinds,
-          label: roadKindLabel,
+          label: (key) => roadKindLabel(context.l10n, key),
         ),
         if (kind == MobilityType.bike && m.cycleInfrastructure.isNotEmpty) ...[
           const SizedBox(height: 16),
           _ShareList(
-            title: 'Aménagement cyclable',
+            title: context.l10n.insightsCycle,
             shares: m.cycleInfrastructure,
-            label: cycleLabel,
+            label: (key) => cycleLabel(context.l10n, key),
           ),
         ],
         const SizedBox(height: 16),
         _ShareList(
-          title: 'Revêtement',
+          title: context.l10n.insightsSurface,
           shares: m.surfaces,
-          label: surfaceLabel,
+          label: (key) => surfaceLabel(context.l10n, key),
         ),
         if (coverage < 0.99) ...[
           const SizedBox(height: 12),
           Text(
-            'Nature connue sur ${(coverage * 100).round()} % du parcours : le '
-            'reste est tracé à main levée ou hors du réseau.',
+            context.l10n.insightsCoverage((coverage * 100).round()),
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
               fontStyle: FontStyle.italic,
@@ -337,7 +338,11 @@ class _WaysSection extends StatelessWidget {
         ],
         if (error != null) ...[
           const SizedBox(height: 8),
-          _Notice(icon: Icons.info_outline, message: error!, action: recompute),
+          _Notice(
+            icon: Icons.info_outline,
+            message: context.l10n.insightsWaysFailed,
+            action: recompute,
+          ),
         ],
       ],
     );
@@ -408,7 +413,7 @@ class _ShareList extends StatelessWidget {
         if (restM > 0)
           _ShareRow(
             color: theme.colorScheme.outlineVariant,
-            label: 'Autres',
+            label: context.l10n.insightsOthers,
             ratio: restM / total,
             lengthM: restM,
           ),
@@ -441,7 +446,10 @@ class _ShareRow extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(child: Text(label, style: theme.textTheme.bodyMedium)),
           Text(
-            '${(ratio * 100).round()} % · ${formatDistance(lengthM)}',
+            context.l10n.shareOfLength(
+              (ratio * 100).round(),
+              formatDistance(context.l10n, lengthM),
+            ),
             style: theme.textTheme.bodyMedium,
           ),
         ],

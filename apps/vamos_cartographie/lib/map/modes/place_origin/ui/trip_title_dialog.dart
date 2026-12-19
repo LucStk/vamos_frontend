@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 /// Demande le titre du voyage qu'on s'apprête à créer.
 ///
@@ -30,21 +31,21 @@ class _TripTitleDialogState extends State<_TripTitleDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Nouveau voyage'),
+      title: Text(context.l10n.createTripNew),
       content: TextField(
         controller: _controller,
         autofocus: true,
         textCapitalization: TextCapitalization.sentences,
         textInputAction: TextInputAction.done,
         onSubmitted: (_) => _submit(),
-        decoration: const InputDecoration(labelText: 'Titre du voyage'),
+        decoration: InputDecoration(labelText: context.l10n.tripTitleLabel),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(''),
-          child: const Text('Passer'),
+          child: Text(context.l10n.commonSkip),
         ),
-        FilledButton(onPressed: _submit, child: const Text('Créer')),
+        FilledButton(onPressed: _submit, child: Text(context.l10n.commonCreate)),
       ],
     );
   }

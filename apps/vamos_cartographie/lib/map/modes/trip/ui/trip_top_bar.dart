@@ -116,6 +116,7 @@ class TripTopBar extends ConsumerWidget {
                                                   stats.totalDays,
                                                 ),
                                                 formatDistance(
+                                                  context.l10n,
                                                   stats.totalDistanceM,
                                                 ),
                                               ],

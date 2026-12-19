@@ -2356,6 +2356,420 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Modifier le pin'**
   String get pinEditTitle;
+
+  /// No description provided for @dayUnnumbered.
+  ///
+  /// In fr, this message translates to:
+  /// **'Journée'**
+  String get dayUnnumbered;
+
+  /// No description provided for @dayNumbered.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jour {number}'**
+  String dayNumbered(int number);
+
+  /// No description provided for @dayPrevious.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jour précédent'**
+  String get dayPrevious;
+
+  /// No description provided for @dayNext.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jour suivant'**
+  String get dayNext;
+
+  /// No description provided for @legPrevious.
+  ///
+  /// In fr, this message translates to:
+  /// **'Morceau précédent'**
+  String get legPrevious;
+
+  /// No description provided for @legNext.
+  ///
+  /// In fr, this message translates to:
+  /// **'Morceau suivant'**
+  String get legNext;
+
+  /// No description provided for @leg.
+  ///
+  /// In fr, this message translates to:
+  /// **'Morceau'**
+  String get leg;
+
+  /// No description provided for @legGone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce morceau n’existe plus : la route a changé.'**
+  String get legGone;
+
+  /// No description provided for @contentAvailableAfterStay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contenu disponible dès que la halte est enregistrée.'**
+  String get contentAvailableAfterStay;
+
+  /// No description provided for @ascent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dénivelé positif'**
+  String get ascent;
+
+  /// No description provided for @descent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dénivelé négatif'**
+  String get descent;
+
+  /// No description provided for @waypointPrevious.
+  ///
+  /// In fr, this message translates to:
+  /// **'Étape précédente'**
+  String get waypointPrevious;
+
+  /// No description provided for @waypointNext.
+  ///
+  /// In fr, this message translates to:
+  /// **'Étape suivante'**
+  String get waypointNext;
+
+  /// No description provided for @newPosition.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle position'**
+  String get newPosition;
+
+  /// No description provided for @stageEnd.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fin d\'étape'**
+  String get stageEnd;
+
+  /// No description provided for @originPlaceHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Touchez la carte ou cherchez un lieu pour poser le départ.'**
+  String get originPlaceHint;
+
+  /// No description provided for @originAdjustHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déplacez le point pour ajuster le départ.'**
+  String get originAdjustHint;
+
+  /// No description provided for @originStartHere.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commencer ici'**
+  String get originStartHere;
+
+  /// No description provided for @originDragHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Glissez sur la carte pour déplacer le départ.'**
+  String get originDragHint;
+
+  /// No description provided for @commonDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminer'**
+  String get commonDone;
+
+  /// No description provided for @tripTitleLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Titre du voyage'**
+  String get tripTitleLabel;
+
+  /// No description provided for @commonSkip.
+  ///
+  /// In fr, this message translates to:
+  /// **'Passer'**
+  String get commonSkip;
+
+  /// No description provided for @commonCreate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer'**
+  String get commonCreate;
+
+  /// No description provided for @startTripHere.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commencer un voyage ici'**
+  String get startTripHere;
+
+  /// No description provided for @yourLocation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre position'**
+  String get yourLocation;
+
+  /// No description provided for @roadMotorway.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autoroute'**
+  String get roadMotorway;
+
+  /// No description provided for @roadTrunk.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voie rapide'**
+  String get roadTrunk;
+
+  /// No description provided for @roadPrimary.
+  ///
+  /// In fr, this message translates to:
+  /// **'Route nationale'**
+  String get roadPrimary;
+
+  /// No description provided for @roadSecondary.
+  ///
+  /// In fr, this message translates to:
+  /// **'Route départementale'**
+  String get roadSecondary;
+
+  /// No description provided for @roadTertiary.
+  ///
+  /// In fr, this message translates to:
+  /// **'Route secondaire'**
+  String get roadTertiary;
+
+  /// No description provided for @roadLocal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rue ou voie communale'**
+  String get roadLocal;
+
+  /// No description provided for @roadService.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voie de service'**
+  String get roadService;
+
+  /// No description provided for @roadTrack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chemin'**
+  String get roadTrack;
+
+  /// No description provided for @roadMountainBike.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout terrain (VTT)'**
+  String get roadMountainBike;
+
+  /// No description provided for @roadCycleway.
+  ///
+  /// In fr, this message translates to:
+  /// **'Piste cyclable'**
+  String get roadCycleway;
+
+  /// No description provided for @roadPath.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sentier ou voie piétonne'**
+  String get roadPath;
+
+  /// No description provided for @roadSteps.
+  ///
+  /// In fr, this message translates to:
+  /// **'Escaliers'**
+  String get roadSteps;
+
+  /// No description provided for @roadFerry.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bac'**
+  String get roadFerry;
+
+  /// No description provided for @roadOther.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre'**
+  String get roadOther;
+
+  /// No description provided for @surfacePavedSmooth.
+  ///
+  /// In fr, this message translates to:
+  /// **'Revêtement lisse'**
+  String get surfacePavedSmooth;
+
+  /// No description provided for @surfacePaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Revêtu'**
+  String get surfacePaved;
+
+  /// No description provided for @surfacePavedRough.
+  ///
+  /// In fr, this message translates to:
+  /// **'Revêtu irrégulier'**
+  String get surfacePavedRough;
+
+  /// No description provided for @surfaceCompacted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terre compactée'**
+  String get surfaceCompacted;
+
+  /// No description provided for @surfaceDirt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terre'**
+  String get surfaceDirt;
+
+  /// No description provided for @surfaceGravel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gravier'**
+  String get surfaceGravel;
+
+  /// No description provided for @surfacePath.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sentier'**
+  String get surfacePath;
+
+  /// No description provided for @surfaceImpassable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impraticable'**
+  String get surfaceImpassable;
+
+  /// No description provided for @surfaceUnknown.
+  ///
+  /// In fr, this message translates to:
+  /// **'Inconnu'**
+  String get surfaceUnknown;
+
+  /// No description provided for @cycleSeparated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Piste cyclable'**
+  String get cycleSeparated;
+
+  /// No description provided for @cycleLane.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bande cyclable'**
+  String get cycleLane;
+
+  /// No description provided for @cycleShared.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voie partagée'**
+  String get cycleShared;
+
+  /// No description provided for @cycleNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sans aménagement'**
+  String get cycleNone;
+
+  /// No description provided for @insightsRecomputeFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le recalcul a échoué, réessaie dans un instant.'**
+  String get insightsRecomputeFailed;
+
+  /// No description provided for @insightsLoadFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de charger les informations du parcours.'**
+  String get insightsLoadFailed;
+
+  /// No description provided for @insightsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Parcours'**
+  String get insightsTitle;
+
+  /// No description provided for @insightsNotComputed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le dénivelé et la nature des voies ne sont pas encore calculés.'**
+  String get insightsNotComputed;
+
+  /// No description provided for @insightsCompute.
+  ///
+  /// In fr, this message translates to:
+  /// **'Calculer'**
+  String get insightsCompute;
+
+  /// No description provided for @insightsStale.
+  ///
+  /// In fr, this message translates to:
+  /// **'La route a changé depuis le dernier calcul : ces valeurs peuvent ne plus correspondre.'**
+  String get insightsStale;
+
+  /// No description provided for @insightsRecompute.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recalculer'**
+  String get insightsRecompute;
+
+  /// No description provided for @insightsNoElevation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de données d’altitude pour ce parcours.'**
+  String get insightsNoElevation;
+
+  /// No description provided for @insightsElevationFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le dénivelé n\'a pas pu être calculé.'**
+  String get insightsElevationFailed;
+
+  /// No description provided for @insightsNoWays.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune voie à analyser : le tracé est à main levée ou hors réseau.'**
+  String get insightsNoWays;
+
+  /// No description provided for @insightsWaysFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'La nature des voies n\'a pas pu être calculée.'**
+  String get insightsWaysFailed;
+
+  /// No description provided for @insightsRoadKind.
+  ///
+  /// In fr, this message translates to:
+  /// **'Type de voie'**
+  String get insightsRoadKind;
+
+  /// No description provided for @insightsCycle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aménagement cyclable'**
+  String get insightsCycle;
+
+  /// No description provided for @insightsSurface.
+  ///
+  /// In fr, this message translates to:
+  /// **'Revêtement'**
+  String get insightsSurface;
+
+  /// No description provided for @insightsCoverage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nature connue sur {percent} % du parcours : le reste est tracé à main levée ou hors du réseau.'**
+  String insightsCoverage(int percent);
+
+  /// No description provided for @insightsOthers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autres'**
+  String get insightsOthers;
+
+  /// No description provided for @shareOfLength.
+  ///
+  /// In fr, this message translates to:
+  /// **'{percent} % · {distance}'**
+  String shareOfLength(int percent, String distance);
 }
 
 class _AppLocalizationsDelegate

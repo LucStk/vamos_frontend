@@ -104,7 +104,7 @@ class _StayToggle extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  "Fin d'étape",
+                  context.l10n.stageEnd,
                   style: theme.textTheme.labelLarge?.copyWith(
                     color: foreground,
                   ),

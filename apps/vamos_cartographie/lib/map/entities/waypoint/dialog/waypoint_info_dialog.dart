@@ -65,7 +65,7 @@ class WaypointInfoDialog extends ConsumerWidget {
     final style = waypoint.display;
 
     final subtitle = [
-      if (waypoint.stay != null) 'Halte',
+      if (waypoint.stay != null) context.l10n.waypointKindStay,
       if (waypoint.kind != null) waypoint.kind.display.label(context.l10n),
     ].join(' · ');
 
@@ -81,7 +81,7 @@ class WaypointInfoDialog extends ConsumerWidget {
         if (editable)
           IconButton(
             icon: const Icon(Icons.delete_outline),
-            tooltip: 'Supprimer l’étape',
+            tooltip: context.l10n.waypointDelete,
             visualDensity: VisualDensity.compact,
             onPressed: () => ref.applyTransition(mode.removeWaypoint(id)),
           ),
@@ -94,8 +94,8 @@ class WaypointInfoDialog extends ConsumerWidget {
           : null,
       onPrevious: onPrevious,
       onNext: onNext,
-      previousLabel: 'Étape précédente',
-      nextLabel: 'Étape suivante',
+      previousLabel: context.l10n.waypointPrevious,
+      nextLabel: context.l10n.waypointNext,
       backLabel: backLabel,
       onSettle: onSettle,
       contentKey: id,
@@ -207,13 +207,13 @@ class _PendingPositionBar extends StatelessWidget {
       children: [
         Expanded(
           child: Text(
-            'Nouvelle position',
+            context.l10n.newPosition,
             style: Theme.of(context).textTheme.labelLarge,
           ),
         ),
-        TextButton(onPressed: onCancel, child: const Text('Annuler')),
+        TextButton(onPressed: onCancel, child: Text(context.l10n.commonCancel)),
         const SizedBox(width: 8),
-        FilledButton(onPressed: onConfirm, child: const Text('Confirmer')),
+        FilledButton(onPressed: onConfirm, child: Text(context.l10n.commonConfirm)),
       ],
     ),
   );

@@ -8,6 +8,7 @@ import 'package:vamos_cartographie/map/modes/place_origin/ui/trip_title_dialog.d
 import 'package:vamos_cartographie/map/modes/shared/search_top_sheet.dart';
 import 'package:vamos_cartographie/map/ui/chrome/dock/edit_dock.dart';
 import 'package:vamos_cartographie/map/ui/chrome/toolbox/tool_panel.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 class PlaceOriginUi extends ConsumerWidget {
   const PlaceOriginUi(this.mode, {super.key});
@@ -42,11 +43,11 @@ class _NewTripUi extends ConsumerWidget {
           onClose: () => ref.applyTransition(mode.cancel()),
           panel: ToolPanel(
             hint: origin == null
-                ? 'Touchez la carte ou cherchez un lieu pour poser le départ.'
-                : 'Déplacez le point pour ajuster le départ.',
+                ? context.l10n.originPlaceHint
+                : context.l10n.originAdjustHint,
             primary: ToolAction(
               icon: Icons.add_location_alt_outlined,
-              label: 'Commencer ici',
+              label: context.l10n.originStartHere,
               onPressed: origin == null
                   ? null
                   : () => _validate(context, ref, origin.point),
@@ -88,10 +89,10 @@ class _ExistingTripUi extends ConsumerWidget {
         EditDock(
           panelKey: 'move-origin',
           panel: ToolPanel(
-            hint: 'Glissez sur la carte pour déplacer le départ.',
+            hint: context.l10n.originDragHint,
             primary: ToolAction(
               icon: Icons.check,
-              label: 'Terminer',
+              label: context.l10n.commonDone,
               onPressed: done,
             ),
           ),

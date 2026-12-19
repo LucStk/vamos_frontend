@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vamos_cartographie/domain_features/day/injection/run_note_providers.dart';
 import 'package:vamos_cartographie/map/entities/common/elevation_chart.dart';
 import 'package:vamos_cartographie/map/entities/day/sheet_pages/run_elevation.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 /// Le dénivelé et le profil d'altitude d'un morceau, calculés côté client
 /// ([runElevationProvider]). Rien tant qu'ils manquent : chargement, échec ou
@@ -29,7 +30,11 @@ class RunElevationSection extends ConsumerWidget {
       children: [
         Icon(icon, size: 18, color: theme.colorScheme.primary),
         const SizedBox(width: 4),
-        Text('${meters.round()} m', style: style, semanticsLabel: label),
+        Text(
+          context.l10n.meters(meters),
+          style: style,
+          semanticsLabel: label,
+        ),
       ],
     );
 
@@ -38,9 +43,13 @@ class RunElevationSection extends ConsumerWidget {
       children: [
         Row(
           children: [
-            figure(Icons.trending_up, 'Dénivelé positif', profile.ascentM),
+            figure(Icons.trending_up, context.l10n.ascent, profile.ascentM),
             const SizedBox(width: 16),
-            figure(Icons.trending_down, 'Dénivelé négatif', profile.descentM),
+            figure(
+              Icons.trending_down,
+              context.l10n.descent,
+              profile.descentM,
+            ),
           ],
         ),
         const SizedBox(height: 8),

@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/map/entities/common/stats/stat_item.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 /// Profil d'élévation le long d'un parcours : aire sous la courbe, altitudes
 /// min et max, distance totale.
@@ -25,6 +26,7 @@ class ElevationChart extends StatelessWidget {
       height: height,
       child: CustomPaint(
         painter: _ElevationPainter(
+          l10n: context.l10n,
           points: points,
           color: color,
           textStyle: theme.textTheme.labelSmall ?? const TextStyle(),
@@ -39,6 +41,7 @@ class ElevationChart extends StatelessWidget {
 
 class _ElevationPainter extends CustomPainter {
   _ElevationPainter({
+    required this.l10n,
     required this.points,
     required this.color,
     required this.textStyle,
@@ -46,6 +49,7 @@ class _ElevationPainter extends CustomPainter {
     required this.textColor,
   });
 
+  final AppLocalizations l10n;
   final List<ElevationPoint> points;
   final Color color;
   final TextStyle textStyle;
@@ -119,10 +123,10 @@ class _ElevationPainter extends CustomPainter {
         ..strokeJoin = StrokeJoin.round,
     );
 
-    _label(canvas, '${hi.round()} m', Offset(0, plot.top - 6), _leftGutter - 4);
+    _label(canvas, l10n.meters(hi), Offset(0, plot.top - 6), _leftGutter - 4);
     _label(
       canvas,
-      '${lo.round()} m',
+      l10n.meters(lo),
       Offset(0, plot.bottom - 10),
       _leftGutter - 4,
     );
@@ -135,7 +139,7 @@ class _ElevationPainter extends CustomPainter {
     );
     _label(
       canvas,
-      formatDistance(totalM),
+      formatDistance(l10n, totalM),
       Offset(plot.right - 60, plot.bottom + 2),
       60,
       align: TextAlign.right,
@@ -163,5 +167,5 @@ class _ElevationPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_ElevationPainter old) =>
-      old.points != points || old.color != color;
+      old.points != points || old.color != color || old.l10n != l10n;
 }

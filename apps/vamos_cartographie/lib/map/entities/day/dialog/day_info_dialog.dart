@@ -127,7 +127,9 @@ class _DayInfoDialogState extends ConsumerState<DayInfoDialog> {
     final number = ref.watch(
       routeDayProvider(_tripId, widget.endsAt).select((d) => d?.number),
     );
-    final dayLabel = number == null ? 'Journée' : 'Jour $number';
+    final dayLabel = number == null
+        ? context.l10n.dayUnnumbered
+        : context.l10n.dayNumbered(number);
     final note = _watchNote();
     final title = note?.title.trim() ?? '';
     final stats = watchDayStats(ref, _tripId, widget.endsAt);
@@ -138,8 +140,8 @@ class _DayInfoDialogState extends ConsumerState<DayInfoDialog> {
       onClose: widget.onClose,
       onPrevious: widget.onPrevious,
       onNext: widget.onNext,
-      previousLabel: 'Jour précédent',
-      nextLabel: 'Jour suivant',
+      previousLabel: context.l10n.dayPrevious,
+      nextLabel: context.l10n.dayNext,
       backLabel: widget.backLabel,
       onSettle: widget.onSettle,
       contentKey: (widget.endsAt, null),
@@ -160,7 +162,8 @@ class _DayInfoDialogState extends ConsumerState<DayInfoDialog> {
               // Quand la journée n'a pas de titre, son numéro en tient lieu :
               // le répéter dessous ne dirait rien de plus.
               if (title.isNotEmpty) dayLabel,
-              if (stats.distanceM > 0) formatDistance(stats.distanceM),
+              if (stats.distanceM > 0)
+                formatDistance(context.l10n, stats.distanceM),
             ],
             mobility: stats.byMobility.isEmpty
                 ? null
@@ -202,8 +205,8 @@ class _DayInfoDialogState extends ConsumerState<DayInfoDialog> {
       onClose: widget.onClose,
       onPrevious: widget.onPrevious,
       onNext: widget.onNext,
-      previousLabel: 'Morceau précédent',
-      nextLabel: 'Morceau suivant',
+      previousLabel: context.l10n.legPrevious,
+      nextLabel: context.l10n.legNext,
       backLabel: widget.backLabel,
       onSettle: widget.onSettle,
       contentKey: (widget.endsAt, spanId),
@@ -216,16 +219,16 @@ class _DayInfoDialogState extends ConsumerState<DayInfoDialog> {
           children: [
             InlineEditableText(
               text: title,
-              placeholder: style?.label(context.l10n) ?? 'Morceau',
+              placeholder: style?.label(context.l10n) ?? context.l10n.leg,
               canEdit: _editable && stats != null,
               onSave: saveTitle,
               style: theme.textTheme.heading,
             ),
             Text(
               [
-                if (number != null) 'Jour $number',
+                if (number != null) context.l10n.dayNumbered(number),
                 if (title.isNotEmpty && style != null) style.label(context.l10n),
-                if (stats != null) formatDistance(stats.distanceM),
+                if (stats != null) formatDistance(context.l10n, stats.distanceM),
               ].join(' · '),
               style: theme.textTheme.labelMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
@@ -237,7 +240,7 @@ class _DayInfoDialogState extends ConsumerState<DayInfoDialog> {
       sections: [
         if (stats == null)
           Text(
-            'Ce morceau n’existe plus : la route a changé.',
+            context.l10n.legGone,
             style: theme.textTheme.bodyMedium,
           )
         else ...[
@@ -277,7 +280,7 @@ class _Content extends StatelessWidget {
     if (!available) {
       final theme = Theme.of(context);
       return Text(
-        'Contenu disponible dès que la halte est enregistrée.',
+        context.l10n.contentAvailableAfterStay,
         style: theme.textTheme.bodySmall?.copyWith(
           color: theme.colorScheme.onSurfaceVariant,
           fontStyle: FontStyle.italic,

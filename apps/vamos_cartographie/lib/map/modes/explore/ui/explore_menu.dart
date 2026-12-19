@@ -57,14 +57,14 @@ class ExploreMenu extends ConsumerWidget {
       ExploreMenuKind.point => [
         MapMenuAction(
           icon: Icons.flag_outlined,
-          label: 'Commencer un voyage ici',
+          label: context.l10n.startTripHere,
           onTap: () => _startTrip(context, ref, at),
         ),
       ],
       ExploreMenuKind.location || ExploreMenuKind.poi => [
         MapMenuAction(
           icon: Icons.flag_outlined,
-          label: 'Commencer un voyage ici',
+          label: context.l10n.startTripHere,
           onTap: () => _startTrip(context, ref, at),
         ),
       ],
@@ -87,7 +87,7 @@ class ExploreMenu extends ConsumerWidget {
 
     final title = switch (menu.kind) {
       ExploreMenuKind.point => null,
-      ExploreMenuKind.location => 'Votre position',
+      ExploreMenuKind.location => context.l10n.yourLocation,
       ExploreMenuKind.poi => poi?.name ?? poi?.category.label(context.l10n),
     };
     final description = poi?.name != null ? poi!.category.label(context.l10n) : null;

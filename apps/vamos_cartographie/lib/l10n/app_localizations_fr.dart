@@ -1307,4 +1307,226 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get pinEditTitle => 'Modifier le pin';
+
+  @override
+  String get dayUnnumbered => 'Journée';
+
+  @override
+  String dayNumbered(int number) {
+    return 'Jour $number';
+  }
+
+  @override
+  String get dayPrevious => 'Jour précédent';
+
+  @override
+  String get dayNext => 'Jour suivant';
+
+  @override
+  String get legPrevious => 'Morceau précédent';
+
+  @override
+  String get legNext => 'Morceau suivant';
+
+  @override
+  String get leg => 'Morceau';
+
+  @override
+  String get legGone => 'Ce morceau n’existe plus : la route a changé.';
+
+  @override
+  String get contentAvailableAfterStay =>
+      'Contenu disponible dès que la halte est enregistrée.';
+
+  @override
+  String get ascent => 'Dénivelé positif';
+
+  @override
+  String get descent => 'Dénivelé négatif';
+
+  @override
+  String get waypointPrevious => 'Étape précédente';
+
+  @override
+  String get waypointNext => 'Étape suivante';
+
+  @override
+  String get newPosition => 'Nouvelle position';
+
+  @override
+  String get stageEnd => 'Fin d\'étape';
+
+  @override
+  String get originPlaceHint =>
+      'Touchez la carte ou cherchez un lieu pour poser le départ.';
+
+  @override
+  String get originAdjustHint => 'Déplacez le point pour ajuster le départ.';
+
+  @override
+  String get originStartHere => 'Commencer ici';
+
+  @override
+  String get originDragHint => 'Glissez sur la carte pour déplacer le départ.';
+
+  @override
+  String get commonDone => 'Terminer';
+
+  @override
+  String get tripTitleLabel => 'Titre du voyage';
+
+  @override
+  String get commonSkip => 'Passer';
+
+  @override
+  String get commonCreate => 'Créer';
+
+  @override
+  String get startTripHere => 'Commencer un voyage ici';
+
+  @override
+  String get yourLocation => 'Votre position';
+
+  @override
+  String get roadMotorway => 'Autoroute';
+
+  @override
+  String get roadTrunk => 'Voie rapide';
+
+  @override
+  String get roadPrimary => 'Route nationale';
+
+  @override
+  String get roadSecondary => 'Route départementale';
+
+  @override
+  String get roadTertiary => 'Route secondaire';
+
+  @override
+  String get roadLocal => 'Rue ou voie communale';
+
+  @override
+  String get roadService => 'Voie de service';
+
+  @override
+  String get roadTrack => 'Chemin';
+
+  @override
+  String get roadMountainBike => 'Tout terrain (VTT)';
+
+  @override
+  String get roadCycleway => 'Piste cyclable';
+
+  @override
+  String get roadPath => 'Sentier ou voie piétonne';
+
+  @override
+  String get roadSteps => 'Escaliers';
+
+  @override
+  String get roadFerry => 'Bac';
+
+  @override
+  String get roadOther => 'Autre';
+
+  @override
+  String get surfacePavedSmooth => 'Revêtement lisse';
+
+  @override
+  String get surfacePaved => 'Revêtu';
+
+  @override
+  String get surfacePavedRough => 'Revêtu irrégulier';
+
+  @override
+  String get surfaceCompacted => 'Terre compactée';
+
+  @override
+  String get surfaceDirt => 'Terre';
+
+  @override
+  String get surfaceGravel => 'Gravier';
+
+  @override
+  String get surfacePath => 'Sentier';
+
+  @override
+  String get surfaceImpassable => 'Impraticable';
+
+  @override
+  String get surfaceUnknown => 'Inconnu';
+
+  @override
+  String get cycleSeparated => 'Piste cyclable';
+
+  @override
+  String get cycleLane => 'Bande cyclable';
+
+  @override
+  String get cycleShared => 'Voie partagée';
+
+  @override
+  String get cycleNone => 'Sans aménagement';
+
+  @override
+  String get insightsRecomputeFailed =>
+      'Le recalcul a échoué, réessaie dans un instant.';
+
+  @override
+  String get insightsLoadFailed =>
+      'Impossible de charger les informations du parcours.';
+
+  @override
+  String get insightsTitle => 'Parcours';
+
+  @override
+  String get insightsNotComputed =>
+      'Le dénivelé et la nature des voies ne sont pas encore calculés.';
+
+  @override
+  String get insightsCompute => 'Calculer';
+
+  @override
+  String get insightsStale =>
+      'La route a changé depuis le dernier calcul : ces valeurs peuvent ne plus correspondre.';
+
+  @override
+  String get insightsRecompute => 'Recalculer';
+
+  @override
+  String get insightsNoElevation =>
+      'Pas de données d’altitude pour ce parcours.';
+
+  @override
+  String get insightsElevationFailed => 'Le dénivelé n\'a pas pu être calculé.';
+
+  @override
+  String get insightsNoWays =>
+      'Aucune voie à analyser : le tracé est à main levée ou hors réseau.';
+
+  @override
+  String get insightsWaysFailed =>
+      'La nature des voies n\'a pas pu être calculée.';
+
+  @override
+  String get insightsRoadKind => 'Type de voie';
+
+  @override
+  String get insightsCycle => 'Aménagement cyclable';
+
+  @override
+  String get insightsSurface => 'Revêtement';
+
+  @override
+  String insightsCoverage(int percent) {
+    return 'Nature connue sur $percent % du parcours : le reste est tracé à main levée ou hors du réseau.';
+  }
+
+  @override
+  String get insightsOthers => 'Autres';
+
+  @override
+  String shareOfLength(int percent, String distance) {
+    return '$percent % · $distance';
+  }
 }
