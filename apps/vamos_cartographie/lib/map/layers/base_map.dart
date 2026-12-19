@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 part 'base_map.g.dart';
 
@@ -14,7 +15,6 @@ part 'base_map.g.dart';
 /// à jour si on change les couleurs du style.
 enum BaseMap {
   pastel(
-    label: 'Pastel',
     file: 'vamos.json',
     preview: BaseMapPreview(
       background: Color(0xFFF5F3ED),
@@ -25,7 +25,6 @@ enum BaseMap {
     ),
   ),
   night(
-    label: 'Nuit',
     file: 'night.json',
     preview: BaseMapPreview(
       background: Color(0xFF1B1F27),
@@ -39,7 +38,6 @@ enum BaseMap {
   /// Les images d'Esri (World Imagery), avec par-dessus les noms de lieux et
   /// de rues, et les réseaux à mettre en avant.
   satellite(
-    label: 'Satellite',
     file: 'satellite.json',
     preview: BaseMapPreview(
       background: Color(0xFF55604A),
@@ -51,12 +49,15 @@ enum BaseMap {
   );
 
   const BaseMap({
-    required this.label,
     required this.file,
     required this.preview,
   });
 
-  final String label;
+  String label(AppLocalizations l10n) => switch (this) {
+    pastel => l10n.baseMapPastel,
+    night => l10n.baseMapNight,
+    satellite => l10n.baseMapSatellite,
+  };
 
   /// Nom du fichier dans `assets/map/styles/`.
   final String file;

@@ -4,6 +4,7 @@ import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/atlas/providers/atlas_providers.dart';
 import 'package:vamos_cartographie/domain_features/trip/presentation/trip_grid_card.dart';
 import 'package:vamos_cartographie/routing/trip_navigation.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 /// La bibliothèque : les deux tiers inférieurs de l'écran.
 ///
@@ -167,8 +168,7 @@ class _Header extends StatelessWidget {
     final theme = Theme.of(context);
     final where = switch (selectionCount) {
       0 => frame?.name ?? '',
-      1 => '1 territoire choisi',
-      final n => '$n territoires choisis',
+      final n => context.l10n.territoriesSelected(n),
     };
 
     return Padding(
@@ -191,7 +191,7 @@ class _Header extends StatelessWidget {
             )
           else
             Text(
-              totalCount == 1 ? '1 voyage' : '$totalCount voyages',
+              context.l10n.tripCount(totalCount),
               style: theme.textTheme.labelLarge?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -212,8 +212,7 @@ class _Empty extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Text(
-          'Aucun voyage à cette échelle.\n'
-          'Essayez une échelle plus large, ou plus fine.',
+          context.l10n.atlasNoTripAtScale,
           textAlign: TextAlign.center,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,

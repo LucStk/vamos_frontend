@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 class ExploreBottomBar extends StatelessWidget {
   const ExploreBottomBar({
@@ -26,11 +27,11 @@ class ExploreBottomBar extends StatelessWidget {
         backgroundColor: Colors.transparent,
         selectedIndex: selectedIndex,
         onDestinationSelected: onSelected,
-        destinations: const [
+        destinations: [
           NavigationDestination(
-            icon: Icon(Icons.map_outlined),
-            selectedIcon: Icon(Icons.map),
-            label: 'Carte',
+            icon: const Icon(Icons.map_outlined),
+            selectedIcon: const Icon(Icons.map),
+            label: context.l10n.navMap,
           ),
           // NavigationDestination(icon: Icon(Icons.search), label: 'Recherche'),
           // NavigationDestination(
@@ -39,9 +40,9 @@ class ExploreBottomBar extends StatelessWidget {
           //   label: 'Favoris',
           // ),
           NavigationDestination(
-            icon: Icon(Icons.people_outline),
-            selectedIcon: Icon(Icons.people),
-            label: 'Personnes',
+            icon: const Icon(Icons.people_outline),
+            selectedIcon: const Icon(Icons.people),
+            label: context.l10n.navPeople,
           ),
         ],
       ),

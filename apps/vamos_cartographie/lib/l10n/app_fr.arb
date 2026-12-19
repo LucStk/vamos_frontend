@@ -352,5 +352,63 @@
   "feedLatest": "Nouveautés",
   "feedLoadFailed": "Impossible de charger les voyages.\nTirez pour réessayer.",
   "feedFollowingNeedsAccount": "Connectez-vous pour voir les nouveaux voyages des comptes que vous suivez.",
-  "feedFollowingEmpty": "Aucun voyage des comptes que vous suivez pour l'instant."
+  "feedFollowingEmpty": "Aucun voyage des comptes que vous suivez pour l'instant.",
+  "territoryWorld": "Monde",
+  "territoryContinent": "Continent",
+  "territoryCountry": "Pays",
+  "territoryRegion": "Région",
+  "territorySubregion": "Département",
+  "territoryLocality": "Commune",
+  "territoriesSelected": "{count, plural, one{{count} territoire choisi} other{{count} territoires choisis}}",
+  "@territoriesSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "atlasNoTripAtScale": "Aucun voyage à cette échelle.\nEssayez une échelle plus large, ou plus fine.",
+  "territorySearchHint": "Un continent, un pays, une région…",
+  "searchInProgress": "Recherche…",
+  "territorySearchEmpty": "Aucun territoire",
+  "atlasUnavailable": "Atlas indisponible",
+  "atlasEmpty": "Aucun territoire importé",
+  "atlasGoUpTo": "Remonter à {name}",
+  "@atlasGoUpTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "baseMapTitle": "Fond de carte",
+  "baseMapHighlight": "Mettre en avant",
+  "baseMapPastel": "Pastel",
+  "baseMapNight": "Nuit",
+  "baseMapSatellite": "Satellite",
+  "networkWalk": "GR et sentiers",
+  "networkBike": "Pistes cyclables",
+  "networkTrain": "Voies ferrées",
+  "poiZoomIn": "Zoomez pour voir les points d'intérêt",
+  "poiLayerUnavailable": "Points d'intérêt indisponibles",
+  "commonLoading": "Chargement…",
+  "poiZoomToSeeAll": "Zoomez pour les voir tous",
+  "poiTitle": "Points d'intérêt",
+  "osmAttribution": "Données © les contributeurs d'OpenStreetMap",
+  "locateMe": "Me localiser",
+  "zoomIn": "Zoom avant",
+  "zoomOut": "Zoom arrière",
+  "recent": "Récent",
+  "unavailable": "Indisponible",
+  "navMap": "Carte",
+  "navPeople": "Personnes",
+  "commonBack": "Retour",
+  "loadError": "Erreur de chargement : {error}",
+  "@loadError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
 }

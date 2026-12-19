@@ -1414,6 +1414,228 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Aucun voyage des comptes que vous suivez pour l\'instant.'**
   String get feedFollowingEmpty;
+
+  /// No description provided for @territoryWorld.
+  ///
+  /// In fr, this message translates to:
+  /// **'Monde'**
+  String get territoryWorld;
+
+  /// No description provided for @territoryContinent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Continent'**
+  String get territoryContinent;
+
+  /// No description provided for @territoryCountry.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pays'**
+  String get territoryCountry;
+
+  /// No description provided for @territoryRegion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Région'**
+  String get territoryRegion;
+
+  /// No description provided for @territorySubregion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Département'**
+  String get territorySubregion;
+
+  /// No description provided for @territoryLocality.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commune'**
+  String get territoryLocality;
+
+  /// No description provided for @territoriesSelected.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, one{{count} territoire choisi} other{{count} territoires choisis}}'**
+  String territoriesSelected(int count);
+
+  /// No description provided for @atlasNoTripAtScale.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun voyage à cette échelle.\nEssayez une échelle plus large, ou plus fine.'**
+  String get atlasNoTripAtScale;
+
+  /// No description provided for @territorySearchHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un continent, un pays, une région…'**
+  String get territorySearchHint;
+
+  /// No description provided for @searchInProgress.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recherche…'**
+  String get searchInProgress;
+
+  /// No description provided for @territorySearchEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun territoire'**
+  String get territorySearchEmpty;
+
+  /// No description provided for @atlasUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Atlas indisponible'**
+  String get atlasUnavailable;
+
+  /// No description provided for @atlasEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun territoire importé'**
+  String get atlasEmpty;
+
+  /// No description provided for @atlasGoUpTo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remonter à {name}'**
+  String atlasGoUpTo(String name);
+
+  /// No description provided for @baseMapTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fond de carte'**
+  String get baseMapTitle;
+
+  /// No description provided for @baseMapHighlight.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mettre en avant'**
+  String get baseMapHighlight;
+
+  /// No description provided for @baseMapPastel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pastel'**
+  String get baseMapPastel;
+
+  /// No description provided for @baseMapNight.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nuit'**
+  String get baseMapNight;
+
+  /// No description provided for @baseMapSatellite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Satellite'**
+  String get baseMapSatellite;
+
+  /// No description provided for @networkWalk.
+  ///
+  /// In fr, this message translates to:
+  /// **'GR et sentiers'**
+  String get networkWalk;
+
+  /// No description provided for @networkBike.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pistes cyclables'**
+  String get networkBike;
+
+  /// No description provided for @networkTrain.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voies ferrées'**
+  String get networkTrain;
+
+  /// No description provided for @poiZoomIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Zoomez pour voir les points d\'intérêt'**
+  String get poiZoomIn;
+
+  /// No description provided for @poiLayerUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Points d\'intérêt indisponibles'**
+  String get poiLayerUnavailable;
+
+  /// No description provided for @commonLoading.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chargement…'**
+  String get commonLoading;
+
+  /// No description provided for @poiZoomToSeeAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Zoomez pour les voir tous'**
+  String get poiZoomToSeeAll;
+
+  /// No description provided for @poiTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Points d\'intérêt'**
+  String get poiTitle;
+
+  /// No description provided for @osmAttribution.
+  ///
+  /// In fr, this message translates to:
+  /// **'Données © les contributeurs d\'OpenStreetMap'**
+  String get osmAttribution;
+
+  /// No description provided for @locateMe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Me localiser'**
+  String get locateMe;
+
+  /// No description provided for @zoomIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Zoom avant'**
+  String get zoomIn;
+
+  /// No description provided for @zoomOut.
+  ///
+  /// In fr, this message translates to:
+  /// **'Zoom arrière'**
+  String get zoomOut;
+
+  /// No description provided for @recent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Récent'**
+  String get recent;
+
+  /// No description provided for @unavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indisponible'**
+  String get unavailable;
+
+  /// No description provided for @navMap.
+  ///
+  /// In fr, this message translates to:
+  /// **'Carte'**
+  String get navMap;
+
+  /// No description provided for @navPeople.
+  ///
+  /// In fr, this message translates to:
+  /// **'Personnes'**
+  String get navPeople;
+
+  /// No description provided for @commonBack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retour'**
+  String get commonBack;
+
+  /// No description provided for @loadError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Erreur de chargement : {error}'**
+  String loadError(String error);
 }
 
 class _AppLocalizationsDelegate

@@ -205,6 +205,7 @@ class _AccountPanelState extends ConsumerState<AccountPanel>
   Future<void> _signOut() async {
     // Lu avant le repli : après, ce `ref` n'existe plus.
     final container = ProviderScope.containerOf(context);
+    final l10n = context.l10n;
     await _close();
     await container.read(authControllerProvider.notifier).signOut();
     // Le panneau est replié : c'est la notification qui le dit.
@@ -212,7 +213,7 @@ class _AccountPanelState extends ConsumerState<AccountPanel>
       container
           .read(notificationQueueProvider.notifier)
           .show(
-            message: 'Impossible de se déconnecter.',
+            message: l10n.signOutFailed,
             type: NotificationType.error,
           );
     }
@@ -261,7 +262,7 @@ class _AccountBox extends ConsumerWidget {
                   visualDensity: VisualDensity.compact,
                 ),
                 icon: const Icon(Icons.account_circle_outlined, size: 18),
-                label: const Text('Mon profil'),
+                label: Text(context.l10n.myProfile),
               ),
               const SizedBox(height: 4),
               TextButton.icon(
@@ -270,7 +271,7 @@ class _AccountBox extends ConsumerWidget {
                   visualDensity: VisualDensity.compact,
                 ),
                 icon: const Icon(Icons.logout, size: 18),
-                label: const Text('Se déconnecter'),
+                label: Text(context.l10n.signOut),
               ),
             ] else
               FilledButton.tonalIcon(
@@ -282,7 +283,7 @@ class _AccountBox extends ConsumerWidget {
                   visualDensity: VisualDensity.compact,
                 ),
                 icon: const Icon(Icons.login, size: 18),
-                label: const Text('Connexion'),
+                label: Text(context.l10n.loginTitle),
               ),
           ],
         ),
@@ -391,7 +392,7 @@ class _RecentSection extends ConsumerWidget {
     return _Section(
       id: 'recent',
       icon: Icons.history,
-      title: 'Récent',
+      title: context.l10n.recent,
       opened: opened,
       children: [
         for (final trip in trips)
@@ -425,7 +426,7 @@ class _FavoritesSection extends ConsumerWidget {
       return _Section(
         id: 'favorites',
         icon: Icons.bookmark_border,
-        title: 'Favoris',
+        title: context.l10n.favorites,
         opened: opened,
       );
     }
@@ -436,7 +437,7 @@ class _FavoritesSection extends ConsumerWidget {
     return _Section(
       id: 'favorites',
       icon: Icons.bookmark_border,
-      title: 'Favoris',
+      title: context.l10n.favorites,
       opened: opened,
       trailing: trips.isEmpty
           ? _statusIcon(
@@ -477,7 +478,7 @@ class _FollowingSection extends ConsumerWidget {
       return _Section(
         id: 'following',
         icon: Icons.people_outline,
-        title: 'Abonnements',
+        title: context.l10n.following,
         opened: opened,
       );
     }
@@ -489,7 +490,7 @@ class _FollowingSection extends ConsumerWidget {
     return _Section(
       id: 'following',
       icon: Icons.people_outline,
-      title: 'Abonnements',
+      title: context.l10n.following,
       opened: opened,
       trailing: users.isEmpty
           ? _statusIcon(
@@ -714,7 +715,7 @@ Widget? _statusIcon(
   }
   if (hasError) {
     return Tooltip(
-      message: 'Indisponible',
+      message: context.l10n.unavailable,
       child: Icon(
         Icons.error_outline,
         size: 18,
@@ -750,7 +751,7 @@ class _TripRow extends StatelessWidget {
         color: theme.colorScheme.onSurfaceVariant,
       ),
       title: Text(
-        title.isEmpty ? 'Voyage sans titre' : title,
+        title.isEmpty ? context.l10n.tripUntitled : title,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: theme.textTheme.bodySmall,

@@ -1,16 +1,18 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 /// Demande de confirmation avant une action (souvent destructive).
 class ToolConfirmation {
   const ToolConfirmation({
     required this.title,
     this.message,
-    this.confirmLabel = 'Confirmer',
+    this.confirmLabel,
   });
 
   final String title;
   final String? message;
-  final String confirmLabel;
+  /// Par défaut « Confirmer ».
+  final String? confirmLabel;
 }
 
 /// Une action du panneau.
@@ -179,7 +181,7 @@ Future<void> _run(BuildContext context, ToolAction action) async {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Annuler'),
+            child: Text(context.l10n.commonCancel),
           ),
           FilledButton(
             style: action.destructive
@@ -189,7 +191,7 @@ Future<void> _run(BuildContext context, ToolAction action) async {
                   )
                 : null,
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(c.confirmLabel),
+            child: Text(c.confirmLabel ?? context.l10n.commonConfirm),
           ),
         ],
       );
@@ -281,7 +283,7 @@ class WaitingPanel extends StatelessWidget {
         child: Text(label, style: Theme.of(context).textTheme.bodyMedium),
       ),
       if (onCancel != null)
-        TextButton(onPressed: onCancel, child: const Text('Annuler')),
+        TextButton(onPressed: onCancel, child: Text(context.l10n.commonCancel)),
     ],
   );
 }

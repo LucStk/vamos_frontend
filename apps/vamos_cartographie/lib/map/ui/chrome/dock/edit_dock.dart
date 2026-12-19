@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:vamos_cartographie/map/ui/chrome/dock/dock_button.dart';
 import 'package:vamos_cartographie/map/ui/chrome/sheets/sheet_metrics.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 /// Le dock d'un outil, en bas de l'écran, comme celui de la lecture du trip.
 ///
@@ -118,7 +119,7 @@ class _EditDockState extends State<EditDock>
         alignment: Alignment.centerRight,
         child: DockButton(
           icon: Icons.close,
-          tooltip: 'Fermer',
+          tooltip: context.l10n.commonClose,
           onPressed: widget.onClose,
         ),
       ),
@@ -207,7 +208,7 @@ class _EditDockState extends State<EditDock>
                             opacity: 1 - t,
                             child: DockButton(
                               icon: Icons.adaptive.arrow_back,
-                              tooltip: 'Retour',
+                              tooltip: context.l10n.commonBack,
                               onPressed: widget.onBack,
                             ),
                           ),

@@ -1,5 +1,6 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:trip_application/trip_application.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 part 'network_highlight.g.dart';
 
@@ -8,14 +9,19 @@ part 'network_highlight.g.dart';
 /// [mobility]. En ajouter un, c'est ajouter ces couches aux styles, puis une
 /// valeur ici.
 enum NetworkHighlight {
-  walk(MobilityType.walk, 'GR et sentiers'),
-  bike(MobilityType.bike, 'Pistes cyclables'),
-  train(MobilityType.train, 'Voies ferrées');
+  walk(MobilityType.walk),
+  bike(MobilityType.bike),
+  train(MobilityType.train);
 
-  const NetworkHighlight(this.mobility, this.label);
+  const NetworkHighlight(this.mobility);
 
   final MobilityType mobility;
-  final String label;
+
+  String label(AppLocalizations l10n) => switch (this) {
+    walk => l10n.networkWalk,
+    bike => l10n.networkBike,
+    train => l10n.networkTrain,
+  };
 }
 
 /// Le réseau mis en avant en exploration. `null` : aucun.

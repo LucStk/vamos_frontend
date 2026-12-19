@@ -747,4 +747,128 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get feedFollowingEmpty => 'No trips from the accounts you follow yet.';
+
+  @override
+  String get territoryWorld => 'World';
+
+  @override
+  String get territoryContinent => 'Continent';
+
+  @override
+  String get territoryCountry => 'Country';
+
+  @override
+  String get territoryRegion => 'Region';
+
+  @override
+  String get territorySubregion => 'County';
+
+  @override
+  String get territoryLocality => 'Municipality';
+
+  @override
+  String territoriesSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count territories selected',
+      one: '$count territory selected',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get atlasNoTripAtScale =>
+      'No trips at this scale.\nTry a wider or a finer scale.';
+
+  @override
+  String get territorySearchHint => 'A continent, a country, a region…';
+
+  @override
+  String get searchInProgress => 'Searching…';
+
+  @override
+  String get territorySearchEmpty => 'No territory';
+
+  @override
+  String get atlasUnavailable => 'Atlas unavailable';
+
+  @override
+  String get atlasEmpty => 'No territory imported';
+
+  @override
+  String atlasGoUpTo(String name) {
+    return 'Go up to $name';
+  }
+
+  @override
+  String get baseMapTitle => 'Base map';
+
+  @override
+  String get baseMapHighlight => 'Highlight';
+
+  @override
+  String get baseMapPastel => 'Pastel';
+
+  @override
+  String get baseMapNight => 'Night';
+
+  @override
+  String get baseMapSatellite => 'Satellite';
+
+  @override
+  String get networkWalk => 'Hiking trails';
+
+  @override
+  String get networkBike => 'Cycle paths';
+
+  @override
+  String get networkTrain => 'Railways';
+
+  @override
+  String get poiZoomIn => 'Zoom in to see points of interest';
+
+  @override
+  String get poiLayerUnavailable => 'Points of interest unavailable';
+
+  @override
+  String get commonLoading => 'Loading…';
+
+  @override
+  String get poiZoomToSeeAll => 'Zoom in to see them all';
+
+  @override
+  String get poiTitle => 'Points of interest';
+
+  @override
+  String get osmAttribution => 'Data © OpenStreetMap contributors';
+
+  @override
+  String get locateMe => 'Show my location';
+
+  @override
+  String get zoomIn => 'Zoom in';
+
+  @override
+  String get zoomOut => 'Zoom out';
+
+  @override
+  String get recent => 'Recent';
+
+  @override
+  String get unavailable => 'Unavailable';
+
+  @override
+  String get navMap => 'Map';
+
+  @override
+  String get navPeople => 'People';
+
+  @override
+  String get commonBack => 'Back';
+
+  @override
+  String loadError(String error) {
+    return 'Loading error: $error';
+  }
 }

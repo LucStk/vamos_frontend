@@ -12,6 +12,7 @@ import 'package:vamos_cartographie/atlas/territory_map/plate_painter.dart';
 import 'package:vamos_cartographie/atlas/territory_map/shape_thumbnail.dart';
 import 'package:vamos_cartographie/map/camera/flutter_map_camera.dart';
 import 'package:vamos_cartographie/map/layers/map_style_provider.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 /// Marge laissée autour du cadre quand la caméra se recale sur lui.
 const _fitPadding = MapEdgeInsets.all(24);
@@ -199,12 +200,12 @@ class _PlateViewState extends ConsumerState<PlateView>
   }
 
   Widget _content(AsyncValue<AtlasPlate?> plate, PlateColors colors) {
-    if (plate.hasError) return const _Empty(message: 'Atlas indisponible');
+    if (plate.hasError) return _Empty(message: context.l10n.atlasUnavailable);
     final found = plate.value;
     if (found == null) {
       return plate.isLoading
           ? const Center(child: CircularProgressIndicator())
-          : const _Empty(message: 'Aucun territoire importé');
+          : _Empty(message: context.l10n.atlasEmpty);
     }
     // Pas de panneau « rien à dessiner » ici : depuis que le fond de carte
     // est `flutter_map`, il y a toujours quelque chose à voir et de quoi s'en
@@ -404,7 +405,7 @@ class _UpButton extends ConsumerWidget {
       message: parent.name,
       child: Semantics(
         button: true,
-        label: 'Remonter à ${parent.name}',
+        label: context.l10n.atlasGoUpTo(parent.name),
         child: Material(
           color: scheme.surfaceContainerHigh.withValues(alpha: 0.92),
           shape: const RoundedRectangleBorder(

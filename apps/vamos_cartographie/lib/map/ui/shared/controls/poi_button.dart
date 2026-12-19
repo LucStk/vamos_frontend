@@ -20,13 +20,13 @@ class PoiButton extends ConsumerWidget {
     final status = !active
         ? null
         : layer.zoomTooLow
-        ? 'Zoomez pour voir les points d\'intérêt'
+        ? context.l10n.poiZoomIn
         : layer.failed
-        ? 'Points d\'intérêt indisponibles'
+        ? context.l10n.poiLayerUnavailable
         : layer.loading
-        ? 'Chargement…'
+        ? context.l10n.commonLoading
         : layer.truncated
-        ? 'Zoomez pour les voir tous'
+        ? context.l10n.poiZoomToSeeAll
         : null;
 
     return Row(
@@ -34,7 +34,7 @@ class PoiButton extends ConsumerWidget {
       spacing: 8,
       children: [
         Tooltip(
-          message: 'Points d\'intérêt',
+          message: context.l10n.poiTitle,
           child: Material(
             elevation: 3,
             shape: const CircleBorder(),
@@ -91,7 +91,7 @@ class _PoiCategorySheet extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Points d\'intérêt',
+              context.l10n.poiTitle,
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 12),
@@ -114,7 +114,7 @@ class _PoiCategorySheet extends ConsumerWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              'Données © les contributeurs d\'OpenStreetMap',
+              context.l10n.osmAttribution,
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ],

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 /// En-tête d'un [InfoDialog] qui n'est pas au sommet de la hiérarchie : une
 /// flèche pour remonter d'un niveau (morceau → jour, waypoint → jour), un
@@ -12,7 +13,7 @@ class InfoDialogHeader extends StatelessWidget {
     super.key,
     required this.child,
     this.onBack,
-    this.backTooltip = 'Retour',
+    this.backTooltip,
     this.leading,
   });
 
@@ -20,7 +21,8 @@ class InfoDialogHeader extends StatelessWidget {
 
   /// Remonte d'un niveau ; null : pas de flèche.
   final VoidCallback? onBack;
-  final String backTooltip;
+  /// Par défaut « Retour ».
+  final String? backTooltip;
 
   /// À gauche du titre (après la flèche).
   final Widget? leading;
@@ -31,7 +33,7 @@ class InfoDialogHeader extends StatelessWidget {
       if (onBack != null)
         IconButton(
           icon: Icon(Icons.adaptive.arrow_back),
-          tooltip: backTooltip,
+          tooltip: backTooltip ?? context.l10n.commonBack,
           visualDensity: VisualDensity.compact,
           onPressed: onBack,
         ),

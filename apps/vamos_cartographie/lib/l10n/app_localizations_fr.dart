@@ -764,4 +764,128 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get feedFollowingEmpty =>
       'Aucun voyage des comptes que vous suivez pour l\'instant.';
+
+  @override
+  String get territoryWorld => 'Monde';
+
+  @override
+  String get territoryContinent => 'Continent';
+
+  @override
+  String get territoryCountry => 'Pays';
+
+  @override
+  String get territoryRegion => 'Région';
+
+  @override
+  String get territorySubregion => 'Département';
+
+  @override
+  String get territoryLocality => 'Commune';
+
+  @override
+  String territoriesSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count territoires choisis',
+      one: '$count territoire choisi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get atlasNoTripAtScale =>
+      'Aucun voyage à cette échelle.\nEssayez une échelle plus large, ou plus fine.';
+
+  @override
+  String get territorySearchHint => 'Un continent, un pays, une région…';
+
+  @override
+  String get searchInProgress => 'Recherche…';
+
+  @override
+  String get territorySearchEmpty => 'Aucun territoire';
+
+  @override
+  String get atlasUnavailable => 'Atlas indisponible';
+
+  @override
+  String get atlasEmpty => 'Aucun territoire importé';
+
+  @override
+  String atlasGoUpTo(String name) {
+    return 'Remonter à $name';
+  }
+
+  @override
+  String get baseMapTitle => 'Fond de carte';
+
+  @override
+  String get baseMapHighlight => 'Mettre en avant';
+
+  @override
+  String get baseMapPastel => 'Pastel';
+
+  @override
+  String get baseMapNight => 'Nuit';
+
+  @override
+  String get baseMapSatellite => 'Satellite';
+
+  @override
+  String get networkWalk => 'GR et sentiers';
+
+  @override
+  String get networkBike => 'Pistes cyclables';
+
+  @override
+  String get networkTrain => 'Voies ferrées';
+
+  @override
+  String get poiZoomIn => 'Zoomez pour voir les points d\'intérêt';
+
+  @override
+  String get poiLayerUnavailable => 'Points d\'intérêt indisponibles';
+
+  @override
+  String get commonLoading => 'Chargement…';
+
+  @override
+  String get poiZoomToSeeAll => 'Zoomez pour les voir tous';
+
+  @override
+  String get poiTitle => 'Points d\'intérêt';
+
+  @override
+  String get osmAttribution => 'Données © les contributeurs d\'OpenStreetMap';
+
+  @override
+  String get locateMe => 'Me localiser';
+
+  @override
+  String get zoomIn => 'Zoom avant';
+
+  @override
+  String get zoomOut => 'Zoom arrière';
+
+  @override
+  String get recent => 'Récent';
+
+  @override
+  String get unavailable => 'Indisponible';
+
+  @override
+  String get navMap => 'Carte';
+
+  @override
+  String get navPeople => 'Personnes';
+
+  @override
+  String get commonBack => 'Retour';
+
+  @override
+  String loadError(String error) {
+    return 'Erreur de chargement : $error';
+  }
 }

@@ -4,6 +4,7 @@ import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/atlas/providers/atlas_providers.dart';
 import 'package:vamos_cartographie/atlas/providers/territory_search_provider.dart';
 import 'package:vamos_cartographie/atlas/territory_level_display.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 /// La barre de recherche de l'Atlas : viser une planche par son nom.
 ///
@@ -49,13 +50,13 @@ class _TerritorySearchFieldState extends ConsumerState<TerritorySearchField> {
         onChanged: ref.read(territorySearchProvider.notifier).onQueryChanged,
         decoration: InputDecoration(
           isDense: true,
-          hintText: 'Un continent, un pays, une région…',
+          hintText: context.l10n.territorySearchHint,
           prefixIcon: const Icon(Icons.search),
           suffixIcon: searching
               ? IconButton(
                   icon: const Icon(Icons.close),
                   onPressed: _clear,
-                  tooltip: 'Effacer',
+                  tooltip: context.l10n.commonClear,
                 )
               : null,
         ),
@@ -101,15 +102,15 @@ class TerritorySearchResults extends ConsumerWidget {
     TerritorySearchState search,
   ) {
     if (search.status == TerritorySearchStatus.error) {
-      return const _Line(message: 'Recherche indisponible');
+      return _Line(message: context.l10n.searchUnavailable);
     }
     // La liste précédente reste affichée pendant le chargement : il n'y a un
     // message que quand il n'y a vraiment rien à montrer.
     if (search.hits.isEmpty) {
       return _Line(
         message: search.status == TerritorySearchStatus.loading
-            ? 'Recherche…'
-            : 'Aucun territoire',
+            ? context.l10n.searchInProgress
+            : context.l10n.territorySearchEmpty,
       );
     }
     return ListView.builder(
@@ -123,8 +124,8 @@ class TerritorySearchResults extends ConsumerWidget {
           title: Text(hit.name),
           subtitle: Text(
             hit.parentName == null
-                ? hit.level.label
-                : '${hit.level.label} · ${hit.parentName}',
+                ? hit.level.label(context.l10n)
+                : '${hit.level.label(context.l10n)} · ${hit.parentName}',
           ),
           onTap: () => _aim(ref, context, hit),
         );

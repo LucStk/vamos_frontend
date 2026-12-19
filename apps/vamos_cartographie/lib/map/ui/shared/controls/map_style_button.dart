@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vamos_cartographie/domain_features/trip/presentation/mobility_type_display.dart';
 import 'package:vamos_cartographie/map/layers/base_map.dart';
 import 'package:vamos_cartographie/map/layers/network_highlight.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 /// Le bouton du fond de carte, à la manière des applications de cartographie :
 /// une vignette du fond courant. Un appui déploie au-dessus de lui le panneau
@@ -79,7 +80,7 @@ class _MapStyleButtonState extends ConsumerState<MapStyleButton>
         controller: _panel,
         overlayChildBuilder: (_) => _overlay(),
         child: Tooltip(
-          message: 'Fond de carte',
+          message: context.l10n.baseMapTitle,
           child: Material(
             elevation: 3,
             borderRadius: _radius,
@@ -107,7 +108,7 @@ class _MapStyleButtonState extends ConsumerState<MapStyleButton>
                         child: Padding(
                           padding: const EdgeInsets.fromLTRB(2, 8, 2, 3),
                           child: Text(
-                            current.label,
+                            current.label(context.l10n),
                             style: label,
                             textAlign: TextAlign.center,
                           ),
@@ -212,11 +213,11 @@ class _StylePanel extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            title('Fond de carte'),
+            title(context.l10n.baseMapTitle),
             _TileRow([
               for (final base in BaseMap.values)
                 _Tile(
-                  label: base.label,
+                  label: base.label(context.l10n),
                   selected: base == current,
                   onTap: () =>
                       ref.read(selectedBaseMapProvider.notifier).select(base),
@@ -227,11 +228,11 @@ class _StylePanel extends ConsumerWidget {
             ]),
             if (showNetworks) ...[
               const SizedBox(height: 16),
-              title('Mettre en avant'),
+              title(context.l10n.baseMapHighlight),
               _TileRow([
                 for (final network in NetworkHighlight.values)
                   _Tile(
-                    label: network.label,
+                    label: network.label(context.l10n),
                     selected: network == highlight,
                     // Un appui allume le réseau, un second l'éteint.
                     onTap: () => ref

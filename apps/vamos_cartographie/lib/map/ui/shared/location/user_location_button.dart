@@ -4,6 +4,7 @@ import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:vamos_cartographie/app_services/app_services.dart';
 import 'package:vamos_cartographie/map/camera/camera_director_provider.dart';
 import 'package:vamos_cartographie/map/ui/shared/location/user_location_icons.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 /// Le bouton de la position : il la cherche (ou la rafraîchit, si elle est
 /// déjà suivie), puis amène la caméra dessus. Il ne coupe pas la
@@ -24,7 +25,7 @@ class UserLocationButton extends ConsumerWidget {
     final userLocation = ref.watch(userLocationProvider);
 
     return Tooltip(
-      message: 'Me localiser',
+      message: context.l10n.locateMe,
       child: InkResponse(
         containedInkWell: true,
         highlightShape: BoxShape.rectangle,

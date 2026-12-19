@@ -13,6 +13,7 @@ import 'package:vamos_cartographie/map/layers/map_style_provider.dart';
 import 'package:vamos_cartographie/map/layers/network_highlight.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/sketch/providers/sketch_mobility_type_provider.dart';
 import 'package:vamos_cartographie/map/rendering/map_scene_paint.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 class MapCanvas extends ConsumerStatefulWidget {
   const MapCanvas({super.key});
@@ -104,7 +105,9 @@ class _MapCanvasState extends ConsumerState<MapCanvas> {
         if (styleAsync.isLoading)
           const Center(child: CupertinoActivityIndicator()),
         if (styleAsync.hasError)
-          Center(child: Text('Erreur de chargement : ${styleAsync.error}')),
+          Center(
+            child: Text(context.l10n.loadError('${styleAsync.error}')),
+          ),
       ],
     );
   }

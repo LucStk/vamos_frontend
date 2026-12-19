@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vamos_cartographie/map/camera/map_camera_provider.dart';
 import 'package:vamos_cartographie/map/ui/shared/controls/control_icon.dart';
 import 'package:vamos_cartographie/map/ui/shared/controls/map_control_button_shell.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 // @Dependencies([mapCamera])
 class CameraButtonsControl extends ConsumerWidget {
@@ -19,13 +20,13 @@ class CameraButtonsControl extends ConsumerWidget {
       children: [
         MapControlButton(
           icon: ControlIcon(icon: CupertinoIcons.add),
-          tooltip: 'Zoom avant',
+          tooltip: context.l10n.zoomIn,
           onPressed: () => camera.zoomIn(),
         ),
         const SizedBox(height: 6),
         MapControlButton(
           icon: ControlIcon(icon: CupertinoIcons.minus),
-          tooltip: 'Zoom arrière',
+          tooltip: context.l10n.zoomOut,
           onPressed: () => camera.zoomOut(),
         ),
         const SizedBox(height: 6),
