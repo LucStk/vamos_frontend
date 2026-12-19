@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/domain_features/waypoint/presentation/waypoint_kind_display.dart';
 import 'package:vamos_cartographie/ui_kit/inputs/icon_choice_menu.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 /// Catégorie d'un waypoint : un bouton qui affiche le choix courant et ouvre
 /// un menu. La fin d'étape s'y règle aussi, à part des catégories.
@@ -46,7 +47,7 @@ class WaypointKindMenu extends StatelessWidget {
           ? IconChoiceOption(
               value: selected,
               icon: stayStyle.icon,
-              label: stayStyle.label,
+              label: stayStyle.label(context.l10n),
               color: stayStyle.color,
             )
           : null,
@@ -64,7 +65,7 @@ class WaypointKindMenu extends StatelessWidget {
           IconChoiceOption(
             value: s.kind,
             icon: s.icon,
-            label: s.label,
+            label: s.label(context.l10n),
             color: s.color,
           ),
       ],

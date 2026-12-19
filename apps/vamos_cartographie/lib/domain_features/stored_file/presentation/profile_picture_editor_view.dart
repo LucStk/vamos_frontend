@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'dart:io';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 class ProfilePictureEditor extends StatelessWidget {
   const ProfilePictureEditor({
@@ -63,7 +64,7 @@ class ProfilePictureEditor extends StatelessWidget {
               right: 0,
               bottom: 0,
               child: IconButton.filled(
-                tooltip: 'Modifier la photo',
+                tooltip: context.l10n.profilePictureEdit,
                 onPressed: isLoading ? null : onPickImage,
                 icon: const Icon(Icons.camera_alt_outlined),
               ),

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 class ModifierButton extends StatelessWidget {
   final VoidCallback onPressed;
@@ -9,7 +10,7 @@ class ModifierButton extends StatelessWidget {
     return OutlinedButton.icon(
       onPressed: onPressed,
       icon: const Icon(Icons.edit_outlined, size: 16),
-      label: const Text('Modifier'),
+      label: Text(context.l10n.commonEdit),
     );
   }
 }

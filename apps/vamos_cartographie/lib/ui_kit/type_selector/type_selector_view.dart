@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import "map_item_style.dart";
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 class TypeSelector<T extends MapItemStyle> extends StatelessWidget {
   final List<T> values;
@@ -62,7 +63,7 @@ class TypeSelector<T extends MapItemStyle> extends StatelessWidget {
                       ),
                       const SizedBox(width: 6),
                       Text(
-                        type.label,
+                        type.label(context.l10n),
                         style: theme.textTheme.labelMedium?.copyWith(
                           color: isSelected ? typeColor : scheme.onSurface,
                           fontWeight: isSelected

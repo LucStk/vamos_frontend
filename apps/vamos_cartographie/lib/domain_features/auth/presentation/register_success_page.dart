@@ -4,6 +4,7 @@ import '/ui_kit/ui_kit.dart';
 
 // Imports des widgets partagés
 import 'widgets/auth_layout.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 class RegisterSuccessPage extends StatelessWidget {
   const RegisterSuccessPage({super.key, required this.email});
@@ -14,11 +15,11 @@ class RegisterSuccessPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return AuthLayout(
       icon: Icons.mark_email_read_outlined,
-      title: 'Vérifiez votre e-mail',
-      subtitle: 'Votre compte a bien été créé.',
+      title: context.l10n.registerSuccessTitle,
+      subtitle: context.l10n.registerSuccessSubtitle,
       children: [
         Text(
-          'Nous avons envoyé un e-mail de confirmation à :',
+          context.l10n.registerSuccessSentTo,
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodyMedium,
         ),
@@ -32,15 +33,13 @@ class RegisterSuccessPage extends StatelessWidget {
         ),
         const SizedBox(height: 24),
         Text(
-          'Cliquez sur le lien présent dans cet e-mail '
-          'pour confirmer votre adresse et terminer '
-          'la création de votre compte.',
+          context.l10n.registerSuccessInstructions,
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodyMedium,
         ),
         const SizedBox(height: 32),
         PrimaryButton(
-          label: 'Retour à la connexion',
+          label: context.l10n.registerBackToLogin,
           onPressed: () {
             const LoginRoute().go(context);
           },
@@ -50,7 +49,7 @@ class RegisterSuccessPage extends StatelessWidget {
           onPressed: () {
             // TODO: Ajouter le renvoi de l'e-mail de confirmation.
           },
-          child: const Text('Renvoyer l’e-mail'),
+          child: Text(context.l10n.registerResendEmail),
         ),
       ],
     );

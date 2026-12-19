@@ -134,4 +134,274 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get languageSystem => 'Phone language';
+
+  @override
+  String get descriptionLabel => 'Description';
+
+  @override
+  String get waypointDescriptionHint => 'Describe this waypoint...';
+
+  @override
+  String charactersCount(int count, int max) {
+    return '$count / $max characters';
+  }
+
+  @override
+  String errorOccurred(String error) {
+    return 'An error occurred: $error';
+  }
+
+  @override
+  String get datePick => 'Pick a date';
+
+  @override
+  String get dateClear => 'Clear the date';
+
+  @override
+  String get confirmDefaultMessage => 'Are you sure you want to do this?';
+
+  @override
+  String get confirmTitle => 'Warning';
+
+  @override
+  String get commonCancel => 'Cancel';
+
+  @override
+  String get commonConfirm => 'Confirm';
+
+  @override
+  String get commonClose => 'Close';
+
+  @override
+  String get commonExplore => 'Explore';
+
+  @override
+  String get commonEdit => 'Edit';
+
+  @override
+  String get fieldRequired => 'This field cannot be empty';
+
+  @override
+  String charactersMax(int max) {
+    return '$max characters maximum';
+  }
+
+  @override
+  String get saveFailedRetry => 'Could not save, try again';
+
+  @override
+  String get displayNameLabel => 'Display name';
+
+  @override
+  String get displayNameHint => 'Your name';
+
+  @override
+  String get displayNameRequired => 'Please enter a name';
+
+  @override
+  String displayNameTooShort(int min) {
+    return 'The name must be at least $min characters long';
+  }
+
+  @override
+  String displayNameTooLong(int max) {
+    return 'The name cannot exceed $max characters';
+  }
+
+  @override
+  String get emailLabel => 'Email address';
+
+  @override
+  String get emailRequired => 'Please enter your email address';
+
+  @override
+  String get emailInvalid => 'Invalid email address';
+
+  @override
+  String get passwordLabel => 'Password';
+
+  @override
+  String get passwordShow => 'Show password';
+
+  @override
+  String get passwordHide => 'Hide password';
+
+  @override
+  String get passwordRequired => 'Please enter your password';
+
+  @override
+  String get stayRemoveTitle => 'Remove the end of stage?';
+
+  @override
+  String get stayRemoveMessage =>
+      'The days of this stop disappear, along with the photos and notes they contain. The content of the legs moves to the following day.';
+
+  @override
+  String get commonRemove => 'Remove';
+
+  @override
+  String get registerTitle => 'Create an account';
+
+  @override
+  String get registerSubtitle => 'Create your account to get started';
+
+  @override
+  String get passwordRequiredNew => 'Please enter a password';
+
+  @override
+  String passwordTooShort(int min) {
+    return 'The password must be at least $min characters long';
+  }
+
+  @override
+  String get passwordConfirmLabel => 'Confirm password';
+
+  @override
+  String get passwordConfirmRequired => 'Please confirm your password';
+
+  @override
+  String get passwordMismatch => 'The passwords do not match';
+
+  @override
+  String get registerSubmit => 'Create my account';
+
+  @override
+  String get registerHaveAccount => 'I already have an account';
+
+  @override
+  String get errorPasswordTooShort => 'The password is too short.';
+
+  @override
+  String get errorRegister => 'An error occurred while creating the account.';
+
+  @override
+  String get registerSuccessTitle => 'Check your email';
+
+  @override
+  String get registerSuccessSubtitle => 'Your account has been created.';
+
+  @override
+  String get registerSuccessSentTo => 'We sent a confirmation email to:';
+
+  @override
+  String get registerSuccessInstructions =>
+      'Click the link in this email to confirm your address and finish creating your account.';
+
+  @override
+  String get registerBackToLogin => 'Back to sign in';
+
+  @override
+  String get registerResendEmail => 'Resend the email';
+
+  @override
+  String get signInRequiredTitle => 'An account is required';
+
+  @override
+  String get signInRequiredFavorite =>
+      'Sign in or create an account to add a trip to your favorites.';
+
+  @override
+  String get signInRequiredStartTrip =>
+      'Sign in or create an account to start a trip.';
+
+  @override
+  String get commonLater => 'Later';
+
+  @override
+  String get profilePictureEdit => 'Change photo';
+
+  @override
+  String get thumbnailError => 'Error';
+
+  @override
+  String get commonRetry => 'Retry';
+
+  @override
+  String get mobilityBike => 'Bike';
+
+  @override
+  String get mobilityCar => 'Car';
+
+  @override
+  String get mobilityBoat => 'Boat';
+
+  @override
+  String get mobilityWalk => 'Walking';
+
+  @override
+  String get mobilityTrain => 'Train';
+
+  @override
+  String get mobilityBus => 'Bus';
+
+  @override
+  String get mobilityUnknown => 'Not specified';
+
+  @override
+  String get waypointKindResupply => 'Resupply';
+
+  @override
+  String get waypointKindEat => 'Meal';
+
+  @override
+  String get waypointKindRepair => 'Repair';
+
+  @override
+  String get waypointKindSightsee => 'Sightseeing';
+
+  @override
+  String get waypointKindNone => 'None';
+
+  @override
+  String get waypointKindStay => 'Stop';
+
+  @override
+  String get tripStatusPlanned => 'Planned';
+
+  @override
+  String get tripStatusOngoing => 'Ongoing';
+
+  @override
+  String get tripStatusFinished => 'Finished';
+
+  @override
+  String get tripStatusLabel => 'Status';
+
+  @override
+  String get tripStatusNone => 'None';
+
+  @override
+  String get tripStatusTitle => 'Trip status';
+
+  @override
+  String get favoriteRemoveFailed =>
+      'Could not remove this trip from your favorites.';
+
+  @override
+  String get favoriteAddFailed => 'Could not add this trip to your favorites.';
+
+  @override
+  String get favoriteAdd => 'Add to favorites';
+
+  @override
+  String get favoriteRemove => 'Remove from favorites';
+
+  @override
+  String get tripUntitled => 'Untitled trip';
+
+  @override
+  String tripDaysAndDistance(int days, String distance) {
+    return '$days d · $distance';
+  }
+
+  @override
+  String get searchUnavailable => 'Search unavailable.';
+
+  @override
+  String get searchNoResult => 'No results';
+
+  @override
+  String searchCategoryAroundYou(String category) {
+    return '$category around you';
+  }
 }

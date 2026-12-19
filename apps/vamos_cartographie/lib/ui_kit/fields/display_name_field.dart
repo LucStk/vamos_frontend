@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 class DisplayNameField extends StatelessWidget {
   final TextEditingController controller;
@@ -24,21 +25,21 @@ class DisplayNameField extends StatelessWidget {
       textCapitalization: TextCapitalization.words,
       autofillHints: const [AutofillHints.nickname],
       onFieldSubmitted: onFieldSubmitted,
-      decoration: const InputDecoration(
-        labelText: 'Nom d’affichage',
-        hintText: 'Votre nom',
-        prefixIcon: Icon(Icons.person_outline),
+      decoration: InputDecoration(
+        labelText: context.l10n.displayNameLabel,
+        hintText: context.l10n.displayNameHint,
+        prefixIcon: const Icon(Icons.person_outline),
       ),
       validator: (value) {
         final name = value?.trim() ?? '';
         if (name.isEmpty) {
-          return 'Veuillez saisir un nom';
+          return context.l10n.displayNameRequired;
         }
         if (name.length < 2) {
-          return 'Le nom doit contenir au moins 2 caractères';
+          return context.l10n.displayNameTooShort(2);
         }
         if (name.length > 50) {
-          return 'Le nom ne peut pas dépasser 50 caractères';
+          return context.l10n.displayNameTooLong(50);
         }
         return null;
       },

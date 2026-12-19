@@ -1,15 +1,17 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 class ConfirmButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final bool isLoading;
-  final String label;
+  /// Par défaut « Confirmer ».
+  final String? label;
 
   const ConfirmButton({
     super.key,
     required this.onPressed,
     this.isLoading = false,
-    this.label = 'Confirmer',
+    this.label,
   });
 
   @override
@@ -27,7 +29,10 @@ class ConfirmButton extends StatelessWidget {
                 height: 18,
                 child: CircularProgressIndicator(strokeWidth: 2),
               )
-            : Text(label, key: const ValueKey('label')),
+            : Text(
+                label ?? context.l10n.commonConfirm,
+                key: const ValueKey('label'),
+              ),
       ),
     );
   }

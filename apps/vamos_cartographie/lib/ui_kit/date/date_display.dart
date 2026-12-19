@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:intl/intl.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 class DateDisplay extends StatelessWidget {
   final DateTime date;
@@ -17,7 +17,7 @@ class DateDisplay extends StatelessWidget {
         Icon(Icons.calendar_today, size: 15, color: theme.colorScheme.primary),
         const SizedBox(width: 6),
         Text(
-          DateFormat('dd MMMM yyyy', 'fr_FR').format(date),
+          context.l10n.longDate(date),
           style: theme.textTheme.bodyMedium?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),

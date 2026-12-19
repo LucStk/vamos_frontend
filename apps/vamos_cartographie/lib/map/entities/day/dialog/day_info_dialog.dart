@@ -19,6 +19,7 @@ import 'package:vamos_cartographie/map/ui/chrome/dialog/info_dialog_header.dart'
 import 'package:vamos_cartographie/map/ui/chrome/dialog/info_dialog_subtitle.dart';
 import 'package:vamos_cartographie/ui_kit/inputs/inline_editable_text.dart';
 import 'package:vamos_cartographie/ui_kit/theme/theme.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 /// La fiche d'un jour, en dialog, ou celle d'un de ses morceaux quand
 /// [spanId] est donné. Même cadre que la fiche du voyage ([InfoDialog]) ; un
@@ -215,7 +216,7 @@ class _DayInfoDialogState extends ConsumerState<DayInfoDialog> {
           children: [
             InlineEditableText(
               text: title,
-              placeholder: style?.label ?? 'Morceau',
+              placeholder: style?.label(context.l10n) ?? 'Morceau',
               canEdit: _editable && stats != null,
               onSave: saveTitle,
               style: theme.textTheme.heading,
@@ -223,7 +224,7 @@ class _DayInfoDialogState extends ConsumerState<DayInfoDialog> {
             Text(
               [
                 if (number != null) 'Jour $number',
-                if (title.isNotEmpty && style != null) style.label,
+                if (title.isNotEmpty && style != null) style.label(context.l10n),
                 if (stats != null) formatDistance(stats.distanceM),
               ].join(' · '),
               style: theme.textTheme.labelMedium?.copyWith(

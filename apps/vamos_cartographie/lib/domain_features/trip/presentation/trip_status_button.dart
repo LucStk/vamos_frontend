@@ -2,13 +2,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/domain_features/trip/injection/trip_store.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 /// L'icône et le nom d'un statut.
-(IconData, String) _face(TripStatus status) => switch (status) {
-  TripStatus.planned => (Icons.event_outlined, status.label),
-  TripStatus.ongoing => (Icons.explore_outlined, status.label),
-  TripStatus.finished => (Icons.flag_outlined, status.label),
-};
+(IconData, String) _face(AppLocalizations l10n, TripStatus status) =>
+    switch (status) {
+      TripStatus.planned => (Icons.event_outlined, l10n.tripStatus(status)),
+      TripStatus.ongoing => (Icons.explore_outlined, l10n.tripStatus(status)),
+      TripStatus.finished => (Icons.flag_outlined, l10n.tripStatus(status)),
+    };
 
 /// Où en est le voyage, en pastille.
 ///
@@ -29,8 +31,8 @@ class TripStatusBadge extends StatelessWidget {
       return const SizedBox.shrink();
     }
     final (icon, label) = status == null
-        ? (Icons.flag_outlined, 'Statut')
-        : _face(status);
+        ? (Icons.flag_outlined, context.l10n.tripStatusLabel)
+        : _face(context.l10n, status);
     return _Chip(icon: icon, label: label, onTap: onTap);
   }
 }
@@ -61,8 +63,8 @@ class _StatusPicker extends ConsumerWidget {
 
     Widget option(TripStatus? status) {
       final (icon, label) = status == null
-          ? (Icons.remove, 'Aucun')
-          : _face(status);
+          ? (Icons.remove, context.l10n.tripStatusNone)
+          : _face(context.l10n, status);
       return ListTile(
         leading: Icon(icon),
         title: Text(label),
@@ -72,7 +74,7 @@ class _StatusPicker extends ConsumerWidget {
     }
 
     return SimpleDialog(
-      title: const Text('Statut du voyage'),
+      title: Text(context.l10n.tripStatusTitle),
       children: [
         for (final status in TripStatus.values) option(status),
         // Revenir à « rien dit » : un voyage qu'on ne sait plus situer ne doit

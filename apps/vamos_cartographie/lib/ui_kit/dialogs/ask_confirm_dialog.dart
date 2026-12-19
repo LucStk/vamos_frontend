@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 /// Boîte de dialogue de confirmation pour la suppression d'un voyage.
 /// Retourne `true` si l'utilisateur confirme, sinon `false` (ou `null`).
@@ -11,7 +12,7 @@ class AskConfirmDialog extends StatelessWidget {
     return showDialog<bool>(
       context: context,
       builder: (context) => AskConfirmDialog(
-        message: message ?? "Êtes vous sûr de vouloir effectuer cette action",
+        message: message ?? context.l10n.confirmDefaultMessage,
       ),
     );
   }
@@ -21,12 +22,12 @@ class AskConfirmDialog extends StatelessWidget {
     // Évite d'avoir un titre vide affiché bizarrement dans la dialog
 
     return AlertDialog(
-      title: const Text('Attention'),
+      title: Text(context.l10n.confirmTitle),
       content: Text(message),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('Annuler'),
+          child: Text(context.l10n.commonCancel),
         ),
         FilledButton(
           // Tu peux changer la couleur en rouge si tu veux accentuer la suppression
@@ -35,7 +36,7 @@ class AskConfirmDialog extends StatelessWidget {
             foregroundColor: Theme.of(context).colorScheme.onError,
           ),
           onPressed: () => Navigator.of(context).pop(true),
-          child: const Text('Confirmer'),
+          child: Text(context.l10n.commonConfirm),
         ),
       ],
     );

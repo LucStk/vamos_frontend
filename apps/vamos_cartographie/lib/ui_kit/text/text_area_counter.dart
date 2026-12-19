@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 class TextAreaWithCounter extends StatefulWidget {
   final String initialValue;
@@ -41,8 +42,8 @@ class _TextAreaWithCounterState extends State<TextAreaWithCounter> {
       maxLines: 4,
       maxLength: widget.readOnly ? null : _maxLength,
       decoration: InputDecoration(
-        labelText: 'Description',
-        hintText: widget.readOnly ? null : 'Décrivez ce point de passage...',
+        labelText: context.l10n.descriptionLabel,
+        hintText: widget.readOnly ? null : context.l10n.waypointDescriptionHint,
         alignLabelWithHint: true,
         filled: widget.readOnly,
         fillColor: scheme.surfaceContainerLow,
@@ -52,7 +53,7 @@ class _TextAreaWithCounterState extends State<TextAreaWithCounter> {
                 valueListenable: _controller,
                 builder: (context, value, _) {
                   return Text(
-                    '${value.text.length} / $_maxLength caractères',
+                    context.l10n.charactersCount(value.text.length, _maxLength),
                     style: TextStyle(
                       color: value.text.length >= _maxLength
                           ? scheme.error

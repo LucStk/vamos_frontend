@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:intl/intl.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 class DatePicker extends StatelessWidget {
   final DateTime? date;
@@ -37,8 +37,8 @@ class DatePicker extends StatelessWidget {
           icon: const Icon(Icons.calendar_today, size: 16),
           label: Text(
             date != null
-                ? DateFormat('dd MMM yyyy', 'fr_FR').format(date!)
-                : 'Choisir une date',
+                ? context.l10n.shortDate(date!)
+                : context.l10n.datePick,
             style: TextStyle(
               color: date != null
                   ? theme.colorScheme.onSurface
@@ -53,7 +53,7 @@ class DatePicker extends StatelessWidget {
           const SizedBox(width: 8),
           IconButton.outlined(
             icon: const Icon(Icons.clear, size: 18),
-            tooltip: 'Effacer la date',
+            tooltip: context.l10n.dateClear,
             // On renvoie "null" pour signifier la suppression
             onPressed: () => onDateChanged(null),
             style: IconButton.styleFrom(

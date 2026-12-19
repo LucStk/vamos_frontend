@@ -310,6 +310,504 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Langue du téléphone'**
   String get languageSystem;
+
+  /// No description provided for @descriptionLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Description'**
+  String get descriptionLabel;
+
+  /// No description provided for @waypointDescriptionHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Décrivez ce point de passage...'**
+  String get waypointDescriptionHint;
+
+  /// No description provided for @charactersCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} / {max} caractères'**
+  String charactersCount(int count, int max);
+
+  /// No description provided for @errorOccurred.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une erreur est survenue : {error}'**
+  String errorOccurred(String error);
+
+  /// No description provided for @datePick.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir une date'**
+  String get datePick;
+
+  /// No description provided for @dateClear.
+  ///
+  /// In fr, this message translates to:
+  /// **'Effacer la date'**
+  String get dateClear;
+
+  /// No description provided for @confirmDefaultMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Êtes vous sûr de vouloir effectuer cette action'**
+  String get confirmDefaultMessage;
+
+  /// No description provided for @confirmTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Attention'**
+  String get confirmTitle;
+
+  /// No description provided for @commonCancel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler'**
+  String get commonCancel;
+
+  /// No description provided for @commonConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer'**
+  String get commonConfirm;
+
+  /// No description provided for @commonClose.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermer'**
+  String get commonClose;
+
+  /// No description provided for @commonExplore.
+  ///
+  /// In fr, this message translates to:
+  /// **'Explorer'**
+  String get commonExplore;
+
+  /// No description provided for @commonEdit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier'**
+  String get commonEdit;
+
+  /// No description provided for @fieldRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce champ ne peut pas être vide'**
+  String get fieldRequired;
+
+  /// No description provided for @charactersMax.
+  ///
+  /// In fr, this message translates to:
+  /// **'{max} caractères maximum'**
+  String charactersMax(int max);
+
+  /// No description provided for @saveFailedRetry.
+  ///
+  /// In fr, this message translates to:
+  /// **'Échec de l’enregistrement, réessaie'**
+  String get saveFailedRetry;
+
+  /// No description provided for @displayNameLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom d’affichage'**
+  String get displayNameLabel;
+
+  /// No description provided for @displayNameHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre nom'**
+  String get displayNameHint;
+
+  /// No description provided for @displayNameRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Veuillez saisir un nom'**
+  String get displayNameRequired;
+
+  /// No description provided for @displayNameTooShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le nom doit contenir au moins {min} caractères'**
+  String displayNameTooShort(int min);
+
+  /// No description provided for @displayNameTooLong.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le nom ne peut pas dépasser {max} caractères'**
+  String displayNameTooLong(int max);
+
+  /// No description provided for @emailLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse e-mail'**
+  String get emailLabel;
+
+  /// No description provided for @emailRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Veuillez saisir votre adresse e-mail'**
+  String get emailRequired;
+
+  /// No description provided for @emailInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse e-mail invalide'**
+  String get emailInvalid;
+
+  /// No description provided for @passwordLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe'**
+  String get passwordLabel;
+
+  /// No description provided for @passwordShow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Afficher le mot de passe'**
+  String get passwordShow;
+
+  /// No description provided for @passwordHide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Masquer le mot de passe'**
+  String get passwordHide;
+
+  /// No description provided for @passwordRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Veuillez saisir votre mot de passe'**
+  String get passwordRequired;
+
+  /// No description provided for @stayRemoveTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer la fin d\'étape ?'**
+  String get stayRemoveTitle;
+
+  /// No description provided for @stayRemoveMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les journées de cette halte disparaissent, et avec elles les photos et les notes qu’elles contiennent. Les contenus des morceaux, eux, rejoignent la journée suivante.'**
+  String get stayRemoveMessage;
+
+  /// No description provided for @commonRemove.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer'**
+  String get commonRemove;
+
+  /// No description provided for @registerTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer un compte'**
+  String get registerTitle;
+
+  /// No description provided for @registerSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créez votre compte pour commencer'**
+  String get registerSubtitle;
+
+  /// No description provided for @passwordRequiredNew.
+  ///
+  /// In fr, this message translates to:
+  /// **'Veuillez saisir un mot de passe'**
+  String get passwordRequiredNew;
+
+  /// No description provided for @passwordTooShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le mot de passe doit contenir au moins {min} caractères'**
+  String passwordTooShort(int min);
+
+  /// No description provided for @passwordConfirmLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer le mot de passe'**
+  String get passwordConfirmLabel;
+
+  /// No description provided for @passwordConfirmRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Veuillez confirmer votre mot de passe'**
+  String get passwordConfirmRequired;
+
+  /// No description provided for @passwordMismatch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les mots de passe ne correspondent pas'**
+  String get passwordMismatch;
+
+  /// No description provided for @registerSubmit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer mon compte'**
+  String get registerSubmit;
+
+  /// No description provided for @registerHaveAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'J’ai déjà un compte'**
+  String get registerHaveAccount;
+
+  /// No description provided for @errorPasswordTooShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le mot de passe est trop court.'**
+  String get errorPasswordTooShort;
+
+  /// No description provided for @errorRegister.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une erreur est survenue lors de la création du compte.'**
+  String get errorRegister;
+
+  /// No description provided for @registerSuccessTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez votre e-mail'**
+  String get registerSuccessTitle;
+
+  /// No description provided for @registerSuccessSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre compte a bien été créé.'**
+  String get registerSuccessSubtitle;
+
+  /// No description provided for @registerSuccessSentTo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nous avons envoyé un e-mail de confirmation à :'**
+  String get registerSuccessSentTo;
+
+  /// No description provided for @registerSuccessInstructions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cliquez sur le lien présent dans cet e-mail pour confirmer votre adresse et terminer la création de votre compte.'**
+  String get registerSuccessInstructions;
+
+  /// No description provided for @registerBackToLogin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retour à la connexion'**
+  String get registerBackToLogin;
+
+  /// No description provided for @registerResendEmail.
+  ///
+  /// In fr, this message translates to:
+  /// **'Renvoyer l’e-mail'**
+  String get registerResendEmail;
+
+  /// No description provided for @signInRequiredTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un compte est nécessaire'**
+  String get signInRequiredTitle;
+
+  /// No description provided for @signInRequiredFavorite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connectez-vous ou créez un compte pour mettre un voyage en favori.'**
+  String get signInRequiredFavorite;
+
+  /// No description provided for @signInRequiredStartTrip.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connectez-vous ou créez un compte pour commencer un voyage.'**
+  String get signInRequiredStartTrip;
+
+  /// No description provided for @commonLater.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus tard'**
+  String get commonLater;
+
+  /// No description provided for @profilePictureEdit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier la photo'**
+  String get profilePictureEdit;
+
+  /// No description provided for @thumbnailError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Erreur'**
+  String get thumbnailError;
+
+  /// No description provided for @commonRetry.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réessayer'**
+  String get commonRetry;
+
+  /// No description provided for @mobilityBike.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vélo'**
+  String get mobilityBike;
+
+  /// No description provided for @mobilityCar.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voiture'**
+  String get mobilityCar;
+
+  /// No description provided for @mobilityBoat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bateau'**
+  String get mobilityBoat;
+
+  /// No description provided for @mobilityWalk.
+  ///
+  /// In fr, this message translates to:
+  /// **'Marche'**
+  String get mobilityWalk;
+
+  /// No description provided for @mobilityTrain.
+  ///
+  /// In fr, this message translates to:
+  /// **'Train'**
+  String get mobilityTrain;
+
+  /// No description provided for @mobilityBus.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bus'**
+  String get mobilityBus;
+
+  /// No description provided for @mobilityUnknown.
+  ///
+  /// In fr, this message translates to:
+  /// **'Non déclarée'**
+  String get mobilityUnknown;
+
+  /// No description provided for @waypointKindResupply.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ravitaillement'**
+  String get waypointKindResupply;
+
+  /// No description provided for @waypointKindEat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Repas'**
+  String get waypointKindEat;
+
+  /// No description provided for @waypointKindRepair.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réparation'**
+  String get waypointKindRepair;
+
+  /// No description provided for @waypointKindSightsee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Visite'**
+  String get waypointKindSightsee;
+
+  /// No description provided for @waypointKindNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune'**
+  String get waypointKindNone;
+
+  /// No description provided for @waypointKindStay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Halte'**
+  String get waypointKindStay;
+
+  /// No description provided for @tripStatusPlanned.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prévu'**
+  String get tripStatusPlanned;
+
+  /// No description provided for @tripStatusOngoing.
+  ///
+  /// In fr, this message translates to:
+  /// **'En cours'**
+  String get tripStatusOngoing;
+
+  /// No description provided for @tripStatusFinished.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminé'**
+  String get tripStatusFinished;
+
+  /// No description provided for @tripStatusLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Statut'**
+  String get tripStatusLabel;
+
+  /// No description provided for @tripStatusNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun'**
+  String get tripStatusNone;
+
+  /// No description provided for @tripStatusTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Statut du voyage'**
+  String get tripStatusTitle;
+
+  /// No description provided for @favoriteRemoveFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de retirer ce voyage des favoris.'**
+  String get favoriteRemoveFailed;
+
+  /// No description provided for @favoriteAddFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'ajouter ce voyage aux favoris.'**
+  String get favoriteAddFailed;
+
+  /// No description provided for @favoriteAdd.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter aux favoris'**
+  String get favoriteAdd;
+
+  /// No description provided for @favoriteRemove.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer des favoris'**
+  String get favoriteRemove;
+
+  /// No description provided for @tripUntitled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voyage sans titre'**
+  String get tripUntitled;
+
+  /// No description provided for @tripDaysAndDistance.
+  ///
+  /// In fr, this message translates to:
+  /// **'{days} j · {distance}'**
+  String tripDaysAndDistance(int days, String distance);
+
+  /// No description provided for @searchUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recherche indisponible.'**
+  String get searchUnavailable;
+
+  /// No description provided for @searchNoResult.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun résultat'**
+  String get searchNoResult;
+
+  /// No description provided for @searchCategoryAroundYou.
+  ///
+  /// In fr, this message translates to:
+  /// **'{category} autour de vous'**
+  String searchCategoryAroundYou(String category);
 }
 
 class _AppLocalizationsDelegate

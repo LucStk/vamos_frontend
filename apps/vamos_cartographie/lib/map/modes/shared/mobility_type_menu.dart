@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/domain_features/trip/presentation/presentation.dart';
 import 'package:vamos_cartographie/ui_kit/inputs/icon_choice_menu.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 /// Type de mobilité : un bouton qui affiche le choix courant et ouvre un menu.
 class MobilityTypeMenu extends StatelessWidget {
@@ -24,7 +25,7 @@ class MobilityTypeMenu extends StatelessWidget {
           IconChoiceOption(
             value: s.type,
             icon: s.icon,
-            label: s.label,
+            label: s.label(context.l10n),
             color: s.color,
           ),
       ],

@@ -11,6 +11,7 @@ import 'package:vamos_cartographie/domain_features/trip/presentation/trip_favori
 import 'package:vamos_cartographie/domain_features/user_profile/user_profile.dart';
 import 'package:vamos_cartographie/map/objects/trip/style/trip_palette.dart';
 import 'package:vamos_cartographie/routing/routes/auth_routes.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 /// La carte verticale d'un voyage, faite pour une grille de deux ou trois par
 /// ligne : l'Atlas et la Découverte.
@@ -142,7 +143,7 @@ class TripGridCard extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      title.isEmpty ? 'Voyage sans titre' : title,
+                      title.isEmpty ? context.l10n.tripUntitled : title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleSmall,
@@ -218,7 +219,10 @@ class _Numbers extends StatelessWidget {
       children: [
         Expanded(
           child: Text(
-            '${trip.daysCount} j · ${_distance(trip.lengthM)}',
+            context.l10n.tripDaysAndDistance(
+              trip.daysCount,
+              _distance(context.l10n, trip.lengthM),
+            ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: theme.textTheme.labelMedium,
@@ -226,19 +230,17 @@ class _Numbers extends StatelessWidget {
         ),
         if (mobility != null)
           Tooltip(
-            message: mobility.label,
+            message: mobility.label(context.l10n),
             child: Icon(mobility.icon, size: 16, color: muted),
           ),
       ],
     );
   }
 
-  static String _distance(double meters) {
-    if (meters < 1000) return '${meters.round()} m';
+  static String _distance(AppLocalizations l10n, double meters) {
+    if (meters < 1000) return l10n.meters(meters);
     final km = meters / 1000;
-    return km < 100
-        ? '${km.toStringAsFixed(1).replaceAll('.', ',')} km'
-        : '${km.round()} km';
+    return l10n.kilometers(km, fractionDigits: km < 100 ? 1 : 0);
   }
 }
 

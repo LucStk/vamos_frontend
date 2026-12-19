@@ -16,6 +16,7 @@ import 'package:vamos_cartographie/map/ui/chrome/dialog/info_dialog.dart';
 import 'package:vamos_cartographie/map/ui/chrome/dialog/info_dialog_header.dart';
 import 'package:vamos_cartographie/ui_kit/inputs/inline_editable_text.dart';
 import 'package:vamos_cartographie/ui_kit/theme/theme.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 /// La fiche d'un waypoint, en dialog : même cadre que celles du voyage et du
 /// jour ([InfoDialog]), à hauteur partielle pour garder la carte visible.
@@ -65,7 +66,7 @@ class WaypointInfoDialog extends ConsumerWidget {
 
     final subtitle = [
       if (waypoint.stay != null) 'Halte',
-      if (waypoint.kind != null) waypoint.kind.display.label,
+      if (waypoint.kind != null) waypoint.kind.display.label(context.l10n),
     ].join(' · ');
 
     // Position posée du doigt et pas encore envoyée : le pied de la fiche
@@ -131,7 +132,7 @@ class WaypointInfoDialog extends ConsumerWidget {
           children: [
             InlineEditableText(
               text: waypoint.title,
-              placeholder: style.label,
+              placeholder: style.label(context.l10n),
               canEdit: editable,
               onSave: (title) async {
                 _remembered(

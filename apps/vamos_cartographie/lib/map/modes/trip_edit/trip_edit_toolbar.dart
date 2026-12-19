@@ -12,6 +12,7 @@ import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/engine/trip_history.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/sketch/providers/sketch_mobility_type_provider.dart';
 import 'package:vamos_cartographie/map/ui/chrome/sheets/sheet_metrics.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 /// La barre d'outils de l'édition du voyage, en bas de l'écran :
 ///
@@ -348,13 +349,13 @@ class _MobilityBox extends StatelessWidget {
         Positioned(
           left: math.max(_margin, corner.dx - _margin),
           bottom: pencil.overlaySize.height - corner.dy + _gap,
-          child: _box(scheme),
+          child: _box(context, scheme),
         ),
       ],
     );
   }
 
-  Widget _box(ColorScheme scheme) => TapRegion(
+  Widget _box(BuildContext context, ColorScheme scheme) => TapRegion(
     groupId: group,
     onTapOutside: (_) => onTapOutside(),
     child: Material(
@@ -368,7 +369,7 @@ class _MobilityBox extends StatelessWidget {
           children: [
             for (final style in MobilityTypeStyle.values)
               IconButton(
-                tooltip: style.label,
+                tooltip: style.label(context.l10n),
                 onPressed: () => onChosen(style.type),
                 isSelected: style.type == selected,
                 style: IconButton.styleFrom(

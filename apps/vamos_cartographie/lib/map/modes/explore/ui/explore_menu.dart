@@ -9,6 +9,7 @@ import 'package:vamos_cartographie/domain_features/geosearch/injection/poi_layer
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/modes/place_origin/ui/trip_title_dialog.dart';
 import 'package:vamos_cartographie/map/ui/shared/menus/map_point_menu.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 /// Ce sur quoi un menu de l'explorateur est ouvert.
 enum ExploreMenuKind {
@@ -111,7 +112,10 @@ class ExploreMenu extends ConsumerWidget {
   ) async {
     ref.read(appModeMachineProvider.notifier).dismissOverlay();
     if (ref.read(currentUserIdProvider) == null) {
-      await showSignInRequiredDialog(context, action: 'commencer un voyage');
+      await showSignInRequiredDialog(
+        context,
+        message: context.l10n.signInRequiredStartTrip,
+      );
       return;
     }
     final title = await showTripTitleDialog(context);

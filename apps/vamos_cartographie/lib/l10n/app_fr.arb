@@ -43,5 +43,150 @@
   "errorRoutingUnknown": "L'itinéraire n'a pas pu être calculé : votre tracé à main levée a été conservé",
   "errorUnexpected": "Une erreur inattendue est survenue.",
   "languageLabel": "Langue",
-  "languageSystem": "Langue du téléphone"
+  "languageSystem": "Langue du téléphone",
+  "descriptionLabel": "Description",
+  "waypointDescriptionHint": "Décrivez ce point de passage...",
+  "charactersCount": "{count} / {max} caractères",
+  "@charactersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "errorOccurred": "Une erreur est survenue : {error}",
+  "@errorOccurred": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "datePick": "Choisir une date",
+  "dateClear": "Effacer la date",
+  "confirmDefaultMessage": "Êtes vous sûr de vouloir effectuer cette action",
+  "confirmTitle": "Attention",
+  "commonCancel": "Annuler",
+  "commonConfirm": "Confirmer",
+  "commonClose": "Fermer",
+  "commonExplore": "Explorer",
+  "commonEdit": "Modifier",
+  "fieldRequired": "Ce champ ne peut pas être vide",
+  "charactersMax": "{max} caractères maximum",
+  "@charactersMax": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "saveFailedRetry": "Échec de l’enregistrement, réessaie",
+  "displayNameLabel": "Nom d’affichage",
+  "displayNameHint": "Votre nom",
+  "displayNameRequired": "Veuillez saisir un nom",
+  "displayNameTooShort": "Le nom doit contenir au moins {min} caractères",
+  "@displayNameTooShort": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "displayNameTooLong": "Le nom ne peut pas dépasser {max} caractères",
+  "@displayNameTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "emailLabel": "Adresse e-mail",
+  "emailRequired": "Veuillez saisir votre adresse e-mail",
+  "emailInvalid": "Adresse e-mail invalide",
+  "passwordLabel": "Mot de passe",
+  "passwordShow": "Afficher le mot de passe",
+  "passwordHide": "Masquer le mot de passe",
+  "passwordRequired": "Veuillez saisir votre mot de passe",
+  "stayRemoveTitle": "Retirer la fin d'étape ?",
+  "stayRemoveMessage": "Les journées de cette halte disparaissent, et avec elles les photos et les notes qu’elles contiennent. Les contenus des morceaux, eux, rejoignent la journée suivante.",
+  "commonRemove": "Retirer",
+  "registerTitle": "Créer un compte",
+  "registerSubtitle": "Créez votre compte pour commencer",
+  "passwordRequiredNew": "Veuillez saisir un mot de passe",
+  "passwordTooShort": "Le mot de passe doit contenir au moins {min} caractères",
+  "@passwordTooShort": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "passwordConfirmLabel": "Confirmer le mot de passe",
+  "passwordConfirmRequired": "Veuillez confirmer votre mot de passe",
+  "passwordMismatch": "Les mots de passe ne correspondent pas",
+  "registerSubmit": "Créer mon compte",
+  "registerHaveAccount": "J’ai déjà un compte",
+  "errorPasswordTooShort": "Le mot de passe est trop court.",
+  "errorRegister": "Une erreur est survenue lors de la création du compte.",
+  "registerSuccessTitle": "Vérifiez votre e-mail",
+  "registerSuccessSubtitle": "Votre compte a bien été créé.",
+  "registerSuccessSentTo": "Nous avons envoyé un e-mail de confirmation à :",
+  "registerSuccessInstructions": "Cliquez sur le lien présent dans cet e-mail pour confirmer votre adresse et terminer la création de votre compte.",
+  "registerBackToLogin": "Retour à la connexion",
+  "registerResendEmail": "Renvoyer l’e-mail",
+  "signInRequiredTitle": "Un compte est nécessaire",
+  "signInRequiredFavorite": "Connectez-vous ou créez un compte pour mettre un voyage en favori.",
+  "signInRequiredStartTrip": "Connectez-vous ou créez un compte pour commencer un voyage.",
+  "commonLater": "Plus tard",
+  "profilePictureEdit": "Modifier la photo",
+  "thumbnailError": "Erreur",
+  "commonRetry": "Réessayer",
+  "mobilityBike": "Vélo",
+  "mobilityCar": "Voiture",
+  "mobilityBoat": "Bateau",
+  "mobilityWalk": "Marche",
+  "mobilityTrain": "Train",
+  "mobilityBus": "Bus",
+  "mobilityUnknown": "Non déclarée",
+  "waypointKindResupply": "Ravitaillement",
+  "waypointKindEat": "Repas",
+  "waypointKindRepair": "Réparation",
+  "waypointKindSightsee": "Visite",
+  "waypointKindNone": "Aucune",
+  "waypointKindStay": "Halte",
+  "tripStatusPlanned": "Prévu",
+  "tripStatusOngoing": "En cours",
+  "tripStatusFinished": "Terminé",
+  "tripStatusLabel": "Statut",
+  "tripStatusNone": "Aucun",
+  "tripStatusTitle": "Statut du voyage",
+  "favoriteRemoveFailed": "Impossible de retirer ce voyage des favoris.",
+  "favoriteAddFailed": "Impossible d'ajouter ce voyage aux favoris.",
+  "favoriteAdd": "Ajouter aux favoris",
+  "favoriteRemove": "Retirer des favoris",
+  "tripUntitled": "Voyage sans titre",
+  "tripDaysAndDistance": "{days} j · {distance}",
+  "@tripDaysAndDistance": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "searchUnavailable": "Recherche indisponible.",
+  "searchNoResult": "Aucun résultat",
+  "searchCategoryAroundYou": "{category} autour de vous",
+  "@searchCategoryAroundYou": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  }
 }

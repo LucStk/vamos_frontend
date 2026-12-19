@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 class ErrorView extends StatelessWidget {
   const ErrorView({super.key, required this.error, required this.stackTrace});
@@ -9,7 +10,7 @@ class ErrorView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Center(child: Text('Une erreur est survenue : $error')),
+      body: Center(child: Text(context.l10n.errorOccurred('$error'))),
     );
   }
 }

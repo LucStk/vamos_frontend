@@ -8,6 +8,8 @@ import 'package:vamos_cartographie/domain_features/auth/providers/providers.dart
 import 'package:vamos_cartographie/domain_features/trip/injection/favorite_state.dart';
 import 'package:vamos_cartographie/domain_features/trip/injection/trip_store.dart';
 import 'package:vamos_cartographie/domain_features/user_profile/providers/favorite_trips_providers.dart';
+import 'package:vamos_cartographie/l10n/app_locale_provider.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 /// Met le voyage en favori, ou l'en retire. La liste des favoris est mise à
 /// jour de façon optimiste : l'icône change tout de suite, et un échec se dit
@@ -25,6 +27,7 @@ Future<void> toggleFavoriteTrip(
   final notifier = ref.read(favoriteTripsProvider(me).notifier);
   // Lu avant l'appel réseau : le bouton peut avoir disparu après.
   final notifications = ref.read(notificationQueueProvider.notifier);
+  final l10n = ref.read(appLocalizationsProvider);
   try {
     isFavorite
         ? await notifier.remove(tripId)
@@ -32,8 +35,8 @@ Future<void> toggleFavoriteTrip(
   } catch (_) {
     notifications.show(
       message: isFavorite
-          ? 'Impossible de retirer ce voyage des favoris.'
-          : "Impossible d'ajouter ce voyage aux favoris.",
+          ? l10n.favoriteRemoveFailed
+          : l10n.favoriteAddFailed,
       type: NotificationType.error,
     );
   }
@@ -65,11 +68,11 @@ class TripFavoriteButton extends ConsumerWidget {
     if (me == null) {
       if (!askVisitorToSignIn) return const SizedBox.shrink();
       return IconButton.filledTonal(
-        tooltip: 'Ajouter aux favoris',
+        tooltip: context.l10n.favoriteAdd,
         icon: const Icon(Icons.bookmark_border),
         onPressed: () => showSignInRequiredDialog(
           context,
-          action: 'mettre un voyage en favori',
+          message: context.l10n.signInRequiredFavorite,
         ),
       );
     }
@@ -83,7 +86,9 @@ class TripFavoriteButton extends ConsumerWidget {
     if (isFavorite == null) return const SizedBox.shrink();
 
     return IconButton.filledTonal(
-      tooltip: isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris',
+      tooltip: isFavorite
+          ? context.l10n.favoriteRemove
+          : context.l10n.favoriteAdd,
       icon: Icon(isFavorite ? Icons.bookmark : Icons.bookmark_border),
       onPressed: () => toggleFavoriteTrip(ref, tripId, isFavorite: isFavorite),
     );

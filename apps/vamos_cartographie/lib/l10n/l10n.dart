@@ -40,6 +40,13 @@ extension AppFormats on AppLocalizations {
   /// 19 décembre 2026, December 19, 2026.
   String longDate(DateTime date) => DateFormat.yMMMMd(localeName).format(date);
 
+  /// Prévu, En cours, Terminé.
+  String tripStatus(TripStatus status) => switch (status) {
+    TripStatus.planned => tripStatusPlanned,
+    TripStatus.ongoing => tripStatusOngoing,
+    TripStatus.finished => tripStatusFinished,
+  };
+
   /// Le texte à montrer pour un échec. Les échecs du domaine gardent un
   /// message en français, pour les journaux ; c'est leur type (ou leur code
   /// serveur) qui choisit le texte traduit.

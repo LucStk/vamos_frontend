@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:vamos_cartographie/domain_features/geosearch/domain/place_result.dart';
 import 'package:vamos_cartographie/domain_features/geosearch/injection/place_search_notifier.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 class Results extends StatelessWidget {
   const Results({super.key, required this.state, required this.onSelected});
@@ -21,11 +22,11 @@ class Results extends StatelessWidget {
     if (state.status == PlaceSearchStatus.error) {
       body = ListTile(
         leading: Icon(Icons.error_outline, color: theme.colorScheme.error),
-        title: Text(state.errorMessage ?? 'Recherche indisponible.'),
+        title: Text(state.errorMessage ?? context.l10n.searchUnavailable),
       );
     } else if (state.status == PlaceSearchStatus.data &&
         response.results.isEmpty) {
-      body = const ListTile(title: Text('Aucun résultat'));
+      body = ListTile(title: Text(context.l10n.searchNoResult));
     } else {
       body = ListView.separated(
         shrinkWrap: true,
@@ -52,7 +53,7 @@ class Results extends StatelessWidget {
                   ),
             trailing: place.distanceM == null
                 ? null
-                : Text(_formatDistance(place.distanceM!)),
+                : Text(_formatDistance(context.l10n, place.distanceM!)),
             onTap: () => onSelected(place),
           );
         },
@@ -77,7 +78,7 @@ class Results extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
                   child: Text(
-                    '${response.category!.label} autour de vous',
+                    context.l10n.searchCategoryAroundYou(response.category!.label),
                     style: theme.textTheme.labelLarge,
                   ),
                 ),
@@ -90,5 +91,5 @@ class Results extends StatelessWidget {
   }
 }
 
-String _formatDistance(int meters) =>
-    meters < 1000 ? '$meters m' : '${(meters / 1000).toStringAsFixed(1)} km';
+String _formatDistance(AppLocalizations l10n, int meters) =>
+    meters < 1000 ? l10n.meters(meters) : l10n.kilometers(meters / 1000);

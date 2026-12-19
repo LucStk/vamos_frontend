@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 class ThumbnailError extends StatelessWidget {
   final bool isRetryable;
@@ -19,7 +20,7 @@ class ThumbnailError extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                'Error',
+                context.l10n.thumbnailError,
                 style: TextStyle(
                   color: scheme.onError,
                   fontSize: 9,
@@ -31,7 +32,7 @@ class ThumbnailError extends StatelessWidget {
                 Icon(Icons.refresh, color: scheme.onError, size: 22),
                 const SizedBox(height: 2),
                 Text(
-                  'Réessayer',
+                  context.l10n.commonRetry,
                   style: TextStyle(color: scheme.onError, fontSize: 9),
                 ),
               ],

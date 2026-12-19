@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vamos_cartographie/routing/routes/auth_routes.dart';
 import '../../../ui_kit/ui_kit.dart';
 import '../auth.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 class RegisterPage extends ConsumerStatefulWidget {
   const RegisterPage({super.key});
@@ -68,8 +69,8 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
     return AuthLayout(
       formKey: _formKey,
       icon: Icons.person_add_outlined,
-      title: 'Créer un compte',
-      subtitle: 'Créez votre compte pour commencer',
+      title: context.l10n.registerTitle,
+      subtitle: context.l10n.registerSubtitle,
       children: [
         EmailField(controller: _emailController, enabled: !isLoading),
         const SizedBox(height: 16),
@@ -78,10 +79,10 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
           enabled: !isLoading,
           validator: (value) {
             if (value == null || value.isEmpty) {
-              return 'Veuillez saisir un mot de passe';
+              return context.l10n.passwordRequiredNew;
             }
             if (value.length < 8) {
-              return 'Le mot de passe doit contenir au moins 8 caractères';
+              return context.l10n.passwordTooShort(8);
             }
             return null;
           },
@@ -89,23 +90,23 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
         const SizedBox(height: 16),
         PasswordField(
           controller: _confirmationController,
-          label: 'Confirmer le mot de passe',
+          label: context.l10n.passwordConfirmLabel,
           enabled: !isLoading,
           textInputAction: TextInputAction.done,
           onFieldSubmitted: (_) => _signUp(),
           validator: (value) {
             if (value == null || value.isEmpty) {
-              return 'Veuillez confirmer votre mot de passe';
+              return context.l10n.passwordConfirmRequired;
             }
             if (value != _passwordController.text) {
-              return 'Les mots de passe ne correspondent pas';
+              return context.l10n.passwordMismatch;
             }
             return null;
           },
         ),
         const SizedBox(height: 24),
         PrimaryButton(
-          label: 'Créer mon compte',
+          label: context.l10n.registerSubmit,
           isLoading: isLoading,
           onPressed: _signUp,
         ),
@@ -117,7 +118,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
               : () {
                   const LoginRoute().go(context);
                 },
-          child: const Text('J’ai déjà un compte'),
+          child: Text(context.l10n.registerHaveAccount),
         ),
       ],
     );
@@ -127,15 +128,15 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
     final message = error.toString();
 
     if (message.contains('User already registered')) {
-      return 'Un compte existe déjà avec cette adresse e-mail.';
+      return context.l10n.errorEmailAlreadyRegistered;
     }
     if (message.contains('Password should be at least')) {
-      return 'Le mot de passe est trop court.';
+      return context.l10n.errorPasswordTooShort;
     }
     if (message.contains('Unable to validate email')) {
-      return 'Adresse e-mail invalide.';
+      return context.l10n.emailInvalid;
     }
 
-    return 'Une erreur est survenue lors de la création du compte.';
+    return context.l10n.errorRegister;
   }
 }

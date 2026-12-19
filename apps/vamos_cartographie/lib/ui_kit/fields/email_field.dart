@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 class EmailField extends StatelessWidget {
   final TextEditingController controller;
@@ -14,17 +15,17 @@ class EmailField extends StatelessWidget {
       keyboardType: TextInputType.emailAddress,
       textInputAction: TextInputAction.next,
       autofillHints: const [AutofillHints.username, AutofillHints.email],
-      decoration: const InputDecoration(
-        labelText: 'Adresse e-mail',
-        prefixIcon: Icon(Icons.email_outlined),
+      decoration: InputDecoration(
+        labelText: context.l10n.emailLabel,
+        prefixIcon: const Icon(Icons.email_outlined),
       ),
       validator: (value) {
         final email = value?.trim() ?? '';
         if (email.isEmpty) {
-          return 'Veuillez saisir votre adresse e-mail';
+          return context.l10n.emailRequired;
         }
         if (!email.contains('@')) {
-          return 'Adresse e-mail invalide';
+          return context.l10n.emailInvalid;
         }
         return null;
       },

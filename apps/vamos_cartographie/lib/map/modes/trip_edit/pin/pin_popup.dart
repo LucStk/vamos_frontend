@@ -11,6 +11,7 @@ import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/engine/trip_history.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/pin/pin_attachment.dart';
 import 'package:vamos_cartographie/map/ui/shared/menus/map_point_menu.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 /// Le menu d'un pin touché, au-dessus de lui : son titre, sa description, de
 /// quoi les modifier avec sa nature, et de quoi le supprimer — après
@@ -184,7 +185,7 @@ class _PinEditDialogState extends State<_PinEditDialog> {
               for (final style in WaypointKindStyle.selectable)
                 ChoiceChip(
                   avatar: Icon(style.icon, color: style.color, size: 18),
-                  label: Text(style.label),
+                  label: Text(style.label(context.l10n)),
                   selected: style.kind == _kind,
                   onSelected: (_) => setState(() => _kind = style.kind),
                 ),

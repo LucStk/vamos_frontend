@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 class DialogErrorBody extends StatelessWidget {
   final String errorMessage;
@@ -22,7 +23,7 @@ class DialogErrorBody extends StatelessWidget {
           Text(errorMessage, textAlign: TextAlign.center),
           if (onClose != null) ...[
             const SizedBox(height: 16),
-            TextButton(onPressed: onClose, child: const Text('Fermer')),
+            TextButton(onPressed: onClose, child: Text(context.l10n.commonClose)),
           ],
         ],
       ),

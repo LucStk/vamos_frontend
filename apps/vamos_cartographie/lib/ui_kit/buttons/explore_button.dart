@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 class ExploreButton extends StatelessWidget {
   final VoidCallback onPressed;
@@ -9,7 +10,7 @@ class ExploreButton extends StatelessWidget {
     return FilledButton.icon(
       onPressed: onPressed,
       icon: const Icon(Icons.map_outlined, size: 16),
-      label: const Text('Explorer'),
+      label: Text(context.l10n.commonExplore),
     );
   }
 }

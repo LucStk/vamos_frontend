@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 class PasswordField extends StatefulWidget {
   final TextEditingController controller;
-  final String label;
+  /// Par défaut « Mot de passe ».
+  final String? label;
   final bool enabled;
   final TextInputAction textInputAction;
   final ValueChanged<String>? onFieldSubmitted;
@@ -11,7 +13,7 @@ class PasswordField extends StatefulWidget {
   const PasswordField({
     super.key,
     required this.controller,
-    this.label = 'Mot de passe',
+    this.label,
     this.enabled = true,
     this.textInputAction = TextInputAction.next,
     this.onFieldSubmitted,
@@ -35,12 +37,12 @@ class _PasswordFieldState extends State<PasswordField> {
       autofillHints: const [AutofillHints.password],
       onFieldSubmitted: widget.onFieldSubmitted,
       decoration: InputDecoration(
-        labelText: widget.label,
+        labelText: widget.label ?? context.l10n.passwordLabel,
         prefixIcon: const Icon(Icons.lock_outline),
         suffixIcon: IconButton(
           tooltip: _obscurePassword
-              ? 'Afficher le mot de passe'
-              : 'Masquer le mot de passe',
+              ? context.l10n.passwordShow
+              : context.l10n.passwordHide,
           onPressed: widget.enabled
               ? () => setState(() => _obscurePassword = !_obscurePassword)
               : null,
@@ -55,7 +57,7 @@ class _PasswordFieldState extends State<PasswordField> {
           widget.validator ??
           (value) {
             if (value == null || value.isEmpty) {
-              return 'Veuillez saisir votre mot de passe';
+              return context.l10n.passwordRequired;
             }
             return null;
           },

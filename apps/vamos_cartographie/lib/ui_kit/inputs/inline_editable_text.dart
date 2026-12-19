@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:domain_core/domain_core.dart';
 import 'package:vamos_cartographie/ui_kit/inputs/pinned_actions.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 class InlineEditableText extends StatefulWidget {
   const InlineEditableText({
@@ -144,11 +145,11 @@ class _InlineEditableTextState extends State<InlineEditableText> {
     final value = _controller.text.trim();
 
     if (value.isEmpty && !widget.allowEmpty) {
-      setState(() => _error = 'Ce champ ne peut pas être vide');
+      setState(() => _error = context.l10n.fieldRequired);
       return;
     }
     if (value.characters.length > widget.maxLength) {
-      setState(() => _error = '${widget.maxLength} caractères maximum');
+      setState(() => _error = context.l10n.charactersMax(widget.maxLength));
       return;
     }
     if (value == widget.text) return _cancel(); // rien à envoyer
@@ -165,7 +166,7 @@ class _InlineEditableTextState extends State<InlineEditableText> {
       if (failure != null) {
         setState(() {
           _saving = false;
-          _error = 'Échec de l’enregistrement, réessaie';
+          _error = context.l10n.saveFailedRetry;
         });
         return;
       }
@@ -178,7 +179,7 @@ class _InlineEditableTextState extends State<InlineEditableText> {
       if (!mounted) return;
       setState(() {
         _saving = false;
-        _error = 'Échec de l’enregistrement, réessaie';
+        _error = context.l10n.saveFailedRetry;
       });
     }
   }
@@ -219,7 +220,7 @@ class _InlineEditableTextState extends State<InlineEditableText> {
                     onTap: _start,
                     child: Semantics(
                       button: true,
-                      hint: 'Modifier',
+                      hint: context.l10n.commonEdit,
                       child: text,
                     ),
                   )
@@ -323,7 +324,7 @@ class _InlineEditableTextState extends State<InlineEditableText> {
       children: [
         IconButton(
           icon: const Icon(Icons.close),
-          tooltip: 'Annuler',
+          tooltip: context.l10n.commonCancel,
           visualDensity: VisualDensity.compact,
           onPressed: _cancel,
         ),

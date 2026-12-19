@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 class CancelButton extends StatelessWidget {
   final VoidCallback? onPressed;
@@ -10,7 +11,7 @@ class CancelButton extends StatelessWidget {
       onPressed: onPressed,
       // style: FilledButton.styleFrom(backgroundColor: Colors.red),
       // icon: const Icon(Icons.delete_outline, size: 16),
-      label: const Text('Annuler'),
+      label: Text(context.l10n.commonCancel),
     );
   }
 }

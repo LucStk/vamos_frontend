@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/domain_features/trip/presentation/mobility_type_display.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 /// Le sous-titre d'une fiche : ses chiffres ([values]) à la suite, séparés par
 /// des points, puis la [mobility] principale (son icône et son nom). Rien si
@@ -34,7 +35,7 @@ class InfoDialogSubtitle extends StatelessWidget {
               alignment: PlaceholderAlignment.middle,
               child: Icon(style.icon, size: 15, color: style.color),
             ),
-            TextSpan(text: ' ${style.label}'),
+            TextSpan(text: ' ${style.label(context.l10n)}'),
           ],
         ],
       ),

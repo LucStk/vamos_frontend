@@ -14,9 +14,9 @@ import 'package:vamos_cartographie/domain_features/trip/injection/trip_store.dar
 import 'package:vamos_cartographie/domain_features/trip/presentation/mobility_type_display.dart';
 import 'package:vamos_cartographie/domain_features/trip/presentation/trip_favorite_button.dart';
 import 'package:vamos_cartographie/domain_features/user_profile/user_profile.dart';
-import 'package:vamos_cartographie/l10n/app_localizations.dart';
 import 'package:vamos_cartographie/map/objects/trip/style/trip_palette.dart';
 import 'package:vamos_cartographie/routing/routes/auth_routes.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 /// La carte résumé d'un voyage choisi par le serveur à une échelle.
 ///
@@ -96,7 +96,7 @@ class TripSummaryCard extends ConsumerWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          title.isEmpty ? 'Voyage sans titre' : title,
+                          title.isEmpty ? context.l10n.tripUntitled : title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.titleMedium,
@@ -366,21 +366,20 @@ class _Numbers extends StatelessWidget {
       children: [
         _Number(
           icon: Icons.event_outlined,
-          label: AppLocalizations.of(context).tripDaysCount(trip.daysCount),
+          label: context.l10n.tripDaysCount(trip.daysCount),
         ),
         if (mobility != null)
-          _Number(icon: mobility.icon, label: mobility.label),
-        _Number(icon: Icons.straighten, label: _distance(trip.lengthM)),
+          _Number(icon: mobility.icon, label: mobility.label(context.l10n)),
+        _Number(icon: Icons.straighten, label: _distance(context.l10n, trip.lengthM),
+        ),
       ],
     );
   }
 
-  static String _distance(double meters) {
-    if (meters < 1000) return '${meters.round()} m';
+  static String _distance(AppLocalizations l10n, double meters) {
+    if (meters < 1000) return l10n.meters(meters);
     final km = meters / 1000;
-    return km < 100
-        ? '${km.toStringAsFixed(1).replaceAll('.', ',')} km'
-        : '${km.round()} km';
+    return l10n.kilometers(km, fractionDigits: km < 100 ? 1 : 0);
   }
 }
 
