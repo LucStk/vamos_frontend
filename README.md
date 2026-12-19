@@ -51,7 +51,7 @@ fournit toute l'UI.
 apps/vamos_cartographie/lib/
 ├── main.dart              # téléphone
 ├── main_preview.dart      # PC, avec aperçu smartphone (device_preview)
-├── bootstrap.dart         # dotenv, Supabase, ProviderContainer, ErrorHandler
+├── bootstrap.dart         # Supabase, ProviderContainer, ErrorHandler
 ├── app.dart               # MaterialApp.router
 ├── core/                  # réseau (Ferry), erreurs, config, injection
 ├── domain_features/       # par domaine : data/, providers/, presentation/
@@ -95,31 +95,45 @@ flutter pub get          # à la racine : résout tout le workspace
 
 ## Configuration
 
-L'application lit un fichier `.env` **dans `apps/vamos_cartographie/`** (il
-est déclaré dans les `assets` de son `pubspec.yaml`, donc embarqué dans le
-binaire). Quatre clés, toutes requises :
+La configuration (adresse du backend, projet Supabase…) est **fixée à la
+compilation** : on passe un fichier de `apps/vamos_cartographie/env/` à
+Flutter avec `--dart-define-from-file`, et l'app lit les valeurs par
+`String.fromEnvironment`. Seul le modèle `env/example.env` est commité ; les
+vrais fichiers (`env/dev.env`, `env/release.env`…) restent locaux.
+
+```sh
+cd apps/vamos_cartographie
+cp env/example.env env/dev.env   # puis remplir
+```
+
+Trois clés sont requises :
 
 ```
-BACKEND_URL=http://10.0.2.2:8000/graphql/
-SUPABASE_URL=...
-SUPABASE_PUBLISHABLE_KEY=...
-MAPTILER_KEY=...
+BACKEND_URL=http://localhost:8000/graphql/
+SUPABASE_URL=https://<projet>.supabase.co
+SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
 ```
 
-`BACKEND_URL` pointe le endpoint GraphQL du backend (`vamos_backend`).
-Depuis un émulateur Android, `localhost` désigne l'émulateur : utiliser
-`10.0.2.2`. Depuis un téléphone physique, l'IP de la machine sur le réseau
-local — mais plutôt que d'éditer le `.env` à chaque bascule,
-`--dart-define=BACKEND_URL=...` au lancement prend le dessus sur lui (voir
-`Lancement`). Côté backend, la bascule symétrique est `just django-run-lan`.
+- `BACKEND_URL` pointe le endpoint GraphQL du backend
+  ([`vamos_backend`](https://github.com/LucStk/vamos_backend)), à faire
+  tourner chez soi. Depuis un émulateur Android, `localhost` désigne
+  l'émulateur : utiliser `10.0.2.2`. Depuis un téléphone en USB, garder
+  `localhost` et rediriger les ports avec `adb reverse` (ce que fait
+  `run-phone`, voir `Lancement`). Côté backend, la bascule vers le réseau
+  local est `just django-run-lan`.
+- `SUPABASE_URL` et `SUPABASE_PUBLISHABLE_KEY` : un projet Supabase sert à
+  l'authentification (Settings › API). Ces valeurs sont embarquées dans
+  l'app et ne sont pas secrètes ; la sécurité repose sur les règles RLS.
 
-L'arbre des territoires de l'Atlas ne passe pas par GraphQL : l'app lit le
-fichier que publie `just territories-export` côté backend, à l'adresse
-`http://<hôte de BACKEND_URL>:8333/images-app/atlas/territories.json`. Une
-cinquième clé, facultative, `TERRITORIES_URL=...`, la remplace.
+Le reste est facultatif et décrit dans `env/example.env` : `TERRITORIES_URL`
+(arbre des territoires de l'Atlas, déduit par défaut de `BACKEND_URL`, port
+8333), `RELEASE_URL` (annonce de nouvelle version Android, idem) et
+`ELEVATION_TILES_*` (tuiles d'élévation, AWS Terrain Tiles par défaut). Les
+fonds de carte viennent d'OpenFreeMap, sans clé.
 
-Il n'y a **pas** de mode mock : l'application a besoin du backend, de
-Supabase pour l'authentification et de MapTiler pour les tuiles.
+Il n'y a **pas** de mode mock : l'application a besoin du backend et de
+Supabase. Sans `--dart-define-from-file`, elle ne démarre pas et signale
+« SUPABASE_URL is not configured ».
 
 ---
 
@@ -128,12 +142,29 @@ Supabase pour l'authentification et de MapTiler pour les tuiles.
 ```sh
 cd apps/vamos_cartographie
 
-flutter run                                   # téléphone ou émulateur
-flutter run -d linux -t lib/main_preview.dart  # PC, aperçu smartphone (F2)
+flutter run --dart-define-from-file=env/dev.env      # téléphone ou émulateur
+flutter run -d linux -t lib/main_preview.dart \
+  --dart-define-from-file=env/dev.env                # PC, aperçu smartphone (F2)
 
-# Téléphone physique : backend joint par l'IP locale, sans toucher au .env
-flutter run --dart-define=BACKEND_URL=http://192.168.1.25:8000/graphql/
+# Une valeur ponctuelle, sans toucher au fichier : --dart-define l'emporte
+flutter run --dart-define-from-file=env/dev.env \
+  --dart-define=BACKEND_URL=http://192.168.1.25:8000/graphql/
 ```
+
+Avec le flake, `run-phone` (téléphone USB, avec `adb reverse` des ports 8000
+et 8333) et `run-preview` (aperçu Linux) passent `env/dev.env` d'eux-mêmes.
+Les configurations de `.vscode/launch.json` aussi.
+
+### Build de release
+
+```sh
+cd apps/vamos_cartographie
+cp env/example.env env/release.env   # une fois, avec les adresses de prod
+flutter build apk --split-per-abi --dart-define-from-file=env/release.env
+```
+
+Publication de la bêta Android (signature, Play Console) :
+`apps/vamos_cartographie/docs/publier-beta-android.md`.
 
 ---
 

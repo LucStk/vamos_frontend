@@ -1,16 +1,14 @@
-import 'package:flutter_dotenv/flutter_dotenv.dart';
-
 abstract final class ClientConfig {
-  /// Surcharge au lancement, sans toucher au `.env` embarqué :
+  /// Lu dans le fichier `env/` passé à la compilation
+  /// (`--dart-define-from-file`), ou surchargé au lancement :
   /// `flutter run --dart-define=BACKEND_URL=http://192.168.1.25:8000/graphql/`
-  static const _override = String.fromEnvironment('BACKEND_URL');
-
-  static String get url =>
-      _override.isNotEmpty ? _override : (dotenv.env['BACKEND_URL'] ?? '');
+  static const url = String.fromEnvironment('BACKEND_URL');
 
   static void validate() {
     if (url.isEmpty) {
-      throw StateError('BACKEND_URL is not configured.');
+      throw StateError(
+        'BACKEND_URL is not configured (--dart-define-from-file=env/dev.env ?).',
+      );
     }
   }
 }

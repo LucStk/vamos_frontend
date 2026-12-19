@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:vamos_cartographie/core/network/client_config.dart';
 
@@ -29,12 +28,12 @@ class AppRelease {
   final Uri url;
 }
 
-/// Où l'app lit l'annonce de version : `RELEASE_URL` dans le `.env` s'il y
-/// est, sinon déduite de [ClientConfig.url] comme les territoires.
+/// Où l'app lit l'annonce de version : `RELEASE_URL` dans le fichier `env/`
+/// s'il y est, sinon déduite de [ClientConfig.url] comme les territoires.
 abstract final class AppReleaseConfig {
   static Uri get url {
-    final explicit = dotenv.env['RELEASE_URL'];
-    if (explicit != null && explicit.isNotEmpty) return Uri.parse(explicit);
+    const explicit = String.fromEnvironment('RELEASE_URL');
+    if (explicit.isNotEmpty) return Uri.parse(explicit);
     return Uri.parse(
       ClientConfig.url,
     ).replace(port: 8333, path: '/images-app/releases/android.json');

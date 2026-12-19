@@ -1,5 +1,5 @@
-import 'package:flutter_dotenv/flutter_dotenv.dart';
-
 abstract final class MaptilerConfig {
-  static String? get url => dotenv.env['MAPTILER_KEY'];
+  static const _key = String.fromEnvironment('MAPTILER_KEY');
+
+  static String? get url => _key.isEmpty ? null : _key;
 }

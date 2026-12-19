@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 // import 'package:flutter/rendering.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vamos_cartographie/app.dart';
 import 'package:vamos_cartographie/core/config/supabase.dart';
@@ -13,13 +12,15 @@ import 'package:vamos_cartographie/core/erreur_handler.dart';
 
 /// Démarre l'app. Partagé par [main] (téléphone) et par `main_preview.dart`
 /// (PC, avec aperçu smartphone). [wrap] enveloppe l'app racine.
+///
+/// La configuration (backend, Supabase…) est fixée à la compilation par
+/// `--dart-define-from-file=env/<fichier>.env` : voir le README.
 void runVamos({Widget Function(Widget app)? wrap}) {
   // debugRepaintRainbowEnabled = true;
   runZonedGuarded(
     () async {
       WidgetsFlutterBinding.ensureInitialized();
 
-      await dotenv.load(fileName: ".env");
       final container = ProviderContainer(); //observers: [LogObserver()]);
 
       ErrorHandler.instance.init(container);
