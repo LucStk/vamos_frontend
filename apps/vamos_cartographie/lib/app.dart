@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vamos_cartographie/app_services/app_update/presentation/update_banner.dart';
 import 'package:vamos_cartographie/app_services/connectivity/presentation/backend_health_banner.dart';
 import 'package:vamos_cartographie/app_services/notification/presentation/notification_view.dart';
+import 'package:vamos_cartographie/l10n/app_locale_provider.dart';
 import 'package:vamos_cartographie/l10n/app_localizations.dart';
 import 'package:vamos_cartographie/routing/app_router.dart';
 import 'package:vamos_cartographie/ui_kit/theme/theme.dart';
@@ -32,9 +33,9 @@ class CartographieApp extends ConsumerWidget {
         dragDevices: {PointerDeviceKind.touch, PointerDeviceKind.mouse},
       ),
       supportedLocales: AppLocalizations.supportedLocales,
-      // Français imposé tant que les textes ne sont pas tous extraits. Retirer
-      // cette ligne fait suivre la langue du téléphone.
-      locale: const Locale('fr', 'FR'),
+      // Null : la langue du téléphone, ou l'anglais si l'app ne la parle pas
+      // (la première de supportedLocales).
+      locale: ref.watch(appLocaleProvider),
       builder: (context, child) {
         return NotificationListenerWidget(
           child: BackendHealthBanner(child: UpdateBanner(child: child!)),

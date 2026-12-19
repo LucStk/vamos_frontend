@@ -136,6 +136,180 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{count, plural, one{{count} jour} other{{count} jours}}'**
   String tripDaysCount(int count);
+
+  /// No description provided for @errorInvalidCredentials.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse e-mail ou mot de passe incorrect.'**
+  String get errorInvalidCredentials;
+
+  /// No description provided for @errorEmailNotConfirmed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Veuillez confirmer votre adresse e-mail avant de vous connecter.'**
+  String get errorEmailNotConfirmed;
+
+  /// No description provided for @errorEmailAlreadyRegistered.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un compte existe déjà avec cette adresse e-mail.'**
+  String get errorEmailAlreadyRegistered;
+
+  /// No description provided for @errorWeakPassword.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce mot de passe est trop faible.'**
+  String get errorWeakPassword;
+
+  /// No description provided for @errorAuthRateLimited.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trop de tentatives. Réessayez dans quelques instants.'**
+  String get errorAuthRateLimited;
+
+  /// No description provided for @errorAuthResponse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de traiter la réponse d’authentification.'**
+  String get errorAuthResponse;
+
+  /// No description provided for @errorAuthUnknown.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une erreur d’authentification est survenue.'**
+  String get errorAuthUnknown;
+
+  /// No description provided for @errorStaleRoute.
+  ///
+  /// In fr, this message translates to:
+  /// **'La route a changé entre-temps, veuillez réessayer'**
+  String get errorStaleRoute;
+
+  /// No description provided for @errorInvalidRouteAnchor.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce point n\'est pas sur la section choisie'**
+  String get errorInvalidRouteAnchor;
+
+  /// No description provided for @errorInvalidRouteEdit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette modification de la route est impossible'**
+  String get errorInvalidRouteEdit;
+
+  /// No description provided for @errorTripNotFound.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce voyage est introuvable'**
+  String get errorTripNotFound;
+
+  /// No description provided for @errorRouteEdit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Erreur dans la modification de la route'**
+  String get errorRouteEdit;
+
+  /// No description provided for @errorUsernameTaken.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce nom est déjà utilisé par un autre utilisateur'**
+  String get errorUsernameTaken;
+
+  /// No description provided for @errorUsernameInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce nom est invalide'**
+  String get errorUsernameInvalid;
+
+  /// No description provided for @errorProfileCreation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de créer le compte'**
+  String get errorProfileCreation;
+
+  /// No description provided for @errorProfileUpdate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de modifier le compte'**
+  String get errorProfileUpdate;
+
+  /// No description provided for @errorAuthRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Authentification requise'**
+  String get errorAuthRequired;
+
+  /// No description provided for @errorUnreadableResponse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une réponse du serveur n\'a pas pu être lue. Si le problème persiste, mettez l\'application à jour.'**
+  String get errorUnreadableResponse;
+
+  /// No description provided for @errorNetwork.
+  ///
+  /// In fr, this message translates to:
+  /// **'Erreur réseau'**
+  String get errorNetwork;
+
+  /// No description provided for @errorInvalidServerResponse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réponse invalide du serveur'**
+  String get errorInvalidServerResponse;
+
+  /// No description provided for @errorNotFound.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ressource introuvable'**
+  String get errorNotFound;
+
+  /// No description provided for @errorTripDeleted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce voyage a été supprimé'**
+  String get errorTripDeleted;
+
+  /// No description provided for @errorRouterUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le service d\'itinéraire est indisponible : votre tracé à main levée a été conservé'**
+  String get errorRouterUnavailable;
+
+  /// No description provided for @errorNoRouteFound.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun itinéraire trouvé pour ce tracé avec cette mobilité : votre tracé à main levée a été conservé'**
+  String get errorNoRouteFound;
+
+  /// No description provided for @errorEmptyRoute.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le calcul n\'a renvoyé aucun itinéraire : votre tracé à main levée a été conservé'**
+  String get errorEmptyRoute;
+
+  /// No description provided for @errorRoutingUnknown.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'itinéraire n\'a pas pu être calculé : votre tracé à main levée a été conservé'**
+  String get errorRoutingUnknown;
+
+  /// No description provided for @errorUnexpected.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une erreur inattendue est survenue.'**
+  String get errorUnexpected;
+
+  /// No description provided for @languageLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Langue'**
+  String get languageLabel;
+
+  /// No description provided for @languageSystem.
+  ///
+  /// In fr, this message translates to:
+  /// **'Langue du téléphone'**
+  String get languageSystem;
 }
 
 class _AppLocalizationsDelegate

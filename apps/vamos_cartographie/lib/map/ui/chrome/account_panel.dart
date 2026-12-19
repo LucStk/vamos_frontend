@@ -11,11 +11,13 @@ import 'package:vamos_cartographie/domain_features/auth/auth.dart';
 import 'package:vamos_cartographie/domain_features/trip/injection/recent_trips_provider.dart';
 import 'package:vamos_cartographie/domain_features/user_profile/providers/favorite_trips_providers.dart';
 import 'package:vamos_cartographie/domain_features/user_profile/providers/follow_providers.dart';
+import 'package:vamos_cartographie/l10n/app_locale_provider.dart';
 import 'package:vamos_cartographie/map/ui/chrome/account_button.dart';
 import 'package:vamos_cartographie/map/ui/chrome/back/back_scope.dart';
 import 'package:vamos_cartographie/map/ui/chrome/panel_sections_provider.dart';
 import 'package:vamos_cartographie/routing/routes/auth_routes.dart';
 import 'package:vamos_cartographie/routing/trip_navigation.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 /// Panneau de compte : se déplie depuis le bord gauche, prend toute la hauteur
 /// et la plus grande part de la largeur sur téléphone. En haut, le compte
@@ -178,6 +180,7 @@ class _AccountPanelState extends ConsumerState<AccountPanel>
                                       opened: _opened,
                                     ),
                                   ),
+                                  const _LanguageRow(),
                                 ],
                               ),
                             ),
@@ -283,6 +286,44 @@ class _AccountBox extends ConsumerWidget {
               ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Le choix de la langue, en bas du panneau : celle du téléphone par défaut.
+/// Le choix est gardé sur l'appareil ([appLocaleProvider]).
+class _LanguageRow extends ConsumerWidget {
+  const _LanguageRow();
+
+  /// Chaque langue s'écrit dans sa propre langue : on doit pouvoir la
+  /// reconnaître quelle que soit celle de l'app.
+  static const _names = {'fr': 'Français', 'en': 'English'};
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final chosen = ref.watch(appLocaleProvider)?.languageCode;
+
+    return ListTile(
+      dense: true,
+      visualDensity: VisualDensity.compact,
+      leading: const Icon(Icons.translate, size: 20),
+      title: Text(l10n.languageLabel),
+      trailing: DropdownButton<String?>(
+        value: chosen,
+        underline: const SizedBox.shrink(),
+        onChanged: (code) => ref
+            .read(appLocaleProvider.notifier)
+            .set(code == null ? null : Locale(code)),
+        items: [
+          DropdownMenuItem(value: null, child: Text(l10n.languageSystem)),
+          for (final locale in AppLocalizations.supportedLocales)
+            DropdownMenuItem(
+              value: locale.languageCode,
+              child: Text(_names[locale.languageCode] ?? locale.languageCode),
+            ),
+        ],
       ),
     );
   }

@@ -10,7 +10,38 @@
   "@tripDaysCount": {
     "description": "Durée d'un voyage sur sa carte résumé.",
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
-  }
+  },
+  "errorInvalidCredentials": "Adresse e-mail ou mot de passe incorrect.",
+  "errorEmailNotConfirmed": "Veuillez confirmer votre adresse e-mail avant de vous connecter.",
+  "errorEmailAlreadyRegistered": "Un compte existe déjà avec cette adresse e-mail.",
+  "errorWeakPassword": "Ce mot de passe est trop faible.",
+  "errorAuthRateLimited": "Trop de tentatives. Réessayez dans quelques instants.",
+  "errorAuthResponse": "Impossible de traiter la réponse d’authentification.",
+  "errorAuthUnknown": "Une erreur d’authentification est survenue.",
+  "errorStaleRoute": "La route a changé entre-temps, veuillez réessayer",
+  "errorInvalidRouteAnchor": "Ce point n'est pas sur la section choisie",
+  "errorInvalidRouteEdit": "Cette modification de la route est impossible",
+  "errorTripNotFound": "Ce voyage est introuvable",
+  "errorRouteEdit": "Erreur dans la modification de la route",
+  "errorUsernameTaken": "Ce nom est déjà utilisé par un autre utilisateur",
+  "errorUsernameInvalid": "Ce nom est invalide",
+  "errorProfileCreation": "Impossible de créer le compte",
+  "errorProfileUpdate": "Impossible de modifier le compte",
+  "errorAuthRequired": "Authentification requise",
+  "errorUnreadableResponse": "Une réponse du serveur n'a pas pu être lue. Si le problème persiste, mettez l'application à jour.",
+  "errorNetwork": "Erreur réseau",
+  "errorInvalidServerResponse": "Réponse invalide du serveur",
+  "errorNotFound": "Ressource introuvable",
+  "errorTripDeleted": "Ce voyage a été supprimé",
+  "errorRouterUnavailable": "Le service d'itinéraire est indisponible : votre tracé à main levée a été conservé",
+  "errorNoRouteFound": "Aucun itinéraire trouvé pour ce tracé avec cette mobilité : votre tracé à main levée a été conservé",
+  "errorEmptyRoute": "Le calcul n'a renvoyé aucun itinéraire : votre tracé à main levée a été conservé",
+  "errorRoutingUnknown": "L'itinéraire n'a pas pu être calculé : votre tracé à main levée a été conservé",
+  "errorUnexpected": "Une erreur inattendue est survenue.",
+  "languageLabel": "Langue",
+  "languageSystem": "Langue du téléphone"
 }
