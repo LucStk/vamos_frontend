@@ -15,6 +15,7 @@ import 'package:vamos_cartographie/map/modes/trip_edit/gps/gps_confrontation_dia
 import 'package:vamos_cartographie/map/modes/trip_edit/layers/hidden_layers.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/sketch/local_match/local_sketch_match.dart';
 import 'package:vamos_cartographie/map/objects/route/segment/appearance/mobility_appearance.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 /// Les calques du voyage, dans une barre horizontale posée au-dessus de la
 /// boîte à outils, du dessus à gauche au dessous à droite. Son symbole est
@@ -252,10 +253,7 @@ class _LayersRailState extends ConsumerState<LayersRail> {
         _layers.fileInto(_idOf(item), f.id);
       case (StoredComposition c, StoredSketch p):
         if (_layers.addToComposition(c.id, p.id) != null) {
-          _say(
-            "Ce calque ne touche pas l'assemblage, ni bout à bout ni à un "
-            'raccord.',
-          );
+          _say(context.l10n.layerNotTouchingAssembly);
         }
     }
   }
@@ -413,15 +411,11 @@ class _LayersRailState extends ConsumerState<LayersRail> {
         if (r.item case final StoredSketch p) p,
     ];
     if (sketches.length < 2) {
-      _say('Sélectionnez au moins deux calques à fusionner.');
+      _say(context.l10n.layerMergeTooFew);
       return;
     }
     if (mergedAll(sketches) == null) {
-      _say(
-        'Ces calques ne fusionnent pas : ils doivent avoir la même mobilité '
-        'et se toucher bout à bout, ou l\'un être posé sur l\'autre par ses '
-        'deux bouts.',
-      );
+      _say(context.l10n.layerMergeImpossible);
       return;
     }
     _endSelection();
@@ -438,10 +432,8 @@ class _LayersRailState extends ConsumerState<LayersRail> {
     final refusal = _layers.compose(sketches);
     if (refusal != null) {
       _say(switch (refusal) {
-        CompositionRefusal.tooFew => 'Sélectionnez au moins deux calques.',
-        CompositionRefusal.notChained =>
-          'Ces calques ne se touchent pas, ni bout à bout ni à un '
-              "raccord au milieu de l'un d'eux.",
+        CompositionRefusal.tooFew => context.l10n.layerComposeTooFew,
+        CompositionRefusal.notChained => context.l10n.layerComposeNotChained,
       });
       return;
     }
@@ -460,7 +452,7 @@ class _LayersRailState extends ConsumerState<LayersRail> {
         if (r.item is! LayerFolder) _idOf(r.item),
     ];
     if (ids.isEmpty) {
-      _say('Un dossier ne se range pas dans un autre.');
+      _say(context.l10n.layerFolderInFolder);
       return;
     }
     const create = '\u0000nouveau';
@@ -478,21 +470,21 @@ class _LayersRailState extends ConsumerState<LayersRail> {
               title: Text(nameOf(f)),
             ),
           ),
-        const PopupMenuItem(
+        PopupMenuItem(
           value: create,
           child: ListTile(
             dense: true,
-            leading: Icon(Icons.create_new_folder_outlined),
-            title: Text('Nouveau dossier'),
+            leading: const Icon(Icons.create_new_folder_outlined),
+            title: Text(context.l10n.layerNewFolder),
           ),
         ),
         if (ids.any((id) => _layers.folderOf(id) != null))
-          const PopupMenuItem(
+          PopupMenuItem(
             value: out,
             child: ListTile(
               dense: true,
-              leading: Icon(Icons.drive_file_move_rtl_outlined),
-              title: Text('Sortir du dossier'),
+              leading: const Icon(Icons.drive_file_move_rtl_outlined),
+              title: Text(context.l10n.layerLeaveFolder),
             ),
           ),
       ],
@@ -517,7 +509,7 @@ class _LayersRailState extends ConsumerState<LayersRail> {
     final title = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Nommer le dossier'),
+        title: Text(context.l10n.layerNameFolder),
         content: TextField(
           controller: field,
           autofocus: true,
@@ -527,11 +519,11 @@ class _LayersRailState extends ConsumerState<LayersRail> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Annuler'),
+            child: Text(context.l10n.commonCancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(field.text),
-            child: const Text('Nommer'),
+            child: Text(context.l10n.layerName),
           ),
         ],
       ),
@@ -572,15 +564,17 @@ class _LayersRailState extends ConsumerState<LayersRail> {
     final rows = _shown(tree);
     final selected = _selected;
     String folderName(LayerFolder f) =>
-        f.title ?? 'Dossier ${folders.indexOf(f) + 1}';
+        f.title ?? context.l10n.layerFolderNumbered(folders.indexOf(f) + 1);
     final composedBorn = [...compositions]
       ..sort((a, b) => a.id.value.compareTo(b.id.value));
     // Le numéro d'un calque suit sa naissance, pas sa place : il ne change
     // pas quand on le range.
     final born = [...plans]..sort((a, b) => a.id.value.compareTo(b.id.value));
-    String nameOf(StoredSketch p) => p.title ?? 'Calque ${born.indexOf(p) + 1}';
+    String nameOf(StoredSketch p) =>
+        p.title ?? context.l10n.layerNumbered(born.indexOf(p) + 1);
     String compositionName(StoredComposition c) =>
-        c.title ?? 'Assemblage ${composedBorn.indexOf(c) + 1}';
+        c.title ??
+        context.l10n.layerAssemblyNumbered(composedBorn.indexOf(c) + 1);
     final hidden = ref.watch(hiddenLayersProvider(_tripId));
     bool anyShown(Iterable<String> ids) =>
         ids.any((id) => !hidden.contains(Id<StoredSketch>(id)));
@@ -651,9 +645,8 @@ class _LayersRailState extends ConsumerState<LayersRail> {
           entry = _LayerEntry(
             name: folderName(layer),
             attachment: switch (members.length) {
-              0 => 'Dossier vide',
-              1 => '1 calque',
-              final n => '$n calques',
+              0 => context.l10n.layerFolderEmpty,
+              final n => context.l10n.layerCount(n),
             },
             mobility: null,
             folder: true,
@@ -677,9 +670,8 @@ class _LayersRailState extends ConsumerState<LayersRail> {
           entry = _LayerEntry(
             name: compositionName(layer),
             attachment: layer.followed
-                ? 'Itinéraire suivi : la route avance sur lui'
-                : 'Assemblage de ${layer.pieces.length} calques, sans les '
-                      'modifier',
+                ? context.l10n.layerFollowedItinerary
+                : context.l10n.layerAssemblyOf(layer.pieces.length),
             followed: layer.followed,
             onFollow: () => _follow(layer),
             onDisassemble: () => _disassemble(layer),
@@ -700,7 +692,7 @@ class _LayersRailState extends ConsumerState<LayersRail> {
           entry = _LayerEntry(
             highlighted: selectedPlan == layer.id,
             name: nameOf(layer),
-            attachment: 'Ligne libre',
+            attachment: context.l10n.layerFreeLine,
             mobility: layer.edges.firstOrNull?.mobilities.first.value,
             source: layer.edges.firstOrNull?.sources.first.value,
             group: group,
@@ -834,9 +826,9 @@ class _LayersRailState extends ConsumerState<LayersRail> {
                 if (matched)
                   _LayerEntry(
                     name: source == null
-                        ? 'Recalage du nouveau tracé'
-                        : 'Recalage de ${nameOf(source)}',
-                    attachment: 'Temporaire : à fusionner dans le tracé',
+                        ? context.l10n.layerMatchNew
+                        : context.l10n.layerMatchOf(nameOf(source)),
+                    attachment: context.l10n.layerMatchTemporary,
                     mobility: source?.edges.firstOrNull?.mobilities.first.value,
                     source: GeometrySource.matched,
                     temporary: true,
@@ -862,8 +854,7 @@ class _LayersRailState extends ConsumerState<LayersRail> {
                           child: Align(
                             alignment: Alignment.centerLeft,
                             child: Text(
-                              'Aucun calque : tracez au crayon pour en créer '
-                              'un.',
+                              context.l10n.layersEmpty,
                               style: Theme.of(context).textTheme.bodySmall,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -909,7 +900,7 @@ class _LayersRailState extends ConsumerState<LayersRail> {
           left: -10,
           top: 11,
           child: Tooltip(
-            message: 'Calques',
+            message: context.l10n.layersTitle,
             child: Container(
               padding: const EdgeInsets.all(3),
               decoration: BoxDecoration(
@@ -1007,37 +998,37 @@ class _SelectionBar extends StatelessWidget {
           children: [
             const Spacer(),
             IconButton(
-              tooltip: 'Supprimer (dossiers et assemblages avec leurs calques)',
+              tooltip: context.l10n.layerDeleteSelection,
               icon: const Icon(Icons.delete_outline),
               onPressed: onDelete,
             ),
             // Fusionner, ranger, assembler : à partir de deux.
             if (count >= 2) ...[
               IconButton(
-                tooltip: 'Fusionner en un seul calque',
+                tooltip: context.l10n.layerMerge,
                 icon: const Icon(Icons.merge),
                 onPressed: onMerge,
               ),
               Builder(
                 builder: (button) => IconButton(
-                  tooltip: 'Ranger dans un dossier',
+                  tooltip: context.l10n.layerFile,
                   icon: const Icon(Icons.drive_file_move_outlined),
                   onPressed: () => onFile(_placeOf(button)),
                 ),
               ),
               IconButton(
-                tooltip: 'Assembler, sans les modifier',
+                tooltip: context.l10n.layerAssemble,
                 icon: const Icon(Icons.link),
                 onPressed: onAssemble,
               ),
             ],
             IconButton(
-              tooltip: 'Masquer ou montrer',
+              tooltip: context.l10n.layerToggleVisibility,
               icon: const Icon(Icons.visibility_outlined),
               onPressed: onToggleHidden,
             ),
             IconButton(
-              tooltip: 'Fermer la sélection',
+              tooltip: context.l10n.selectionClose,
               icon: const Icon(Icons.close),
               onPressed: onClose,
             ),
@@ -1480,45 +1471,45 @@ class _LayerCard extends StatelessWidget {
             const SizedBox(width: 4),
             if (onRename != null)
               IconButton(
-                tooltip: 'Nommer',
+                tooltip: context.l10n.layerName,
                 icon: const Icon(Icons.edit_outlined),
                 onPressed: onRename,
               ),
             if (onFollow != null)
               IconButton(
                 tooltip: followed
-                    ? 'Ne plus suivre cet itinéraire'
-                    : 'Suivre cet itinéraire',
+                    ? context.l10n.itineraryUnfollow
+                    : context.l10n.itineraryFollow,
                 icon: Icon(followed ? Icons.flag : Icons.outlined_flag),
                 onPressed: onFollow,
               ),
             if (onDisassemble != null)
               IconButton(
-                tooltip: 'Désassembler (les calques restent)',
+                tooltip: context.l10n.layerDisassemble,
                 icon: const Icon(Icons.link_off),
                 onPressed: onDisassemble,
               ),
             if (onConfront != null)
               IconButton(
-                tooltip: "Confronter à l'itinéraire suivi",
+                tooltip: context.l10n.layerConfront,
                 icon: const Icon(Icons.gps_fixed),
                 onPressed: onConfront,
               ),
             if (onApply != null)
               IconButton(
-                tooltip: 'Fusionner avec le tracé',
+                tooltip: context.l10n.layerApply,
                 icon: const Icon(Icons.auto_fix_high),
                 onPressed: onApply,
               ),
             if (onToggle != null)
               IconButton(
-                tooltip: visible ? 'Masquer' : 'Afficher',
+                tooltip: visible ? context.l10n.commonHide : context.l10n.commonShow,
                 icon: Icon(visible ? Icons.visibility : Icons.visibility_off),
                 onPressed: onToggle,
               ),
             if (onDelete != null)
               IconButton(
-                tooltip: 'Supprimer',
+                tooltip: context.l10n.commonDelete,
                 icon: const Icon(Icons.delete_outline),
                 onPressed: onDelete,
               ),

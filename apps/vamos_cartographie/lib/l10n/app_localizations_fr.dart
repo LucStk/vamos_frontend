@@ -1153,4 +1153,158 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get waypointToPinFailed => 'L\'étape n\'a pas pu quitter la route';
+
+  @override
+  String get layerNotTouchingAssembly =>
+      'Ce calque ne touche pas l\'assemblage, ni bout à bout ni à un raccord.';
+
+  @override
+  String get layerMergeTooFew =>
+      'Sélectionnez au moins deux calques à fusionner.';
+
+  @override
+  String get layerMergeImpossible =>
+      'Ces calques ne fusionnent pas : ils doivent avoir la même mobilité et se toucher bout à bout, ou l\'un être posé sur l\'autre par ses deux bouts.';
+
+  @override
+  String get layerComposeTooFew => 'Sélectionnez au moins deux calques.';
+
+  @override
+  String get layerComposeNotChained =>
+      'Ces calques ne se touchent pas, ni bout à bout ni à un raccord au milieu de l\'un d\'eux.';
+
+  @override
+  String get layerFolderInFolder => 'Un dossier ne se range pas dans un autre.';
+
+  @override
+  String get layerNewFolder => 'Nouveau dossier';
+
+  @override
+  String get layerLeaveFolder => 'Sortir du dossier';
+
+  @override
+  String get layerNameFolder => 'Nommer le dossier';
+
+  @override
+  String get layerName => 'Nommer';
+
+  @override
+  String layerFolderNumbered(int number) {
+    return 'Dossier $number';
+  }
+
+  @override
+  String layerNumbered(int number) {
+    return 'Calque $number';
+  }
+
+  @override
+  String layerAssemblyNumbered(int number) {
+    return 'Assemblage $number';
+  }
+
+  @override
+  String get layerFolderEmpty => 'Dossier vide';
+
+  @override
+  String layerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count calques',
+      one: '$count calque',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get layerFollowedItinerary =>
+      'Itinéraire suivi : la route avance sur lui';
+
+  @override
+  String layerAssemblyOf(int count) {
+    return 'Assemblage de $count calques, sans les modifier';
+  }
+
+  @override
+  String get layerFreeLine => 'Ligne libre';
+
+  @override
+  String get layerMatchNew => 'Recalage du nouveau tracé';
+
+  @override
+  String layerMatchOf(String name) {
+    return 'Recalage de $name';
+  }
+
+  @override
+  String get layerMatchTemporary => 'Temporaire : à fusionner dans le tracé';
+
+  @override
+  String get layersEmpty => 'Aucun calque : tracez au crayon pour en créer un.';
+
+  @override
+  String get layersTitle => 'Calques';
+
+  @override
+  String get layerDeleteSelection =>
+      'Supprimer (dossiers et assemblages avec leurs calques)';
+
+  @override
+  String get layerMerge => 'Fusionner en un seul calque';
+
+  @override
+  String get layerFile => 'Ranger dans un dossier';
+
+  @override
+  String get layerAssemble => 'Assembler, sans les modifier';
+
+  @override
+  String get layerToggleVisibility => 'Masquer ou montrer';
+
+  @override
+  String get selectionClose => 'Fermer la sélection';
+
+  @override
+  String get itineraryUnfollow => 'Ne plus suivre cet itinéraire';
+
+  @override
+  String get itineraryFollow => 'Suivre cet itinéraire';
+
+  @override
+  String get layerDisassemble => 'Désassembler (les calques restent)';
+
+  @override
+  String get layerConfront => 'Confronter à l\'itinéraire suivi';
+
+  @override
+  String get layerApply => 'Fusionner avec le tracé';
+
+  @override
+  String get commonHide => 'Masquer';
+
+  @override
+  String get commonShow => 'Afficher';
+
+  @override
+  String get pinUntitled => 'Pin sans titre';
+
+  @override
+  String get pinAttachToRoute => 'Accrocher à la route';
+
+  @override
+  String get pinDelete => 'Supprimer le pin';
+
+  @override
+  String get pinOnLayer =>
+      'Posé sur un calque : il deviendra une étape quand la route y passera.';
+
+  @override
+  String get pinDeleteTitle => 'Supprimer ce pin ?';
+
+  @override
+  String get pinDeleteMessage => 'Il disparaîtra du voyage.';
+
+  @override
+  String get pinEditTitle => 'Modifier le pin';
 }

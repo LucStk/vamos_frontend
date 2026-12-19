@@ -1135,4 +1135,157 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get waypointToPinFailed => 'The waypoint could not leave the route';
+
+  @override
+  String get layerNotTouchingAssembly =>
+      'This layer does not touch the assembly, neither end to end nor at a junction.';
+
+  @override
+  String get layerMergeTooFew => 'Select at least two layers to merge.';
+
+  @override
+  String get layerMergeImpossible =>
+      'These layers cannot be merged: they must have the same mode of travel and touch end to end, or one must rest on the other by both its ends.';
+
+  @override
+  String get layerComposeTooFew => 'Select at least two layers.';
+
+  @override
+  String get layerComposeNotChained =>
+      'These layers do not touch, neither end to end nor at a junction in the middle of one of them.';
+
+  @override
+  String get layerFolderInFolder => 'A folder cannot go into another folder.';
+
+  @override
+  String get layerNewFolder => 'New folder';
+
+  @override
+  String get layerLeaveFolder => 'Move out of the folder';
+
+  @override
+  String get layerNameFolder => 'Name the folder';
+
+  @override
+  String get layerName => 'Rename';
+
+  @override
+  String layerFolderNumbered(int number) {
+    return 'Folder $number';
+  }
+
+  @override
+  String layerNumbered(int number) {
+    return 'Layer $number';
+  }
+
+  @override
+  String layerAssemblyNumbered(int number) {
+    return 'Assembly $number';
+  }
+
+  @override
+  String get layerFolderEmpty => 'Empty folder';
+
+  @override
+  String layerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count layers',
+      one: '$count layer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get layerFollowedItinerary =>
+      'Followed itinerary: the route advances along it';
+
+  @override
+  String layerAssemblyOf(int count) {
+    return 'Assembly of $count layers, left unchanged';
+  }
+
+  @override
+  String get layerFreeLine => 'Free line';
+
+  @override
+  String get layerMatchNew => 'Snapping the new line';
+
+  @override
+  String layerMatchOf(String name) {
+    return 'Snapping $name';
+  }
+
+  @override
+  String get layerMatchTemporary => 'Temporary: to be merged into the line';
+
+  @override
+  String get layersEmpty => 'No layers: draw with the pencil to create one.';
+
+  @override
+  String get layersTitle => 'Layers';
+
+  @override
+  String get layerDeleteSelection =>
+      'Delete (folders and assemblies with their layers)';
+
+  @override
+  String get layerMerge => 'Merge into a single layer';
+
+  @override
+  String get layerFile => 'Move to a folder';
+
+  @override
+  String get layerAssemble => 'Assemble, leaving them unchanged';
+
+  @override
+  String get layerToggleVisibility => 'Hide or show';
+
+  @override
+  String get selectionClose => 'Close the selection';
+
+  @override
+  String get itineraryUnfollow => 'Stop following this itinerary';
+
+  @override
+  String get itineraryFollow => 'Follow this itinerary';
+
+  @override
+  String get layerDisassemble => 'Disassemble (the layers remain)';
+
+  @override
+  String get layerConfront => 'Compare with the followed itinerary';
+
+  @override
+  String get layerApply => 'Merge with the line';
+
+  @override
+  String get commonHide => 'Hide';
+
+  @override
+  String get commonShow => 'Show';
+
+  @override
+  String get pinUntitled => 'Untitled pin';
+
+  @override
+  String get pinAttachToRoute => 'Attach to the route';
+
+  @override
+  String get pinDelete => 'Delete the pin';
+
+  @override
+  String get pinOnLayer =>
+      'Placed on a layer: it will become a waypoint when the route passes through it.';
+
+  @override
+  String get pinDeleteTitle => 'Delete this pin?';
+
+  @override
+  String get pinDeleteMessage => 'It will disappear from the trip.';
+
+  @override
+  String get pinEditTitle => 'Edit the pin';
 }

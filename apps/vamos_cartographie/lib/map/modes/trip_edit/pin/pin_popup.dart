@@ -46,12 +46,12 @@ class PinPopup extends ConsumerWidget {
     final camera = ref.watch(mapCameraProvider);
     return MapPointMenu(
       at: camera.latLngToWorldOffset(fields.position),
-      title: fields.title.isEmpty ? 'Pin sans titre' : fields.title,
-      description: _description(fields),
+      title: fields.title.isEmpty ? context.l10n.pinUntitled : fields.title,
+      description: _description(context.l10n, fields),
       actions: [
         MapMenuAction(
           icon: Icons.add_road,
-          label: 'Accrocher à la route',
+          label: context.l10n.pinAttachToRoute,
           onTap: () {
             ref.applyTransition(deselect);
             pinToWaypoint(ref, context, pin.tripId, pin.id);
@@ -59,12 +59,12 @@ class PinPopup extends ConsumerWidget {
         ),
         MapMenuAction(
           icon: Icons.edit_outlined,
-          label: 'Modifier',
+          label: context.l10n.commonEdit,
           onTap: () => _edit(context, ref, fields),
         ),
         MapMenuAction(
           icon: Icons.delete_outline,
-          label: 'Supprimer le pin',
+          label: context.l10n.pinDelete,
           onTap: () => _confirmDelete(context, ref),
         ),
       ],
@@ -72,11 +72,11 @@ class PinPopup extends ConsumerWidget {
   }
 
   /// Sa description, et s'il est posé sur un calque, ce que ça lui promet.
-  static String? _description(PinFields fields) {
+  static String? _description(AppLocalizations l10n, PinFields fields) {
     final lines = [
       if (fields.description.isNotEmpty) fields.description,
       if (fields.layer != null)
-        'Posé sur un calque : il deviendra une étape quand la route y passera.',
+        l10n.pinOnLayer,
     ];
     return lines.isEmpty ? null : lines.join('\n\n');
   }
@@ -112,16 +112,16 @@ class PinPopup extends ConsumerWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Supprimer ce pin ?'),
-        content: const Text('Il disparaîtra du voyage.'),
+        title: Text(context.l10n.pinDeleteTitle),
+        content: Text(context.l10n.pinDeleteMessage),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Annuler'),
+            child: Text(context.l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Supprimer'),
+            child: Text(context.l10n.commonDelete),
           ),
         ],
       ),
@@ -158,7 +158,7 @@ class _PinEditDialogState extends State<_PinEditDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: const Text('Modifier le pin'),
+    title: Text(context.l10n.pinEditTitle),
     content: SingleChildScrollView(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -169,14 +169,16 @@ class _PinEditDialogState extends State<_PinEditDialog> {
             controller: _title,
             autofocus: true,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(labelText: 'Titre'),
+            decoration: InputDecoration(labelText: context.l10n.contentTitleHint),
           ),
           TextField(
             controller: _description,
             minLines: 2,
             maxLines: 6,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(labelText: 'Description'),
+            decoration: InputDecoration(
+              labelText: context.l10n.descriptionLabel,
+            ),
           ),
           Wrap(
             spacing: 8,
@@ -197,7 +199,7 @@ class _PinEditDialogState extends State<_PinEditDialog> {
     actions: [
       TextButton(
         onPressed: () => Navigator.of(context).pop(),
-        child: const Text('Annuler'),
+        child: Text(context.l10n.commonCancel),
       ),
       FilledButton(
         onPressed: () => Navigator.of(context).pop<_PinEdit>((
@@ -205,7 +207,7 @@ class _PinEditDialogState extends State<_PinEditDialog> {
           description: _description.text.trim(),
           kind: _kind,
         )),
-        child: const Text('Enregistrer'),
+        child: Text(context.l10n.commonSave),
       ),
     ],
   );

@@ -560,5 +560,90 @@
     }
   },
   "pinToWaypointFailed": "Le pin n'a pas pu rejoindre la route",
-  "waypointToPinFailed": "L'étape n'a pas pu quitter la route"
+  "waypointToPinFailed": "L'étape n'a pas pu quitter la route",
+  "layerNotTouchingAssembly": "Ce calque ne touche pas l'assemblage, ni bout à bout ni à un raccord.",
+  "layerMergeTooFew": "Sélectionnez au moins deux calques à fusionner.",
+  "layerMergeImpossible": "Ces calques ne fusionnent pas : ils doivent avoir la même mobilité et se toucher bout à bout, ou l'un être posé sur l'autre par ses deux bouts.",
+  "layerComposeTooFew": "Sélectionnez au moins deux calques.",
+  "layerComposeNotChained": "Ces calques ne se touchent pas, ni bout à bout ni à un raccord au milieu de l'un d'eux.",
+  "layerFolderInFolder": "Un dossier ne se range pas dans un autre.",
+  "layerNewFolder": "Nouveau dossier",
+  "layerLeaveFolder": "Sortir du dossier",
+  "layerNameFolder": "Nommer le dossier",
+  "layerName": "Nommer",
+  "layerFolderNumbered": "Dossier {number}",
+  "@layerFolderNumbered": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "layerNumbered": "Calque {number}",
+  "@layerNumbered": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "layerAssemblyNumbered": "Assemblage {number}",
+  "@layerAssemblyNumbered": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "layerFolderEmpty": "Dossier vide",
+  "layerCount": "{count, plural, one{{count} calque} other{{count} calques}}",
+  "@layerCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "layerFollowedItinerary": "Itinéraire suivi : la route avance sur lui",
+  "layerAssemblyOf": "Assemblage de {count} calques, sans les modifier",
+  "@layerAssemblyOf": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "layerFreeLine": "Ligne libre",
+  "layerMatchNew": "Recalage du nouveau tracé",
+  "layerMatchOf": "Recalage de {name}",
+  "@layerMatchOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "layerMatchTemporary": "Temporaire : à fusionner dans le tracé",
+  "layersEmpty": "Aucun calque : tracez au crayon pour en créer un.",
+  "layersTitle": "Calques",
+  "layerDeleteSelection": "Supprimer (dossiers et assemblages avec leurs calques)",
+  "layerMerge": "Fusionner en un seul calque",
+  "layerFile": "Ranger dans un dossier",
+  "layerAssemble": "Assembler, sans les modifier",
+  "layerToggleVisibility": "Masquer ou montrer",
+  "selectionClose": "Fermer la sélection",
+  "itineraryUnfollow": "Ne plus suivre cet itinéraire",
+  "itineraryFollow": "Suivre cet itinéraire",
+  "layerDisassemble": "Désassembler (les calques restent)",
+  "layerConfront": "Confronter à l'itinéraire suivi",
+  "layerApply": "Fusionner avec le tracé",
+  "commonHide": "Masquer",
+  "commonShow": "Afficher",
+  "pinUntitled": "Pin sans titre",
+  "pinAttachToRoute": "Accrocher à la route",
+  "pinDelete": "Supprimer le pin",
+  "pinOnLayer": "Posé sur un calque : il deviendra une étape quand la route y passera.",
+  "pinDeleteTitle": "Supprimer ce pin ?",
+  "pinDeleteMessage": "Il disparaîtra du voyage.",
+  "pinEditTitle": "Modifier le pin"
 }

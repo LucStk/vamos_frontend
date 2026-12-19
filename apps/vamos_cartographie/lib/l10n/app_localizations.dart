@@ -2098,6 +2098,264 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'L\'étape n\'a pas pu quitter la route'**
   String get waypointToPinFailed;
+
+  /// No description provided for @layerNotTouchingAssembly.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce calque ne touche pas l\'assemblage, ni bout à bout ni à un raccord.'**
+  String get layerNotTouchingAssembly;
+
+  /// No description provided for @layerMergeTooFew.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sélectionnez au moins deux calques à fusionner.'**
+  String get layerMergeTooFew;
+
+  /// No description provided for @layerMergeImpossible.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ces calques ne fusionnent pas : ils doivent avoir la même mobilité et se toucher bout à bout, ou l\'un être posé sur l\'autre par ses deux bouts.'**
+  String get layerMergeImpossible;
+
+  /// No description provided for @layerComposeTooFew.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sélectionnez au moins deux calques.'**
+  String get layerComposeTooFew;
+
+  /// No description provided for @layerComposeNotChained.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ces calques ne se touchent pas, ni bout à bout ni à un raccord au milieu de l\'un d\'eux.'**
+  String get layerComposeNotChained;
+
+  /// No description provided for @layerFolderInFolder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un dossier ne se range pas dans un autre.'**
+  String get layerFolderInFolder;
+
+  /// No description provided for @layerNewFolder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau dossier'**
+  String get layerNewFolder;
+
+  /// No description provided for @layerLeaveFolder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sortir du dossier'**
+  String get layerLeaveFolder;
+
+  /// No description provided for @layerNameFolder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nommer le dossier'**
+  String get layerNameFolder;
+
+  /// No description provided for @layerName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nommer'**
+  String get layerName;
+
+  /// No description provided for @layerFolderNumbered.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dossier {number}'**
+  String layerFolderNumbered(int number);
+
+  /// No description provided for @layerNumbered.
+  ///
+  /// In fr, this message translates to:
+  /// **'Calque {number}'**
+  String layerNumbered(int number);
+
+  /// No description provided for @layerAssemblyNumbered.
+  ///
+  /// In fr, this message translates to:
+  /// **'Assemblage {number}'**
+  String layerAssemblyNumbered(int number);
+
+  /// No description provided for @layerFolderEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dossier vide'**
+  String get layerFolderEmpty;
+
+  /// No description provided for @layerCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, one{{count} calque} other{{count} calques}}'**
+  String layerCount(int count);
+
+  /// No description provided for @layerFollowedItinerary.
+  ///
+  /// In fr, this message translates to:
+  /// **'Itinéraire suivi : la route avance sur lui'**
+  String get layerFollowedItinerary;
+
+  /// No description provided for @layerAssemblyOf.
+  ///
+  /// In fr, this message translates to:
+  /// **'Assemblage de {count} calques, sans les modifier'**
+  String layerAssemblyOf(int count);
+
+  /// No description provided for @layerFreeLine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ligne libre'**
+  String get layerFreeLine;
+
+  /// No description provided for @layerMatchNew.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recalage du nouveau tracé'**
+  String get layerMatchNew;
+
+  /// No description provided for @layerMatchOf.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recalage de {name}'**
+  String layerMatchOf(String name);
+
+  /// No description provided for @layerMatchTemporary.
+  ///
+  /// In fr, this message translates to:
+  /// **'Temporaire : à fusionner dans le tracé'**
+  String get layerMatchTemporary;
+
+  /// No description provided for @layersEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun calque : tracez au crayon pour en créer un.'**
+  String get layersEmpty;
+
+  /// No description provided for @layersTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Calques'**
+  String get layersTitle;
+
+  /// No description provided for @layerDeleteSelection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer (dossiers et assemblages avec leurs calques)'**
+  String get layerDeleteSelection;
+
+  /// No description provided for @layerMerge.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fusionner en un seul calque'**
+  String get layerMerge;
+
+  /// No description provided for @layerFile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ranger dans un dossier'**
+  String get layerFile;
+
+  /// No description provided for @layerAssemble.
+  ///
+  /// In fr, this message translates to:
+  /// **'Assembler, sans les modifier'**
+  String get layerAssemble;
+
+  /// No description provided for @layerToggleVisibility.
+  ///
+  /// In fr, this message translates to:
+  /// **'Masquer ou montrer'**
+  String get layerToggleVisibility;
+
+  /// No description provided for @selectionClose.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermer la sélection'**
+  String get selectionClose;
+
+  /// No description provided for @itineraryUnfollow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ne plus suivre cet itinéraire'**
+  String get itineraryUnfollow;
+
+  /// No description provided for @itineraryFollow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivre cet itinéraire'**
+  String get itineraryFollow;
+
+  /// No description provided for @layerDisassemble.
+  ///
+  /// In fr, this message translates to:
+  /// **'Désassembler (les calques restent)'**
+  String get layerDisassemble;
+
+  /// No description provided for @layerConfront.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confronter à l\'itinéraire suivi'**
+  String get layerConfront;
+
+  /// No description provided for @layerApply.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fusionner avec le tracé'**
+  String get layerApply;
+
+  /// No description provided for @commonHide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Masquer'**
+  String get commonHide;
+
+  /// No description provided for @commonShow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Afficher'**
+  String get commonShow;
+
+  /// No description provided for @pinUntitled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pin sans titre'**
+  String get pinUntitled;
+
+  /// No description provided for @pinAttachToRoute.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accrocher à la route'**
+  String get pinAttachToRoute;
+
+  /// No description provided for @pinDelete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer le pin'**
+  String get pinDelete;
+
+  /// No description provided for @pinOnLayer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Posé sur un calque : il deviendra une étape quand la route y passera.'**
+  String get pinOnLayer;
+
+  /// No description provided for @pinDeleteTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer ce pin ?'**
+  String get pinDeleteTitle;
+
+  /// No description provided for @pinDeleteMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il disparaîtra du voyage.'**
+  String get pinDeleteMessage;
+
+  /// No description provided for @pinEditTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier le pin'**
+  String get pinEditTitle;
 }
 
 class _AppLocalizationsDelegate
