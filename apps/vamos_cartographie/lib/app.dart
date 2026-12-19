@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vamos_cartographie/app_services/app_update/presentation/update_banner.dart';
 import 'package:vamos_cartographie/app_services/connectivity/presentation/backend_health_banner.dart';
 import 'package:vamos_cartographie/app_services/notification/presentation/notification_view.dart';
+import 'package:vamos_cartographie/l10n/app_localizations.dart';
 import 'package:vamos_cartographie/routing/app_router.dart';
 import 'package:vamos_cartographie/ui_kit/theme/theme.dart';
 
@@ -17,18 +18,22 @@ class CartographieApp extends ConsumerWidget {
     final router = ref.watch(routerProvider);
     return MaterialApp.router(
       routerConfig: router,
-      title: 'Vamos Cartographie',
+      onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       theme: AppTheme.light(),
-      // Material et Cupertino ont quitté le framework pour material_ui et
-      // cupertino_ui (Flutter 3.47). Cette constante de material_ui réunit les
-      // trois délégués : le sien, celui de cupertino_ui et le
-      // GlobalWidgetsLocalizations de flutter_localizations, qui porte
-      // désormais les libellés d'accessibilité du réordonnancement.
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      // Les textes de l'app (lib/l10n/*.arb), suivis des délégués de
+      // GlobalMaterialLocalizations.delegates : Material et Cupertino ont
+      // quitté le framework pour material_ui et cupertino_ui (Flutter 3.47),
+      // et cette constante de material_ui réunit le sien, celui de
+      // cupertino_ui et le GlobalWidgetsLocalizations de
+      // flutter_localizations, qui porte désormais les libellés
+      // d'accessibilité du réordonnancement.
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       scrollBehavior: const MaterialScrollBehavior().copyWith(
         dragDevices: {PointerDeviceKind.touch, PointerDeviceKind.mouse},
       ),
-      supportedLocales: const [Locale('fr', 'FR'), Locale('en', 'US')],
+      supportedLocales: AppLocalizations.supportedLocales,
+      // Français imposé tant que les textes ne sont pas tous extraits. Retirer
+      // cette ligne fait suivre la langue du téléphone.
       locale: const Locale('fr', 'FR'),
       builder: (context, child) {
         return NotificationListenerWidget(

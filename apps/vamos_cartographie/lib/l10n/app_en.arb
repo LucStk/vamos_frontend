@@ -1,0 +1,10 @@
+{
+  "@@locale": "en",
+  "appTitle": "Vamos Cartography",
+  "loginTitle": "Sign in",
+  "loginSubtitle": "Sign in to your account",
+  "loginSubmit": "Sign in",
+  "loginCreateAccount": "Create an account",
+  "loginGenericError": "Unable to sign in. Please try again.",
+  "tripDaysCount": "{count, plural, one{{count} day} other{{count} days}}"
+}

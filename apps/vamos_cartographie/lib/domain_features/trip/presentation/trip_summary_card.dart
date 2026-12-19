@@ -14,6 +14,7 @@ import 'package:vamos_cartographie/domain_features/trip/injection/trip_store.dar
 import 'package:vamos_cartographie/domain_features/trip/presentation/mobility_type_display.dart';
 import 'package:vamos_cartographie/domain_features/trip/presentation/trip_favorite_button.dart';
 import 'package:vamos_cartographie/domain_features/user_profile/user_profile.dart';
+import 'package:vamos_cartographie/l10n/app_localizations.dart';
 import 'package:vamos_cartographie/map/objects/trip/style/trip_palette.dart';
 import 'package:vamos_cartographie/routing/routes/auth_routes.dart';
 
@@ -365,7 +366,7 @@ class _Numbers extends StatelessWidget {
       children: [
         _Number(
           icon: Icons.event_outlined,
-          label: '${trip.daysCount} jour${trip.daysCount > 1 ? 's' : ''}',
+          label: AppLocalizations.of(context).tripDaysCount(trip.daysCount),
         ),
         if (mobility != null)
           _Number(icon: mobility.icon, label: mobility.label),

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../routing/routes/auth_routes.dart';
 import '/domain_features/auth/providers/auth_controller.dart';
+import '/l10n/app_localizations.dart';
 import '/ui_kit/ui_kit.dart';
 import 'widgets/auth_layout.dart';
 
@@ -30,7 +31,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       if (next case AsyncError(:final error)) {
         final message = error is Failure
             ? error.message
-            : 'Impossible de se connecter. Veuillez réessayer.';
+            : AppLocalizations.of(context).loginGenericError;
 
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
@@ -68,12 +69,13 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   Widget build(BuildContext context) {
     final authState = ref.watch(authControllerProvider);
     final isLoading = authState.isLoading;
+    final l10n = AppLocalizations.of(context);
 
     return AuthLayout(
       formKey: _formKey,
       icon: Icons.lock_outline,
-      title: 'Connexion',
-      subtitle: 'Connectez-vous à votre compte',
+      title: l10n.loginTitle,
+      subtitle: l10n.loginSubtitle,
       children: [
         EmailField(controller: _emailController, enabled: !isLoading),
         const SizedBox(height: 16),
@@ -85,7 +87,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         ),
         const SizedBox(height: 24),
         PrimaryButton(
-          label: 'Se connecter',
+          label: l10n.loginSubmit,
           isLoading: isLoading,
           onPressed: _signIn,
         ),
@@ -96,7 +98,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               : () {
                   const RegisterRoute().go(context);
                 },
-          child: const Text('Créer un compte'),
+          child: Text(l10n.loginCreateAccount),
         ),
       ],
     );

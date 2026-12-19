@@ -101,6 +101,8 @@ dev_dependencies:
 # The following section is specific to Flutter packages.
 flutter:
   uses-material-design: true
+  # Génère AppLocalizations à partir de lib/l10n/*.arb (voir l10n.yaml).
+  generate: true
   # Police Poppins (voir lib/ui_kit/theme/app_tokens.dart). À décommenter
   # après avoir copié les .ttf dans assets/fonts/ : déclarer des fichiers
   # absents fait échouer le build.

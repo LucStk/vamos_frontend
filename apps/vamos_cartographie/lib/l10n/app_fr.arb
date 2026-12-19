@@ -1,0 +1,16 @@
+{
+  "@@locale": "fr",
+  "appTitle": "Vamos Cartographie",
+  "loginTitle": "Connexion",
+  "loginSubtitle": "Connectez-vous à votre compte",
+  "loginSubmit": "Se connecter",
+  "loginCreateAccount": "Créer un compte",
+  "loginGenericError": "Impossible de se connecter. Veuillez réessayer.",
+  "tripDaysCount": "{count, plural, one{{count} jour} other{{count} jours}}",
+  "@tripDaysCount": {
+    "description": "Durée d'un voyage sur sa carte résumé.",
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  }
+}
