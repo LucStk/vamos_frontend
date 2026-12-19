@@ -2,9 +2,10 @@
 
 Ce que le dépôt fait déjà : `applicationId` `bzh.vamos.app`, nom « Vamos »,
 version `0.1.0+1`, permission `INTERNET` en release, signature lue dans
-`android/key.properties` (non commité), modèle `.env.production.example`.
+`android/key.properties` (non commité), modèle de configuration
+`env/example.env`.
 
-Ce qui te revient : la clé de signature, le `.env` de prod, les comptes.
+Ce qui te revient : la clé de signature, le `env/release.env`, les comptes.
 
 ## 1. Une seule fois : la clé de signature
 
@@ -33,11 +34,10 @@ est irremplaçable : sans elle, plus de mise à jour possible.
 
 ```bash
 cd apps/vamos_cartographie
-cp .env .env.dev                      # garder le .env de dev
-cp .env.production.example .env       # puis remplir SUPABASE_* (et vérifier TERRITORIES_URL)
-flutter build appbundle               # Play Console  -> build/app/outputs/bundle/release/app-release.aab
-flutter build apk --split-per-abi     # APK direct    -> build/app/outputs/flutter-apk/
-cp .env.dev .env
+# Une fois : cp env/example.env env/release.env, puis remplir (BACKEND_URL,
+# SUPABASE_*, TERRITORIES_URL, RELEASE_URL de prod).
+flutter build appbundle --dart-define-from-file=env/release.env            # Play Console -> build/app/outputs/bundle/release/app-release.aab
+flutter build apk --split-per-abi --dart-define-from-file=env/release.env  # APK direct   -> build/app/outputs/flutter-apk/
 ```
 
 Avant chaque nouvel envoi, augmente le nombre après le `+` dans

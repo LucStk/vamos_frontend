@@ -9,6 +9,7 @@
       "cwd": "apps/vamos_cartographie",
       "program": "lib/main_preview.dart",
       "deviceId": "linux",
+      "toolArgs": ["--dart-define-from-file=env/dev.env"],
       "env": { "GDK_BACKEND": "x11" }
     },
     {
@@ -17,6 +18,7 @@
       "request": "launch",
       "cwd": "apps/vamos_cartographie",
       "program": "lib/main.dart",
+      "toolArgs": ["--dart-define-from-file=env/dev.env"],
       "preLaunchTask": "adb-reverse"
     }
   ]

@@ -61,7 +61,7 @@
           done
 
           cd "$(${pkgs.git}/bin/git rev-parse --show-toplevel)/apps/vamos_cartographie"
-          exec flutter run "$@"
+          exec flutter run --dart-define-from-file=env/dev.env "$@"
         '';
 
         # `run-preview [args flutter run]` : app Linux avec aperçu smartphone.
@@ -71,7 +71,8 @@
         runPreview = pkgs.writeShellScriptBin "run-preview" ''
           set -euo pipefail
           cd "$(${pkgs.git}/bin/git rev-parse --show-toplevel)/apps/vamos_cartographie"
-          GDK_BACKEND=x11 exec flutter run -d linux -t lib/main_preview.dart "$@"
+          GDK_BACKEND=x11 exec flutter run -d linux -t lib/main_preview.dart \
+            --dart-define-from-file=env/dev.env "$@"
         '';
 
         # `gen [package]` : lance build_runner sur un seul package du workspace

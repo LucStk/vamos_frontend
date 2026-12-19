@@ -1,0 +1,3 @@
+# Les vrais fichiers de configuration restent locaux ; seul le modèle est commité.
+*.env
+!example.env
