@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vamos_cartographie/domain_features/content/domain/content_block.dart';
 import 'package:vamos_cartographie/domain_features/content/domain/content_container.dart';
 import 'package:vamos_cartographie/domain_features/content/injection/content_providers.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 /// Ouvre la story d'un contenant : son contenu plein écran, un bloc à la fois,
 /// dans l'ordre choisi par l'éditeur.
@@ -33,7 +34,7 @@ class ContentPreviewButton extends StatelessWidget {
   Widget build(BuildContext context) => TextButton.icon(
     onPressed: () => showContentStory(context, container: container),
     icon: const Icon(Icons.play_circle_outline, size: 18),
-    label: const Text('Aperçu'),
+    label: Text(context.l10n.contentPreview),
   );
 }
 
@@ -121,7 +122,7 @@ class _StoryState extends ConsumerState<_Story> {
                         ),
                       ),
                       IconButton(
-                        tooltip: 'Fermer',
+                        tooltip: context.l10n.commonClose,
                         icon: const Icon(Icons.close, color: Colors.white),
                         onPressed: () => Navigator.of(context).pop(),
                       ),

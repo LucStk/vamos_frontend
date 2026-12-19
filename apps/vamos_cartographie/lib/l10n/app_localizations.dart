@@ -808,6 +808,612 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{category} autour de vous'**
   String searchCategoryAroundYou(String category);
+
+  /// No description provided for @poiEau.
+  ///
+  /// In fr, this message translates to:
+  /// **'Eau potable'**
+  String get poiEau;
+
+  /// No description provided for @poiCamping.
+  ///
+  /// In fr, this message translates to:
+  /// **'Campings'**
+  String get poiCamping;
+
+  /// No description provided for @poiAbri.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refuges et abris'**
+  String get poiAbri;
+
+  /// No description provided for @poiHebergement.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gîtes et hôtels'**
+  String get poiHebergement;
+
+  /// No description provided for @poiRavitaillement.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ravitaillement'**
+  String get poiRavitaillement;
+
+  /// No description provided for @poiRestauration.
+  ///
+  /// In fr, this message translates to:
+  /// **'Restaurants et cafés'**
+  String get poiRestauration;
+
+  /// No description provided for @poiVelo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réparation vélo'**
+  String get poiVelo;
+
+  /// No description provided for @poiToilettes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toilettes et douches'**
+  String get poiToilettes;
+
+  /// No description provided for @poiPointDeVue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Points de vue'**
+  String get poiPointDeVue;
+
+  /// No description provided for @poiGare.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gares'**
+  String get poiGare;
+
+  /// No description provided for @searchInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recherche invalide.'**
+  String get searchInvalid;
+
+  /// No description provided for @searchServiceUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Service de recherche indisponible, réessayez plus tard.'**
+  String get searchServiceUnavailable;
+
+  /// No description provided for @poiUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Points d\'intérêt indisponibles, réessayez plus tard.'**
+  String get poiUnavailable;
+
+  /// No description provided for @searchNetwork.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recherche impossible, vérifiez votre connexion.'**
+  String get searchNetwork;
+
+  /// No description provided for @contentRemovePhotoTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer la photo ?'**
+  String get contentRemovePhotoTitle;
+
+  /// No description provided for @contentRemoveNoteTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer la note ?'**
+  String get contentRemoveNoteTitle;
+
+  /// No description provided for @contentRemovePhotoMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'La photo sera supprimée du voyage.'**
+  String get contentRemovePhotoMessage;
+
+  /// No description provided for @contentRemoveNoteMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le texte de cette note sera perdu.'**
+  String get contentRemoveNoteMessage;
+
+  /// No description provided for @contentTitleHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Titre'**
+  String get contentTitleHint;
+
+  /// No description provided for @contentNoteHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrivez ici…'**
+  String get contentNoteHint;
+
+  /// No description provided for @contentCaptionHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Légende de la photo…'**
+  String get contentCaptionHint;
+
+  /// No description provided for @contentUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contenu indisponible'**
+  String get contentUnavailable;
+
+  /// No description provided for @contentEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun contenu'**
+  String get contentEmpty;
+
+  /// No description provided for @contentHelpTooltip.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comment composer le contenu'**
+  String get contentHelpTooltip;
+
+  /// No description provided for @contentHelpGesturesList.
+  ///
+  /// In fr, this message translates to:
+  /// **'Glissez la poignée d’un bloc pour le déplacer. Touchez un bloc pour l’écrire ou le retirer.'**
+  String get contentHelpGesturesList;
+
+  /// No description provided for @contentHelpGesturesGrid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appuyez sur un bloc et glissez-le : les autres s’écartent pour lui faire place. Maintenez-le sans bouger pour en sélectionner plusieurs. Touchez une note pour l’écrire, une photo pour la voir en grand et la retoucher.'**
+  String get contentHelpGesturesGrid;
+
+  /// No description provided for @contentHelpIntro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez des photos et des notes : leur ordre est celui que verront vos lecteurs. La première photo sert de couverture, la première note de description.'**
+  String get contentHelpIntro;
+
+  /// No description provided for @contentRemoveBlocksTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, one{Retirer ce contenu ?} other{Retirer ces {count} contenus ?}}'**
+  String contentRemoveBlocksTitle(int count);
+
+  /// No description provided for @contentRemoveBlocksMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les notes et photos retirées seront perdues.'**
+  String get contentRemoveBlocksMessage;
+
+  /// No description provided for @contentPreview.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aperçu'**
+  String get contentPreview;
+
+  /// No description provided for @contentSelectedCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, one{{count} choisi} other{{count} choisis}}'**
+  String contentSelectedCount(int count);
+
+  /// No description provided for @commonDelete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer'**
+  String get commonDelete;
+
+  /// No description provided for @commonGotIt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compris'**
+  String get commonGotIt;
+
+  /// No description provided for @commonAdd.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter'**
+  String get commonAdd;
+
+  /// No description provided for @contentBlankPage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Page blanche'**
+  String get contentBlankPage;
+
+  /// No description provided for @contentPhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo'**
+  String get contentPhoto;
+
+  /// No description provided for @contentNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Note'**
+  String get contentNote;
+
+  /// No description provided for @contentEditSaveFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'La retouche n’a pas pu être enregistrée'**
+  String get contentEditSaveFailed;
+
+  /// No description provided for @contentRetouch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retoucher'**
+  String get contentRetouch;
+
+  /// No description provided for @contentCaption.
+  ///
+  /// In fr, this message translates to:
+  /// **'Légende'**
+  String get contentCaption;
+
+  /// No description provided for @unfollowConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ne plus suivre {name} ?'**
+  String unfollowConfirm(String name);
+
+  /// No description provided for @unfollowFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de ne plus suivre {name}.'**
+  String unfollowFailed(String name);
+
+  /// No description provided for @followFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de suivre {name}.'**
+  String followFailed(String name);
+
+  /// No description provided for @followFollowing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivi'**
+  String get followFollowing;
+
+  /// No description provided for @followFollow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivre'**
+  String get followFollow;
+
+  /// No description provided for @createProfileTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bienvenue !'**
+  String get createProfileTitle;
+
+  /// No description provided for @createProfileSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créons votre profil'**
+  String get createProfileSubtitle;
+
+  /// No description provided for @createProfileExplanation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez le nom sous lequel vous serez identifié dans l’application.'**
+  String get createProfileExplanation;
+
+  /// No description provided for @createProfileInProgress.
+  ///
+  /// In fr, this message translates to:
+  /// **'Création en cours...'**
+  String get createProfileInProgress;
+
+  /// No description provided for @commonContinue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Continuer'**
+  String get commonContinue;
+
+  /// No description provided for @createTripTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer un voyage'**
+  String get createTripTitle;
+
+  /// No description provided for @createTripSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prépare ta prochaine aventure.'**
+  String get createTripSubtitle;
+
+  /// No description provided for @createTripNew.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau voyage'**
+  String get createTripNew;
+
+  /// No description provided for @tripDeleteUntitledTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer ce voyage ?'**
+  String get tripDeleteUntitledTitle;
+
+  /// No description provided for @tripDeleteTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer « {title} » ?'**
+  String tripDeleteTitle(String title);
+
+  /// No description provided for @tripDeleteMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le tracé, la description et les photos seront perdus.'**
+  String get tripDeleteMessage;
+
+  /// No description provided for @tripNoDescription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune description'**
+  String get tripNoDescription;
+
+  /// No description provided for @tripOptions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Options du voyage'**
+  String get tripOptions;
+
+  /// No description provided for @tripChangeStatus.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer le statut'**
+  String get tripChangeStatus;
+
+  /// No description provided for @tripLibraryEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun voyage pour l\'instant.'**
+  String get tripLibraryEmpty;
+
+  /// No description provided for @tripLibraryTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voyages'**
+  String get tripLibraryTitle;
+
+  /// No description provided for @tripCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, one{{count} voyage} other{{count} voyages}}'**
+  String tripCount(int count);
+
+  /// No description provided for @tripLibraryLoadFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de charger les voyages.'**
+  String get tripLibraryLoadFailed;
+
+  /// No description provided for @editProfileTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier mon profil'**
+  String get editProfileTitle;
+
+  /// No description provided for @bioLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Biographie'**
+  String get bioLabel;
+
+  /// No description provided for @bioHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Présentez-vous...'**
+  String get bioHint;
+
+  /// No description provided for @commonSave.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer'**
+  String get commonSave;
+
+  /// No description provided for @bioEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune biographie renseignée.'**
+  String get bioEmpty;
+
+  /// No description provided for @editProfileTooltip.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier le profil'**
+  String get editProfileTooltip;
+
+  /// No description provided for @myProfile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon profil'**
+  String get myProfile;
+
+  /// No description provided for @profile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Profil'**
+  String get profile;
+
+  /// No description provided for @followingEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun abonnement pour l\'instant.'**
+  String get followingEmpty;
+
+  /// No description provided for @followersEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun abonné pour l\'instant.'**
+  String get followersEmpty;
+
+  /// No description provided for @listLoadFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de charger la liste.'**
+  String get listLoadFailed;
+
+  /// No description provided for @favorites.
+  ///
+  /// In fr, this message translates to:
+  /// **'Favoris'**
+  String get favorites;
+
+  /// No description provided for @following.
+  ///
+  /// In fr, this message translates to:
+  /// **'Abonnements'**
+  String get following;
+
+  /// No description provided for @followers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Abonnés'**
+  String get followers;
+
+  /// No description provided for @profileNotFound.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce profil est introuvable.'**
+  String get profileNotFound;
+
+  /// No description provided for @userSearchTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher un utilisateur'**
+  String get userSearchTitle;
+
+  /// No description provided for @userSearchHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom d\'utilisateur…'**
+  String get userSearchHint;
+
+  /// No description provided for @commonClear.
+  ///
+  /// In fr, this message translates to:
+  /// **'Effacer'**
+  String get commonClear;
+
+  /// No description provided for @userSearchIdle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tapez le début d\'un nom pour trouver un utilisateur.'**
+  String get userSearchIdle;
+
+  /// No description provided for @userSearchNoResult.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun utilisateur ne commence par « {query} ».'**
+  String userSearchNoResult(String query);
+
+  /// No description provided for @commonShowMore.
+  ///
+  /// In fr, this message translates to:
+  /// **'Afficher plus'**
+  String get commonShowMore;
+
+  /// No description provided for @signOut.
+  ///
+  /// In fr, this message translates to:
+  /// **'Se déconnecter'**
+  String get signOut;
+
+  /// No description provided for @signOutFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de se déconnecter.'**
+  String get signOutFailed;
+
+  /// No description provided for @backendReconnecting.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reconnexion…'**
+  String get backendReconnecting;
+
+  /// No description provided for @backendOffline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Hors connexion'**
+  String get backendOffline;
+
+  /// No description provided for @backendReconnectingSemantics.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reconnexion au serveur en cours'**
+  String get backendReconnectingSemantics;
+
+  /// No description provided for @backendOfflineSemantics.
+  ///
+  /// In fr, this message translates to:
+  /// **'Serveur injoignable. Appuyer pour réessayer.'**
+  String get backendOfflineSemantics;
+
+  /// No description provided for @updateAvailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle version disponible'**
+  String get updateAvailable;
+
+  /// No description provided for @updateAvailableVersion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle version disponible ({version})'**
+  String updateAvailableVersion(String version);
+
+  /// No description provided for @updateDownload.
+  ///
+  /// In fr, this message translates to:
+  /// **'Télécharger'**
+  String get updateDownload;
+
+  /// No description provided for @navAtlas.
+  ///
+  /// In fr, this message translates to:
+  /// **'Atlas'**
+  String get navAtlas;
+
+  /// No description provided for @navDiscover.
+  ///
+  /// In fr, this message translates to:
+  /// **'Découverte'**
+  String get navDiscover;
+
+  /// No description provided for @feedForYou.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour moi'**
+  String get feedForYou;
+
+  /// No description provided for @feedTrending.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tendances'**
+  String get feedTrending;
+
+  /// No description provided for @feedLatest.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveautés'**
+  String get feedLatest;
+
+  /// No description provided for @feedLoadFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de charger les voyages.\nTirez pour réessayer.'**
+  String get feedLoadFailed;
+
+  /// No description provided for @feedFollowingNeedsAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connectez-vous pour voir les nouveaux voyages des comptes que vous suivez.'**
+  String get feedFollowingNeedsAccount;
+
+  /// No description provided for @feedFollowingEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun voyage des comptes que vous suivez pour l\'instant.'**
+  String get feedFollowingEmpty;
 }
 
 class _AppLocalizationsDelegate

@@ -4,6 +4,7 @@ import 'package:vamos_cartographie/domain_features/user_profile/presentation/fol
 
 import '../account/profile_actions_section.dart';
 import 'profile_header_view.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 class ProfileCard extends StatelessWidget {
   const ProfileCard({super.key, required this.profile, this.onEdit});
@@ -51,7 +52,7 @@ class ProfileCard extends StatelessWidget {
                     const SizedBox(height: 12),
                     Text(
                       profile.bio.isEmpty
-                          ? 'Aucune biographie renseignée.'
+                          ? context.l10n.bioEmpty
                           : profile.bio,
                       maxLines: 3,
                       overflow: TextOverflow.ellipsis,
@@ -79,7 +80,7 @@ class ProfileCard extends StatelessWidget {
                   top: 4,
                   right: 4,
                   child: IconButton(
-                    tooltip: 'Modifier le profil',
+                    tooltip: context.l10n.editProfileTooltip,
                     visualDensity: VisualDensity.compact,
                     icon: const Icon(Icons.edit_outlined),
                     onPressed: onEdit,

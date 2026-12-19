@@ -6,6 +6,7 @@ import 'package:vamos_cartographie/domain_features/content/injection/content_pro
 import 'package:vamos_cartographie/domain_features/content/presentation/content_block_editors.dart';
 import 'package:vamos_cartographie/domain_features/stored_file/injection/injection.dart';
 import 'package:vamos_cartographie/domain_features/stored_file/presentation/image_editor.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 /// Ouvre la photo d'un bloc en grand, pour son auteur : on peut l'agrandir
 /// du doigt, la retoucher dans l'éditeur habituel (recadrer, tourner…),
@@ -70,9 +71,7 @@ class _ImageViewerState extends ConsumerState<_ImageViewer> {
       Navigator.of(context).pop();
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('La retouche n’a pas pu être enregistrée'),
-        ),
+        SnackBar(content: Text(context.l10n.contentEditSaveFailed)),
       );
     }
   }
@@ -127,7 +126,7 @@ class _ImageViewerState extends ConsumerState<_ImageViewer> {
                 children: [
                   IconButton(
                     icon: const Icon(Icons.close, color: Colors.white),
-                    tooltip: 'Fermer',
+                    tooltip: context.l10n.commonClose,
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                   const Spacer(),
@@ -146,12 +145,12 @@ class _ImageViewerState extends ConsumerState<_ImageViewer> {
                   else ...[
                     IconButton(
                       icon: const Icon(Icons.tune, color: Colors.white),
-                      tooltip: 'Retoucher',
+                      tooltip: context.l10n.contentRetouch,
                       onPressed: _edit,
                     ),
                     IconButton(
                       icon: const Icon(Icons.short_text, color: Colors.white),
-                      tooltip: 'Légende',
+                      tooltip: context.l10n.contentCaption,
                       onPressed: _caption,
                     ),
                     IconButton(
@@ -159,7 +158,7 @@ class _ImageViewerState extends ConsumerState<_ImageViewer> {
                         Icons.delete_outline,
                         color: Colors.white,
                       ),
-                      tooltip: 'Retirer',
+                      tooltip: context.l10n.commonRemove,
                       onPressed: _remove,
                     ),
                   ],

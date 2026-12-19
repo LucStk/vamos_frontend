@@ -412,4 +412,356 @@ class AppLocalizationsFr extends AppLocalizations {
   String searchCategoryAroundYou(String category) {
     return '$category autour de vous';
   }
+
+  @override
+  String get poiEau => 'Eau potable';
+
+  @override
+  String get poiCamping => 'Campings';
+
+  @override
+  String get poiAbri => 'Refuges et abris';
+
+  @override
+  String get poiHebergement => 'Gîtes et hôtels';
+
+  @override
+  String get poiRavitaillement => 'Ravitaillement';
+
+  @override
+  String get poiRestauration => 'Restaurants et cafés';
+
+  @override
+  String get poiVelo => 'Réparation vélo';
+
+  @override
+  String get poiToilettes => 'Toilettes et douches';
+
+  @override
+  String get poiPointDeVue => 'Points de vue';
+
+  @override
+  String get poiGare => 'Gares';
+
+  @override
+  String get searchInvalid => 'Recherche invalide.';
+
+  @override
+  String get searchServiceUnavailable =>
+      'Service de recherche indisponible, réessayez plus tard.';
+
+  @override
+  String get poiUnavailable =>
+      'Points d\'intérêt indisponibles, réessayez plus tard.';
+
+  @override
+  String get searchNetwork => 'Recherche impossible, vérifiez votre connexion.';
+
+  @override
+  String get contentRemovePhotoTitle => 'Retirer la photo ?';
+
+  @override
+  String get contentRemoveNoteTitle => 'Retirer la note ?';
+
+  @override
+  String get contentRemovePhotoMessage => 'La photo sera supprimée du voyage.';
+
+  @override
+  String get contentRemoveNoteMessage => 'Le texte de cette note sera perdu.';
+
+  @override
+  String get contentTitleHint => 'Titre';
+
+  @override
+  String get contentNoteHint => 'Écrivez ici…';
+
+  @override
+  String get contentCaptionHint => 'Légende de la photo…';
+
+  @override
+  String get contentUnavailable => 'Contenu indisponible';
+
+  @override
+  String get contentEmpty => 'Aucun contenu';
+
+  @override
+  String get contentHelpTooltip => 'Comment composer le contenu';
+
+  @override
+  String get contentHelpGesturesList =>
+      'Glissez la poignée d’un bloc pour le déplacer. Touchez un bloc pour l’écrire ou le retirer.';
+
+  @override
+  String get contentHelpGesturesGrid =>
+      'Appuyez sur un bloc et glissez-le : les autres s’écartent pour lui faire place. Maintenez-le sans bouger pour en sélectionner plusieurs. Touchez une note pour l’écrire, une photo pour la voir en grand et la retoucher.';
+
+  @override
+  String get contentHelpIntro =>
+      'Ajoutez des photos et des notes : leur ordre est celui que verront vos lecteurs. La première photo sert de couverture, la première note de description.';
+
+  @override
+  String contentRemoveBlocksTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Retirer ces $count contenus ?',
+      one: 'Retirer ce contenu ?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get contentRemoveBlocksMessage =>
+      'Les notes et photos retirées seront perdues.';
+
+  @override
+  String get contentPreview => 'Aperçu';
+
+  @override
+  String contentSelectedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count choisis',
+      one: '$count choisi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get commonDelete => 'Supprimer';
+
+  @override
+  String get commonGotIt => 'Compris';
+
+  @override
+  String get commonAdd => 'Ajouter';
+
+  @override
+  String get contentBlankPage => 'Page blanche';
+
+  @override
+  String get contentPhoto => 'Photo';
+
+  @override
+  String get contentNote => 'Note';
+
+  @override
+  String get contentEditSaveFailed => 'La retouche n’a pas pu être enregistrée';
+
+  @override
+  String get contentRetouch => 'Retoucher';
+
+  @override
+  String get contentCaption => 'Légende';
+
+  @override
+  String unfollowConfirm(String name) {
+    return 'Ne plus suivre $name ?';
+  }
+
+  @override
+  String unfollowFailed(String name) {
+    return 'Impossible de ne plus suivre $name.';
+  }
+
+  @override
+  String followFailed(String name) {
+    return 'Impossible de suivre $name.';
+  }
+
+  @override
+  String get followFollowing => 'Suivi';
+
+  @override
+  String get followFollow => 'Suivre';
+
+  @override
+  String get createProfileTitle => 'Bienvenue !';
+
+  @override
+  String get createProfileSubtitle => 'Créons votre profil';
+
+  @override
+  String get createProfileExplanation =>
+      'Choisissez le nom sous lequel vous serez identifié dans l’application.';
+
+  @override
+  String get createProfileInProgress => 'Création en cours...';
+
+  @override
+  String get commonContinue => 'Continuer';
+
+  @override
+  String get createTripTitle => 'Créer un voyage';
+
+  @override
+  String get createTripSubtitle => 'Prépare ta prochaine aventure.';
+
+  @override
+  String get createTripNew => 'Nouveau voyage';
+
+  @override
+  String get tripDeleteUntitledTitle => 'Supprimer ce voyage ?';
+
+  @override
+  String tripDeleteTitle(String title) {
+    return 'Supprimer « $title » ?';
+  }
+
+  @override
+  String get tripDeleteMessage =>
+      'Le tracé, la description et les photos seront perdus.';
+
+  @override
+  String get tripNoDescription => 'Aucune description';
+
+  @override
+  String get tripOptions => 'Options du voyage';
+
+  @override
+  String get tripChangeStatus => 'Changer le statut';
+
+  @override
+  String get tripLibraryEmpty => 'Aucun voyage pour l\'instant.';
+
+  @override
+  String get tripLibraryTitle => 'Voyages';
+
+  @override
+  String tripCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count voyages',
+      one: '$count voyage',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripLibraryLoadFailed => 'Impossible de charger les voyages.';
+
+  @override
+  String get editProfileTitle => 'Modifier mon profil';
+
+  @override
+  String get bioLabel => 'Biographie';
+
+  @override
+  String get bioHint => 'Présentez-vous...';
+
+  @override
+  String get commonSave => 'Enregistrer';
+
+  @override
+  String get bioEmpty => 'Aucune biographie renseignée.';
+
+  @override
+  String get editProfileTooltip => 'Modifier le profil';
+
+  @override
+  String get myProfile => 'Mon profil';
+
+  @override
+  String get profile => 'Profil';
+
+  @override
+  String get followingEmpty => 'Aucun abonnement pour l\'instant.';
+
+  @override
+  String get followersEmpty => 'Aucun abonné pour l\'instant.';
+
+  @override
+  String get listLoadFailed => 'Impossible de charger la liste.';
+
+  @override
+  String get favorites => 'Favoris';
+
+  @override
+  String get following => 'Abonnements';
+
+  @override
+  String get followers => 'Abonnés';
+
+  @override
+  String get profileNotFound => 'Ce profil est introuvable.';
+
+  @override
+  String get userSearchTitle => 'Rechercher un utilisateur';
+
+  @override
+  String get userSearchHint => 'Nom d\'utilisateur…';
+
+  @override
+  String get commonClear => 'Effacer';
+
+  @override
+  String get userSearchIdle =>
+      'Tapez le début d\'un nom pour trouver un utilisateur.';
+
+  @override
+  String userSearchNoResult(String query) {
+    return 'Aucun utilisateur ne commence par « $query ».';
+  }
+
+  @override
+  String get commonShowMore => 'Afficher plus';
+
+  @override
+  String get signOut => 'Se déconnecter';
+
+  @override
+  String get signOutFailed => 'Impossible de se déconnecter.';
+
+  @override
+  String get backendReconnecting => 'Reconnexion…';
+
+  @override
+  String get backendOffline => 'Hors connexion';
+
+  @override
+  String get backendReconnectingSemantics => 'Reconnexion au serveur en cours';
+
+  @override
+  String get backendOfflineSemantics =>
+      'Serveur injoignable. Appuyer pour réessayer.';
+
+  @override
+  String get updateAvailable => 'Nouvelle version disponible';
+
+  @override
+  String updateAvailableVersion(String version) {
+    return 'Nouvelle version disponible ($version)';
+  }
+
+  @override
+  String get updateDownload => 'Télécharger';
+
+  @override
+  String get navAtlas => 'Atlas';
+
+  @override
+  String get navDiscover => 'Découverte';
+
+  @override
+  String get feedForYou => 'Pour moi';
+
+  @override
+  String get feedTrending => 'Tendances';
+
+  @override
+  String get feedLatest => 'Nouveautés';
+
+  @override
+  String get feedLoadFailed =>
+      'Impossible de charger les voyages.\nTirez pour réessayer.';
+
+  @override
+  String get feedFollowingNeedsAccount =>
+      'Connectez-vous pour voir les nouveaux voyages des comptes que vous suivez.';
+
+  @override
+  String get feedFollowingEmpty =>
+      'Aucun voyage des comptes que vous suivez pour l\'instant.';
 }

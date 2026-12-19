@@ -7,14 +7,22 @@ import 'package:vamos_cartographie/domain_features/trip/presentation/trip_grid_c
 import 'package:vamos_cartographie/routing/presentation/map_switch_bar.dart';
 import 'package:vamos_cartographie/routing/routes/auth_routes.dart';
 import 'package:vamos_cartographie/routing/trip_navigation.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
-/// Le nom de chaque onglet, dans l'ordre de la barre.
+/// Les onglets, dans l'ordre de la barre.
 const _tabs = [
-  (TripFeedTab.forYou, 'Pour moi'),
-  (TripFeedTab.trending, 'Tendances'),
-  (TripFeedTab.following, 'Abonnements'),
-  (TripFeedTab.latest, 'Nouveautés'),
+  TripFeedTab.forYou,
+  TripFeedTab.trending,
+  TripFeedTab.following,
+  TripFeedTab.latest,
 ];
+
+String _tabLabel(AppLocalizations l10n, TripFeedTab tab) => switch (tab) {
+  TripFeedTab.forYou => l10n.feedForYou,
+  TripFeedTab.trending => l10n.feedTrending,
+  TripFeedTab.following => l10n.following,
+  TripFeedTab.latest => l10n.feedLatest,
+};
 
 /// La Découverte : des voyages proposés, sans carte.
 ///
@@ -39,11 +47,14 @@ class DiscoverScreen extends StatelessWidget {
               TabBar(
                 isScrollable: true,
                 tabAlignment: TabAlignment.start,
-                tabs: [for (final (_, label) in _tabs) Tab(text: label)],
+                tabs: [
+                  for (final tab in _tabs)
+                    Tab(text: _tabLabel(context.l10n, tab)),
+                ],
               ),
               Expanded(
                 child: TabBarView(
-                  children: [for (final (tab, _) in _tabs) _FeedGrid(tab: tab)],
+                  children: [for (final tab in _tabs) _FeedGrid(tab: tab)],
                 ),
               ),
             ],
@@ -132,7 +143,7 @@ class _FeedGrid extends ConsumerWidget {
                           ? const CircularProgressIndicator()
                           : TextButton(
                               onPressed: notifier.retry,
-                              child: const Text('Réessayer'),
+                              child: Text(context.l10n.commonRetry),
                             ),
                     ),
                   ),
@@ -159,14 +170,12 @@ class _Empty extends ConsumerWidget {
     final needsAccount = !signedIn && tab == TripFeedTab.following;
 
     final message = failed
-        ? 'Impossible de charger les voyages.\nTirez pour réessayer.'
+        ? context.l10n.feedLoadFailed
         : needsAccount
-        ? 'Connectez-vous pour voir les nouveaux voyages des comptes que vous '
-              'suivez.'
+        ? context.l10n.feedFollowingNeedsAccount
         : switch (tab) {
-            TripFeedTab.following =>
-              'Aucun voyage des comptes que vous suivez pour l\'instant.',
-            _ => 'Aucun voyage pour l\'instant.',
+            TripFeedTab.following => context.l10n.feedFollowingEmpty,
+            _ => context.l10n.tripLibraryEmpty,
           };
 
     return Center(
@@ -186,7 +195,7 @@ class _Empty extends ConsumerWidget {
               const SizedBox(height: 12),
               FilledButton(
                 onPressed: () => const LoginRoute().push(context),
-                child: const Text('Se connecter'),
+                child: Text(context.l10n.loginSubmit),
               ),
             ],
           ],

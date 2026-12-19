@@ -5,6 +5,7 @@ import 'package:vamos_cartographie/domain_features/content/domain/content_contai
 import 'package:vamos_cartographie/domain_features/content/injection/content_providers.dart';
 import 'package:vamos_cartographie/domain_features/content/presentation/content_story_view.dart';
 import 'package:vamos_cartographie/ui_kit/theme/theme.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 /// Le contenu d'un objet du voyage, en lecture : images et notes à la suite,
 /// dans l'ordre choisi par l'éditeur.
@@ -18,11 +19,12 @@ class ContentBlocksView extends ConsumerWidget {
   const ContentBlocksView({
     super.key,
     required this.container,
-    this.emptyHint = 'Aucun contenu',
+    this.emptyHint,
   });
 
   final ContentContainer container;
-  final String emptyHint;
+  /// Par défaut « Aucun contenu ».
+  final String? emptyHint;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -33,9 +35,9 @@ class ContentBlocksView extends ConsumerWidget {
       // Rien pendant le chargement : la fiche s'ouvre déjà avec son en-tête et
       // ses statistiques, un indicateur de plus ferait clignoter.
       loading: () => const SizedBox.shrink(),
-      error: (_, _) => _Hint('Contenu indisponible', theme: theme),
+      error: (_, _) => _Hint(context.l10n.contentUnavailable, theme: theme),
       data: (blocks) => blocks.isEmpty
-          ? _Hint(emptyHint, theme: theme)
+          ? _Hint(emptyHint ?? context.l10n.contentEmpty, theme: theme)
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: _rows(

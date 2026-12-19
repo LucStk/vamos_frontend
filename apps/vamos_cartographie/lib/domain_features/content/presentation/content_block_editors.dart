@@ -6,6 +6,7 @@ import 'package:vamos_cartographie/domain_features/content/domain/content_contai
 import 'package:vamos_cartographie/domain_features/content/injection/content_providers.dart';
 import 'package:vamos_cartographie/ui_kit/theme/theme.dart';
 import 'package:vamos_cartographie/ui_kit/views/paper_lines.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 /// Le contenu d'une note : son titre, facultatif, et son texte.
 typedef NoteDraft = ({String title, String text});
@@ -83,20 +84,24 @@ Future<bool> askRemoveContentBlock(
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
-      title: Text(isImage ? 'Retirer la photo ?' : 'Retirer la note ?'),
+      title: Text(
+        isImage
+            ? context.l10n.contentRemovePhotoTitle
+            : context.l10n.contentRemoveNoteTitle,
+      ),
       content: Text(
         isImage
-            ? 'La photo sera supprimée du voyage.'
-            : 'Le texte de cette note sera perdu.',
+            ? context.l10n.contentRemovePhotoMessage
+            : context.l10n.contentRemoveNoteMessage,
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('Annuler'),
+          child: Text(context.l10n.commonCancel),
         ),
         FilledButton(
           onPressed: () => Navigator.of(context).pop(true),
-          child: const Text('Retirer'),
+          child: Text(context.l10n.commonRemove),
         ),
       ],
     ),
@@ -166,13 +171,13 @@ class _PaperPage extends StatelessWidget {
                       if (remove != null)
                         IconButton(
                           icon: const Icon(Icons.delete_outline),
-                          tooltip: 'Retirer',
+                          tooltip: context.l10n.commonRemove,
                           visualDensity: VisualDensity.compact,
                           onPressed: remove,
                         ),
                       IconButton(
                         icon: const Icon(Icons.close),
-                        tooltip: 'Fermer',
+                        tooltip: context.l10n.commonClose,
                         visualDensity: VisualDensity.compact,
                         onPressed: onClose,
                       ),
@@ -215,12 +220,12 @@ class _PageTitleField extends StatelessWidget {
     controller: controller,
     maxLength: 255,
     style: Theme.of(context).textTheme.heading,
-    decoration: const InputDecoration(
+    decoration: InputDecoration(
       border: InputBorder.none,
       isDense: true,
       contentPadding: EdgeInsets.zero,
       counterText: '',
-      hintText: 'Titre',
+      hintText: context.l10n.contentTitleHint,
     ),
   );
 }
@@ -308,7 +313,11 @@ class _NoteDialogState extends State<_NoteDialog> {
     children: [
       _PageTitleField(controller: _title),
       const SizedBox(height: 8),
-      _PageTextField(controller: _text, hint: 'Écrivez ici…', minLines: 6),
+      _PageTextField(
+        controller: _text,
+        hint: context.l10n.contentNoteHint,
+        minLines: 6,
+      ),
     ],
   );
 }
@@ -345,7 +354,7 @@ class _CaptionDialogState extends State<_CaptionDialog> {
     children: [
       _PageTextField(
         controller: _caption,
-        hint: 'Légende de la photo…',
+        hint: context.l10n.contentCaptionHint,
         minLines: 2,
         maxLength: 200,
       ),

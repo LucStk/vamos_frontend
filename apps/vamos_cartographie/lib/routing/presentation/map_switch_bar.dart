@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 /// Les trois façons de trouver des voyages.
 enum MapView {
@@ -42,21 +43,21 @@ class MapSwitchBar extends StatelessWidget {
         if (wanted == current) return;
         context.go(wanted.path);
       },
-      destinations: const [
+      destinations: [
         NavigationDestination(
-          icon: Icon(Icons.map_outlined),
-          selectedIcon: Icon(Icons.map),
-          label: 'Explorer',
+          icon: const Icon(Icons.map_outlined),
+          selectedIcon: const Icon(Icons.map),
+          label: context.l10n.commonExplore,
         ),
         NavigationDestination(
-          icon: Icon(Icons.layers_outlined),
-          selectedIcon: Icon(Icons.layers),
-          label: 'Atlas',
+          icon: const Icon(Icons.layers_outlined),
+          selectedIcon: const Icon(Icons.layers),
+          label: context.l10n.navAtlas,
         ),
         NavigationDestination(
-          icon: Icon(Icons.auto_awesome_outlined),
-          selectedIcon: Icon(Icons.auto_awesome),
-          label: 'Découverte',
+          icon: const Icon(Icons.auto_awesome_outlined),
+          selectedIcon: const Icon(Icons.auto_awesome),
+          label: context.l10n.navDiscover,
         ),
       ],
     );

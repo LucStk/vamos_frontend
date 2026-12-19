@@ -7,6 +7,7 @@ import 'package:stored_file_application/stored_file_application.dart';
 import 'package:vamos_cartographie/app_services/app_services.dart';
 import 'package:vamos_cartographie/domain_features/domain_features.dart';
 import 'package:vamos_cartographie/domain_features/user_profile/providers/user_session_providers.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 class EditProfilePage extends ConsumerStatefulWidget {
   const EditProfilePage({super.key});
@@ -105,7 +106,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
       if (uploadFailure != null) {
         setState(() {
           _isSaving = false;
-          _errorMessage = uploadFailure.message;
+          _errorMessage = context.l10n.failure(uploadFailure);
         });
 
         return;
@@ -131,7 +132,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
     if (failure != null) {
       setState(() {
         _isSaving = false;
-        _errorMessage = failure.message;
+        _errorMessage = context.l10n.failure(failure);
       });
 
       return;
@@ -145,7 +146,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
     final profile = ref.watch(meProvider).value?.profile;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Modifier mon profil')),
+      appBar: AppBar(title: Text(context.l10n.editProfileTitle)),
       body: Form(
         key: _formKey,
         child: Align(
@@ -179,9 +180,9 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
                   maxLines: 5,
                   maxLength: 500,
                   enabled: !_isSaving,
-                  decoration: const InputDecoration(
-                    labelText: 'Biographie',
-                    hintText: 'Présentez-vous...',
+                  decoration: InputDecoration(
+                    labelText: context.l10n.bioLabel,
+                    hintText: context.l10n.bioHint,
                     alignLabelWithHint: true,
                   ),
                 ),
@@ -204,7 +205,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
                             color: Theme.of(context).colorScheme.onPrimary,
                           ),
                         )
-                      : const Text('Enregistrer'),
+                      : Text(context.l10n.commonSave),
                 ),
               ],
             ),

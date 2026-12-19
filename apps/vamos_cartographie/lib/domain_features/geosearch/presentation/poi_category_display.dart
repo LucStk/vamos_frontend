@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:vamos_cartographie/domain_features/geosearch/domain/point_of_interest.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 /// L'apparence d'une catégorie de points d'intérêt : widgets ET carte.
 ///
@@ -8,6 +9,19 @@ import 'package:vamos_cartographie/domain_features/geosearch/domain/point_of_int
 typedef PoiCategoryStyle = ({IconData icon, String svgPath, Color color});
 
 extension PoiCategoryDisplay on PoiCategory {
+  String label(AppLocalizations l10n) => switch (this) {
+    PoiCategory.eau => l10n.poiEau,
+    PoiCategory.camping => l10n.poiCamping,
+    PoiCategory.abri => l10n.poiAbri,
+    PoiCategory.hebergement => l10n.poiHebergement,
+    PoiCategory.ravitaillement => l10n.poiRavitaillement,
+    PoiCategory.restauration => l10n.poiRestauration,
+    PoiCategory.velo => l10n.poiVelo,
+    PoiCategory.toilettes => l10n.poiToilettes,
+    PoiCategory.pointDeVue => l10n.poiPointDeVue,
+    PoiCategory.gare => l10n.poiGare,
+  };
+
   PoiCategoryStyle get display => switch (this) {
     PoiCategory.eau => (
       icon: Icons.water_drop,

@@ -13,6 +13,7 @@ import 'package:vamos_cartographie/domain_features/content/presentation/content_
 import 'package:vamos_cartographie/domain_features/stored_file/injection/injection.dart';
 import 'package:vamos_cartographie/ui_kit/inputs/options_menu_button.dart';
 import 'package:vamos_cartographie/ui_kit/views/paper_lines.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 /// Le contenu d'un objet du voyage, à composer : notes et photos dans **une
 /// seule** rangée réordonnable.
@@ -105,13 +106,11 @@ class _ContentCarouselPickerState extends ConsumerState<ContentCarouselPicker>
           children: [
             IconButton(
               icon: const Icon(Icons.info_outline),
-              tooltip: 'Comment composer le contenu',
+              tooltip: context.l10n.contentHelpTooltip,
               visualDensity: VisualDensity.compact,
               onPressed: () => _explainComposition(
                 context,
-                gestures:
-                    'Glissez la poignée d’un bloc pour le déplacer. Touchez '
-                    'un bloc pour l’écrire ou le retirer.',
+                gestures: context.l10n.contentHelpGesturesList,
               ),
             ),
             const Spacer(),
@@ -229,17 +228,17 @@ class _ContentGridPickerState extends ConsumerState<ContentGridPicker>
       context: context,
       builder: (context) => AlertDialog(
         title: Text(
-          count > 1 ? 'Retirer ces $count contenus ?' : 'Retirer ce contenu ?',
+          context.l10n.contentRemoveBlocksTitle(count),
         ),
-        content: const Text('Les notes et photos retirées seront perdues.'),
+        content: Text(context.l10n.contentRemoveBlocksMessage),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Annuler'),
+            child: Text(context.l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Retirer'),
+            child: Text(context.l10n.commonRemove),
           ),
         ],
       ),
@@ -292,15 +291,10 @@ class _ContentGridPickerState extends ConsumerState<ContentGridPicker>
     children: [
       IconButton(
         icon: const Icon(Icons.info_outline),
-        tooltip: 'Comment composer le contenu',
+        tooltip: context.l10n.contentHelpTooltip,
         onPressed: () => _explainComposition(
           context,
-          gestures:
-              'Appuyez sur un bloc et glissez-le : les autres s’écartent '
-              'pour lui faire place. Maintenez-le sans bouger pour en '
-              'sélectionner plusieurs. '
-              'Touchez une note pour l’écrire, une photo pour la voir en '
-              'grand et la retoucher.',
+          gestures: context.l10n.contentHelpGesturesGrid,
         ),
       ),
       Expanded(
@@ -310,7 +304,7 @@ class _ContentGridPickerState extends ConsumerState<ContentGridPicker>
                 ? null
                 : () => showContentStory(context, container: container),
             icon: const Icon(Icons.play_circle_outline),
-            label: const Text('Aperçu'),
+            label: Text(context.l10n.contentPreview),
             style: FilledButton.styleFrom(
               minimumSize: const Size(200, 52),
               textStyle: Theme.of(context).textTheme.titleMedium,
@@ -337,11 +331,11 @@ class _ContentGridPickerState extends ConsumerState<ContentGridPicker>
           children: [
             TextButton(
               onPressed: _cancelSelection,
-              child: const Text('Annuler'),
+              child: Text(context.l10n.commonCancel),
             ),
             Expanded(
               child: Text(
-                '$count choisi${count > 1 ? 's' : ''}',
+                context.l10n.contentSelectedCount(count),
                 textAlign: TextAlign.center,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -354,7 +348,7 @@ class _ContentGridPickerState extends ConsumerState<ContentGridPicker>
                 foregroundColor: scheme.onError,
               ),
               icon: const Icon(Icons.delete_outline),
-              label: const Text('Supprimer'),
+              label: Text(context.l10n.commonDelete),
             ),
           ],
         ),
@@ -630,14 +624,12 @@ Future<void> _explainComposition(
   builder: (context) => AlertDialog(
     icon: const Icon(Icons.info_outline),
     content: Text(
-      'Ajoutez des photos et des notes : leur ordre est celui que verront '
-      'vos lecteurs. La première photo sert de couverture, la première note '
-      'de description.\n\n$gestures',
+      '${context.l10n.contentHelpIntro}\n\n$gestures',
     ),
     actions: [
       TextButton(
         onPressed: () => Navigator.of(context).pop(),
-        child: const Text('Compris'),
+        child: Text(context.l10n.commonGotIt),
       ),
     ],
   ),
@@ -804,7 +796,7 @@ class _NotePreview extends StatelessWidget {
                 ),
               Expanded(
                 child: Text(
-                  text.isEmpty ? 'Page blanche' : text,
+                  text.isEmpty ? context.l10n.contentBlankPage : text,
                   maxLines: title.isEmpty ? 5 : 4,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.labelSmall?.copyWith(
@@ -843,7 +835,7 @@ class _AddMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return PopupMenuButton<void>(
-      tooltip: 'Ajouter',
+      tooltip: context.l10n.commonAdd,
       enabled: !busy,
       padding: EdgeInsets.zero,
       // Sous le bouton, pour le laisser voir.
@@ -854,12 +846,12 @@ class _AddMenu extends StatelessWidget {
       itemBuilder: (_) => [
         optionsMenuItem(
           icon: Icons.add_photo_alternate_outlined,
-          label: 'Photo',
+          label: context.l10n.contentPhoto,
           onTap: onAddImages,
         ),
         optionsMenuItem(
           icon: Icons.note_add_outlined,
-          label: 'Note',
+          label: context.l10n.contentNote,
           onTap: onAddNote,
         ),
       ],

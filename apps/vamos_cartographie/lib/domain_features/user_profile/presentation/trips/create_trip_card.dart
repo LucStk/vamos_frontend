@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:vamos_cartographie/ui_kit/theme/theme.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 class CreateTripCard extends StatelessWidget {
   const CreateTripCard({super.key, required this.onTap});
@@ -44,20 +45,20 @@ class CreateTripCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Créer un voyage',
+                    context.l10n.createTripTitle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.titleMedium,
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Prépare ta prochaine aventure.',
+                    context.l10n.createTripSubtitle,
                     maxLines: 2,
                     style: theme.textTheme.bodySmall,
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Nouveau voyage',
+                    context.l10n.createTripNew,
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: colors.primary,
                     ),

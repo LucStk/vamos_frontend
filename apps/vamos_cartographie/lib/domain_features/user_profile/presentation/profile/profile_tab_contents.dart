@@ -9,6 +9,8 @@ import 'package:vamos_cartographie/domain_features/user_profile/presentation/tri
 import 'package:vamos_cartographie/domain_features/user_profile/presentation/user_tile.dart';
 import 'package:vamos_cartographie/domain_features/user_profile/providers/favorite_trips_providers.dart';
 import 'package:vamos_cartographie/domain_features/user_profile/providers/follow_providers.dart';
+import 'package:vamos_cartographie/l10n/app_locale_provider.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 /// Onglet « Favoris » : mêmes cartes que les voyages, qu'on peut ouvrir ou
 /// retirer des favoris. L'onglet n'existe que sur son propre profil (les
@@ -27,11 +29,12 @@ class UserFavoriteTrips extends ConsumerWidget {
     final notifier = ref.read(favoriteTripsProvider(userId).notifier);
     // Lu avant l'appel réseau : la carte disparaît de la liste entre-temps.
     final notifications = ref.read(notificationQueueProvider.notifier);
+    final l10n = ref.read(appLocalizationsProvider);
     try {
       await notifier.remove(tripId);
     } catch (_) {
       notifications.show(
-        message: 'Impossible de retirer ce voyage des favoris.',
+        message: l10n.favoriteRemoveFailed,
         type: NotificationType.error,
       );
     }
@@ -70,7 +73,7 @@ class UserFollowingList extends ConsumerWidget {
       users: ref.watch(userFollowingProvider(userId)),
       onRetry: () => ref.invalidate(userFollowingProvider(userId)),
       onOpenUser: onOpenUser,
-      emptyMessage: 'Aucun abonnement pour l\'instant.',
+      emptyMessage: context.l10n.followingEmpty,
       // Sur mon profil : « Suivi », donc un clic ne suit plus (après
       // confirmation). Sur celui d'un autre : mon propre lien avec ces gens.
       trailingBuilder: (user) => FollowButton(profile: user),
@@ -95,7 +98,7 @@ class UserFollowersList extends ConsumerWidget {
       users: ref.watch(userFollowersProvider(userId)),
       onRetry: () => ref.invalidate(userFollowersProvider(userId)),
       onOpenUser: onOpenUser,
-      emptyMessage: 'Aucun abonné pour l\'instant.',
+      emptyMessage: context.l10n.followersEmpty,
     );
   }
 }
@@ -128,8 +131,8 @@ class AsyncUserList extends StatelessWidget {
       ),
       error: (_, _) => Row(
         children: [
-          const Expanded(child: Text('Impossible de charger la liste.')),
-          TextButton(onPressed: onRetry, child: const Text('Réessayer')),
+          Expanded(child: Text(context.l10n.listLoadFailed)),
+          TextButton(onPressed: onRetry, child: Text(context.l10n.commonRetry)),
         ],
       ),
       data: (list) => UserList(

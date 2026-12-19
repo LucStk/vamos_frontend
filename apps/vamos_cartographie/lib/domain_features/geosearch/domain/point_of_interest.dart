@@ -4,21 +4,20 @@ import 'package:latlong2/latlong.dart';
 /// chercher (via Overpass). [key] est la clé du serveur
 /// (`geosearch/poi_categories.py`) : ne la renommer qu'avec lui.
 enum PoiCategory {
-  eau('eau', 'Eau potable'),
-  camping('camping', 'Campings'),
-  abri('abri', 'Refuges et abris'),
-  hebergement('hebergement', 'Gîtes et hôtels'),
-  ravitaillement('ravitaillement', 'Ravitaillement'),
-  restauration('restauration', 'Restaurants et cafés'),
-  velo('velo', 'Réparation vélo'),
-  toilettes('toilettes', 'Toilettes et douches'),
-  pointDeVue('point_de_vue', 'Points de vue'),
-  gare('gare', 'Gares');
+  eau('eau'),
+  camping('camping'),
+  abri('abri'),
+  hebergement('hebergement'),
+  ravitaillement('ravitaillement'),
+  restauration('restauration'),
+  velo('velo'),
+  toilettes('toilettes'),
+  pointDeVue('point_de_vue'),
+  gare('gare');
 
-  const PoiCategory(this.key, this.label);
+  const PoiCategory(this.key);
 
   final String key;
-  final String label;
 
   static final _byKey = {for (final c in values) c.key: c};
 

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:vamos_cartographie/app_services/app_update/app_update.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 /// Pose par-dessus [child] un bandeau « Nouvelle version disponible » quand
 /// une version Android plus récente est publiée. Appuyer sur « Télécharger »
@@ -86,8 +87,8 @@ class _UpdateCard extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final title = release.version.isEmpty
-        ? 'Nouvelle version disponible'
-        : 'Nouvelle version disponible (${release.version})';
+        ? context.l10n.updateAvailable
+        : context.l10n.updateAvailableVersion(release.version);
 
     // Pas de Tooltip : comme le badge hors connexion, ce bandeau vit au-dessus
     // du Navigator, sans Overlay.
@@ -117,7 +118,7 @@ class _UpdateCard extends StatelessWidget {
               onPressed: () => unawaited(
                 launchUrl(release.url, mode: LaunchMode.externalApplication),
               ),
-              child: const Text('Télécharger'),
+              child: Text(context.l10n.updateDownload),
             ),
             IconButton(
               onPressed: onDismiss,

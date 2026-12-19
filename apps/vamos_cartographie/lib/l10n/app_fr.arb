@@ -188,5 +188,169 @@
         "type": "String"
       }
     }
-  }
+  },
+  "poiEau": "Eau potable",
+  "poiCamping": "Campings",
+  "poiAbri": "Refuges et abris",
+  "poiHebergement": "Gîtes et hôtels",
+  "poiRavitaillement": "Ravitaillement",
+  "poiRestauration": "Restaurants et cafés",
+  "poiVelo": "Réparation vélo",
+  "poiToilettes": "Toilettes et douches",
+  "poiPointDeVue": "Points de vue",
+  "poiGare": "Gares",
+  "searchInvalid": "Recherche invalide.",
+  "searchServiceUnavailable": "Service de recherche indisponible, réessayez plus tard.",
+  "poiUnavailable": "Points d'intérêt indisponibles, réessayez plus tard.",
+  "searchNetwork": "Recherche impossible, vérifiez votre connexion.",
+  "contentRemovePhotoTitle": "Retirer la photo ?",
+  "contentRemoveNoteTitle": "Retirer la note ?",
+  "contentRemovePhotoMessage": "La photo sera supprimée du voyage.",
+  "contentRemoveNoteMessage": "Le texte de cette note sera perdu.",
+  "contentTitleHint": "Titre",
+  "contentNoteHint": "Écrivez ici…",
+  "contentCaptionHint": "Légende de la photo…",
+  "contentUnavailable": "Contenu indisponible",
+  "contentEmpty": "Aucun contenu",
+  "contentHelpTooltip": "Comment composer le contenu",
+  "contentHelpGesturesList": "Glissez la poignée d’un bloc pour le déplacer. Touchez un bloc pour l’écrire ou le retirer.",
+  "contentHelpGesturesGrid": "Appuyez sur un bloc et glissez-le : les autres s’écartent pour lui faire place. Maintenez-le sans bouger pour en sélectionner plusieurs. Touchez une note pour l’écrire, une photo pour la voir en grand et la retoucher.",
+  "contentHelpIntro": "Ajoutez des photos et des notes : leur ordre est celui que verront vos lecteurs. La première photo sert de couverture, la première note de description.",
+  "contentRemoveBlocksTitle": "{count, plural, one{Retirer ce contenu ?} other{Retirer ces {count} contenus ?}}",
+  "@contentRemoveBlocksTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "contentRemoveBlocksMessage": "Les notes et photos retirées seront perdues.",
+  "contentPreview": "Aperçu",
+  "contentSelectedCount": "{count, plural, one{{count} choisi} other{{count} choisis}}",
+  "@contentSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "commonDelete": "Supprimer",
+  "commonGotIt": "Compris",
+  "commonAdd": "Ajouter",
+  "contentBlankPage": "Page blanche",
+  "contentPhoto": "Photo",
+  "contentNote": "Note",
+  "contentEditSaveFailed": "La retouche n’a pas pu être enregistrée",
+  "contentRetouch": "Retoucher",
+  "contentCaption": "Légende",
+  "unfollowConfirm": "Ne plus suivre {name} ?",
+  "@unfollowConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "unfollowFailed": "Impossible de ne plus suivre {name}.",
+  "@unfollowFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "followFailed": "Impossible de suivre {name}.",
+  "@followFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "followFollowing": "Suivi",
+  "followFollow": "Suivre",
+  "createProfileTitle": "Bienvenue !",
+  "createProfileSubtitle": "Créons votre profil",
+  "createProfileExplanation": "Choisissez le nom sous lequel vous serez identifié dans l’application.",
+  "createProfileInProgress": "Création en cours...",
+  "commonContinue": "Continuer",
+  "createTripTitle": "Créer un voyage",
+  "createTripSubtitle": "Prépare ta prochaine aventure.",
+  "createTripNew": "Nouveau voyage",
+  "tripDeleteUntitledTitle": "Supprimer ce voyage ?",
+  "tripDeleteTitle": "Supprimer « {title} » ?",
+  "@tripDeleteTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "tripDeleteMessage": "Le tracé, la description et les photos seront perdus.",
+  "tripNoDescription": "Aucune description",
+  "tripOptions": "Options du voyage",
+  "tripChangeStatus": "Changer le statut",
+  "tripLibraryEmpty": "Aucun voyage pour l'instant.",
+  "tripLibraryTitle": "Voyages",
+  "tripCount": "{count, plural, one{{count} voyage} other{{count} voyages}}",
+  "@tripCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tripLibraryLoadFailed": "Impossible de charger les voyages.",
+  "editProfileTitle": "Modifier mon profil",
+  "bioLabel": "Biographie",
+  "bioHint": "Présentez-vous...",
+  "commonSave": "Enregistrer",
+  "bioEmpty": "Aucune biographie renseignée.",
+  "editProfileTooltip": "Modifier le profil",
+  "myProfile": "Mon profil",
+  "profile": "Profil",
+  "followingEmpty": "Aucun abonnement pour l'instant.",
+  "followersEmpty": "Aucun abonné pour l'instant.",
+  "listLoadFailed": "Impossible de charger la liste.",
+  "favorites": "Favoris",
+  "following": "Abonnements",
+  "followers": "Abonnés",
+  "profileNotFound": "Ce profil est introuvable.",
+  "userSearchTitle": "Rechercher un utilisateur",
+  "userSearchHint": "Nom d'utilisateur…",
+  "commonClear": "Effacer",
+  "userSearchIdle": "Tapez le début d'un nom pour trouver un utilisateur.",
+  "userSearchNoResult": "Aucun utilisateur ne commence par « {query} ».",
+  "@userSearchNoResult": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "commonShowMore": "Afficher plus",
+  "signOut": "Se déconnecter",
+  "signOutFailed": "Impossible de se déconnecter.",
+  "backendReconnecting": "Reconnexion…",
+  "backendOffline": "Hors connexion",
+  "backendReconnectingSemantics": "Reconnexion au serveur en cours",
+  "backendOfflineSemantics": "Serveur injoignable. Appuyer pour réessayer.",
+  "updateAvailable": "Nouvelle version disponible",
+  "updateAvailableVersion": "Nouvelle version disponible ({version})",
+  "@updateAvailableVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateDownload": "Télécharger",
+  "navAtlas": "Atlas",
+  "navDiscover": "Découverte",
+  "feedForYou": "Pour moi",
+  "feedTrending": "Tendances",
+  "feedLatest": "Nouveautés",
+  "feedLoadFailed": "Impossible de charger les voyages.\nTirez pour réessayer.",
+  "feedFollowingNeedsAccount": "Connectez-vous pour voir les nouveaux voyages des comptes que vous suivez.",
+  "feedFollowingEmpty": "Aucun voyage des comptes que vous suivez pour l'instant."
 }

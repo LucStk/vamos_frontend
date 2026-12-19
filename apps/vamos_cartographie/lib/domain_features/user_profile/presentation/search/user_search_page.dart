@@ -4,6 +4,7 @@ import 'package:user_profile_application/domain/domain.dart';
 import 'package:vamos_cartographie/domain_features/user_profile/presentation/user_tile.dart';
 import 'package:vamos_cartographie/domain_features/user_profile/providers/user_search_providers.dart';
 import 'package:vamos_cartographie/routing/presentation/app_back_button.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 /// Recherche d'un autre utilisateur par début de nom.
 ///
@@ -39,7 +40,7 @@ class _UserSearchPageState extends ConsumerState<UserSearchPage> {
     return Scaffold(
       appBar: AppBar(
         leading: const AppBackButton(),
-        title: const Text('Rechercher un utilisateur'),
+        title: Text(context.l10n.userSearchTitle),
       ),
       body: SafeArea(
         child: Align(
@@ -60,14 +61,14 @@ class _UserSearchPageState extends ConsumerState<UserSearchPage> {
                         .read(userSearchProvider.notifier)
                         .onQueryChanged(text),
                     decoration: InputDecoration(
-                      hintText: 'Nom d\'utilisateur…',
+                      hintText: context.l10n.userSearchHint,
                       prefixIcon: const Icon(Icons.search),
                       suffixIcon: ValueListenableBuilder<TextEditingValue>(
                         valueListenable: _text,
                         builder: (context, value, _) => value.text.isEmpty
                             ? const SizedBox.shrink()
                             : IconButton(
-                                tooltip: 'Effacer',
+                                tooltip: context.l10n.commonClear,
                                 icon: const Icon(Icons.close),
                                 onPressed: _reset,
                               ),
@@ -99,14 +100,14 @@ class _Results extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     switch (state.status) {
       case UserSearchStatus.idle:
-        return const _Message(
+        return _Message(
           icon: Icons.person_search_outlined,
-          text: 'Tapez le début d\'un nom pour trouver un utilisateur.',
+          text: context.l10n.userSearchIdle,
         );
       case UserSearchStatus.error:
         return _Message(
           icon: Icons.error_outline,
-          text: state.errorMessage ?? 'Recherche indisponible.',
+          text: state.errorMessage ?? context.l10n.searchUnavailable,
           isError: true,
         );
       case UserSearchStatus.loading:
@@ -119,7 +120,7 @@ class _Results extends ConsumerWidget {
       return state.status == UserSearchStatus.data
           ? _Message(
               icon: Icons.search_off,
-              text: 'Aucun utilisateur ne commence par « ${state.query} ».',
+              text: context.l10n.userSearchNoResult(state.query),
             )
           : const SizedBox.shrink();
     }
@@ -138,7 +139,7 @@ class _Results extends ConsumerWidget {
                   : TextButton(
                       onPressed: () =>
                           ref.read(userSearchProvider.notifier).loadMore(),
-                      child: const Text('Afficher plus'),
+                      child: Text(context.l10n.commonShowMore),
                     ),
             ),
           );

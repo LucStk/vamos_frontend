@@ -1,14 +1,18 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 enum ProfileTab {
-  trips('Voyages'),
-  favorites('Favoris'),
-  following('Abonnements'),
-  followers('Abonnés');
+  trips,
+  favorites,
+  following,
+  followers;
 
-  const ProfileTab(this.label);
-
-  final String label;
+  String label(AppLocalizations l10n) => switch (this) {
+    trips => l10n.tripLibraryTitle,
+    favorites => l10n.favorites,
+    following => l10n.following,
+    followers => l10n.followers,
+  };
 }
 
 /// Onglets du profil.
@@ -76,7 +80,7 @@ class _ProfileTabsState extends State<ProfileTabs>
           controller: _controller,
           isScrollable: true,
           tabAlignment: TabAlignment.start,
-          tabs: [for (final t in widget.tabs) Tab(text: t.label)],
+          tabs: [for (final t in widget.tabs) Tab(text: t.label(context.l10n))],
         ),
         const SizedBox(height: 16),
         ConstrainedBox(

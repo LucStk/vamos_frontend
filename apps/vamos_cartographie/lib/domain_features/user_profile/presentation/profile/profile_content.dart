@@ -6,6 +6,7 @@ import 'package:vamos_cartographie/domain_features/user_profile/presentation/pro
 import 'package:vamos_cartographie/domain_features/user_profile/presentation/profile/profile_tabs.dart';
 import 'package:vamos_cartographie/domain_features/user_profile/presentation/trips/user_trip_library.dart';
 import 'package:vamos_cartographie/routing/presentation/app_page_scaffold.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 class ProfileContent extends StatelessWidget {
   /// Mon propre profil : tous les onglets, avec création et suppression.
@@ -50,7 +51,7 @@ class ProfileContent extends StatelessWidget {
     ];
 
     return AppPageScaffold(
-      title: isEditor ? 'Mon profil' : 'Profil',
+      title: isEditor ? context.l10n.myProfile : context.l10n.profile,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

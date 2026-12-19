@@ -4,6 +4,7 @@ import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/domain_features/trip/presentation/trip_header.dart';
 import 'package:vamos_cartographie/domain_features/trip/presentation/trip_status_button.dart';
 import 'package:vamos_cartographie/ui_kit/theme/theme.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 class TripCard extends StatelessWidget {
   const TripCard({
@@ -29,21 +30,21 @@ class TripCard extends StatelessWidget {
       tripSummary.storedFiles.where((f) => !f.hasError).firstOrNull;
 
   Future<void> _confirmDelete(BuildContext context) async {
-    final title = tripSummary.trip.title.isEmpty
-        ? 'ce voyage'
-        : '« ${tripSummary.trip.title} »';
+    final title = tripSummary.trip.title;
 
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text('Supprimer $title ?'),
-        content: const Text(
-          'Le tracé, la description et les photos seront perdus.',
+        title: Text(
+          title.isEmpty
+              ? context.l10n.tripDeleteUntitledTitle
+              : context.l10n.tripDeleteTitle(title),
         ),
+        content: Text(context.l10n.tripDeleteMessage),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Annuler'),
+            child: Text(context.l10n.commonCancel),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
@@ -51,7 +52,7 @@ class TripCard extends StatelessWidget {
               foregroundColor: Theme.of(context).colorScheme.onError,
             ),
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Supprimer'),
+            child: Text(context.l10n.commonDelete),
           ),
         ],
       ),
@@ -100,7 +101,7 @@ class TripCard extends StatelessWidget {
                       children: [
                         TripHeader(
                           title: trip.title,
-                          placeholder: 'Voyage sans titre',
+                          placeholder: context.l10n.tripUntitled,
                         ),
                         if (trip.date != null)
                           Text(
@@ -114,7 +115,7 @@ class TripCard extends StatelessWidget {
                         const SizedBox(height: 4),
                         description.isEmpty
                             ? Text(
-                                'Aucune description',
+                                context.l10n.tripNoDescription,
                                 maxLines: 1,
                                 style: theme.textTheme.bodySmall?.copyWith(
                                   color: theme.colorScheme.onSurfaceVariant,
@@ -180,29 +181,29 @@ class _TripCardMenu extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: PopupMenuButton<void>(
         icon: const Icon(Icons.more_horiz, size: 20, color: Colors.white),
-        tooltip: 'Options du voyage',
+        tooltip: context.l10n.tripOptions,
         padding: EdgeInsets.zero,
         iconSize: 20,
         itemBuilder: (context) => [
           if (onRemoveFavorite case final remove?)
             PopupMenuItem<void>(
               onTap: remove,
-              child: const ListTile(
+              child: ListTile(
                 dense: true,
                 contentPadding: EdgeInsets.zero,
-                leading: Icon(Icons.bookmark_remove_outlined),
-                title: Text('Retirer des favoris'),
+                leading: const Icon(Icons.bookmark_remove_outlined),
+                title: Text(context.l10n.favoriteRemove),
               ),
             ),
           if (onChangeStatus case final change?)
             PopupMenuItem<void>(
               // Le menu se referme d'abord : la boîte s'ouvre ensuite.
               onTap: () => Future(change),
-              child: const ListTile(
+              child: ListTile(
                 dense: true,
                 contentPadding: EdgeInsets.zero,
-                leading: Icon(Icons.flag_outlined),
-                title: Text('Changer le statut'),
+                leading: const Icon(Icons.flag_outlined),
+                title: Text(context.l10n.tripChangeStatus),
               ),
             ),
           if (onDelete case final delete?)
@@ -212,7 +213,10 @@ class _TripCardMenu extends StatelessWidget {
                 dense: true,
                 contentPadding: EdgeInsets.zero,
                 leading: Icon(Icons.delete_outline, color: error),
-                title: Text('Supprimer', style: TextStyle(color: error)),
+                title: Text(
+                  context.l10n.commonDelete,
+                  style: TextStyle(color: error),
+                ),
               ),
             ),
         ],

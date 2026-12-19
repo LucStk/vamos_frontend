@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/domain_features/user_profile/presentation/trips/create_trip_card.dart';
 import 'package:vamos_cartographie/domain_features/user_profile/presentation/trips/trip_card.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 class TripLibrary extends StatelessWidget {
   /// Lecture seule : ouvrir un voyage, et le retirer des favoris si
@@ -56,9 +57,9 @@ class TripLibrary extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         if (showEmptyMessage)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 24),
-            child: Center(child: Text('Aucun voyage pour l\'instant.')),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 24),
+            child: Center(child: Text(context.l10n.tripLibraryEmpty)),
           )
         else
           _TripGrid(
@@ -97,10 +98,15 @@ class _TripLibraryHeader extends StatelessWidget {
       children: [
         Row(
           children: [
-            Expanded(child: Text('Voyages', style: textTheme.titleLarge)),
+            Expanded(
+              child: Text(
+                context.l10n.tripLibraryTitle,
+                style: textTheme.titleLarge,
+              ),
+            ),
             if (showCount)
               Text(
-                '$count voyage${count > 1 ? 's' : ''}',
+                context.l10n.tripCount(count),
                 style: textTheme.bodySmall,
               ),
           ],
@@ -110,8 +116,8 @@ class _TripLibraryHeader extends StatelessWidget {
         if (hasError)
           Row(
             children: [
-              const Expanded(child: Text('Impossible de charger les voyages.')),
-              TextButton(onPressed: onRetry, child: const Text('Réessayer')),
+              Expanded(child: Text(context.l10n.tripLibraryLoadFailed)),
+              TextButton(onPressed: onRetry, child: Text(context.l10n.commonRetry)),
             ],
           ),
       ],

@@ -6,6 +6,7 @@ import 'package:user_profile_application/domain/domain.dart';
 import 'package:vamos_cartographie/domain_features/user_profile/presentation/profile/profile_content.dart';
 import 'package:vamos_cartographie/domain_features/user_profile/user_profile.dart';
 import 'package:vamos_cartographie/routing/presentation/app_page_scaffold.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 /// Profil public d'un autre utilisateur : lecture seule.
 class ViewerProfilePage extends ConsumerWidget {
@@ -44,9 +45,9 @@ class _ProfileLoading extends StatelessWidget {
   const _ProfileLoading();
 
   @override
-  Widget build(BuildContext context) => const AppPageScaffold(
-    title: 'Profil',
-    child: CircularProgressIndicator(),
+  Widget build(BuildContext context) => AppPageScaffold(
+    title: context.l10n.profile,
+    child: const CircularProgressIndicator(),
   );
 }
 
@@ -54,8 +55,8 @@ class _ProfileError extends StatelessWidget {
   const _ProfileError();
 
   @override
-  Widget build(BuildContext context) => const AppPageScaffold(
-    title: 'Profil',
-    child: Text('Ce profil est introuvable.', textAlign: TextAlign.center),
+  Widget build(BuildContext context) => AppPageScaffold(
+    title: context.l10n.profile,
+    child: Text(context.l10n.profileNotFound, textAlign: TextAlign.center),
   );
 }

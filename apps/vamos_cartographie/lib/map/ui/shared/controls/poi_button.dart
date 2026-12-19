@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vamos_cartographie/domain_features/geosearch/domain/point_of_interest.dart';
 import 'package:vamos_cartographie/domain_features/geosearch/injection/poi_layer_provider.dart';
 import 'package:vamos_cartographie/domain_features/geosearch/presentation/poi_category_display.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 /// Le bouton des points d'intérêt (eau, camping, refuges...) : un appui
 /// ouvre le choix des catégories à montrer sur la carte. À côté, une
@@ -104,7 +105,7 @@ class _PoiCategorySheet extends ConsumerWidget {
                       category.display.icon,
                       color: category.display.color,
                     ),
-                    label: Text(category.label),
+                    label: Text(category.label(context.l10n)),
                     selected: selected.contains(category),
                     showCheckmark: false,
                     onSelected: (_) => notifier.toggle(category),

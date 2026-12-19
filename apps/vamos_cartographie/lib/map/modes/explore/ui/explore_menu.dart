@@ -9,6 +9,7 @@ import 'package:vamos_cartographie/domain_features/geosearch/injection/poi_layer
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/modes/place_origin/ui/trip_title_dialog.dart';
 import 'package:vamos_cartographie/map/ui/shared/menus/map_point_menu.dart';
+import 'package:vamos_cartographie/domain_features/geosearch/presentation/poi_category_display.dart';
 import 'package:vamos_cartographie/l10n/l10n.dart';
 
 /// Ce sur quoi un menu de l'explorateur est ouvert.
@@ -87,9 +88,9 @@ class ExploreMenu extends ConsumerWidget {
     final title = switch (menu.kind) {
       ExploreMenuKind.point => null,
       ExploreMenuKind.location => 'Votre position',
-      ExploreMenuKind.poi => poi?.name ?? poi?.category.label,
+      ExploreMenuKind.poi => poi?.name ?? poi?.category.label(context.l10n),
     };
-    final description = poi?.name != null ? poi!.category.label : null;
+    final description = poi?.name != null ? poi!.category.label(context.l10n) : null;
 
     return MapPointMenu(
       at: at,

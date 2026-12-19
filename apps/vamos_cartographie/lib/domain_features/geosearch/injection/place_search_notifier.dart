@@ -5,6 +5,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vamos_cartographie/domain_features/geosearch/data/geosearch_failures.dart';
 import 'package:vamos_cartographie/domain_features/geosearch/domain/place_result.dart';
 import 'package:vamos_cartographie/domain_features/geosearch/injection/geosearch_providers.dart';
+import 'package:vamos_cartographie/l10n/app_locale_provider.dart';
 
 part 'place_search_notifier.g.dart';
 
@@ -72,15 +73,25 @@ class PlaceSearch extends _$PlaceSearch {
       if (id != _requestId) return;
       state = PlaceSearchState(
         status: PlaceSearchStatus.error,
-        errorMessage: failure.message,
+        errorMessage: _messageFor(failure),
       );
     } catch (_) {
       if (id != _requestId) return;
-      state = const PlaceSearchState(
+      state = PlaceSearchState(
         status: PlaceSearchStatus.error,
-        errorMessage: 'Recherche indisponible.',
+        errorMessage: ref.read(appLocalizationsProvider).searchUnavailable,
       );
     }
+  }
+
+  String _messageFor(GeosearchFailure failure) {
+    final l10n = ref.read(appLocalizationsProvider);
+    return switch (failure) {
+      InvalidSearchFailure() => l10n.searchInvalid,
+      SearchUnavailableFailure() => l10n.searchServiceUnavailable,
+      PoiUnavailableFailure() => l10n.poiUnavailable,
+      SearchNetworkFailure() => l10n.searchNetwork,
+    };
   }
 
   void clear() {

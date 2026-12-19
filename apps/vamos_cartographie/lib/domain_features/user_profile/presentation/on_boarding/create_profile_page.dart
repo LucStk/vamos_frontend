@@ -5,6 +5,7 @@ import 'package:vamos_cartographie/domain_features/user_profile/providers/user_s
 import 'package:vamos_cartographie/routing/routes/auth_routes.dart';
 import 'package:vamos_cartographie/ui_kit/buttons/primary_button.dart';
 import 'package:vamos_cartographie/ui_kit/fields/display_name_field.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 class CreateProfilePage extends ConsumerStatefulWidget {
   const CreateProfilePage({super.key});
@@ -49,7 +50,7 @@ class _CreateProfilePageState extends ConsumerState<CreateProfilePage> {
       // Cas d'erreur : un Failure a été retourné
       setState(() {
         _isLoading = false;
-        _errorMessage = failure.message;
+        _errorMessage = context.l10n.failure(failure);
       });
     } else {
       // Cas de succès : failure est null, le state Riverpod est déjà à jour (AsyncData)
@@ -66,12 +67,11 @@ class _CreateProfilePageState extends ConsumerState<CreateProfilePage> {
     return AuthLayout(
       formKey: _formKey,
       icon: Icons.person_outline,
-      title: 'Bienvenue !',
-      subtitle: 'Créons votre profil',
+      title: context.l10n.createProfileTitle,
+      subtitle: context.l10n.createProfileSubtitle,
       children: [
         Text(
-          'Choisissez le nom sous lequel vous '
-          'serez identifié dans l’application.',
+          context.l10n.createProfileExplanation,
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodyMedium,
         ),
@@ -114,7 +114,9 @@ class _CreateProfilePageState extends ConsumerState<CreateProfilePage> {
         ],
         const SizedBox(height: 24),
         PrimaryButton(
-          label: _isLoading ? 'Création en cours...' : 'Continuer',
+          label: _isLoading
+              ? context.l10n.createProfileInProgress
+              : context.l10n.commonContinue,
           onPressed: _isLoading ? null : _createProfile,
         ),
       ],

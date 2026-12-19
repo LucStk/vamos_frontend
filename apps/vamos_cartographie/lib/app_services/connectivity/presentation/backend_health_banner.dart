@@ -3,6 +3,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:vamos_cartographie/core/network/backend_health.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 /// Pose [BackendOfflineBadge] par-dessus [child], sans rien intercepter :
 /// seul le badge reçoit les touches, le reste passe à la carte.
@@ -71,7 +72,9 @@ class BackendOfflineBadge extends StatelessWidget {
         if (health == BackendHealth.online) return const SizedBox.shrink();
 
         final checking = health == BackendHealth.checking;
-        final label = checking ? 'Reconnexion…' : 'Hors connexion';
+        final label = checking
+            ? context.l10n.backendReconnecting
+            : context.l10n.backendOffline;
 
         // Pas de Tooltip ici : ce badge vit dans le `builder` de MaterialApp,
         // donc au-dessus du Navigator, et Tooltip exige un Overlay ancêtre
@@ -80,8 +83,8 @@ class BackendOfflineBadge extends StatelessWidget {
         return Semantics(
           button: !checking,
           label: checking
-              ? 'Reconnexion au serveur en cours'
-              : 'Serveur injoignable. Appuyer pour réessayer.',
+              ? context.l10n.backendReconnectingSemantics
+              : context.l10n.backendOfflineSemantics,
           child: Material(
             elevation: 2,
             borderRadius: BorderRadius.circular(13),

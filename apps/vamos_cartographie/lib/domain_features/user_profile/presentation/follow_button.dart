@@ -7,6 +7,8 @@ import 'package:vamos_cartographie/domain_features/auth/providers/providers.dart
 import 'package:vamos_cartographie/domain_features/user_profile/providers/follow_providers.dart';
 import 'package:vamos_cartographie/domain_features/user_profile/providers/follow_state.dart';
 import 'package:vamos_cartographie/ui_kit/ui_kit.dart';
+import 'package:vamos_cartographie/l10n/app_locale_provider.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 /// Suit-on [profile], ou non ? Null quand la question ne se pose pas : un
 /// visiteur (suivre demande un compte), son propre profil, ou la liste des
@@ -37,7 +39,7 @@ Future<void> toggleFollow(
   if (following) {
     final confirmed = await AskConfirmDialog.show(
       context,
-      'Ne plus suivre ${profile.profileName} ?',
+      context.l10n.unfollowConfirm(profile.profileName),
     );
     // Page quittée pendant la question : ne touche plus à rien.
     if (confirmed != true || !context.mounted) return;
@@ -46,6 +48,7 @@ Future<void> toggleFollow(
   final notifier = ref.read(userFollowingProvider(me).notifier);
   // Lu avant l'appel réseau : le bouton peut avoir disparu après.
   final notifications = ref.read(notificationQueueProvider.notifier);
+  final l10n = ref.read(appLocalizationsProvider);
   try {
     following
         ? await notifier.unfollow(profile.id)
@@ -53,8 +56,8 @@ Future<void> toggleFollow(
   } catch (_) {
     notifications.show(
       message: following
-          ? 'Impossible de ne plus suivre ${profile.profileName}.'
-          : 'Impossible de suivre ${profile.profileName}.',
+          ? l10n.unfollowFailed(profile.profileName)
+          : l10n.followFailed(profile.profileName),
       type: NotificationType.error,
     );
   }
@@ -80,12 +83,12 @@ class FollowButton extends ConsumerWidget {
         ? OutlinedButton.icon(
             onPressed: onPressed,
             icon: const Icon(Icons.check, size: 18),
-            label: const Text('Suivi'),
+            label: Text(context.l10n.followFollowing),
           )
         : FilledButton.icon(
             onPressed: onPressed,
             icon: const Icon(Icons.person_add_alt, size: 18),
-            label: const Text('Suivre'),
+            label: Text(context.l10n.followFollow),
           );
   }
 }

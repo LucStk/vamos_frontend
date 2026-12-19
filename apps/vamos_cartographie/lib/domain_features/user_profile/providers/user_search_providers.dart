@@ -5,6 +5,8 @@ import 'package:user_profile_application/domain/domain.dart';
 import 'package:vamos_cartographie/domain_features/auth/providers/providers.dart';
 import 'package:vamos_cartographie/domain_features/user_profile/providers/profile_store.dart';
 import 'package:vamos_cartographie/domain_features/user_profile/providers/user_session_providers.dart';
+import 'package:vamos_cartographie/l10n/app_locale_provider.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 part 'user_search_providers.g.dart';
 
@@ -100,7 +102,7 @@ class UserSearch extends _$UserSearch {
       (failure) => UserSearchState(
         status: UserSearchStatus.error,
         query: query,
-        errorMessage: failure.message,
+        errorMessage: ref.read(appLocalizationsProvider).failure(failure),
       ),
       (users) {
         _remember(users);
