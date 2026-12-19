@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 /// UI de chargement d'un voyage : spinner centré pendant le chargement,
 /// boutons « Réessayer » / « Retour » en cas d'échec. Un voyage supprimé par
@@ -35,9 +36,9 @@ class TripLoadingUi extends ConsumerWidget {
                 const SizedBox(height: 8),
                 Text(
                   switch (deletedTitle) {
-                    null => 'Impossible de charger le voyage',
-                    '' => 'Ce voyage a été supprimé par son auteur',
-                    final title => '« $title » a été supprimé par son auteur',
+                    null => context.l10n.tripLoadFailed,
+                    '' => context.l10n.tripDeletedByAuthor,
+                    final title => context.l10n.tripDeletedByAuthorTitled(title),
                   },
                   style: theme.textTheme.bodyMedium,
                   textAlign: TextAlign.center,
@@ -48,13 +49,13 @@ class TripLoadingUi extends ConsumerWidget {
                   children: [
                     OutlinedButton(
                       onPressed: () => ref.applyTransition(mode.toExplore),
-                      child: const Text('Retour'),
+                      child: Text(context.l10n.commonBack),
                     ),
                     if (!deleted) ...[
                       const SizedBox(width: 12),
                       FilledButton(
                         onPressed: () => ref.applyTransition(mode.retry),
-                        child: const Text('Réessayer'),
+                        child: Text(context.l10n.commonRetry),
                       ),
                     ],
                   ],

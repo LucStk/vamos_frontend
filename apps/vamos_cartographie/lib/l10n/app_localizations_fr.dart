@@ -888,4 +888,147 @@ class AppLocalizationsFr extends AppLocalizations {
   String loadError(String error) {
     return 'Erreur de chargement : $error';
   }
+
+  @override
+  String get placeSearchHint => 'Lieu, adresse ou « camping »…';
+
+  @override
+  String get searchPlaces => 'Lieux';
+
+  @override
+  String get search => 'Rechercher';
+
+  @override
+  String get authorProfile => 'Profil de l’auteur';
+
+  @override
+  String profileOf(String name) {
+    return 'Profil de $name';
+  }
+
+  @override
+  String get cursorDrawFromHere => 'Dessiner depuis ici';
+
+  @override
+  String get cursorTraceFromHere => 'Tracer depuis ici';
+
+  @override
+  String get cursorComputeToHere => 'Calculer jusqu’ici';
+
+  @override
+  String get cursorStraightToHere => 'Ligne droite jusqu’ici';
+
+  @override
+  String get cursorRouteStart => 'Départ de la route';
+
+  @override
+  String get cursorRouteEnd => 'Arrivée de la route';
+
+  @override
+  String get cursorOnRoute => 'Sur la route';
+
+  @override
+  String get cursorCreateWaypoint => 'Créer une étape ici';
+
+  @override
+  String get cursorCreatePin => 'Créer un pin ici';
+
+  @override
+  String get cursorMoveOrigin => 'Déplacer le départ ici';
+
+  @override
+  String get cursorFindRoute => 'Trouver une route';
+
+  @override
+  String get tripLoadFailed => 'Impossible de charger le voyage';
+
+  @override
+  String get tripDeletedByAuthor => 'Ce voyage a été supprimé par son auteur';
+
+  @override
+  String tripDeletedByAuthorTitled(String title) {
+    return '« $title » a été supprimé par son auteur';
+  }
+
+  @override
+  String get notebookTitle => 'Carnet du voyage';
+
+  @override
+  String get originOnlyHint =>
+      'Ce voyage n’a que son départ. Tracez depuis lui, ou cherchez un lieu pour y aller.';
+
+  @override
+  String get originMove => 'Déplacer le départ';
+
+  @override
+  String get originTraceFrom => 'Tracer depuis';
+
+  @override
+  String get backToDay => 'Jour';
+
+  @override
+  String get backToTrip => 'Voyage';
+
+  @override
+  String get tripNoContentYet => 'Ce voyage n’a pas encore de contenu';
+
+  @override
+  String get notebookRead => 'Lire le carnet du voyage';
+
+  @override
+  String get notebookCompose => 'Composer le carnet du voyage';
+
+  @override
+  String get tripEdit => 'Modifier le voyage';
+
+  @override
+  String get mobility => 'Mobilité';
+
+  @override
+  String get backToTripTooltip => 'Retour au voyage';
+
+  @override
+  String get toolPencil => 'Crayon';
+
+  @override
+  String get toolLines => 'Lignes';
+
+  @override
+  String get toolEraser => 'Gomme';
+
+  @override
+  String get undo => 'Annuler';
+
+  @override
+  String get redo => 'Rétablir';
+
+  @override
+  String get pinPlace => 'Placer un pin';
+
+  @override
+  String get routeExtendToHere => 'Avancer la route jusqu\'ici';
+
+  @override
+  String get pointDelete => 'Supprimer le point';
+
+  @override
+  String get annotationUndocumentedPath => 'Chemin non documenté';
+
+  @override
+  String get annotationImpassable => 'Impraticable';
+
+  @override
+  String get annotationHazard => 'Danger';
+
+  @override
+  String get annotationScenic => 'Point de vue';
+
+  @override
+  String annotationHint(String type) {
+    return 'Annotation : $type';
+  }
+
+  @override
+  String get annotationPlaceHint =>
+      'Touchez la carte pour placer l\'annotation.';
 }

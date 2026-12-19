@@ -6,6 +6,7 @@ import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/modes/shared/cursor_panel.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/layers/route_cursor.dart';
 import 'package:vamos_cartographie/map/ui/shared/menus/map_point_menu.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 /// Le menu du curseur, dans son voyage : posé au-dessus du curseur (appui
 /// long, clic droit, résultat de recherche), à la place du panneau du bas.
@@ -46,20 +47,20 @@ class TripCursorMenu extends ConsumerWidget {
         MapMenuAction(
           icon: Icons.edit_outlined,
           label: cursor.onExtremity
-              ? 'Dessiner depuis ici'
-              : 'Tracer depuis ici',
+              ? context.l10n.cursorDrawFromHere
+              : context.l10n.cursorTraceFromHere,
           onTap: () => apply(drawFrom(ref, tripId, anchor, originOnly: false)),
         )
       else ...[
         MapMenuAction(
           icon: Icons.alt_route,
-          label: 'Calculer jusqu’ici',
+          label: context.l10n.cursorComputeToHere,
           onTap: () =>
               lineToCursor(ref, context, tripId, cursor.point, computed: true),
         ),
         MapMenuAction(
           icon: Icons.timeline,
-          label: 'Ligne droite jusqu’ici',
+          label: context.l10n.cursorStraightToHere,
           onTap: () =>
               lineToCursor(ref, context, tripId, cursor.point, computed: false),
         ),
@@ -69,35 +70,35 @@ class TripCursorMenu extends ConsumerWidget {
     return MapPointMenu(
       at: cursor.point,
       title: switch (anchor?.object) {
-        MapTripStart() => 'Départ de la route',
-        MapTripEnd() => 'Arrivée de la route',
+        MapTripStart() => context.l10n.cursorRouteStart,
+        MapTripEnd() => context.l10n.cursorRouteEnd,
         null => null,
-        _ => 'Sur la route',
+        _ => context.l10n.cursorOnRoute,
       },
       actions: [
         ...tracing,
         if (hasRoute)
           MapMenuAction(
             icon: Icons.add_location_alt_outlined,
-            label: 'Créer une étape ici',
+            label: context.l10n.cursorCreateWaypoint,
             onTap: () =>
                 apply(CursorActions.createWaypoint(tripId, cursor.point)),
           ),
         MapMenuAction(
           icon: Icons.push_pin_outlined,
-          label: 'Créer un pin ici',
+          label: context.l10n.cursorCreatePin,
           onTap: () => apply(CursorActions.createPin(tripId, cursor.point)),
         ),
         if (!hasRoute)
           MapMenuAction(
             icon: Icons.flag_outlined,
-            label: 'Déplacer le départ ici',
+            label: context.l10n.cursorMoveOrigin,
             onTap: () => apply(CursorActions.moveOrigin(tripId, cursor.point)),
           ),
         // Pas encore branché : annoncé, grisé.
-        const MapMenuAction(
+        MapMenuAction(
           icon: Icons.travel_explore,
-          label: 'Trouver une route',
+          label: context.l10n.cursorFindRoute,
           onTap: null,
         ),
       ],

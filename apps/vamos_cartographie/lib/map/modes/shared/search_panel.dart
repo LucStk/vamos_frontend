@@ -10,6 +10,7 @@ import 'package:vamos_cartographie/domain_features/user_profile/presentation/use
 import 'package:vamos_cartographie/domain_features/user_profile/providers/user_search_providers.dart';
 import 'package:vamos_cartographie/map/ui/chrome/back/back_scope.dart';
 import 'package:vamos_cartographie/routing/routes/auth_routes.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 enum _SearchKind { places, people }
 
@@ -202,8 +203,8 @@ class _SearchPanelState extends ConsumerState<SearchPanel> {
               onChanged: (_) => _search(),
               decoration: InputDecoration(
                 hintText: switch (_kind) {
-                  _SearchKind.places => 'Lieu, adresse ou « camping »…',
-                  _SearchKind.people => 'Nom d\'utilisateur…',
+                  _SearchKind.places => context.l10n.placeSearchHint,
+                  _SearchKind.people => context.l10n.userSearchHint,
                 },
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: ValueListenableBuilder<TextEditingValue>(
@@ -211,7 +212,7 @@ class _SearchPanelState extends ConsumerState<SearchPanel> {
                   builder: (context, value, _) => value.text.isEmpty
                       ? const SizedBox.shrink()
                       : IconButton(
-                          tooltip: 'Effacer',
+                          tooltip: context.l10n.commonClear,
                           icon: const Icon(Icons.close),
                           onPressed: _reset,
                         ),
@@ -222,16 +223,16 @@ class _SearchPanelState extends ConsumerState<SearchPanel> {
             SegmentedButton<_SearchKind>(
               showSelectedIcon: false,
               expandedInsets: EdgeInsets.zero,
-              segments: const [
+              segments: [
                 ButtonSegment(
                   value: _SearchKind.places,
-                  icon: Icon(Icons.place_outlined),
-                  label: Text('Lieux'),
+                  icon: const Icon(Icons.place_outlined),
+                  label: Text(context.l10n.searchPlaces),
                 ),
                 ButtonSegment(
                   value: _SearchKind.people,
-                  icon: Icon(Icons.person_outline),
-                  label: Text('Personnes'),
+                  icon: const Icon(Icons.person_outline),
+                  label: Text(context.l10n.navPeople),
                 ),
               ],
               selected: {_kind},
@@ -264,10 +265,10 @@ class _PeopleResults extends StatelessWidget {
           Icons.error_outline,
           color: Theme.of(context).colorScheme.error,
         ),
-        title: Text(state.errorMessage ?? 'Recherche indisponible.'),
+        title: Text(state.errorMessage ?? context.l10n.searchUnavailable),
       );
     } else if (state.status == UserSearchStatus.data && state.users.isEmpty) {
-      body = const ListTile(title: Text('Aucun résultat'));
+      body = ListTile(title: Text(context.l10n.searchNoResult));
     } else {
       body = ListView.separated(
         shrinkWrap: true,

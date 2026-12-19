@@ -15,6 +15,7 @@ import 'package:vamos_cartographie/map/ui/chrome/account_panel.dart';
 import 'package:vamos_cartographie/map/ui/chrome/panel_sections_provider.dart';
 import 'package:vamos_cartographie/map/ui/shared/location/user_location_button.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 /// Les boutons du haut de la carte. En haut à gauche, le compte (qui déplie
 /// `AccountPanel` depuis le bord gauche). En haut à droite, un groupe : la
@@ -175,7 +176,7 @@ class _SearchGroup extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Tooltip(
-              message: 'Rechercher',
+              message: context.l10n.search,
               child: InkResponse(
                 containedInkWell: true,
                 highlightShape: BoxShape.rectangle,

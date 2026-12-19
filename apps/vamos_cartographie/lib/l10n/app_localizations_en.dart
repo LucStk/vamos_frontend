@@ -871,4 +871,146 @@ class AppLocalizationsEn extends AppLocalizations {
   String loadError(String error) {
     return 'Loading error: $error';
   }
+
+  @override
+  String get placeSearchHint => 'Place, address or “campsite”…';
+
+  @override
+  String get searchPlaces => 'Places';
+
+  @override
+  String get search => 'Search';
+
+  @override
+  String get authorProfile => 'Author\'s profile';
+
+  @override
+  String profileOf(String name) {
+    return '$name\'s profile';
+  }
+
+  @override
+  String get cursorDrawFromHere => 'Draw from here';
+
+  @override
+  String get cursorTraceFromHere => 'Trace from here';
+
+  @override
+  String get cursorComputeToHere => 'Route to here';
+
+  @override
+  String get cursorStraightToHere => 'Straight line to here';
+
+  @override
+  String get cursorRouteStart => 'Start of the route';
+
+  @override
+  String get cursorRouteEnd => 'End of the route';
+
+  @override
+  String get cursorOnRoute => 'On the route';
+
+  @override
+  String get cursorCreateWaypoint => 'Create a waypoint here';
+
+  @override
+  String get cursorCreatePin => 'Create a pin here';
+
+  @override
+  String get cursorMoveOrigin => 'Move the start here';
+
+  @override
+  String get cursorFindRoute => 'Find a route';
+
+  @override
+  String get tripLoadFailed => 'Could not load the trip';
+
+  @override
+  String get tripDeletedByAuthor => 'This trip was deleted by its author';
+
+  @override
+  String tripDeletedByAuthorTitled(String title) {
+    return '“$title” was deleted by its author';
+  }
+
+  @override
+  String get notebookTitle => 'Trip notebook';
+
+  @override
+  String get originOnlyHint =>
+      'This trip only has its start. Trace from it, or search for a place to go to.';
+
+  @override
+  String get originMove => 'Move the start';
+
+  @override
+  String get originTraceFrom => 'Trace from';
+
+  @override
+  String get backToDay => 'Day';
+
+  @override
+  String get backToTrip => 'Trip';
+
+  @override
+  String get tripNoContentYet => 'This trip has no content yet';
+
+  @override
+  String get notebookRead => 'Read the trip notebook';
+
+  @override
+  String get notebookCompose => 'Compose the trip notebook';
+
+  @override
+  String get tripEdit => 'Edit the trip';
+
+  @override
+  String get mobility => 'Mode of travel';
+
+  @override
+  String get backToTripTooltip => 'Back to the trip';
+
+  @override
+  String get toolPencil => 'Pencil';
+
+  @override
+  String get toolLines => 'Lines';
+
+  @override
+  String get toolEraser => 'Eraser';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get redo => 'Redo';
+
+  @override
+  String get pinPlace => 'Place a pin';
+
+  @override
+  String get routeExtendToHere => 'Extend the route to here';
+
+  @override
+  String get pointDelete => 'Delete the point';
+
+  @override
+  String get annotationUndocumentedPath => 'Undocumented path';
+
+  @override
+  String get annotationImpassable => 'Impassable';
+
+  @override
+  String get annotationHazard => 'Hazard';
+
+  @override
+  String get annotationScenic => 'Viewpoint';
+
+  @override
+  String annotationHint(String type) {
+    return 'Annotation: $type';
+  }
+
+  @override
+  String get annotationPlaceHint => 'Tap the map to place the annotation.';
 }

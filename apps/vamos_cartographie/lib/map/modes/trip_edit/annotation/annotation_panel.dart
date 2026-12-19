@@ -6,14 +6,19 @@ import 'package:riverpod_annotation/experimental/scope.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/ui/chrome/toolbox/tool_panel.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
-/// Libellés et icônes des types d'annotation.
-const _typeLabels = {
-  AnnotationType.undocumentedPath: ('Chemin non documenté', Icons.alt_route),
-  AnnotationType.impassable: ('Impraticable', Icons.block),
-  AnnotationType.hazard: ('Danger', Icons.warning_amber),
-  AnnotationType.scenic: ('Point de vue', Icons.landscape),
-};
+/// Libellé et icône d'un type d'annotation.
+(String, IconData) _typeFace(AppLocalizations l10n, AnnotationType type) =>
+    switch (type) {
+      AnnotationType.undocumentedPath => (
+        l10n.annotationUndocumentedPath,
+        Icons.alt_route,
+      ),
+      AnnotationType.impassable => (l10n.annotationImpassable, Icons.block),
+      AnnotationType.hazard => (l10n.annotationHazard, Icons.warning_amber),
+      AnnotationType.scenic => (l10n.annotationScenic, Icons.landscape),
+    };
 
 /// Panneau de création d'une annotation de terrain.
 ///
@@ -28,13 +33,16 @@ class AnnotationPanel extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final hasPoint = ref.watch(modeSlotProvider(annotationPointSlot)) != null;
-    final (label, _) = _typeLabels[mode.selectedType]!;
+    final (label, _) = _typeFace(context.l10n, mode.selectedType);
 
     return ToolPanel(
-      error: mode.failure?.message,
+      error: switch (mode.failure) {
+        final failure? => context.l10n.failure(failure),
+        null => null,
+      },
       hint: hasPoint
-          ? 'Annotation : $label'
-          : 'Touchez la carte pour placer l\'annotation.',
+          ? context.l10n.annotationHint(label)
+          : context.l10n.annotationPlaceHint,
       settings: [
         // Chips de sélection du type d'annotation.
         for (final type in AnnotationType.values)
@@ -47,13 +55,13 @@ class AnnotationPanel extends ConsumerWidget {
       trailing: [
         ToolAction(
           icon: Icons.arrow_back,
-          label: 'Retour',
+          label: context.l10n.commonBack,
           onPressed: () => ref.applyTransition(mode.back),
         ),
       ],
       primary: ToolAction(
         icon: Icons.check,
-        label: 'Enregistrer',
+        label: context.l10n.commonSave,
         onPressed: hasPoint
             ? () => ref.applyTransition(mode.confirm())
             : null,
@@ -75,7 +83,7 @@ class _AnnotationTypeChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (label, icon) = _typeLabels[type]!;
+    final (label, icon) = _typeFace(context.l10n, type);
     return FilterChip(
       label: Text(label),
       avatar: Icon(icon, size: 18),

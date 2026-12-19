@@ -4,6 +4,7 @@ import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/domain_features/trip/injection/trip_store.dart';
 import 'package:vamos_cartographie/domain_features/user_profile/providers/profile_store.dart';
 import 'package:vamos_cartographie/routing/routes/auth_routes.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 /// Qui a créé le voyage qu'on regarde, en compact dans la barre du voyage
 /// (`TripTopBar`) : son image et son nom, qui s'ouvrent sur son profil.
@@ -28,7 +29,9 @@ class TripAuthorBar extends ConsumerWidget {
     final name = profile?.profileName ?? '';
 
     return Tooltip(
-      message: name.isEmpty ? 'Profil de l’auteur' : 'Profil de $name',
+      message: name.isEmpty
+          ? context.l10n.authorProfile
+          : context.l10n.profileOf(name),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: () => UserProfileRoute(ownerId.value).push(context),

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/domain_features/content/domain/content_container.dart';
 import 'package:vamos_cartographie/domain_features/content/presentation/content_carousel_picker.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 /// Le carnet du voyage, en bas à gauche de l'écran : un petit carnet à
 /// spirale. Le toucher ouvre le contenu du voyage — à lire pour un lecteur, à
@@ -170,13 +171,13 @@ Future<void> showTripNotebookEditor(BuildContext context, TripId tripId) {
                     children: [
                       Expanded(
                         child: Text(
-                          'Carnet du voyage',
+                          context.l10n.notebookTitle,
                           style: theme.textTheme.titleLarge,
                         ),
                       ),
                       IconButton(
                         icon: const Icon(Icons.close),
-                        tooltip: 'Fermer',
+                        tooltip: context.l10n.commonClose,
                         onPressed: () => Navigator.of(context).pop(),
                       ),
                     ],

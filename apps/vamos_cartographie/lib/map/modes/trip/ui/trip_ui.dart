@@ -22,6 +22,7 @@ import 'package:vamos_cartographie/map/modes/trip/ui/trip_selection_camera.dart'
 import 'package:vamos_cartographie/map/modes/trip/ui/trip_top_bar.dart';
 import 'package:vamos_cartographie/map/ui/shared/controls/map_style_button.dart';
 import 'package:vamos_cartographie/routing/trip_navigation.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 class TripReadyUi extends ConsumerStatefulWidget {
   const TripReadyUi(this.mode, {super.key});
@@ -136,7 +137,9 @@ class _TripReadyUiState extends ConsumerState<TripReadyUi> {
           mode: mode,
           id: id,
           onClose: hasDays && day != null ? goToDay(day) : toTrip,
-          backLabel: hasDays && day != null ? 'Jour' : 'Voyage',
+          backLabel: hasDays && day != null
+              ? context.l10n.backToDay
+              : context.l10n.backToTrip,
           onPrevious: neighbour(i - 1),
           onNext: neighbour(i + 1),
           onSettle: _onSheetSettled,
@@ -156,7 +159,7 @@ class _TripReadyUiState extends ConsumerState<TripReadyUi> {
           mode: mode,
           endsAt: endsAt,
           onClose: toTrip,
-          backLabel: 'Voyage',
+          backLabel: context.l10n.backToTrip,
           onPrevious: previous == null ? null : goToDay(previous),
           onNext: next == null ? null : goToDay(next),
           onSettle: _onSheetSettled,
@@ -187,7 +190,9 @@ class _TripReadyUiState extends ConsumerState<TripReadyUi> {
           endsAt: endsAt,
           spanId: spanId,
           onClose: hasDays && day != null ? goToDay(day) : toTrip,
-          backLabel: hasDays && day != null ? 'Jour' : 'Voyage',
+          backLabel: hasDays && day != null
+              ? context.l10n.backToDay
+              : context.l10n.backToTrip,
           onPrevious: neighbour(i - 1),
           onNext: neighbour(i + 1),
           onSettle: _onSheetSettled,
@@ -208,7 +213,7 @@ class _TripReadyUiState extends ConsumerState<TripReadyUi> {
           endsAt: null,
           spanId: id,
           onClose: toTrip,
-          backLabel: 'Voyage',
+          backLabel: context.l10n.backToTrip,
           onPrevious: neighbour(i - 1),
           onNext: neighbour(i + 1),
           onSettle: _onSheetSettled,
@@ -238,9 +243,7 @@ class _TripReadyUiState extends ConsumerState<TripReadyUi> {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
           ..showSnackBar(
-            const SnackBar(
-              content: Text('Ce voyage n’a pas encore de contenu'),
-            ),
+            SnackBar(content: Text(context.l10n.tripNoContentYet)),
           );
       } else {
         showContentStory(context, container: container);
@@ -283,8 +286,8 @@ class _TripReadyUiState extends ConsumerState<TripReadyUi> {
                         const SizedBox(height: 12),
                         TripNotebookButton(
                           tooltip: mode.readOnly
-                              ? 'Lire le carnet du voyage'
-                              : 'Composer le carnet du voyage',
+                              ? context.l10n.notebookRead
+                              : context.l10n.notebookCompose,
                           onTap: openNotebook,
                         ),
                       ],
@@ -293,7 +296,7 @@ class _TripReadyUiState extends ConsumerState<TripReadyUi> {
                     if (!mode.readOnly)
                       FloatingActionButton(
                         heroTag: null,
-                        tooltip: 'Modifier le voyage',
+                        tooltip: context.l10n.tripEdit,
                         onPressed: () => ref.applyTransition(mode.edit),
                         child: const Icon(Icons.edit),
                       ),

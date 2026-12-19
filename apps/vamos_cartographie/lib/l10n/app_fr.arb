@@ -410,5 +410,71 @@
         "type": "String"
       }
     }
-  }
+  },
+  "placeSearchHint": "Lieu, adresse ou « camping »…",
+  "searchPlaces": "Lieux",
+  "search": "Rechercher",
+  "authorProfile": "Profil de l’auteur",
+  "profileOf": "Profil de {name}",
+  "@profileOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cursorDrawFromHere": "Dessiner depuis ici",
+  "cursorTraceFromHere": "Tracer depuis ici",
+  "cursorComputeToHere": "Calculer jusqu’ici",
+  "cursorStraightToHere": "Ligne droite jusqu’ici",
+  "cursorRouteStart": "Départ de la route",
+  "cursorRouteEnd": "Arrivée de la route",
+  "cursorOnRoute": "Sur la route",
+  "cursorCreateWaypoint": "Créer une étape ici",
+  "cursorCreatePin": "Créer un pin ici",
+  "cursorMoveOrigin": "Déplacer le départ ici",
+  "cursorFindRoute": "Trouver une route",
+  "tripLoadFailed": "Impossible de charger le voyage",
+  "tripDeletedByAuthor": "Ce voyage a été supprimé par son auteur",
+  "tripDeletedByAuthorTitled": "« {title} » a été supprimé par son auteur",
+  "@tripDeletedByAuthorTitled": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notebookTitle": "Carnet du voyage",
+  "originOnlyHint": "Ce voyage n’a que son départ. Tracez depuis lui, ou cherchez un lieu pour y aller.",
+  "originMove": "Déplacer le départ",
+  "originTraceFrom": "Tracer depuis",
+  "backToDay": "Jour",
+  "backToTrip": "Voyage",
+  "tripNoContentYet": "Ce voyage n’a pas encore de contenu",
+  "notebookRead": "Lire le carnet du voyage",
+  "notebookCompose": "Composer le carnet du voyage",
+  "tripEdit": "Modifier le voyage",
+  "mobility": "Mobilité",
+  "backToTripTooltip": "Retour au voyage",
+  "toolPencil": "Crayon",
+  "toolLines": "Lignes",
+  "toolEraser": "Gomme",
+  "undo": "Annuler",
+  "redo": "Rétablir",
+  "pinPlace": "Placer un pin",
+  "routeExtendToHere": "Avancer la route jusqu'ici",
+  "pointDelete": "Supprimer le point",
+  "annotationUndocumentedPath": "Chemin non documenté",
+  "annotationImpassable": "Impraticable",
+  "annotationHazard": "Danger",
+  "annotationScenic": "Point de vue",
+  "annotationHint": "Annotation : {type}",
+  "@annotationHint": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "annotationPlaceHint": "Touchez la carte pour placer l'annotation."
 }

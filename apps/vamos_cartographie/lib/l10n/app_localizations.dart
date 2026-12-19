@@ -1636,6 +1636,276 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Erreur de chargement : {error}'**
   String loadError(String error);
+
+  /// No description provided for @placeSearchHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lieu, adresse ou « camping »…'**
+  String get placeSearchHint;
+
+  /// No description provided for @searchPlaces.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lieux'**
+  String get searchPlaces;
+
+  /// No description provided for @search.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher'**
+  String get search;
+
+  /// No description provided for @authorProfile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Profil de l’auteur'**
+  String get authorProfile;
+
+  /// No description provided for @profileOf.
+  ///
+  /// In fr, this message translates to:
+  /// **'Profil de {name}'**
+  String profileOf(String name);
+
+  /// No description provided for @cursorDrawFromHere.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dessiner depuis ici'**
+  String get cursorDrawFromHere;
+
+  /// No description provided for @cursorTraceFromHere.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tracer depuis ici'**
+  String get cursorTraceFromHere;
+
+  /// No description provided for @cursorComputeToHere.
+  ///
+  /// In fr, this message translates to:
+  /// **'Calculer jusqu’ici'**
+  String get cursorComputeToHere;
+
+  /// No description provided for @cursorStraightToHere.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ligne droite jusqu’ici'**
+  String get cursorStraightToHere;
+
+  /// No description provided for @cursorRouteStart.
+  ///
+  /// In fr, this message translates to:
+  /// **'Départ de la route'**
+  String get cursorRouteStart;
+
+  /// No description provided for @cursorRouteEnd.
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrivée de la route'**
+  String get cursorRouteEnd;
+
+  /// No description provided for @cursorOnRoute.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sur la route'**
+  String get cursorOnRoute;
+
+  /// No description provided for @cursorCreateWaypoint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer une étape ici'**
+  String get cursorCreateWaypoint;
+
+  /// No description provided for @cursorCreatePin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer un pin ici'**
+  String get cursorCreatePin;
+
+  /// No description provided for @cursorMoveOrigin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déplacer le départ ici'**
+  String get cursorMoveOrigin;
+
+  /// No description provided for @cursorFindRoute.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trouver une route'**
+  String get cursorFindRoute;
+
+  /// No description provided for @tripLoadFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de charger le voyage'**
+  String get tripLoadFailed;
+
+  /// No description provided for @tripDeletedByAuthor.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce voyage a été supprimé par son auteur'**
+  String get tripDeletedByAuthor;
+
+  /// No description provided for @tripDeletedByAuthorTitled.
+  ///
+  /// In fr, this message translates to:
+  /// **'« {title} » a été supprimé par son auteur'**
+  String tripDeletedByAuthorTitled(String title);
+
+  /// No description provided for @notebookTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Carnet du voyage'**
+  String get notebookTitle;
+
+  /// No description provided for @originOnlyHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce voyage n’a que son départ. Tracez depuis lui, ou cherchez un lieu pour y aller.'**
+  String get originOnlyHint;
+
+  /// No description provided for @originMove.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déplacer le départ'**
+  String get originMove;
+
+  /// No description provided for @originTraceFrom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tracer depuis'**
+  String get originTraceFrom;
+
+  /// No description provided for @backToDay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jour'**
+  String get backToDay;
+
+  /// No description provided for @backToTrip.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voyage'**
+  String get backToTrip;
+
+  /// No description provided for @tripNoContentYet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce voyage n’a pas encore de contenu'**
+  String get tripNoContentYet;
+
+  /// No description provided for @notebookRead.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lire le carnet du voyage'**
+  String get notebookRead;
+
+  /// No description provided for @notebookCompose.
+  ///
+  /// In fr, this message translates to:
+  /// **'Composer le carnet du voyage'**
+  String get notebookCompose;
+
+  /// No description provided for @tripEdit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier le voyage'**
+  String get tripEdit;
+
+  /// No description provided for @mobility.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mobilité'**
+  String get mobility;
+
+  /// No description provided for @backToTripTooltip.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retour au voyage'**
+  String get backToTripTooltip;
+
+  /// No description provided for @toolPencil.
+  ///
+  /// In fr, this message translates to:
+  /// **'Crayon'**
+  String get toolPencil;
+
+  /// No description provided for @toolLines.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lignes'**
+  String get toolLines;
+
+  /// No description provided for @toolEraser.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gomme'**
+  String get toolEraser;
+
+  /// No description provided for @undo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler'**
+  String get undo;
+
+  /// No description provided for @redo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rétablir'**
+  String get redo;
+
+  /// No description provided for @pinPlace.
+  ///
+  /// In fr, this message translates to:
+  /// **'Placer un pin'**
+  String get pinPlace;
+
+  /// No description provided for @routeExtendToHere.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avancer la route jusqu\'ici'**
+  String get routeExtendToHere;
+
+  /// No description provided for @pointDelete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer le point'**
+  String get pointDelete;
+
+  /// No description provided for @annotationUndocumentedPath.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chemin non documenté'**
+  String get annotationUndocumentedPath;
+
+  /// No description provided for @annotationImpassable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impraticable'**
+  String get annotationImpassable;
+
+  /// No description provided for @annotationHazard.
+  ///
+  /// In fr, this message translates to:
+  /// **'Danger'**
+  String get annotationHazard;
+
+  /// No description provided for @annotationScenic.
+  ///
+  /// In fr, this message translates to:
+  /// **'Point de vue'**
+  String get annotationScenic;
+
+  /// No description provided for @annotationHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annotation : {type}'**
+  String annotationHint(String type);
+
+  /// No description provided for @annotationPlaceHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Touchez la carte pour placer l\'annotation.'**
+  String get annotationPlaceHint;
 }
 
 class _AppLocalizationsDelegate

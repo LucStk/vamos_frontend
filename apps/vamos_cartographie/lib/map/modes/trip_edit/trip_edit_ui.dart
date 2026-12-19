@@ -16,6 +16,7 @@ import 'package:vamos_cartographie/map/modes/trip_edit/trip_edit_toolbar.dart';
 import 'package:vamos_cartographie/map/ui/chrome/dock/edit_dock.dart';
 import 'package:vamos_cartographie/map/ui/shared/controls/map_style_button.dart';
 import 'package:vamos_cartographie/map/ui/shared/menus/map_point_menu.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 /// Le panneau du dock et la clé qui l'identifie : changer la clé l'échange en
 /// fondu, la garder le met seulement à jour (voir [EditDock]).
@@ -113,7 +114,7 @@ class TripEditUi extends ConsumerWidget {
                 if (mode is! SketchEdition)
                   MapMenuAction(
                     icon: Icons.push_pin_outlined,
-                    label: 'Placer un pin',
+                    label: context.l10n.pinPlace,
                     onTap: () => ref.applyTransition(
                       CursorActions.createPin(mode.tripId, cursor.point),
                     ),
@@ -122,7 +123,7 @@ class TripEditUi extends ConsumerWidget {
                 if (followsItinerary(ref, mode.tripId))
                   MapMenuAction(
                     icon: Icons.fast_forward,
-                    label: 'Avancer la route jusqu\'ici',
+                    label: context.l10n.routeExtendToHere,
                     onTap: () => moveRouteEnd(
                       ref,
                       context,
@@ -144,7 +145,7 @@ class TripEditUi extends ConsumerWidget {
                 actions: [
                   MapMenuAction(
                     icon: Icons.delete_outline,
-                    label: 'Supprimer le point',
+                    label: context.l10n.pointDelete,
                     onTap: () => ref.applyTransition(lining.removePoint(point)),
                   ),
                 ],

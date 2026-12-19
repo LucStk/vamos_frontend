@@ -8,6 +8,7 @@ import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/modes/trip/ui/trip_notebook.dart';
 import 'package:vamos_cartographie/map/ui/chrome/sheets/sheet_metrics.dart';
 import 'package:vamos_cartographie/map/ui/chrome/toolbox/tool_panel.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 /// Le voyage n'a encore que son départ : de quoi le déplacer, ou commencer à
 /// tracer depuis lui.
@@ -54,17 +55,15 @@ class TripOriginPanel extends ConsumerWidget {
               child: Padding(
                 padding: const EdgeInsets.all(12),
                 child: ToolPanel(
-                  hint:
-                      'Ce voyage n’a que son départ. Tracez depuis lui, ou '
-                      'cherchez un lieu pour y aller.',
+                  hint: context.l10n.originOnlyHint,
                   secondary: ToolAction(
                     icon: Icons.open_with,
-                    label: 'Déplacer le départ',
+                    label: context.l10n.originMove,
                     onPressed: () => ref.applyTransition(mode.moveOrigin),
                   ),
                   primary: ToolAction(
                     icon: Icons.draw,
-                    label: 'Tracer depuis',
+                    label: context.l10n.originTraceFrom,
                     onPressed: () => _sketch(ref),
                   ),
                 ),

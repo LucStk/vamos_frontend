@@ -195,7 +195,7 @@ class _TripEditToolbarState extends ConsumerState<TripEditToolbar> {
             MobilityTypeStyle.from(mobility).icon,
             color: MobilityTypeStyle.from(mobility).color,
           ),
-          tooltip: 'Mobilité',
+          tooltip: context.l10n.mobility,
           onPressed: () => box.isShowing ? _closeBox() : _openBox(),
         ),
       ),
@@ -211,7 +211,7 @@ class _TripEditToolbarState extends ConsumerState<TripEditToolbar> {
           children: [
             tool(
               icon: Icons.adaptive.arrow_back,
-              tooltip: 'Retour au voyage',
+              tooltip: context.l10n.backToTripTooltip,
               onPressed: () => ref.applyTransition(_leave),
             ),
             const SizedBox(height: 32, child: VerticalDivider()),
@@ -221,7 +221,7 @@ class _TripEditToolbarState extends ConsumerState<TripEditToolbar> {
               open: pencilInHand,
               tool: tool(
                 icon: Icons.edit,
-                tooltip: 'Crayon',
+                tooltip: context.l10n.toolPencil,
                 active: pencilInHand,
                 onPressed: _pencil,
               ),
@@ -232,7 +232,7 @@ class _TripEditToolbarState extends ConsumerState<TripEditToolbar> {
               open: widget.mode is SketchLining,
               tool: tool(
                 icon: Icons.polyline,
-                tooltip: 'Lignes',
+                tooltip: context.l10n.toolLines,
                 active: widget.mode is SketchLining,
                 onPressed: _lines,
               ),
@@ -243,7 +243,7 @@ class _TripEditToolbarState extends ConsumerState<TripEditToolbar> {
               tool: tool(
                 // Les icônes Material n'ont pas de gomme.
                 glyph: const _EraserIcon(),
-                tooltip: 'Gomme',
+                tooltip: context.l10n.toolEraser,
                 active: widget.mode is SketchErasing,
                 onPressed: _eraser,
               ),
@@ -252,14 +252,14 @@ class _TripEditToolbarState extends ConsumerState<TripEditToolbar> {
             const Spacer(),
             tool(
               icon: Icons.undo,
-              tooltip: 'Annuler',
+              tooltip: context.l10n.undo,
               onPressed: history.canUndo
                   ? ref.read(tripHistoryProvider(_tripId).notifier).undo
                   : null,
             ),
             tool(
               icon: Icons.redo,
-              tooltip: 'Rétablir',
+              tooltip: context.l10n.redo,
               onPressed: history.canRedo
                   ? ref.read(tripHistoryProvider(_tripId).notifier).redo
                   : null,

@@ -11,6 +11,7 @@ import 'package:vamos_cartographie/map/entities/day/sheet_pages/run_stats.dart'
 import 'package:vamos_cartographie/map/modes/trip/ui/trip_author_bar.dart';
 import 'package:vamos_cartographie/map/ui/chrome/dialog/info_dialog_subtitle.dart';
 import 'package:vamos_cartographie/map/ui/chrome/sheets/sheet_metrics.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 /// Le haut de l'écran d'un voyage : à gauche le retour ([onBack]), puis la
 /// barre du voyage : son titre, modifiable par son propriétaire, sur le reste de
@@ -50,7 +51,7 @@ class TripTopBar extends ConsumerWidget {
                   shape: const CircleBorder(),
                   color: theme.colorScheme.surface,
                   child: IconButton(
-                    tooltip: 'Retour',
+                    tooltip: context.l10n.commonBack,
                     icon: const Icon(Icons.arrow_back),
                     onPressed: onBack,
                   ),
@@ -88,7 +89,7 @@ class TripTopBar extends ConsumerWidget {
                                     Expanded(
                                       child: TripHeader(
                                         title: trip.title,
-                                        placeholder: 'Voyage sans titre',
+                                        placeholder: context.l10n.tripUntitled,
                                         canEdit: !mode.readOnly,
                                         onRename: (title) async {
                                           ref
@@ -111,7 +112,9 @@ class TripTopBar extends ConsumerWidget {
                                           ? const SizedBox.shrink()
                                           : InfoDialogSubtitle(
                                               values: [
-                                                '${stats.totalDays} jour${stats.totalDays > 1 ? 's' : ''}',
+                                                context.l10n.tripDaysCount(
+                                                  stats.totalDays,
+                                                ),
                                                 formatDistance(
                                                   stats.totalDistanceM,
                                                 ),
