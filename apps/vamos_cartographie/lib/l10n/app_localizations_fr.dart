@@ -1031,4 +1031,126 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get annotationPlaceHint =>
       'Touchez la carte pour placer l\'annotation.';
+
+  @override
+  String get waypointAdjustHint =>
+      'Glissez l’étape ou son ancre pour l’ajuster.';
+
+  @override
+  String get waypointDetachToPin => 'Détacher en pin';
+
+  @override
+  String get waypointDelete => 'Supprimer l’étape';
+
+  @override
+  String get waypointDeleteTitle => 'Supprimer cette étape ?';
+
+  @override
+  String get waypointDeleteMessage =>
+      'Elle disparaît du voyage, ainsi que sa halte éventuelle.';
+
+  @override
+  String gpsRecordFailed(String reason) {
+    return 'La trace n\'a pas pu être enregistrée : $reason';
+  }
+
+  @override
+  String gpsConfrontFailed(String reason) {
+    return 'Confrontation impossible : $reason';
+  }
+
+  @override
+  String get gpsTrackTitle => 'Trace GPS';
+
+  @override
+  String get gpsTrackKept => 'La trace est gardée en calque géolocalisé.';
+
+  @override
+  String get gpsNoItinerary =>
+      'Le voyage ne suit pas d\'itinéraire : rien à confronter. Suivez un calque composé pour que la trace le valide.';
+
+  @override
+  String get gpsNotFollowing =>
+      'La trace ne suit l\'itinéraire nulle part en avant de la route.';
+
+  @override
+  String get gpsFollowing =>
+      'La trace suit l\'itinéraire en avant de la route : elle peut avancer jusqu\'au dernier point suivi.';
+
+  @override
+  String get gpsNoDetour => 'Aucun écart avec l\'itinéraire.';
+
+  @override
+  String get gpsAdvanceRoute => 'Avancer la route';
+
+  @override
+  String gpsDetour(int number) {
+    return 'Écart $number';
+  }
+
+  @override
+  String get gpsDetourOpen =>
+      'La trace quitte l\'itinéraire et ne le rejoint pas.';
+
+  @override
+  String gpsDetourRejoins(String distance) {
+    return 'Quitte l\'itinéraire puis le rejoint $distance plus loin, à vol d\'oiseau.';
+  }
+
+  @override
+  String get gpsAdopt => 'Adopter';
+
+  @override
+  String get gpsRecording => 'Enregistrement GPS en cours…';
+
+  @override
+  String gpsPointsRecorded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count points enregistrés',
+      one: '$count point enregistré',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gpsCancelTitle => 'Annuler l\'enregistrement ?';
+
+  @override
+  String get gpsCancelMessage => 'La trace GPS sera perdue.';
+
+  @override
+  String get gpsCancelConfirm => 'Annuler l\'enregistrement';
+
+  @override
+  String get gpsAsLayer => 'En calque';
+
+  @override
+  String get routeComputing => 'Calcul de l’itinéraire…';
+
+  @override
+  String get routeAdvanceFailed => 'La route n\'a pas pu avancer';
+
+  @override
+  String get routeRetreatFailed => 'La route n\'a pas pu reculer';
+
+  @override
+  String get routeFollowFailed => 'La route n\'a pas pu suivre';
+
+  @override
+  String actionFailed(String action, String reason) {
+    return '$action : $reason';
+  }
+
+  @override
+  String layerCreateFailed(String error) {
+    return 'Le calque n\'a pas pu être créé : $error';
+  }
+
+  @override
+  String get pinToWaypointFailed => 'Le pin n\'a pas pu rejoindre la route';
+
+  @override
+  String get waypointToPinFailed => 'L\'étape n\'a pas pu quitter la route';
 }

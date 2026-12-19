@@ -1013,4 +1013,126 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get annotationPlaceHint => 'Tap the map to place the annotation.';
+
+  @override
+  String get waypointAdjustHint =>
+      'Drag the waypoint or its anchor to adjust it.';
+
+  @override
+  String get waypointDetachToPin => 'Detach as a pin';
+
+  @override
+  String get waypointDelete => 'Delete the waypoint';
+
+  @override
+  String get waypointDeleteTitle => 'Delete this waypoint?';
+
+  @override
+  String get waypointDeleteMessage =>
+      'It disappears from the trip, along with its stop if it has one.';
+
+  @override
+  String gpsRecordFailed(String reason) {
+    return 'The track could not be saved: $reason';
+  }
+
+  @override
+  String gpsConfrontFailed(String reason) {
+    return 'Comparison failed: $reason';
+  }
+
+  @override
+  String get gpsTrackTitle => 'GPS track';
+
+  @override
+  String get gpsTrackKept => 'The track is kept as a geolocated layer.';
+
+  @override
+  String get gpsNoItinerary =>
+      'The trip does not follow an itinerary: nothing to compare. Follow a composed layer so the track can validate it.';
+
+  @override
+  String get gpsNotFollowing =>
+      'The track does not follow the itinerary anywhere ahead of the route.';
+
+  @override
+  String get gpsFollowing =>
+      'The track follows the itinerary ahead of the route: the route can advance to the last point followed.';
+
+  @override
+  String get gpsNoDetour => 'No detour from the itinerary.';
+
+  @override
+  String get gpsAdvanceRoute => 'Advance the route';
+
+  @override
+  String gpsDetour(int number) {
+    return 'Detour $number';
+  }
+
+  @override
+  String get gpsDetourOpen =>
+      'The track leaves the itinerary and does not rejoin it.';
+
+  @override
+  String gpsDetourRejoins(String distance) {
+    return 'Leaves the itinerary and rejoins it $distance further on, as the crow flies.';
+  }
+
+  @override
+  String get gpsAdopt => 'Adopt';
+
+  @override
+  String get gpsRecording => 'GPS recording in progress…';
+
+  @override
+  String gpsPointsRecorded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count points recorded',
+      one: '$count point recorded',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gpsCancelTitle => 'Cancel the recording?';
+
+  @override
+  String get gpsCancelMessage => 'The GPS track will be lost.';
+
+  @override
+  String get gpsCancelConfirm => 'Cancel the recording';
+
+  @override
+  String get gpsAsLayer => 'As a layer';
+
+  @override
+  String get routeComputing => 'Calculating the route…';
+
+  @override
+  String get routeAdvanceFailed => 'The route could not advance';
+
+  @override
+  String get routeRetreatFailed => 'The route could not move back';
+
+  @override
+  String get routeFollowFailed => 'The route could not follow';
+
+  @override
+  String actionFailed(String action, String reason) {
+    return '$action: $reason';
+  }
+
+  @override
+  String layerCreateFailed(String error) {
+    return 'The layer could not be created: $error';
+  }
+
+  @override
+  String get pinToWaypointFailed => 'The pin could not join the route';
+
+  @override
+  String get waypointToPinFailed => 'The waypoint could not leave the route';
 }

@@ -476,5 +476,89 @@
       }
     }
   },
-  "annotationPlaceHint": "Touchez la carte pour placer l'annotation."
+  "annotationPlaceHint": "Touchez la carte pour placer l'annotation.",
+  "waypointAdjustHint": "Glissez l’étape ou son ancre pour l’ajuster.",
+  "waypointDetachToPin": "Détacher en pin",
+  "waypointDelete": "Supprimer l’étape",
+  "waypointDeleteTitle": "Supprimer cette étape ?",
+  "waypointDeleteMessage": "Elle disparaît du voyage, ainsi que sa halte éventuelle.",
+  "gpsRecordFailed": "La trace n'a pas pu être enregistrée : {reason}",
+  "@gpsRecordFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "gpsConfrontFailed": "Confrontation impossible : {reason}",
+  "@gpsConfrontFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "gpsTrackTitle": "Trace GPS",
+  "gpsTrackKept": "La trace est gardée en calque géolocalisé.",
+  "gpsNoItinerary": "Le voyage ne suit pas d'itinéraire : rien à confronter. Suivez un calque composé pour que la trace le valide.",
+  "gpsNotFollowing": "La trace ne suit l'itinéraire nulle part en avant de la route.",
+  "gpsFollowing": "La trace suit l'itinéraire en avant de la route : elle peut avancer jusqu'au dernier point suivi.",
+  "gpsNoDetour": "Aucun écart avec l'itinéraire.",
+  "gpsAdvanceRoute": "Avancer la route",
+  "gpsDetour": "Écart {number}",
+  "@gpsDetour": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "gpsDetourOpen": "La trace quitte l'itinéraire et ne le rejoint pas.",
+  "gpsDetourRejoins": "Quitte l'itinéraire puis le rejoint {distance} plus loin, à vol d'oiseau.",
+  "@gpsDetourRejoins": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "gpsAdopt": "Adopter",
+  "gpsRecording": "Enregistrement GPS en cours…",
+  "gpsPointsRecorded": "{count, plural, one{{count} point enregistré} other{{count} points enregistrés}}",
+  "@gpsPointsRecorded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gpsCancelTitle": "Annuler l'enregistrement ?",
+  "gpsCancelMessage": "La trace GPS sera perdue.",
+  "gpsCancelConfirm": "Annuler l'enregistrement",
+  "gpsAsLayer": "En calque",
+  "routeComputing": "Calcul de l’itinéraire…",
+  "routeAdvanceFailed": "La route n'a pas pu avancer",
+  "routeRetreatFailed": "La route n'a pas pu reculer",
+  "routeFollowFailed": "La route n'a pas pu suivre",
+  "actionFailed": "{action} : {reason}",
+  "@actionFailed": {
+    "placeholders": {
+      "action": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "layerCreateFailed": "Le calque n'a pas pu être créé : {error}",
+  "@layerCreateFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "pinToWaypointFailed": "Le pin n'a pas pu rejoindre la route",
+  "waypointToPinFailed": "L'étape n'a pas pu quitter la route"
 }

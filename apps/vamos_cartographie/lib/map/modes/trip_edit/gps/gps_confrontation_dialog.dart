@@ -4,6 +4,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vamos_cartographie/domain_features/route/data/gps_layer_repository.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/layers/route_cursor.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 /// La trace [points] devient un calque géolocalisé, puis sa confrontation à
 /// l'itinéraire suivi s'ouvre. Rend vrai si le calque a été enregistré.
@@ -21,7 +22,7 @@ Future<bool> recordGpsLayer(
     (failure) {
       _tell(
         context,
-        "La trace n'a pas pu être enregistrée : ${failure.message}",
+        context.l10n.gpsRecordFailed(context.l10n.failure(failure)),
       );
       return false;
     },
@@ -46,7 +47,10 @@ Future<void> confrontGpsLayer(
   if (!context.mounted) return;
   result.fold(
     (failure) =>
-        _tell(context, 'Confrontation impossible : ${failure.message}'),
+        _tell(
+          context,
+          context.l10n.gpsConfrontFailed(context.l10n.failure(failure)),
+        ),
     (confrontation) => _show(context, tripId, confrontation),
   );
 }
@@ -88,7 +92,7 @@ class _State extends ConsumerState<_ConfrontationDialog> {
     result.fold(
       (failure) => setState(() {
         _busy = false;
-        _error = failure.message;
+        _error = context.l10n.failure(failure);
       }),
       (next) {
         layersChangedOnServer(ref, widget.tripId);
@@ -113,7 +117,7 @@ class _State extends ConsumerState<_ConfrontationDialog> {
     final theme = Theme.of(context);
     final reached = _c.reached;
     return AlertDialog(
-      title: const Text('Trace GPS'),
+      title: Text(context.l10n.gpsTrackTitle),
       content: SizedBox(
         width: 360,
         child: SingleChildScrollView(
@@ -122,22 +126,17 @@ class _State extends ConsumerState<_ConfrontationDialog> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 12,
             children: [
-              const Text('La trace est gardée en calque géolocalisé.'),
+              Text(context.l10n.gpsTrackKept),
               if (!_c.itinerary)
-                const Text(
-                  "Le voyage ne suit pas d'itinéraire : rien à confronter. "
-                  'Suivez un calque composé pour que la trace le valide.',
-                )
+                Text(context.l10n.gpsNoItinerary)
               else ...[
                 Text(
                   reached == null
-                      ? "La trace ne suit l'itinéraire nulle part en avant "
-                            'de la route.'
-                      : "La trace suit l'itinéraire en avant de la route : "
-                            "elle peut avancer jusqu'au dernier point suivi.",
+                      ? context.l10n.gpsNotFollowing
+                      : context.l10n.gpsFollowing,
                 ),
                 if (_c.detours.isEmpty)
-                  const Text("Aucun écart avec l'itinéraire.")
+                  Text(context.l10n.gpsNoDetour)
                 else
                   for (final (i, d) in _c.detours.indexed)
                     _DetourTile(
@@ -158,12 +157,12 @@ class _State extends ConsumerState<_ConfrontationDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Fermer'),
+          child: Text(context.l10n.commonClose),
         ),
         if (reached != null)
           FilledButton.icon(
             icon: const Icon(Icons.trending_flat),
-            label: const Text('Avancer la route'),
+            label: Text(context.l10n.gpsAdvanceRoute),
             onPressed: _busy ? null : () => _advance(reached),
           ),
       ],
@@ -192,16 +191,17 @@ class _DetourTile extends StatelessWidget {
     return ListTile(
       contentPadding: EdgeInsets.zero,
       leading: const Icon(Icons.alt_route),
-      title: Text('Écart ${index + 1}'),
+      title: Text(context.l10n.gpsDetour(index + 1)),
       subtitle: Text(
         detour.end == null
-            ? "La trace quitte l'itinéraire et ne le rejoint pas."
-            : "Quitte l'itinéraire puis le rejoint "
-                  "${(km / 1000).toStringAsFixed(1)} km plus loin, à vol d'oiseau.",
+            ? context.l10n.gpsDetourOpen
+            : context.l10n.gpsDetourRejoins(
+                context.l10n.kilometers(km / 1000),
+              ),
       ),
       trailing: onAdopt == null
           ? null
-          : TextButton(onPressed: onAdopt, child: const Text('Adopter')),
+          : TextButton(onPressed: onAdopt, child: Text(context.l10n.gpsAdopt)),
     );
   }
 }

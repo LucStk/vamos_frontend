@@ -12,6 +12,8 @@ import 'package:vamos_cartographie/map/camera/map_camera_provider.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/engine/plan_store.dart';
 import 'package:vamos_cartographie/map/modes/shared/cursor_panel.dart';
+import 'package:vamos_cartographie/l10n/app_locale_provider.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 /// Le voyage suit un itinéraire : la route peut avancer sur lui.
 bool followsItinerary(WidgetRef ref, TripId tripId) =>
@@ -53,7 +55,9 @@ Future<void> moveRouteEndTo(
     messenger,
     tripId,
     result,
-    forward ? "La route n'a pas pu avancer" : "La route n'a pas pu reculer",
+    forward
+        ? ref.read(appLocalizationsProvider).routeAdvanceFailed
+        : ref.read(appLocalizationsProvider).routeRetreatFailed,
   );
 }
 
@@ -72,7 +76,13 @@ Future<void> placeRouteCursor(
   final result = await ref
       .read(routeStoreProvider(tripId).notifier)
       .moveCursor(target, plans, forwardIfUnknown: forwardIfUnknown);
-  _moved(ref, messenger, tripId, result, "La route n'a pas pu suivre");
+  _moved(
+    ref,
+    messenger,
+    tripId,
+    result,
+    ref.read(appLocalizationsProvider).routeFollowFailed,
+  );
 }
 
 /// La fin de la route a bougé au serveur : les pins qu'elle a rejoints ou
@@ -85,7 +95,16 @@ void _moved(
   String failed,
 ) => result.fold(
   (failure) => messenger?.showSnackBar(
-    SnackBar(content: Text('$failed : ${failure.message}')),
+    SnackBar(
+      content: Text(
+        ref
+            .read(appLocalizationsProvider)
+            .actionFailed(
+              failed,
+              ref.read(appLocalizationsProvider).failure(failure),
+            ),
+      ),
+    ),
   ),
   (_) {
     layersChangedOnServer(ref, tripId);
@@ -118,7 +137,11 @@ Future<void> lineToCursor(
         camera.worldOffsetToLatLng(at),
       ]);
       if (failure != null) {
-        messenger?.showSnackBar(SnackBar(content: Text(failure.message)));
+        messenger?.showSnackBar(
+          SnackBar(
+            content: Text(ref.read(appLocalizationsProvider).failure(failure)),
+          ),
+        );
       }
     } else {
       plans.drawLine(from: from.point, joints: const [], end: at);
@@ -126,7 +149,11 @@ Future<void> lineToCursor(
     }
   } on Object catch (e) {
     messenger?.showSnackBar(
-      SnackBar(content: Text("Le calque n'a pas pu être créé : $e")),
+      SnackBar(
+        content: Text(
+          ref.read(appLocalizationsProvider).layerCreateFailed('$e'),
+        ),
+      ),
     );
     return;
   }

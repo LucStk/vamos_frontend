@@ -5,6 +5,7 @@ import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:riverpod_annotation/experimental/scope.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/ui/chrome/toolbox/tool_panel.dart';
+import 'package:vamos_cartographie/l10n/app_locale_provider.dart';
 
 /// Panneau du crayon : il n'en a que pendant un calcul, pour l'annuler. Le
 /// reste se fait sur la carte et dans la barre d'outils.
@@ -24,6 +25,6 @@ class SketchEditionPanel extends ConsumerWidget {
 /// Annuler lève l'attente : celui qui a lancé le calcul ne reconnaîtra plus
 /// son jeton et ignorera sa réponse. On reste où l'on est, avec son tracé.
 Widget _waiting(WidgetRef ref) => WaitingPanel(
-  'Calcul de l’itinéraire…',
+  ref.read(appLocalizationsProvider).routeComputing,
   onCancel: () => ref.applyTransition(Transition.stay().cancelling()),
 );

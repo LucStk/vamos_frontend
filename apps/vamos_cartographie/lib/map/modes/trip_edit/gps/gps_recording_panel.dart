@@ -9,6 +9,7 @@ import 'package:vamos_cartographie/map/modes/shared/mobility_type_menu.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/gps/gps_confrontation_dialog.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/gps/gps_location_feed.dart';
 import 'package:vamos_cartographie/map/ui/chrome/toolbox/tool_panel.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 /// Panneau de l'enregistrement GPS.
 ///
@@ -33,8 +34,8 @@ class GpsRecordingPanel extends ConsumerWidget {
 
     return ToolPanel(
       hint: pointCount == 0
-          ? 'Enregistrement GPS en cours…'
-          : '$pointCount points enregistrés',
+          ? context.l10n.gpsRecording
+          : context.l10n.gpsPointsRecorded(pointCount),
       settings: [
         MobilityTypeMenu(
           selected: mobilityType,
@@ -46,14 +47,14 @@ class GpsRecordingPanel extends ConsumerWidget {
       trailing: [
         ToolAction(
           icon: Icons.delete_outline,
-          label: 'Annuler',
+          label: context.l10n.commonCancel,
           destructive: true,
           onPressed: () => ref.applyTransition(mode.discard()),
           confirmation: pointCount > 0
-              ? const ToolConfirmation(
-                  title: "Annuler l'enregistrement ?",
-                  message: 'La trace GPS sera perdue.',
-                  confirmLabel: "Annuler l'enregistrement",
+              ? ToolConfirmation(
+                  title: context.l10n.gpsCancelTitle,
+                  message: context.l10n.gpsCancelMessage,
+                  confirmLabel: context.l10n.gpsCancelConfirm,
                 )
               : null,
         ),
@@ -62,7 +63,7 @@ class GpsRecordingPanel extends ConsumerWidget {
       // l'itinéraire suivi.
       primary: ToolAction(
         icon: Icons.layers_outlined,
-        label: 'En calque',
+        label: context.l10n.gpsAsLayer,
         onPressed: canCommit
             ? () async {
                 final kept = await recordGpsLayer(

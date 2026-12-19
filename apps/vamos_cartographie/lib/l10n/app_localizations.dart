@@ -1906,6 +1906,198 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Touchez la carte pour placer l\'annotation.'**
   String get annotationPlaceHint;
+
+  /// No description provided for @waypointAdjustHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Glissez l’étape ou son ancre pour l’ajuster.'**
+  String get waypointAdjustHint;
+
+  /// No description provided for @waypointDetachToPin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Détacher en pin'**
+  String get waypointDetachToPin;
+
+  /// No description provided for @waypointDelete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer l’étape'**
+  String get waypointDelete;
+
+  /// No description provided for @waypointDeleteTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer cette étape ?'**
+  String get waypointDeleteTitle;
+
+  /// No description provided for @waypointDeleteMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Elle disparaît du voyage, ainsi que sa halte éventuelle.'**
+  String get waypointDeleteMessage;
+
+  /// No description provided for @gpsRecordFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'La trace n\'a pas pu être enregistrée : {reason}'**
+  String gpsRecordFailed(String reason);
+
+  /// No description provided for @gpsConfrontFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confrontation impossible : {reason}'**
+  String gpsConfrontFailed(String reason);
+
+  /// No description provided for @gpsTrackTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trace GPS'**
+  String get gpsTrackTitle;
+
+  /// No description provided for @gpsTrackKept.
+  ///
+  /// In fr, this message translates to:
+  /// **'La trace est gardée en calque géolocalisé.'**
+  String get gpsTrackKept;
+
+  /// No description provided for @gpsNoItinerary.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le voyage ne suit pas d\'itinéraire : rien à confronter. Suivez un calque composé pour que la trace le valide.'**
+  String get gpsNoItinerary;
+
+  /// No description provided for @gpsNotFollowing.
+  ///
+  /// In fr, this message translates to:
+  /// **'La trace ne suit l\'itinéraire nulle part en avant de la route.'**
+  String get gpsNotFollowing;
+
+  /// No description provided for @gpsFollowing.
+  ///
+  /// In fr, this message translates to:
+  /// **'La trace suit l\'itinéraire en avant de la route : elle peut avancer jusqu\'au dernier point suivi.'**
+  String get gpsFollowing;
+
+  /// No description provided for @gpsNoDetour.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun écart avec l\'itinéraire.'**
+  String get gpsNoDetour;
+
+  /// No description provided for @gpsAdvanceRoute.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avancer la route'**
+  String get gpsAdvanceRoute;
+
+  /// No description provided for @gpsDetour.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écart {number}'**
+  String gpsDetour(int number);
+
+  /// No description provided for @gpsDetourOpen.
+  ///
+  /// In fr, this message translates to:
+  /// **'La trace quitte l\'itinéraire et ne le rejoint pas.'**
+  String get gpsDetourOpen;
+
+  /// No description provided for @gpsDetourRejoins.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quitte l\'itinéraire puis le rejoint {distance} plus loin, à vol d\'oiseau.'**
+  String gpsDetourRejoins(String distance);
+
+  /// No description provided for @gpsAdopt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adopter'**
+  String get gpsAdopt;
+
+  /// No description provided for @gpsRecording.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrement GPS en cours…'**
+  String get gpsRecording;
+
+  /// No description provided for @gpsPointsRecorded.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, one{{count} point enregistré} other{{count} points enregistrés}}'**
+  String gpsPointsRecorded(int count);
+
+  /// No description provided for @gpsCancelTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler l\'enregistrement ?'**
+  String get gpsCancelTitle;
+
+  /// No description provided for @gpsCancelMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'La trace GPS sera perdue.'**
+  String get gpsCancelMessage;
+
+  /// No description provided for @gpsCancelConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler l\'enregistrement'**
+  String get gpsCancelConfirm;
+
+  /// No description provided for @gpsAsLayer.
+  ///
+  /// In fr, this message translates to:
+  /// **'En calque'**
+  String get gpsAsLayer;
+
+  /// No description provided for @routeComputing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Calcul de l’itinéraire…'**
+  String get routeComputing;
+
+  /// No description provided for @routeAdvanceFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'La route n\'a pas pu avancer'**
+  String get routeAdvanceFailed;
+
+  /// No description provided for @routeRetreatFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'La route n\'a pas pu reculer'**
+  String get routeRetreatFailed;
+
+  /// No description provided for @routeFollowFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'La route n\'a pas pu suivre'**
+  String get routeFollowFailed;
+
+  /// No description provided for @actionFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'{action} : {reason}'**
+  String actionFailed(String action, String reason);
+
+  /// No description provided for @layerCreateFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le calque n\'a pas pu être créé : {error}'**
+  String layerCreateFailed(String error);
+
+  /// No description provided for @pinToWaypointFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le pin n\'a pas pu rejoindre la route'**
+  String get pinToWaypointFailed;
+
+  /// No description provided for @waypointToPinFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'étape n\'a pas pu quitter la route'**
+  String get waypointToPinFailed;
 }
 
 class _AppLocalizationsDelegate

@@ -5,6 +5,7 @@ import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/pin/pin_attachment.dart';
 import 'package:vamos_cartographie/map/ui/chrome/toolbox/tool_panel.dart';
+import 'package:vamos_cartographie/l10n/l10n.dart';
 
 /// Panneau de l'étape sélectionnée en édition : la détacher de la route, ou
 /// la supprimer.
@@ -27,10 +28,10 @@ class SelectedWaypointPanel extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => ToolPanel(
-    hint: 'Glissez l’étape ou son ancre pour l’ajuster.',
+    hint: context.l10n.waypointAdjustHint,
     secondary: ToolAction(
       icon: Icons.push_pin_outlined,
-      label: 'Détacher en pin',
+      label: context.l10n.waypointDetachToPin,
       onPressed: () {
         ref.applyTransition(deselect);
         waypointToPin(ref, context, waypoint.tripId, waypoint.id);
@@ -38,12 +39,12 @@ class SelectedWaypointPanel extends ConsumerWidget {
     ),
     primary: ToolAction(
       icon: Icons.delete_outline,
-      label: 'Supprimer l’étape',
+      label: context.l10n.waypointDelete,
       destructive: true,
-      confirmation: const ToolConfirmation(
-        title: 'Supprimer cette étape ?',
-        message: 'Elle disparaît du voyage, ainsi que sa halte éventuelle.',
-        confirmLabel: 'Supprimer',
+      confirmation: ToolConfirmation(
+        title: context.l10n.waypointDeleteTitle,
+        message: context.l10n.waypointDeleteMessage,
+        confirmLabel: context.l10n.commonDelete,
       ),
       onPressed: () => ref.applyTransition(remove),
     ),
