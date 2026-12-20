@@ -1,3 +1,8 @@
+// Locale importé directement : riverpod_generator doit résoudre le type que
+// rend le provider, sans dépendre de ce que material_ui réexporte.
+// ignore: unnecessary_import
+import 'dart:ui' show Locale;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
