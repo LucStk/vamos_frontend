@@ -214,26 +214,8 @@
   "contentEmpty": "Aucun contenu",
   "contentHelpTooltip": "Comment composer le contenu",
   "contentHelpGesturesList": "Glissez la poignée d’un bloc pour le déplacer. Touchez un bloc pour l’écrire ou le retirer.",
-  "contentHelpGesturesGrid": "Appuyez sur un bloc et glissez-le : les autres s’écartent pour lui faire place. Maintenez-le sans bouger pour en sélectionner plusieurs. Touchez une note pour l’écrire, une photo pour la voir en grand et la retoucher.",
   "contentHelpIntro": "Ajoutez des photos et des notes : leur ordre est celui que verront vos lecteurs. La première photo sert de couverture, la première note de description.",
-  "contentRemoveBlocksTitle": "{count, plural, one{Retirer ce contenu ?} other{Retirer ces {count} contenus ?}}",
-  "@contentRemoveBlocksTitle": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "contentRemoveBlocksMessage": "Les notes et photos retirées seront perdues.",
   "contentPreview": "Aperçu",
-  "contentSelectedCount": "{count, plural, one{{count} choisi} other{{count} choisis}}",
-  "@contentSelectedCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "commonDelete": "Supprimer",
   "commonGotIt": "Compris",
   "commonAdd": "Ajouter",
@@ -451,8 +433,6 @@
   "backToDay": "Jour",
   "backToTrip": "Voyage",
   "tripNoContentYet": "Ce voyage n’a pas encore de contenu",
-  "notebookRead": "Lire le carnet du voyage",
-  "notebookCompose": "Composer le carnet du voyage",
   "tripEdit": "Modifier le voyage",
   "mobility": "Mobilité",
   "backToTripTooltip": "Retour au voyage",

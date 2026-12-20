@@ -40,31 +40,53 @@ final contentDescriptionProvider = Provider.autoDispose
 // Écritures. Chacune recharge les blocs du contenant en cas de succès : le
 // serveur est seul à décider de l'ordre définitif.
 
+/// [at] : la place du nouveau bloc dans la liste. Null : à la fin.
 Future<Either<Failure, void>> addContentNote(
   WidgetRef ref,
   ContentContainer container, {
   String title = '',
   String text = '',
-}) => _write(
-  ref,
-  container,
-  () => ref
-      .read(contentRemoteDatasourceProvider)
-      .addNote(container, title: title, text: text),
-);
+  int? at,
+}) => _write(ref, container, () async {
+  final source = ref.read(contentRemoteDatasourceProvider);
+  final added = await source.addNote(container, title: title, text: text);
+  return _placeAt(source, container, added, at);
+});
 
+/// [at] : la place du nouveau bloc dans la liste. Null : à la fin.
 Future<Either<Failure, void>> addContentImage(
   WidgetRef ref,
   ContentContainer container, {
   required StoredFileId fileId,
   String caption = '',
-}) => _write(
-  ref,
-  container,
-  () => ref
-      .read(contentRemoteDatasourceProvider)
-      .addImage(container, fileId: fileId, caption: caption),
-);
+  int? at,
+}) => _write(ref, container, () async {
+  final source = ref.read(contentRemoteDatasourceProvider);
+  final added = await source.addImage(
+    container,
+    fileId: fileId,
+    caption: caption,
+  );
+  return _placeAt(source, container, added, at);
+});
+
+/// Le serveur ajoute toujours à la fin : un bloc voulu ailleurs y est
+/// ensuite déplacé.
+Future<Object?> _placeAt(
+  ContentRemoteDatasource source,
+  ContentContainer container,
+  ContentBlock? added,
+  int? at,
+) async {
+  if (added == null || at == null) return added;
+  final ids = [
+    for (final b in await source.blocks(container))
+      if (b.id != added.id) b.id,
+  ];
+  if (at >= ids.length) return added;
+  ids.insert(at, added.id);
+  return source.reorder(container, blockIds: ids);
+}
 
 Future<Either<Failure, void>> setContentNote(
   WidgetRef ref,

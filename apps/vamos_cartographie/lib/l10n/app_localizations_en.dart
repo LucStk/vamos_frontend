@@ -485,35 +485,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Drag a block\'s handle to move it. Tap a block to write in it or remove it.';
 
   @override
-  String get contentHelpGesturesGrid =>
-      'Press a block and drag it: the others move aside to make room. Hold it still to select several. Tap a note to write in it, a photo to see it full size and edit it.';
-
-  @override
   String get contentHelpIntro =>
       'Add photos and notes: their order is the one your readers will see. The first photo is the cover, the first note the description.';
 
   @override
-  String contentRemoveBlocksTitle(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Remove these $count items?',
-      one: 'Remove this item?',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get contentRemoveBlocksMessage =>
-      'The removed notes and photos will be lost.';
-
-  @override
   String get contentPreview => 'Preview';
-
-  @override
-  String contentSelectedCount(int count) {
-    return '$count selected';
-  }
 
   @override
   String get commonDelete => 'Delete';
@@ -954,12 +930,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tripNoContentYet => 'This trip has no content yet';
-
-  @override
-  String get notebookRead => 'Read the trip notebook';
-
-  @override
-  String get notebookCompose => 'Compose the trip notebook';
 
   @override
   String get tripEdit => 'Edit the trip';

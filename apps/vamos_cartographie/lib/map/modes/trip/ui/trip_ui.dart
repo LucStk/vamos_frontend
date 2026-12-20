@@ -3,9 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:trip_application/trip_application.dart';
-import 'package:vamos_cartographie/domain_features/content/domain/content_container.dart';
-import 'package:vamos_cartographie/domain_features/content/injection/content_providers.dart';
-import 'package:vamos_cartographie/domain_features/content/presentation/content_story_view.dart';
 import 'package:vamos_cartographie/domain_features/domain_features.dart';
 import 'package:vamos_cartographie/domain_features/waypoint/injection/waypoint_queries.dart';
 import 'package:vamos_cartographie/map/entities/day/dialog/day_of_waypoint.dart';
@@ -82,8 +79,9 @@ class _TripReadyUiState extends ConsumerState<TripReadyUi> {
         whole,
         padding: selectionFramePadding(
           context,
-          covered: MediaQuery.paddingOf(context).bottom +
-              TripNotebookButton.clearance,
+          covered:
+              MediaQuery.paddingOf(context).bottom +
+              TripNotebookSheet.clearance,
         ),
         keepZoom: zoomAlreadyChosenFor(ref, whole),
       );
@@ -231,25 +229,6 @@ class _TripReadyUiState extends ConsumerState<TripReadyUi> {
       ).select((s) => s.route?.current.geometry.isNotEmpty ?? false),
     );
 
-    // Le contenu du voyage : un lecteur le lit, son auteur le compose.
-    final container = tripContainer(mode.tripId);
-    final contentEmpty =
-        mode.readOnly &&
-        (ref.watch(contentBlocksProvider(container)).value?.isEmpty ?? false);
-    void openNotebook() {
-      if (!mode.readOnly) {
-        showTripNotebookEditor(context, mode.tripId);
-      } else if (contentEmpty) {
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(content: Text(context.l10n.tripNoContentYet)),
-          );
-      } else {
-        showContentStory(context, container: container);
-      }
-    }
-
     // Chaque enfant a sa clé : en retirer un (le carnet) ou en ajouter un
     // (dialog) ne décale pas les autres, dont l'état est conservé.
     return Stack(
@@ -266,32 +245,24 @@ class _TripReadyUiState extends ConsumerState<TripReadyUi> {
         ),
         // Une fiche ouverte, qui porte ses propres boutons.
         ?dialog,
-        // Rien d'ouvert : en bas à gauche le carnet, et au-dessus de lui le
-        // fond de carte ; en bas à droite (son voyage) l'édition. Pas pendant que le curseur est posé : son menu
-        // porte alors les actions.
+        // Rien d'ouvert : en bas le carnet, et juste au-dessus de lui le fond
+        // de carte à gauche, l'édition (son voyage) à droite. Pas pendant
+        // que le curseur est posé : son menu porte alors les actions.
         if (cursor == null && !infoOpen)
           KeyedSubtree(
             key: const ValueKey('bottom'),
             child: SafeArea(
               child: Padding(
-                padding: const EdgeInsets.all(TripNotebookButton.margin),
+                padding: const EdgeInsets.fromLTRB(
+                  12,
+                  12,
+                  12,
+                  TripNotebookSheet.clearance + 12,
+                ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const MapStyleButton(showNetworks: false),
-                        const SizedBox(height: 12),
-                        TripNotebookButton(
-                          tooltip: mode.readOnly
-                              ? context.l10n.notebookRead
-                              : context.l10n.notebookCompose,
-                          onTap: openNotebook,
-                        ),
-                      ],
-                    ),
+                    const MapStyleButton(showNetworks: false),
                     const Spacer(),
                     if (!mode.readOnly)
                       FloatingActionButton(
@@ -303,6 +274,15 @@ class _TripReadyUiState extends ConsumerState<TripReadyUi> {
                   ],
                 ),
               ),
+            ),
+          ),
+        // Le carnet, ouvert, passe par-dessus les boutons.
+        if (cursor == null && !infoOpen)
+          KeyedSubtree(
+            key: const ValueKey('notebook'),
+            child: TripNotebookSheet(
+              tripId: mode.tripId,
+              editable: !mode.readOnly,
             ),
           ),
         // Le curseur posé : son menu, au-dessus de lui. Toucher la carte dans

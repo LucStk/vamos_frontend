@@ -43,7 +43,7 @@ class TripOriginPanel extends ConsumerWidget {
             12,
             0,
             12,
-            TripNotebookButton.clearance + 12,
+            TripNotebookSheet.clearance + 12,
           ),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: kSheetMaxWidth),

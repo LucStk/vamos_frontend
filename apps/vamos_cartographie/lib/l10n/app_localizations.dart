@@ -959,41 +959,17 @@ abstract class AppLocalizations {
   /// **'Glissez la poignée d’un bloc pour le déplacer. Touchez un bloc pour l’écrire ou le retirer.'**
   String get contentHelpGesturesList;
 
-  /// No description provided for @contentHelpGesturesGrid.
-  ///
-  /// In fr, this message translates to:
-  /// **'Appuyez sur un bloc et glissez-le : les autres s’écartent pour lui faire place. Maintenez-le sans bouger pour en sélectionner plusieurs. Touchez une note pour l’écrire, une photo pour la voir en grand et la retoucher.'**
-  String get contentHelpGesturesGrid;
-
   /// No description provided for @contentHelpIntro.
   ///
   /// In fr, this message translates to:
   /// **'Ajoutez des photos et des notes : leur ordre est celui que verront vos lecteurs. La première photo sert de couverture, la première note de description.'**
   String get contentHelpIntro;
 
-  /// No description provided for @contentRemoveBlocksTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'{count, plural, one{Retirer ce contenu ?} other{Retirer ces {count} contenus ?}}'**
-  String contentRemoveBlocksTitle(int count);
-
-  /// No description provided for @contentRemoveBlocksMessage.
-  ///
-  /// In fr, this message translates to:
-  /// **'Les notes et photos retirées seront perdues.'**
-  String get contentRemoveBlocksMessage;
-
   /// No description provided for @contentPreview.
   ///
   /// In fr, this message translates to:
   /// **'Aperçu'**
   String get contentPreview;
-
-  /// No description provided for @contentSelectedCount.
-  ///
-  /// In fr, this message translates to:
-  /// **'{count, plural, one{{count} choisi} other{{count} choisis}}'**
-  String contentSelectedCount(int count);
 
   /// No description provided for @commonDelete.
   ///
@@ -1792,18 +1768,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Ce voyage n’a pas encore de contenu'**
   String get tripNoContentYet;
-
-  /// No description provided for @notebookRead.
-  ///
-  /// In fr, this message translates to:
-  /// **'Lire le carnet du voyage'**
-  String get notebookRead;
-
-  /// No description provided for @notebookCompose.
-  ///
-  /// In fr, this message translates to:
-  /// **'Composer le carnet du voyage'**
-  String get notebookCompose;
 
   /// No description provided for @tripEdit.
   ///

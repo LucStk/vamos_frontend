@@ -492,41 +492,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'Glissez la poignée d’un bloc pour le déplacer. Touchez un bloc pour l’écrire ou le retirer.';
 
   @override
-  String get contentHelpGesturesGrid =>
-      'Appuyez sur un bloc et glissez-le : les autres s’écartent pour lui faire place. Maintenez-le sans bouger pour en sélectionner plusieurs. Touchez une note pour l’écrire, une photo pour la voir en grand et la retoucher.';
-
-  @override
   String get contentHelpIntro =>
       'Ajoutez des photos et des notes : leur ordre est celui que verront vos lecteurs. La première photo sert de couverture, la première note de description.';
 
   @override
-  String contentRemoveBlocksTitle(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Retirer ces $count contenus ?',
-      one: 'Retirer ce contenu ?',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get contentRemoveBlocksMessage =>
-      'Les notes et photos retirées seront perdues.';
-
-  @override
   String get contentPreview => 'Aperçu';
-
-  @override
-  String contentSelectedCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count choisis',
-      one: '$count choisi',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get commonDelete => 'Supprimer';
@@ -971,12 +941,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tripNoContentYet => 'Ce voyage n’a pas encore de contenu';
-
-  @override
-  String get notebookRead => 'Lire le carnet du voyage';
-
-  @override
-  String get notebookCompose => 'Composer le carnet du voyage';
 
   @override
   String get tripEdit => 'Modifier le voyage';

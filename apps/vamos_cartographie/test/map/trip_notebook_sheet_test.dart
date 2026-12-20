@@ -1,0 +1,75 @@
+import 'package:domain_core/domain_core.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:vamos_cartographie/domain_features/content/domain/content_block.dart';
+import 'package:vamos_cartographie/domain_features/content/injection/content_providers.dart';
+import 'package:vamos_cartographie/l10n/app_localizations.dart';
+import 'package:vamos_cartographie/map/modes/trip/ui/trip_notebook.dart';
+
+const _blocks = <ContentBlock>[
+  NoteBlock(id: Id('n1'), order: 0, title: 'Lisbonne', text: 'Arrivée.'),
+  ImageBlock(id: Id('i1'), order: 1, url: 'http://x/a.jpg', filename: 'a'),
+  NoteBlock(id: Id('n2'), order: 2, text: 'Fado le soir.'),
+];
+
+Widget _app({required bool editable}) => ProviderScope(
+  overrides: [contentBlocksProvider.overrideWith((ref, _) async => _blocks)],
+  child: MaterialApp(
+    locale: const Locale('fr'),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    home: Scaffold(
+      body: TripNotebookSheet(tripId: const Id('t'), editable: editable),
+    ),
+  ),
+);
+
+void main() {
+  testWidgets('le carnet replié ne montre que sa tête, et s’ouvre au toucher', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app(editable: false));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.expand_less), findsOneWidget);
+    expect(find.text('Arrivée.').hitTestable(), findsNothing);
+
+    await tester.tap(find.text('Carnet du voyage'));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.expand_more), findsOneWidget);
+    expect(find.text('Arrivée.').hitTestable(), findsOneWidget);
+
+    await tester.tap(find.text('Carnet du voyage'));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.expand_less), findsOneWidget);
+  });
+
+  testWidgets('le lecteur lit les contenus à la suite, sans barre « + »', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app(editable: false));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Carnet du voyage'));
+    await tester.pumpAndSettle();
+    expect(find.text('Lisbonne'), findsOneWidget);
+    expect(find.text('Arrivée.'), findsOneWidget);
+    expect(find.byIcon(Icons.add), findsNothing);
+    expect(find.byIcon(Icons.drag_indicator), findsNothing);
+  });
+
+  testWidgets(
+    'l’éditeur a une barre « + » avant, entre et après les contenus',
+    (tester) async {
+      // Assez haut pour que toute la page soit construite.
+    tester.view.physicalSize = const Size(400, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_app(editable: true));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Carnet du voyage'));
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.add), findsNWidgets(_blocks.length + 1));
+      expect(find.byIcon(Icons.drag_indicator), findsNWidgets(_blocks.length));
+    },
+  );
+}
