@@ -6,7 +6,7 @@ import 'package:vamos_cartographie/screens/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/screens/map/modes/shared/cursor_panel.dart';
 import 'package:vamos_cartographie/screens/map/modes/trip_edit/layers/route_cursor.dart';
 import 'package:vamos_cartographie/screens/map/ui/shared/menus/map_point_menu.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 /// Le menu du curseur, dans son voyage : posé au-dessus du curseur (appui
 /// long, clic droit, résultat de recherche), à la place du panneau du bas.

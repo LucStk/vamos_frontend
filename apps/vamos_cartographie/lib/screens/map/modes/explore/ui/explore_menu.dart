@@ -10,7 +10,7 @@ import 'package:vamos_cartographie/screens/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/screens/map/modes/place_origin/ui/trip_title_dialog.dart';
 import 'package:vamos_cartographie/screens/map/ui/shared/menus/map_point_menu.dart';
 import 'package:vamos_cartographie/data/shared/geosearch/presentation/poi_category_display.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 /// Ce sur quoi un menu de l'explorateur est ouvert.
 enum ExploreMenuKind {

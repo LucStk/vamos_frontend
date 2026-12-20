@@ -5,7 +5,7 @@ import 'package:vamos_cartographie/data/account/user_profile/providers/user_sess
 import 'package:vamos_cartographie/routing/routes/auth_routes.dart';
 import 'package:vamos_cartographie/ui_kit/buttons/primary_button.dart';
 import 'package:vamos_cartographie/ui_kit/fields/display_name_field.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 class CreateProfilePage extends ConsumerStatefulWidget {
   const CreateProfilePage({super.key});

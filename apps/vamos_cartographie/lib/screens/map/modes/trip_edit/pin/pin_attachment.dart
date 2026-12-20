@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/data/trip/pin/injection/pin_store.dart';
 import 'package:vamos_cartographie/data/trip/trip/injection/trip_data_loader.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 /// Le pin [id] devient une étape de la route : même contenu.
 Future<void> pinToWaypoint(

@@ -4,7 +4,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vamos_cartographie/data/trip/route/data/gps_layer_repository.dart';
 import 'package:vamos_cartographie/screens/map/modes/trip_edit/layers/route_cursor.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 /// La trace [points] devient un calque géolocalisé, puis sa confrontation à
 /// l'itinéraire suivi s'ouvre. Rend vrai si le calque a été enregistré.

@@ -51,7 +51,7 @@ final result = runMatchJob(job); // synchrone : à lancer dans un isolate
 
 En mode sketch, le tracé est recalé localement 350 ms après le dernier point
 et affiché par-dessus le trait (violet : suit des voies ; gris : reste
-dessiné). Voir `lib/map/modes/trip_edit/sketch/local_match/` ; la constante
+dessiné). Voir `apps/vamos_cartographie/lib/screens/map/modes/trip_edit/sketch/local_match/` ; la constante
 `kLocalSketchMatchPreview` coupe tout. Les statistiques (tuiles, graphe,
 temps) sortent en `debugPrint`.
 

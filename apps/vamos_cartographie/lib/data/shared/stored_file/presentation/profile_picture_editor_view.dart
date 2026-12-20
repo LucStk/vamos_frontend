@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'dart:io';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 class ProfilePictureEditor extends StatelessWidget {
   const ProfilePictureEditor({

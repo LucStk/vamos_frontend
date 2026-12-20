@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tile_analysis/elevation.dart';
 import 'package:trip_application/trip_application.dart';
-import 'package:vamos_cartographie/app_services/elevation/elevation_tile_loader.dart';
+import 'package:vamos_cartographie/core/services/elevation/elevation_tile_loader.dart';
 import 'package:vamos_cartographie/core/network/elevation_tiles_config.dart';
 import 'package:vamos_cartographie/data/trip/day/injection/run_note_providers.dart';
 import 'package:vamos_cartographie/data/trip/day/providers/day_providers.dart';

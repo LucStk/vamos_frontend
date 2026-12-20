@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 /// En-tête d'un [InfoDialog] qui n'est pas au sommet de la hiérarchie : une
 /// flèche pour remonter d'un niveau (morceau → jour, waypoint → jour), un

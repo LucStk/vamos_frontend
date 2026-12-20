@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:vamos_cartographie/data/shared/geosearch/domain/point_of_interest.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 /// L'apparence d'une catégorie de points d'intérêt : widgets ET carte.
 ///

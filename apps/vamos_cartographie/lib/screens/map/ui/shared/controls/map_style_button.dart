@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vamos_cartographie/data/trip/trip/presentation/mobility_type_display.dart';
 import 'package:vamos_cartographie/screens/map/layers/base_map.dart';
 import 'package:vamos_cartographie/screens/map/layers/network_highlight.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 /// Le bouton du fond de carte, à la manière des applications de cartographie :
 /// une vignette du fond courant. Un appui déploie au-dessus de lui le panneau

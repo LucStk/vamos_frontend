@@ -5,8 +5,8 @@ import 'package:user_profile_application/domain/domain.dart';
 import 'package:vamos_cartographie/data/account/auth/providers/providers.dart';
 import 'package:vamos_cartographie/data/account/user_profile/providers/profile_store.dart';
 import 'package:vamos_cartographie/data/account/user_profile/providers/user_session_providers.dart';
-import 'package:vamos_cartographie/l10n/app_locale_provider.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/app_locale_provider.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 part 'user_search_providers.g.dart';
 

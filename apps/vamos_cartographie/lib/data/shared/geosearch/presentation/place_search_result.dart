@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:vamos_cartographie/data/shared/geosearch/domain/place_result.dart';
 import 'package:vamos_cartographie/data/shared/geosearch/injection/place_search_notifier.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 class Results extends StatelessWidget {
   const Results({super.key, required this.state, required this.onSelected});

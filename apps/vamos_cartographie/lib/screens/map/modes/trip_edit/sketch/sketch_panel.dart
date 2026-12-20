@@ -5,7 +5,7 @@ import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:riverpod_annotation/experimental/scope.dart';
 import 'package:vamos_cartographie/screens/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/screens/map/ui/chrome/toolbox/tool_panel.dart';
-import 'package:vamos_cartographie/l10n/app_locale_provider.dart';
+import 'package:vamos_cartographie/core/l10n/app_locale_provider.dart';
 
 /// Panneau du crayon : il n'en a que pendant un calcul, pour l'annuler. Le
 /// reste se fait sur la carte et dans la barre d'outils.

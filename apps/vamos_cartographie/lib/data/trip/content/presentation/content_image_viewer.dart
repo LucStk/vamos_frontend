@@ -6,7 +6,7 @@ import 'package:vamos_cartographie/data/trip/content/injection/content_providers
 import 'package:vamos_cartographie/data/trip/content/presentation/content_block_editors.dart';
 import 'package:vamos_cartographie/data/shared/stored_file/injection/injection.dart';
 import 'package:vamos_cartographie/data/shared/stored_file/presentation/image_editor.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 /// Ouvre la photo d'un bloc en grand, pour son auteur : on peut l'agrandir
 /// du doigt, la retoucher dans l'éditeur habituel (recadrer, tourner…),

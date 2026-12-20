@@ -5,7 +5,7 @@ import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:vamos_cartographie/screens/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/screens/map/modes/trip_edit/pin/pin_attachment.dart';
 import 'package:vamos_cartographie/screens/map/ui/chrome/toolbox/tool_panel.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 /// Panneau de l'étape sélectionnée en édition : la détacher de la route, ou
 /// la supprimer.

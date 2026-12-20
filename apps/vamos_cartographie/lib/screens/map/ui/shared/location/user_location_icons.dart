@@ -1,6 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:vamos_cartographie/app_services/app_services.dart';
+import 'package:vamos_cartographie/core/services/app_services.dart';
 
 extension UserLocationStateExtension on UserLocationState {
   Color colorOf(BuildContext context) {

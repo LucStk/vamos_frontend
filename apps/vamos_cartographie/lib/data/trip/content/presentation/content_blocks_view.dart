@@ -5,7 +5,7 @@ import 'package:vamos_cartographie/data/trip/content/domain/content_container.da
 import 'package:vamos_cartographie/data/trip/content/injection/content_providers.dart';
 import 'package:vamos_cartographie/data/trip/content/presentation/content_story_view.dart';
 import 'package:vamos_cartographie/ui_kit/theme/theme.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 /// Le contenu d'un objet du voyage, en lecture : images et notes à la suite,
 /// dans l'ordre choisi par l'éditeur.

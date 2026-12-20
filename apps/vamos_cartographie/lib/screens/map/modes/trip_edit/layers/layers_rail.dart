@@ -15,7 +15,7 @@ import 'package:vamos_cartographie/screens/map/modes/trip_edit/gps/gps_confronta
 import 'package:vamos_cartographie/screens/map/modes/trip_edit/layers/hidden_layers.dart';
 import 'package:vamos_cartographie/screens/map/modes/trip_edit/sketch/local_match/local_sketch_match.dart';
 import 'package:vamos_cartographie/screens/map/objects/route/segment/appearance/mobility_appearance.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 import 'package:path_editor/path_editor.dart';
 
 /// Les calques du voyage, dans une barre horizontale posée au-dessus de la

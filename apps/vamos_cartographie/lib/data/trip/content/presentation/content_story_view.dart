@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vamos_cartographie/data/trip/content/domain/content_block.dart';
 import 'package:vamos_cartographie/data/trip/content/domain/content_container.dart';
 import 'package:vamos_cartographie/data/trip/content/injection/content_providers.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 /// Ouvre la story d'un contenant : son contenu plein écran, un bloc à la fois,
 /// dans l'ordre choisi par l'éditeur.

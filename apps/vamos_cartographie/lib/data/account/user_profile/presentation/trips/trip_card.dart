@@ -4,7 +4,7 @@ import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/data/trip/trip/presentation/trip_header.dart';
 import 'package:vamos_cartographie/data/trip/trip/presentation/trip_status_button.dart';
 import 'package:vamos_cartographie/ui_kit/theme/theme.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 class TripCard extends StatelessWidget {
   const TripCard({

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:vamos_cartographie/screens/map/ui/chrome/dock/dock_button.dart';
 import 'package:vamos_cartographie/screens/map/ui/chrome/sheets/sheet_metrics.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 /// Le dock d'un outil, en bas de l'écran, comme celui de la lecture du trip.
 ///

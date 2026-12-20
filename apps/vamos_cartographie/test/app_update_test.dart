@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:vamos_cartographie/app_services/app_update/app_update.dart';
+import 'package:vamos_cartographie/core/services/app_update/app_update.dart';
 
 void main() {
   final url = Uri.parse('https://s3.example/vamos/releases/android.json');

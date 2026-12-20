@@ -16,7 +16,7 @@ import 'package:vamos_cartographie/screens/map/ui/chrome/dialog/info_dialog.dart
 import 'package:vamos_cartographie/screens/map/ui/chrome/dialog/info_dialog_header.dart';
 import 'package:vamos_cartographie/ui_kit/inputs/inline_editable_text.dart';
 import 'package:vamos_cartographie/ui_kit/theme/theme.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 /// La fiche d'un waypoint, en dialog : même cadre que celles du voyage et du
 /// jour ([InfoDialog]), à hauteur partielle pour garder la carte visible.

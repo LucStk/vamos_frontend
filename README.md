@@ -20,8 +20,12 @@ vamos_frontend/
 │   ├── domain_core/          # identifiants, Failure, géométrie, primitives
 │   ├── user_profile_application/
 │   ├── stored_file_application/
+│   ├── path_editor/          # noyau de l'éditeur : tracés, calques, historique
 │   ├── trip_application/     # modèles et cas d'usage du voyage
+│   ├── discovery_application/ # découvrir les voyages : carte, atlas, fil
+│   ├── tile_analysis/        # recalage et altitude depuis les tuiles
 │   ├── map_engine/           # modes, gestes, caméra, objets de carte
+│   ├── trip_map_modes/       # les modes de la carte du voyage
 │   └── map_canvas/           # rendu : scène, items, peinture
 └── third_party/
     └── device_preview/       # copie patchée, voir pubspec.yaml racine
@@ -32,10 +36,17 @@ vamos_frontend/
 ```
 vamos_cartographie
 ├── map_canvas ──────────→ map_engine, trip_application, domain_core
-├── map_engine ──────────→ trip_application, user_profile_application, domain_core
-├── trip_application ────→ stored_file_application, user_profile_application, domain_core
+├── trip_map_modes ──────→ map_engine, trip_application, path_editor,
+│                          user_profile_application, domain_core
+├── discovery_application → trip_application, path_editor,
+│                          user_profile_application, domain_core
+├── trip_application ────→ path_editor, stored_file_application,
+│                          user_profile_application, domain_core
+├── path_editor ─────────→ domain_core
+├── map_engine ──────────→ domain_core
 ├── stored_file_application → domain_core
 ├── user_profile_application → domain_core
+├── tile_analysis              (aucune dépendance locale)
 └── domain_core                (aucune dépendance locale)
 ```
 
@@ -54,17 +65,26 @@ apps/vamos_cartographie/lib/
 ├── bootstrap.dart         # Supabase, ProviderContainer, ErrorHandler
 ├── app.dart               # MaterialApp.router
 ├── core/                  # réseau (Ferry), erreurs, config, injection
-├── domain_features/       # par domaine : data/, providers/, presentation/
-├── map/
-│   ├── engine/            # machine à modes, gestes, hit-test (côté app)
-│   ├── modes/             # une vue et une UI par mode
-│   ├── objects/           # items de scène, par entité
-│   ├── entities/          # fiches (voyage, étape, jour, route)
-│   ├── camera/ rendering/ scene/ layers/
-│   └── ui/                # dock, panneaux, dialogs, contrôles
+│   ├── l10n/              # traductions (.arb) et AppLocalizations
+│   └── services/          # notifications, localisation, mises à jour…
+├── data/                  # dépôts et providers, rangés comme les paquets
+│   ├── trip/              # trip, day, route, waypoint, pin, annotation, content
+│   ├── discovery/         # découverte, atlas, fil
+│   ├── account/           # auth, user_profile
+│   └── shared/            # geosearch, stored_file
+├── screens/
+│   ├── map/
+│   │   ├── engine/        # machine à modes, gestes, hit-test (côté app)
+│   │   ├── modes/         # une vue et une UI par mode
+│   │   ├── objects/       # items de scène, par entité
+│   │   ├── entities/      # fiches (voyage, étape, jour, route)
+│   │   ├── camera/ rendering/ scene/ layers/
+│   │   └── ui/            # dock, panneaux, dialogs, contrôles
+│   ├── atlas/
+│   ├── discover/
+│   └── dev/
 ├── routing/               # go_router + MapShell
-├── ui_kit/                # thème, boutons, champs, dialogs génériques
-└── app_services/          # notifications, localisation, image picker
+└── ui_kit/                # thème, boutons, champs, dialogs génériques
 ```
 
 ---

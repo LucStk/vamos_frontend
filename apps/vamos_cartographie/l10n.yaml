@@ -2,7 +2,7 @@
 # nouvelle clé s'ajoute d'abord dans app_fr.arb, puis dans les autres langues.
 # Les classes sont régénérées par `flutter pub get`, `flutter run` ou
 # `flutter gen-l10n`.
-arb-dir: lib/l10n
+arb-dir: lib/core/l10n
 template-arb-file: app_fr.arb
 output-localization-file: app_localizations.dart
 output-class: AppLocalizations

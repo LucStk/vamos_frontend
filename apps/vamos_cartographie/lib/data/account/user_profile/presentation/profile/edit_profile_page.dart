@@ -4,10 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:stored_file_application/stored_file_application.dart';
-import 'package:vamos_cartographie/app_services/app_services.dart';
+import 'package:vamos_cartographie/core/services/app_services.dart';
 import 'package:vamos_cartographie/data/data.dart';
 import 'package:vamos_cartographie/data/account/user_profile/providers/user_session_providers.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 class EditProfilePage extends ConsumerStatefulWidget {
   const EditProfilePage({super.key});

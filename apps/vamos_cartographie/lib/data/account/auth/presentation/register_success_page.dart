@@ -4,7 +4,7 @@ import 'package:vamos_cartographie/ui_kit/ui_kit.dart';
 
 // Imports des widgets partagés
 import 'widgets/auth_layout.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 class RegisterSuccessPage extends StatelessWidget {
   const RegisterSuccessPage({super.key, required this.email});

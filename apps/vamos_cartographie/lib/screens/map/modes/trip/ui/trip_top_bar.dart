@@ -11,7 +11,7 @@ import 'package:vamos_cartographie/screens/map/entities/day/sheet_pages/run_stat
 import 'package:vamos_cartographie/screens/map/modes/trip/ui/trip_author_bar.dart';
 import 'package:vamos_cartographie/screens/map/ui/chrome/dialog/info_dialog_subtitle.dart';
 import 'package:vamos_cartographie/screens/map/ui/chrome/sheets/sheet_metrics.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 /// Le haut de l'écran d'un voyage : à gauche le retour ([onBack]), puis la
 /// barre du voyage : son titre, modifiable par son propriétaire, sur le reste de

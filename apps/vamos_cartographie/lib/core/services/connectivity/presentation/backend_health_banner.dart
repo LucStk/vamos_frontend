@@ -3,7 +3,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:vamos_cartographie/core/network/backend_health.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 /// Pose [BackendOfflineBadge] par-dessus [child], sans rien intercepter :
 /// seul le badge reçoit les touches, le reste passe à la carte.

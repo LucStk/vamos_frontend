@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/data/account/user_profile/presentation/trips/create_trip_card.dart';
 import 'package:vamos_cartographie/data/account/user_profile/presentation/trips/trip_card.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 class TripLibrary extends StatelessWidget {
   /// Lecture seule : ouvrir un voyage, et le retirer des favoris si

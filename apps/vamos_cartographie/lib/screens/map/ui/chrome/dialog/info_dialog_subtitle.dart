@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:vamos_cartographie/data/trip/trip/presentation/mobility_type_display.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 import 'package:path_editor/path_editor.dart';
 
 /// Le sous-titre d'une fiche : ses chiffres ([values]) à la suite, séparés par

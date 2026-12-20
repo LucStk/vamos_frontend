@@ -5,7 +5,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vamos_cartographie/data/shared/geosearch/data/geosearch_failures.dart';
 import 'package:vamos_cartographie/data/shared/geosearch/domain/place_result.dart';
 import 'package:vamos_cartographie/data/shared/geosearch/injection/geosearch_providers.dart';
-import 'package:vamos_cartographie/l10n/app_locale_provider.dart';
+import 'package:vamos_cartographie/core/l10n/app_locale_provider.dart';
 
 part 'place_search_notifier.g.dart';
 

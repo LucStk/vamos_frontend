@@ -13,7 +13,7 @@ import 'package:vamos_cartographie/screens/map/layers/map_style_provider.dart';
 import 'package:vamos_cartographie/screens/map/layers/network_highlight.dart';
 import 'package:vamos_cartographie/screens/map/modes/trip_edit/sketch/providers/sketch_mobility_type_provider.dart';
 import 'package:vamos_cartographie/screens/map/rendering/map_scene_paint.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 class MapCanvas extends ConsumerStatefulWidget {
   const MapCanvas({super.key});

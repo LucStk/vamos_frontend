@@ -8,8 +8,8 @@ import 'package:vamos_cartographie/core/errors/exceptions_mappers/exceptions_map
 import 'package:vamos_cartographie/core/errors/exceptions_mappers/graphql_error_mapper.dart';
 import 'package:vamos_cartographie/core/domain/notification_type.dart';
 import 'package:vamos_cartographie/core/injection/notification_provider.dart';
-import 'package:vamos_cartographie/l10n/app_locale_provider.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/app_locale_provider.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 Future<Either<Failure, T>> guard<T>(
   Future<T> Function() action, {

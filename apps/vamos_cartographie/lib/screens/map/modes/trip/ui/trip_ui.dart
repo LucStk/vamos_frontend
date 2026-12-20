@@ -19,7 +19,7 @@ import 'package:vamos_cartographie/screens/map/modes/trip/ui/trip_selection_came
 import 'package:vamos_cartographie/screens/map/modes/trip/ui/trip_top_bar.dart';
 import 'package:vamos_cartographie/screens/map/ui/shared/controls/map_style_button.dart';
 import 'package:vamos_cartographie/routing/trip_navigation.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 class TripReadyUi extends ConsumerStatefulWidget {
   const TripReadyUi(this.mode, {super.key});

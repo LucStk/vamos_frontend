@@ -11,7 +11,7 @@ import 'package:vamos_cartographie/screens/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/screens/map/engine/trip_history.dart';
 import 'package:vamos_cartographie/screens/map/modes/trip_edit/pin/pin_attachment.dart';
 import 'package:vamos_cartographie/screens/map/ui/shared/menus/map_point_menu.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 /// Le menu d'un pin touché, au-dessus de lui : son titre, sa description, de
 /// quoi les modifier avec sa nature, et de quoi le supprimer — après

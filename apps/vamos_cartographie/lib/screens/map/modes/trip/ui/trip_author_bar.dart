@@ -4,7 +4,7 @@ import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/data/trip/trip/injection/trip_store.dart';
 import 'package:vamos_cartographie/data/account/user_profile/providers/profile_store.dart';
 import 'package:vamos_cartographie/routing/routes/auth_routes.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 /// Qui a créé le voyage qu'on regarde, en compact dans la barre du voyage
 /// (`TripTopBar`) : son image et son nom, qui s'ouvrent sur son profil.

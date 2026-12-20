@@ -16,7 +16,7 @@ import 'package:vamos_cartographie/screens/map/modes/trip_edit/trip_edit_toolbar
 import 'package:vamos_cartographie/screens/map/ui/chrome/dock/edit_dock.dart';
 import 'package:vamos_cartographie/screens/map/ui/shared/controls/map_style_button.dart';
 import 'package:vamos_cartographie/screens/map/ui/shared/menus/map_point_menu.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 /// Le panneau du dock et la clé qui l'identifie : changer la clé l'échange en
 /// fondu, la garder le met seulement à jour (voir [EditDock]).

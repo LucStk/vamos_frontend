@@ -4,7 +4,7 @@ import 'package:user_profile_application/domain/domain.dart';
 import 'package:vamos_cartographie/data/account/user_profile/presentation/user_tile.dart';
 import 'package:vamos_cartographie/data/account/user_profile/providers/user_search_providers.dart';
 import 'package:vamos_cartographie/routing/presentation/app_back_button.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 /// Recherche d'un autre utilisateur par début de nom.
 ///

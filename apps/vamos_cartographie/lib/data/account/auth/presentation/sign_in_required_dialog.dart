@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:vamos_cartographie/routing/routes/auth_routes.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 /// Propose de se connecter ou de créer un compte, pour une action qui en
 /// demande un.

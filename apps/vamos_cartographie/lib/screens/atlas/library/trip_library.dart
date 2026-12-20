@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vamos_cartographie/screens/atlas/providers/atlas_providers.dart';
 import 'package:vamos_cartographie/data/trip/trip/presentation/trip_grid_card.dart';
 import 'package:vamos_cartographie/routing/trip_navigation.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 import 'package:discovery_application/discovery_application.dart';
 
 /// La bibliothèque : les deux tiers inférieurs de l'écran.

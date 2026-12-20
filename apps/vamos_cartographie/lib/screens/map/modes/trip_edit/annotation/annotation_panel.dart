@@ -6,7 +6,7 @@ import 'package:riverpod_annotation/experimental/scope.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/screens/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/screens/map/ui/chrome/toolbox/tool_panel.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 /// Libellé et icône d'un type d'annotation.
 (String, IconData) _typeFace(AppLocalizations l10n, AnnotationType type) =>

@@ -8,8 +8,8 @@ import 'package:vamos_cartographie/data/account/auth/providers/providers.dart';
 import 'package:vamos_cartographie/data/trip/trip/injection/favorite_state.dart';
 import 'package:vamos_cartographie/data/trip/trip/injection/trip_store.dart';
 import 'package:vamos_cartographie/data/account/user_profile/providers/favorite_trips_providers.dart';
-import 'package:vamos_cartographie/l10n/app_locale_provider.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/app_locale_provider.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 /// Met le voyage en favori, ou l'en retire. La liste des favoris est mise à
 /// jour de façon optimiste : l'icône change tout de suite, et un échec se dit

@@ -11,7 +11,7 @@ import 'package:vamos_cartographie/screens/atlas/territory_map/plate_painter.dar
 import 'package:vamos_cartographie/screens/atlas/territory_map/shape_thumbnail.dart';
 import 'package:vamos_cartographie/screens/map/camera/flutter_map_camera.dart';
 import 'package:vamos_cartographie/screens/map/layers/map_style_provider.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 import 'package:discovery_application/discovery_application.dart';
 
 /// Marge laissée autour du cadre quand la caméra se recale sur lui.

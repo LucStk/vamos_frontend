@@ -6,7 +6,7 @@ import 'package:vamos_cartographie/data/trip/content/domain/content_container.da
 import 'package:vamos_cartographie/data/trip/content/injection/content_providers.dart';
 import 'package:vamos_cartographie/ui_kit/theme/theme.dart';
 import 'package:vamos_cartographie/ui_kit/views/paper_lines.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 /// Le contenu d'une note : son titre, facultatif, et son texte.
 typedef NoteDraft = ({String title, String text});

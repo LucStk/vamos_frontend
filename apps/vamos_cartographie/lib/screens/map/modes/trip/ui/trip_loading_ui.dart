@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:vamos_cartographie/screens/map/engine/mode_machine.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 /// UI de chargement d'un voyage : spinner centré pendant le chargement,
 /// boutons « Réessayer » / « Retour » en cas d'échec. Un voyage supprimé par

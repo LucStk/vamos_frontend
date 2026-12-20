@@ -7,8 +7,8 @@ import 'package:vamos_cartographie/data/account/auth/providers/providers.dart';
 import 'package:vamos_cartographie/data/account/user_profile/providers/follow_providers.dart';
 import 'package:vamos_cartographie/data/account/user_profile/providers/follow_state.dart';
 import 'package:vamos_cartographie/ui_kit/ui_kit.dart';
-import 'package:vamos_cartographie/l10n/app_locale_provider.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/app_locale_provider.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 /// Suit-on [profile], ou non ? Null quand la question ne se pose pas : un
 /// visiteur (suivre demande un compte), son propre profil, ou la liste des

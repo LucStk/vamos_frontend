@@ -11,13 +11,13 @@ import 'package:vamos_cartographie/data/account/auth/auth.dart';
 import 'package:vamos_cartographie/data/trip/trip/injection/recent_trips_provider.dart';
 import 'package:vamos_cartographie/data/account/user_profile/providers/favorite_trips_providers.dart';
 import 'package:vamos_cartographie/data/account/user_profile/providers/follow_providers.dart';
-import 'package:vamos_cartographie/l10n/app_locale_provider.dart';
+import 'package:vamos_cartographie/core/l10n/app_locale_provider.dart';
 import 'package:vamos_cartographie/screens/map/ui/chrome/account_button.dart';
 import 'package:vamos_cartographie/screens/map/ui/chrome/back/back_scope.dart';
 import 'package:vamos_cartographie/screens/map/ui/chrome/panel_sections_provider.dart';
 import 'package:vamos_cartographie/routing/routes/auth_routes.dart';
 import 'package:vamos_cartographie/routing/trip_navigation.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 /// Panneau de compte : se déplie depuis le bord gauche, prend toute la hauteur
 /// et la plus grande part de la largeur sur téléphone. En haut, le compte

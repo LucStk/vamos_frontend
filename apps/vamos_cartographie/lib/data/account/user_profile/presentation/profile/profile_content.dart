@@ -6,7 +6,7 @@ import 'package:vamos_cartographie/data/account/user_profile/presentation/profil
 import 'package:vamos_cartographie/data/account/user_profile/presentation/profile/profile_tabs.dart';
 import 'package:vamos_cartographie/data/account/user_profile/presentation/trips/user_trip_library.dart';
 import 'package:vamos_cartographie/routing/presentation/app_page_scaffold.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 class ProfileContent extends StatelessWidget {
   /// Mon propre profil : tous les onglets, avec création et suppression.

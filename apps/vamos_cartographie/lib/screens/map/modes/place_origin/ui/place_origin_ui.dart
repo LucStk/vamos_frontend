@@ -8,7 +8,7 @@ import 'package:vamos_cartographie/screens/map/modes/place_origin/ui/trip_title_
 import 'package:vamos_cartographie/screens/map/modes/shared/search_top_sheet.dart';
 import 'package:vamos_cartographie/screens/map/ui/chrome/dock/edit_dock.dart';
 import 'package:vamos_cartographie/screens/map/ui/chrome/toolbox/tool_panel.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 class PlaceOriginUi extends ConsumerWidget {
   const PlaceOriginUi(this.mode, {super.key});

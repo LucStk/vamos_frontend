@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import "map_item_style.dart";
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 class TypeSelector<T extends MapItemStyle> extends StatelessWidget {
   final List<T> values;

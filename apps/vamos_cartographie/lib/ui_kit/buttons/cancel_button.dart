@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 class CancelButton extends StatelessWidget {
   final VoidCallback? onPressed;

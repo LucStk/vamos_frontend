@@ -9,7 +9,7 @@ import 'package:vamos_cartographie/screens/map/modes/shared/mobility_type_menu.d
 import 'package:vamos_cartographie/screens/map/modes/trip_edit/gps/gps_confrontation_dialog.dart';
 import 'package:vamos_cartographie/screens/map/modes/trip_edit/gps/gps_location_feed.dart';
 import 'package:vamos_cartographie/screens/map/ui/chrome/toolbox/tool_panel.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 /// Panneau de l'enregistrement GPS.
 ///

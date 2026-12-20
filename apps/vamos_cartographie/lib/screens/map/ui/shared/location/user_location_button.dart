@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:trip_map_modes/trip_map_modes.dart';
-import 'package:vamos_cartographie/app_services/app_services.dart';
+import 'package:vamos_cartographie/core/services/app_services.dart';
 import 'package:vamos_cartographie/screens/map/camera/camera_director_provider.dart';
 import 'package:vamos_cartographie/screens/map/ui/shared/location/user_location_icons.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 /// Le bouton de la position : il la cherche (ou la rafraîchit, si elle est
 /// déjà suivie), puis amène la caméra dessus. Il ne coupe pas la

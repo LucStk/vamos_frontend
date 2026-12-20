@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 /// Libellés et couleurs des catégories renvoyées par le serveur. Une clé
 /// inconnue s'affiche telle quelle : un nouveau type côté serveur ne casse rien.

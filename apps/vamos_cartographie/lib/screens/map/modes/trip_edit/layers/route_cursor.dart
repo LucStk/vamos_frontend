@@ -12,8 +12,8 @@ import 'package:vamos_cartographie/screens/map/camera/map_camera_provider.dart';
 import 'package:vamos_cartographie/screens/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/screens/map/engine/plan_store.dart';
 import 'package:vamos_cartographie/screens/map/modes/shared/cursor_panel.dart';
-import 'package:vamos_cartographie/l10n/app_locale_provider.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/app_locale_provider.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 import 'package:path_editor/path_editor.dart';
 
 /// Le voyage suit un itinéraire : la route peut avancer sur lui.

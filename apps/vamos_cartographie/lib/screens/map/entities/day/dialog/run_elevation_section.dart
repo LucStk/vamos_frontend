@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vamos_cartographie/data/trip/day/injection/run_note_providers.dart';
 import 'package:vamos_cartographie/screens/map/entities/common/elevation_chart.dart';
 import 'package:vamos_cartographie/screens/map/entities/day/sheet_pages/run_elevation.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 /// Le dénivelé et le profil d'altitude d'un morceau, calculés côté client
 /// ([runElevationProvider]). Rien tant qu'ils manquent : chargement, échec ou

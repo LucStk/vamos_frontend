@@ -6,7 +6,7 @@ import 'package:vamos_cartographie/data/trip/content/domain/content_block.dart';
 import 'package:vamos_cartographie/data/trip/content/domain/content_container.dart';
 import 'package:vamos_cartographie/data/trip/content/injection/content_providers.dart';
 import 'package:vamos_cartographie/data/trip/content/presentation/content_carousel_picker.dart';
-import 'package:vamos_cartographie/l10n/app_localizations.dart';
+import 'package:vamos_cartographie/core/l10n/app_localizations.dart';
 import 'package:vamos_cartographie/screens/map/modes/trip/ui/trip_notebook.dart';
 
 const _blocks = <ContentBlock>[

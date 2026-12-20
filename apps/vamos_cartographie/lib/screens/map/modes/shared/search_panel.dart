@@ -10,7 +10,7 @@ import 'package:vamos_cartographie/data/account/user_profile/presentation/user_t
 import 'package:vamos_cartographie/data/account/user_profile/providers/user_search_providers.dart';
 import 'package:vamos_cartographie/screens/map/ui/chrome/back/back_scope.dart';
 import 'package:vamos_cartographie/routing/routes/auth_routes.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 enum _SearchKind { places, people }
 

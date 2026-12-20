@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vamos_cartographie/screens/map/camera/map_camera_provider.dart';
 import 'package:vamos_cartographie/screens/map/ui/shared/controls/control_icon.dart';
 import 'package:vamos_cartographie/screens/map/ui/shared/controls/map_control_button_shell.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 // @Dependencies([mapCamera])
 class CameraButtonsControl extends ConsumerWidget {

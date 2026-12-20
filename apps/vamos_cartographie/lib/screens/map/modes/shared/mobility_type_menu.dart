@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:vamos_cartographie/data/trip/trip/presentation/presentation.dart';
 import 'package:vamos_cartographie/ui_kit/inputs/icon_choice_menu.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 import 'package:path_editor/path_editor.dart';
 
 /// Type de mobilité : un bouton qui affiche le choix courant et ouvre un menu.

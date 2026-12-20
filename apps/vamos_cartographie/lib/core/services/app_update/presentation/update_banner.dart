@@ -5,8 +5,8 @@ import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:vamos_cartographie/app_services/app_update/app_update.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/services/app_update/app_update.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 /// Pose par-dessus [child] un bandeau « Nouvelle version disponible » quand
 /// une version Android plus récente est publiée. Appuyer sur « Télécharger »

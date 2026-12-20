@@ -9,8 +9,8 @@ import 'package:vamos_cartographie/data/account/user_profile/presentation/trips/
 import 'package:vamos_cartographie/data/account/user_profile/presentation/user_tile.dart';
 import 'package:vamos_cartographie/data/account/user_profile/providers/favorite_trips_providers.dart';
 import 'package:vamos_cartographie/data/account/user_profile/providers/follow_providers.dart';
-import 'package:vamos_cartographie/l10n/app_locale_provider.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/app_locale_provider.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 /// Onglet « Favoris » : mêmes cartes que les voyages, qu'on peut ouvrir ou
 /// retirer des favoris. L'onglet n'existe que sur son propre profil (les

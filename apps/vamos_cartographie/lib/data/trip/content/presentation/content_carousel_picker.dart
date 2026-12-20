@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:vamos_cartographie/app_services/app_services.dart';
+import 'package:vamos_cartographie/core/services/app_services.dart';
 import 'package:vamos_cartographie/data/trip/content/domain/content_block.dart';
 import 'package:vamos_cartographie/data/trip/content/domain/content_container.dart';
 import 'package:vamos_cartographie/data/trip/content/injection/content_providers.dart';
@@ -12,7 +12,7 @@ import 'package:vamos_cartographie/data/shared/stored_file/injection/injection.d
 import 'package:vamos_cartographie/ui_kit/inputs/options_menu_button.dart';
 import 'package:vamos_cartographie/ui_kit/theme/theme.dart';
 import 'package:vamos_cartographie/ui_kit/views/paper_lines.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 /// Le contenu d'un objet du voyage, à composer : notes et photos dans **une
 /// seule** rangée réordonnable.

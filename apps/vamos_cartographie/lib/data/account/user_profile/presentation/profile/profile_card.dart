@@ -4,7 +4,7 @@ import 'package:vamos_cartographie/data/account/user_profile/presentation/follow
 
 import 'package:vamos_cartographie/data/account/user_profile/presentation/account/profile_actions_section.dart';
 import 'profile_header_view.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 class ProfileCard extends StatelessWidget {
   const ProfileCard({super.key, required this.profile, this.onEdit});

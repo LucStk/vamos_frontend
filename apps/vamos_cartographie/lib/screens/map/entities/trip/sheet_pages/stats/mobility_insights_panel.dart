@@ -8,7 +8,7 @@ import 'package:vamos_cartographie/data/trip/trip/presentation/mobility_type_dis
 import 'package:vamos_cartographie/screens/map/entities/common/elevation_chart.dart';
 import 'package:vamos_cartographie/screens/map/entities/common/stats/stat_item.dart';
 import 'package:vamos_cartographie/screens/map/entities/trip/sheet_pages/stats/route_insights_labels.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 import 'package:path_editor/path_editor.dart';
 
 /// Le parcours d'une modalité à pied ou à vélo : profil d'élévation, nature

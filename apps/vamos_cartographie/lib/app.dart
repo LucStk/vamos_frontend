@@ -2,11 +2,11 @@ import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:vamos_cartographie/app_services/app_update/presentation/update_banner.dart';
-import 'package:vamos_cartographie/app_services/connectivity/presentation/backend_health_banner.dart';
-import 'package:vamos_cartographie/app_services/notification/presentation/notification_view.dart';
-import 'package:vamos_cartographie/l10n/app_locale_provider.dart';
-import 'package:vamos_cartographie/l10n/app_localizations.dart';
+import 'package:vamos_cartographie/core/services/app_update/presentation/update_banner.dart';
+import 'package:vamos_cartographie/core/services/connectivity/presentation/backend_health_banner.dart';
+import 'package:vamos_cartographie/core/services/notification/presentation/notification_view.dart';
+import 'package:vamos_cartographie/core/l10n/app_locale_provider.dart';
+import 'package:vamos_cartographie/core/l10n/app_localizations.dart';
 import 'package:vamos_cartographie/routing/app_router.dart';
 import 'package:vamos_cartographie/ui_kit/theme/theme.dart';
 

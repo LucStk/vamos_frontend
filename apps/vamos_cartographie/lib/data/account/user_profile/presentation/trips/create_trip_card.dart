@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:vamos_cartographie/ui_kit/theme/theme.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 class CreateTripCard extends StatelessWidget {
   const CreateTripCard({super.key, required this.onTap});

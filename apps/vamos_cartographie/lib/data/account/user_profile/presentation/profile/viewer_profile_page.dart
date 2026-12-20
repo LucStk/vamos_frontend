@@ -6,7 +6,7 @@ import 'package:user_profile_application/domain/domain.dart';
 import 'package:vamos_cartographie/data/account/user_profile/presentation/profile/profile_content.dart';
 import 'package:vamos_cartographie/data/account/user_profile/user_profile.dart';
 import 'package:vamos_cartographie/routing/presentation/app_page_scaffold.dart';
-import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 /// Profil public d'un autre utilisateur : lecture seule.
 class ViewerProfilePage extends ConsumerWidget {
