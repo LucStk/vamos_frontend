@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vamos_cartographie/domain_features/content/domain/content_block.dart';
+import 'package:vamos_cartographie/domain_features/content/domain/content_container.dart';
 import 'package:vamos_cartographie/domain_features/content/injection/content_providers.dart';
+import 'package:vamos_cartographie/domain_features/content/presentation/content_carousel_picker.dart';
 import 'package:vamos_cartographie/l10n/app_localizations.dart';
 import 'package:vamos_cartographie/map/modes/trip/ui/trip_notebook.dart';
 
@@ -72,4 +74,60 @@ void main() {
       expect(find.byIcon(Icons.drag_indicator), findsNWidgets(_blocks.length));
     },
   );
+
+  testWidgets('dans une fiche qui défile, le carnet se compose aussi', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          contentBlocksProvider.overrideWith((ref, _) async => _blocks),
+        ],
+        child: MaterialApp(
+          locale: const Locale('fr'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: Column(
+                children: [
+                  CustomScrollView(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    slivers: [
+                      ContentNotebook(
+                        container: tripContainer(const Id('t')),
+                        editable: true,
+                        emptyHint: '',
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.add), findsNWidgets(_blocks.length + 1));
+
+    // La dernière note, saisie par sa poignée, remonte en tête.
+    final handle = find.byIcon(Icons.drag_indicator).last;
+    final gesture = await tester.startGesture(tester.getCenter(handle));
+    await tester.pump();
+    for (var i = 0; i < 20; i++) {
+      await gesture.moveBy(const Offset(0, -40));
+      await tester.pump();
+    }
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(
+      tester.getTopLeft(find.text('Fado le soir.')).dy,
+      lessThan(tester.getTopLeft(find.text('Lisbonne')).dy),
+    );
+  });
 }

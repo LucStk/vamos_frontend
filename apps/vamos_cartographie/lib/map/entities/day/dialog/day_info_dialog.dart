@@ -176,6 +176,7 @@ class _DayInfoDialogState extends ConsumerState<DayInfoDialog> {
           container: dayContainer(_tripId, stayId: _stayId),
           editable: _editable,
           available: _stayKnown,
+          notebook: true,
         ),
       ],
     );
@@ -261,6 +262,9 @@ class _DayInfoDialogState extends ConsumerState<DayInfoDialog> {
 /// l'ordre choisi par l'éditeur. Il compose dans un carrousel réordonnable, le
 /// lecteur parcourt la suite.
 ///
+/// [notebook] : la journée se montre comme le carnet du voyage, ses blocs les
+/// uns sous les autres, à lire ou à composer sur place.
+///
 /// [available] faux quand la halte qui identifie la journée vient d'être
 /// créée : le serveur ne lui a pas encore donné d'identifiant, et écrire
 /// maintenant attacherait le contenu à la dernière journée.
@@ -269,11 +273,13 @@ class _Content extends StatelessWidget {
     required this.container,
     required this.editable,
     required this.available,
+    this.notebook = false,
   });
 
   final ContentContainer container;
   final bool editable;
   final bool available;
+  final bool notebook;
 
   @override
   Widget build(BuildContext context) {
@@ -285,6 +291,21 @@ class _Content extends StatelessWidget {
           color: theme.colorScheme.onSurfaceVariant,
           fontStyle: FontStyle.italic,
         ),
+      );
+    }
+    if (notebook) {
+      // Un sliver, dans la colonne de la fiche : c'est elle qui défile.
+      return CustomScrollView(
+        key: const ValueKey('content_notebook'),
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        slivers: [
+          ContentNotebook(
+            container: container,
+            editable: editable,
+            emptyHint: context.l10n.contentEmpty,
+          ),
+        ],
       );
     }
     return editable
