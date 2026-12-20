@@ -22,8 +22,8 @@ class TripNotebookSheet extends StatefulWidget {
   /// La bande au-dessus des pages, où la spirale sort du papier.
   static const _rings = 12.0;
 
-  /// La tête du carnet sous la spirale : son titre.
-  static const _header = 52.0;
+  /// La tête du carnet sous la spirale : une bande de papier à saisir.
+  static const _header = 36.0;
 
   /// Hauteur à laisser libre au-dessus de la zone système du bas de l'écran :
   /// le carnet replié.
@@ -106,19 +106,37 @@ class _TripNotebookSheetState extends State<TripNotebookSheet> {
                 slivers: [
                   SliverPersistentHeader(
                     pinned: true,
-                    delegate: _HeaderDelegate(
-                      controller: _controller,
-                      isOpen: () => _isOpen(closed),
-                      onTap: () => _toggle(closed),
-                    ),
+                    delegate: _HeaderDelegate(onTap: () => _toggle(closed)),
                   ),
-                  SliverPadding(
-                    padding: EdgeInsets.fromLTRB(24, 8, 16, 24 + bottom),
-                    sliver: ContentNotebook(
-                      container: tripContainer(widget.tripId),
-                      editable: widget.editable,
-                      emptyHint: context.l10n.tripNoContentYet,
-                    ),
+                  // Replié, le carnet ne montre que sa tête : les pages
+                  // n'apparaissent, et ne répondent, qu'à son ouverture.
+                  ListenableBuilder(
+                    listenable: _controller,
+                    builder: (context, _) {
+                      final size = _controller.isAttached
+                          ? _controller.size
+                          : closed;
+                      final shown = ((size - closed) / 0.08).clamp(0.0, 1.0);
+                      return SliverIgnorePointer(
+                        ignoring: shown == 0,
+                        sliver: SliverOpacity(
+                          opacity: shown,
+                          sliver: SliverPadding(
+                            padding: EdgeInsets.fromLTRB(
+                              24,
+                              8,
+                              16,
+                              24 + bottom,
+                            ),
+                            sliver: ContentNotebook(
+                              container: tripContainer(widget.tripId),
+                              editable: widget.editable,
+                              emptyHint: context.l10n.tripNoContentYet,
+                            ),
+                          ),
+                        ),
+                      );
+                    },
                   ),
                 ],
               ),
@@ -138,18 +156,11 @@ class _TripNotebookSheetState extends State<TripNotebookSheet> {
   }
 }
 
-/// La tête du carnet, qui reste en haut quand ses pages défilent : son
-/// titre, et le sens où il va si on la touche.
+/// La tête du carnet, qui reste en haut quand ses pages défilent : une
+/// bande de papier sous la spirale, à toucher ou à tirer.
 class _HeaderDelegate extends SliverPersistentHeaderDelegate {
-  _HeaderDelegate({
-    required this.controller,
-    required this.isOpen,
-    required this.onTap,
-  });
+  _HeaderDelegate({required this.onTap});
 
-  /// Écouté : la flèche change de sens quand le carnet s'ouvre ou se replie.
-  final DraggableScrollableController controller;
-  final ValueGetter<bool> isOpen;
   final VoidCallback onTap;
 
   @override
@@ -159,53 +170,33 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
   double get maxExtent => TripNotebookSheet._header;
 
   @override
-  Widget build(BuildContext context, double shrinkOffset, bool overlaps) {
-    final theme = Theme.of(context);
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      // Toute la hauteur annoncée, quel que soit le titre.
-      child: SizedBox.expand(
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: _NotebookPaper.paper,
-            // Le bord de la page arrachable, sous la spirale.
-            border: Border(
-              bottom: BorderSide(
-                color: const Color(0xFF8C7B5E).withValues(alpha: 0.25),
+  Widget build(BuildContext context, double shrinkOffset, bool overlaps) =>
+      Semantics(
+        button: true,
+        label: context.l10n.notebookTitle,
+        child: GestureDetector(
+          key: const ValueKey('notebook_header'),
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          // Toute la hauteur annoncée.
+          child: SizedBox.expand(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: _NotebookPaper.paper,
+                // Le bord de la page arrachable, sous la spirale.
+                border: Border(
+                  bottom: BorderSide(
+                    color: const Color(0xFF8C7B5E).withValues(alpha: 0.25),
+                  ),
+                ),
               ),
             ),
           ),
-          child: Padding(
-            // Les trous de la spirale passent au-dessus du titre.
-            padding: const EdgeInsets.fromLTRB(24, 14, 16, 4),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    context.l10n.notebookTitle,
-                    style: theme.textTheme.titleMedium,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                ListenableBuilder(
-                  listenable: controller,
-                  builder: (context, _) => Icon(
-                    isOpen() ? Icons.expand_more : Icons.expand_less,
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
-          ),
         ),
-      ),
-    );
-  }
+      );
 
   @override
-  bool shouldRebuild(_HeaderDelegate old) => old.controller != controller;
+  bool shouldRebuild(_HeaderDelegate old) => false;
 }
 
 /// La spirale du carnet : des anneaux qui sortent du haut de la feuille et
@@ -257,11 +248,11 @@ class _SpiralPainter extends CustomPainter {
   bool shouldRepaint(_SpiralPainter old) => false;
 }
 
-/// Une feuille de carnet, peinte plutôt que chargée : un blanc cassé, des
+/// Une feuille de carnet, peinte plutôt que chargée : un papier jauni, des
 /// plis à peine marqués, et le grain des fibres du papier. Le hasard est
 /// figé (graine fixe) : la feuille est la même à chaque ouverture.
 class _NotebookPaper extends CustomPainter {
-  static const paper = Color(0xFFF6F2E8);
+  static const paper = Color(0xFFF2E4BD);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -283,7 +274,7 @@ class _NotebookPaper extends CustomPainter {
             // La même teinte jusqu'au bord, de plus en plus transparente :
             // vers `Colors.transparent` (un noir), le dégradé grisaillerait.
             colors: [
-              tint.withValues(alpha: light ? 0.5 : 0.1),
+              tint.withValues(alpha: light ? 0.25 : 0.12),
               tint.withValues(alpha: 0),
             ],
           ).createShader(Rect.fromCircle(center: center, radius: radius)),
@@ -324,7 +315,7 @@ class _NotebookPaper extends CustomPainter {
       ..color = const Color(0xFF7A6A50).withValues(alpha: 0.07)
       ..strokeWidth = 0.7;
     final light = Paint()
-      ..color = Colors.white.withValues(alpha: 0.6)
+      ..color = Colors.white.withValues(alpha: 0.35)
       ..strokeWidth = 0.7;
     for (var i = 0; i < fibres; i++) {
       final start = Offset(random.nextDouble() * w, random.nextDouble() * h);

@@ -296,7 +296,7 @@ class _NotebookBlock extends StatelessWidget {
   const _NotebookBlock({required this.block, this.editable = false});
 
   /// Le papier du carnet, sous un bloc soulevé.
-  static const paper = Color(0xFFF6F2E8);
+  static const paper = Color(0xFFF2E4BD);
 
   final ContentBlock block;
 

@@ -33,17 +33,23 @@ void main() {
   ) async {
     await tester.pumpWidget(_app(editable: false));
     await tester.pumpAndSettle();
-    expect(find.byIcon(Icons.expand_less), findsOneWidget);
     expect(find.text('Arrivée.').hitTestable(), findsNothing);
 
-    await tester.tap(find.text('Carnet du voyage'));
+    await tester.tap(find.byKey(const ValueKey('notebook_header')));
     await tester.pumpAndSettle();
-    expect(find.byIcon(Icons.expand_more), findsOneWidget);
     expect(find.text('Arrivée.').hitTestable(), findsOneWidget);
 
-    await tester.tap(find.text('Carnet du voyage'));
+    await tester.tap(find.byKey(const ValueKey('notebook_header')));
     await tester.pumpAndSettle();
-    expect(find.byIcon(Icons.expand_less), findsOneWidget);
+    expect(find.text('Arrivée.').hitTestable(), findsNothing);
+  });
+
+  testWidgets('replié, le carnet de l’éditeur ne montre pas ses barres « + »', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app(editable: true));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.add).hitTestable(), findsNothing);
   });
 
   testWidgets('le lecteur lit les contenus à la suite, sans barre « + »', (
@@ -51,7 +57,7 @@ void main() {
   ) async {
     await tester.pumpWidget(_app(editable: false));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Carnet du voyage'));
+    await tester.tap(find.byKey(const ValueKey('notebook_header')));
     await tester.pumpAndSettle();
     expect(find.text('Lisbonne'), findsOneWidget);
     expect(find.text('Arrivée.'), findsOneWidget);
@@ -68,7 +74,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(_app(editable: true));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Carnet du voyage'));
+      await tester.tap(find.byKey(const ValueKey('notebook_header')));
       await tester.pumpAndSettle();
       expect(find.byIcon(Icons.add), findsNWidgets(_blocks.length + 1));
       expect(find.byIcon(Icons.drag_indicator), findsNWidgets(_blocks.length));
