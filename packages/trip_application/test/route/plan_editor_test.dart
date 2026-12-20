@@ -970,6 +970,23 @@ void main() {
       expect(editor.mergeAll([Id('a'), Id('far')]), isFalse);
     });
 
+    test('un calque fondu dans un autre : un seul pas', () async {
+      expect(editor.mergeInto(Id('c'), Id('a')), isTrue);
+      await editor.writes;
+      expect(repo.plans.map((p) => p.id.value), unorderedEquals(['a', 'b']));
+
+      editor.undo();
+      await editor.writes;
+      expect(repo.plans, hasLength(3));
+    });
+
+    test('des calques qui ne se touchent pas ne se fondent pas', () async {
+      expect(editor.mergeInto(Id('b'), Id('a')), isFalse);
+      await editor.writes;
+      expect(repo.plans, hasLength(3));
+      expect(editor.history.state.canUndo, isFalse);
+    });
+
     test('supprimer plusieurs calques est un seul pas', () async {
       editor.dropPlans([Id('a'), Id('b')]);
       await editor.writes;
@@ -1011,6 +1028,69 @@ void main() {
       await editor.writes;
       expect(repo.plans.single.id, Id<StoredSketch>('c'));
       expect(editor.history.restoredLayers.last, after);
+    });
+  });
+
+  group('le reste des intentions', () {
+    test('le crayon se sème sans remplacer un choix', () {
+      editor.seedMobility(MobilityType.train);
+      expect(editor.state.mobility, MobilityType.train);
+      editor.chooseMobility(MobilityType.bike);
+      editor.seedMobility(MobilityType.train);
+      expect(editor.state.mobility, MobilityType.bike);
+    });
+
+    test("un échec reste sur le tracé jusqu'au geste suivant", () {
+      editor.start(_anchor);
+      editor.fail(UnexpectedFailure(message: 'routeur'));
+      expect(editor.state.draft!.lastFailure, isNotNull);
+      editor.extend(_w(1, 0));
+      expect(editor.state.draft!.lastFailure, isNull);
+    });
+
+    test('un recalage remplace la portion en cours', () async {
+      editor.start(_anchor);
+      _stroke(editor, [_w(1, 0), _w(2, 0)]);
+      editor.snap([
+        SketchSection(
+          points: [_w(1, 1), _w(2, 0)],
+          source: GeometrySource.matched,
+        ),
+      ]);
+      await editor.writes;
+      expect(
+        editor.state.draft!.sources.map((s) => s.value),
+        contains(GeometrySource.matched),
+      );
+      expect(repo.plans, hasLength(1));
+    });
+
+    test("la gomme reprise par le système n'efface rien", () async {
+      editor.start(_anchor);
+      _stroke(editor, [_w(1, 0), _w(2, 0), _w(3, 0)]);
+      await editor.writes;
+      editor.forgetInMemory();
+
+      editor.rubThrough([_w(2, 0)], radius: 0.1);
+      editor.cancelRub();
+      expect(editor.state.rub!.shown.single.edges.single.points, hasLength(2));
+      editor.endRub();
+      await editor.writes;
+      expect(repo.plans.single.edges.single.points, hasLength(2));
+
+      editor.forgetRub();
+      expect(editor.state.rub, isNull);
+    });
+
+    test('la route qui avance sur les plans oublie leur historique', () async {
+      editor.start(_anchor);
+      _stroke(editor, [_w(1, 0), _w(2, 0)]);
+      await editor.writes;
+      final before = editor.changes;
+
+      editor.routeMovedPlans();
+      expect(editor.history.state.canUndo, isFalse);
+      expect(editor.changes, before + 1);
     });
   });
 }
