@@ -178,6 +178,19 @@ type GetMePayload {
   profile: UserProfileType
 }
 
+type GpsConfrontation {
+  layerId: String!
+  itinerary: Boolean!
+  reached: LatLngType
+  detours: [GpsDetour!]!
+}
+
+type GpsDetour {
+  start: LatLngType!
+  end: LatLngType
+  points: [LatLngType!]!
+}
+
 input ImageUploadRequest {
   filename: String!
   mimeType: String!
@@ -242,9 +255,14 @@ enum MobilityType {
   UNKNOWN
 }
 
+input MoveRouteInput {
+  lat: Float!
+  lng: Float!
+  basedOn: DateTime = null
+  updatedAt: DateTime = null
+}
+
 type Mutation {
-  recordGpsLayer(tripId: UUID!, points: [LatLngInput!]!): GpsConfrontation!
-  adoptGpsDetour(tripId: UUID!, layerId: String!, index: Int!): GpsConfrontation!
   saveTrip(tripId: UUID!): TripType!
   unsaveTrip(tripId: UUID!): TripType!
   followUser(userId: UUID!): UserProfileType!
@@ -253,7 +271,7 @@ type Mutation {
   updateProfile(input: UpdateUserProfileInput!): UserProfileType!
   updateTrip(id: UUID!, input: TripUpdateInput!): TripType!
   deleteTrip(id: UUID!): Boolean!
-  createBlankTrip(origin: LatLngInput = null): TripType!
+  createBlankTrip(origin: LatLngInput = null, language: String = null): TripType!
   setTripOrigin(id: UUID!, origin: LatLngInput!): EditRoutePayload!
   updateWaypoint(id: UUID!, input: WaypointUpdateInput!): WaypointType!
   createBlankWaypointFromPosition(tripId: UUID!, latLng: LatLngInput!): WaypointType!
@@ -281,13 +299,15 @@ type Mutation {
   deleteMapAnnotation(id: UUID!): Boolean!
   saveRouteSketch(tripId: UUID!, sketch: RouteSketchInput!): RouteSketch!
   arrangeRouteSketches(tripId: UUID!, order: [String!]!, hidden: [String!]!, folders: JSON = null): [RouteSketch!]!
-  saveRouteComposition(tripId: UUID!, composition: RouteCompositionInput!): RouteComposition!
-  deleteRouteComposition(tripId: UUID!, compositionId: String!): Boolean!
-  followRouteComposition(tripId: UUID!, compositionId: String = null): RouteComposition
-  advanceRoute(tripId: UUID!, input: MoveRouteInput!): EditRoutePayload!
-  retreatRoute(tripId: UUID!, input: MoveRouteInput!): EditRoutePayload!
   deleteRouteSketch(tripId: UUID!, sketchId: String!): Boolean!
   routeLayer(tripId: UUID!, input: RouteLayerInput!): RoutedLayerType!
+  saveRouteComposition(tripId: UUID!, composition: RouteCompositionInput!): RouteComposition!
+  followRouteComposition(tripId: UUID!, compositionId: String = null): RouteComposition
+  deleteRouteComposition(tripId: UUID!, compositionId: String!): Boolean!
+  recordGpsLayer(tripId: UUID!, points: [LatLngInput!]!): GpsConfrontation!
+  adoptGpsDetour(tripId: UUID!, layerId: String!, index: Int!): GpsConfrontation!
+  advanceRoute(tripId: UUID!, input: MoveRouteInput!): EditRoutePayload!
+  retreatRoute(tripId: UUID!, input: MoveRouteInput!): EditRoutePayload!
 }
 
 type PinType {
@@ -326,7 +346,6 @@ type ProposalWaysType {
 }
 
 type Query {
-  gpsConfrontation(tripId: UUID!, layerId: String!): GpsConfrontation!
   trip(id: UUID!): TripType!
   trips: [TripType!]!
   userTrips(userId: UUID!): [TripType!]!
@@ -341,15 +360,17 @@ type Query {
 
   """
   Recherche un lieu par nom/adresse, ou une catégorie (camping, eau...) autour
-  de `origin`. Lecture seule : c'est une Query, pas une Mutation.
+  de `origin`. Lecture seule : c'est une Query, pas une Mutation. `language` («
+  fr », « en »…) : langue des noms, si Photon la connaît.
   """
-  searchPlaces(q: String!, origin: LatLngInput = null, limit: Int! = 8, radiusKm: Float = null, mode: SearchMode! = AUTO): SearchResponse!
+  searchPlaces(q: String!, origin: LatLngInput = null, limit: Int! = 8, radiusKm: Float = null, mode: SearchMode! = AUTO, language: String = null): SearchResponse!
 
   """
   Points d'intérêt OpenStreetMap (eau, camping, abri...) dans `bounds`, au plus
-  1° de côté, via Overpass.
+  1° de côté, via Overpass. `language` : le nom `name:<language>` d'OSM quand il
+  existe, le nom local sinon.
   """
-  pointsOfInterest(bounds: BoundsInput!, categories: [String!]!, limit: Int! = 300): PointsOfInterestResponse!
+  pointsOfInterest(bounds: BoundsInput!, categories: [String!]!, limit: Int! = 300, language: String = null): PointsOfInterestResponse!
   finalDayNote(tripId: UUID!): DayNoteType
   runNotes(tripId: UUID!): [RunNoteType!]!
   routeInsights(tripId: UUID!): RouteInsightsType
@@ -357,23 +378,13 @@ type Query {
   layerWays(tripId: UUID!, layerId: String!): ProposalWaysType
   discoverTrips(tiles: [TileInput!]!, filters: TripDiscoveryFilters = null, perTile: Int! = 12): [DiscoveryTileType!]!
   tripsInTerritories(territories: [UUID!]!, filters: TripDiscoveryFilters = null, offset: Int! = 0, limit: Int! = 20): AtlasPageType!
-
-  """
-  Une page d'un onglet de la Découverte.
-
-  - `FOR_YOU` : les tendances, poussées par les auteurs suivis et les
-    mobilités du spectateur ; sans ses voyages ni ses favoris.
-  - `TRENDING` : les plus sauvegardés des sept derniers jours.
-  - `FOLLOWING` : les nouveaux voyages des comptes suivis (vide pour un
-    visiteur).
-  - `NEW` : les derniers voyages publiés.
-  """
   tripFeed(tab: TripFeedTab!, offset: Int! = 0, limit: Int! = 20): TripFeedPageType!
   contentBlocks(container: ContentContainerInput!): [ContentBlockType!]!
   mapAnnotations(minLat: Float = null, minLng: Float = null, maxLat: Float = null, maxLng: Float = null, tripId: UUID = null, mine: Boolean! = false): [MapAnnotationType!]!
   routeSketches(tripId: UUID!): [RouteSketch!]!
   layerFolders(tripId: UUID!): JSON!
   routeCompositions(tripId: UUID!): [RouteComposition!]!
+  gpsConfrontation(tripId: UUID!, layerId: String!): GpsConfrontation!
 }
 
 enum RefinementFailure {
@@ -392,6 +403,29 @@ enum ResultMode {
   CATEGORY
 }
 
+type RouteComposition {
+  id: String!
+  title: String
+  updatedAt: DateTime!
+  pieces: JSON!
+  rank: Int
+  hidden: Boolean!
+  followed: Boolean!
+}
+
+input RouteCompositionInput {
+  id: String!
+  title: String = null
+  updatedAt: DateTime!
+  pieces: JSON!
+}
+
+type RoutedLayerType {
+  sketch: RouteSketch!
+  refinementError: RefinementFailure
+  routeChanged: Boolean!
+}
+
 enum RouteEditErrorCode {
   STALE_ROUTE
   INVALID_ANCHOR
@@ -407,28 +441,12 @@ type RouteInsightsType {
   mobilities: [MobilityInsightsType!]!
 }
 
-type RouteComposition {
-  id: String!
-  title: String
-  updatedAt: DateTime!
-  pieces: JSON!
-  rank: Int
-  hidden: Boolean!
-  followed: Boolean!
-}
-
-input MoveRouteInput {
-  lat: Float!
-  lng: Float!
-  basedOn: DateTime = null
-  updatedAt: DateTime = null
-}
-
-input RouteCompositionInput {
-  id: String!
+input RouteLayerInput {
+  sketchId: String = null
+  points: [LatLngInput!]!
+  mobilityType: MobilityType!
+  direct: Boolean! = false
   title: String = null
-  updatedAt: DateTime!
-  pieces: JSON!
 }
 
 type RouteSketch {
@@ -523,16 +541,10 @@ type TripType {
   title: String!
   date: Date
   status: TripStatus
+  language: String
   waypoints: [WaypointType!]!
   pins: [PinType!]!
   routeUpdatedAt: DateTime
-
-  """
-  Ce dont la route est faite : `{pieces: [{layer, reversed}], cursor:
-  {piece, point: {lat, lng}, along}}`. Null pour une route qui ne garde
-  pas ses calques en référence. Réservé au propriétaire.
-  """
-  routeSource: JSON
   bounds: BoundsType
   startPoint: LatLngType!
   endPoint: LatLngType
@@ -542,6 +554,7 @@ type TripType {
   snapshot: StoredFileType
   imageCount: Int!
   route: [LatLngType!]!
+  routeSource: JSON
   mobilitySpans: [MobilitySpanType!]!
   editSpans: [EditSpanType!]!
   savesCount: Int!
@@ -552,6 +565,7 @@ input TripUpdateInput {
   title: String
   status: TripStatus
   date: Date
+  language: String
   origin: LatLngInput = null
 }
 
@@ -617,29 +631,3 @@ type WaySpanType {
   coordinates: [LatLngType!]!
 }
 
-type GpsDetour {
-  start: LatLngType!
-  end: LatLngType
-  points: [LatLngType!]!
-}
-
-type GpsConfrontation {
-  layerId: String!
-  itinerary: Boolean!
-  reached: LatLngType
-  detours: [GpsDetour!]!
-}
-
-input RouteLayerInput {
-  sketchId: String = null
-  points: [LatLngInput!]!
-  mobilityType: MobilityType!
-  direct: Boolean! = false
-  title: String = null
-}
-
-type RoutedLayerType {
-  sketch: RouteSketch!
-  refinementError: RefinementFailure
-  routeChanged: Boolean!
-}
