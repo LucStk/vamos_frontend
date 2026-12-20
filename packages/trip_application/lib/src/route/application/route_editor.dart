@@ -67,12 +67,12 @@ mixin RouteEditor on OptimisticRunner<RouteStore> {
   /// [showCursorAt] montre en part, et ce qu'on retrouve en le lâchant.
   RouteStore? _held;
 
-  /// Le curseur, tenu, est posé en [target] (sur un calque de [plans]) : la
+  /// Le curseur, tenu, est posé en [target] (sur un calque de [sketches]) : la
   /// route le suit tout de suite, recalculée ici ([moveRouteCursor]). Rien
   /// ne part au serveur avant [moveCursor].
-  void showCursorAt(LatLng target, List<StoredSketch> plans) {
+  void showCursorAt(LatLng target, List<StoredSketch> sketches) {
     final base = _held ??= state;
-    state = _movedTo(base, target, plans)?.store ?? base;
+    state = _movedTo(base, target, sketches)?.store ?? base;
   }
 
   /// Le curseur est relâché sans être posé : la route revient où elle était.
@@ -88,12 +88,12 @@ mixin RouteEditor on OptimisticRunner<RouteStore> {
   /// [forwardIfUnknown] dit au serveur dans quel sens aller.
   Future<Either<Failure, EditRoutePayload>> moveCursor(
     LatLng target,
-    List<StoredSketch> plans, {
+    List<StoredSketch> sketches, {
     required bool forwardIfUnknown,
   }) {
     final base = _held ?? state;
     _held = null;
-    final moved = _movedTo(base, target, plans);
+    final moved = _movedTo(base, target, sketches);
     final forward = moved?.forward ?? forwardIfUnknown;
     return run<EditRoutePayload, TripId>(
       // La route bouge au geste ; l'écriture, elle, attend son tour.
@@ -117,7 +117,7 @@ mixin RouteEditor on OptimisticRunner<RouteStore> {
   ({RouteStore store, bool forward})? _movedTo(
     RouteStore base,
     LatLng target,
-    List<StoredSketch> plans,
+    List<StoredSketch> sketches,
   ) {
     final route = base.route?.current;
     if (route == null) return null;
@@ -127,11 +127,11 @@ mixin RouteEditor on OptimisticRunner<RouteStore> {
     final move = moveRouteCursor(
       route.source,
       target,
-      plans,
+      sketches,
       origin: route.startPoint,
     );
     if (move == null) return null;
-    final derived = move.source.derive(plans);
+    final derived = move.source.derive(sketches);
     if (derived == null) return null;
     return (
       store: base.derivedFromLayers(derived, move.source),
@@ -148,7 +148,7 @@ mixin RouteEditor on OptimisticRunner<RouteStore> {
   /// Pas sérialisé avec les autres éditions : la route doit bouger au geste,
   /// pas après celles qui attendent le serveur.
   Future<Either<Failure, Unit>> followLayers(
-    List<StoredSketch> plans, {
+    List<StoredSketch> sketches, {
     required Future<Either<Failure, Unit>> Function() confirmed,
   }) {
     RouteStore? before;
@@ -157,8 +157,8 @@ mixin RouteEditor on OptimisticRunner<RouteStore> {
         final source = gs.route?.current.source;
         if (source == null) return null;
         before = gs;
-        final resolved = source.resolved(plans);
-        return gs.derivedFromLayers(resolved?.derive(plans), resolved);
+        final resolved = source.resolved(sketches);
+        return gs.derivedFromLayers(resolved?.derive(sketches), resolved);
       },
       remote: (_) => confirmed(),
       onError: (_, failure) => before,

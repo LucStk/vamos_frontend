@@ -3,7 +3,7 @@ import 'package:map_engine/map_engine.dart';
 import 'package:trip_map_modes/src/objects/objects.dart';
 import 'package:trip_map_modes/src/modes/shared/slots/trip_return_view_slot.dart';
 import 'package:trip_map_modes/src/modes/shared/trip_mode.dart';
-import 'package:trip_map_modes/src/plan_editing/plan_dispatch.dart';
+import 'package:trip_map_modes/src/sketch_editing/sketch_dispatch.dart';
 import 'package:path_editor/path_editor.dart';
 
 /// Ce que l'outil Lignes a en main : le premier point d'une ligne à
@@ -74,11 +74,16 @@ mixin LineReshaping on TripMode {
   /// milieu de segment, ou rien.
   static LineTool? grabbed(MapObject object, WorldOffset at) =>
       switch (object) {
-        MapLineVertex(:final planId, :final index, :final tip) => LineTool(
-          drag: LineDrag(line: planId, index: index, at: at, tip: tip),
+        MapLineVertex(:final sketchId, :final index, :final tip) => LineTool(
+          drag: LineDrag(line: sketchId, index: index, at: at, tip: tip),
         ),
-        MapLineMidpoint(:final planId, :final index) => LineTool(
-          drag: LineDrag(line: planId, index: index + 1, at: at, insert: true),
+        MapLineMidpoint(:final sketchId, :final index) => LineTool(
+          drag: LineDrag(
+            line: sketchId,
+            index: index + 1,
+            at: at,
+            insert: true,
+          ),
         ),
         _ => null,
       };
@@ -101,18 +106,18 @@ mixin LineReshaping on TripMode {
     return switch (g.target) {
       // Le bout d'une autre ligne : les deux se joindront au lâcher.
       HitObject(
-        object: MapLineVertex(:final planId, :final index, tip: true),
+        object: MapLineVertex(:final sketchId, :final index, tip: true),
         :final point,
       )
-          when planId != d.line =>
+          when sketchId != d.line =>
         d.to(
           point,
-          onto: LinePoint(line: planId, index: index, at: point),
+          onto: LinePoint(line: sketchId, index: index, at: point),
         ),
       // Une autre ligne ou un autre calque, la route, un pin : le bout s'y
       // pose.
-      HitObject(object: MapPlanEdge(:final planId), :final point)
-          when planId != d.line =>
+      HitObject(object: MapSketchEdge(:final sketchId), :final point)
+          when sketchId != d.line =>
         d.to(point),
       HitObject(object: MapPin() || RouteElements(), :final point) => d.to(
         point,
@@ -126,7 +131,7 @@ mixin LineReshaping on TripMode {
     lineToolSlot,
     (t) => switch (t.drag) {
       final d? => Transition.set(lineToolSlot, null).dispatching(
-        PlanDispatch(tripId, switch (d) {
+        SketchDispatch(tripId, switch (d) {
           LineDrag(:final onto?) => .joinLines(
             d.line,
             d.index,
@@ -154,7 +159,7 @@ mixin LineReshaping on TripMode {
 /// - Toucher un point ouvre son menu, pour le supprimer.
 ///
 /// Glisser ailleurs déplace la carte. Comme la gomme, l'outil touche aux
-/// plans gardés : ce n'est pas un `SketchToolMode`.
+/// tracés gardés : ce n'est pas un `SketchToolMode`.
 final class SketchLining extends TripMode with LineReshaping {
   const SketchLining(super.tripId);
 
@@ -172,19 +177,19 @@ final class SketchLining extends TripMode with LineReshaping {
   @override
   Transition onTap(TapGesture g) => switch (g.hit) {
     HitObject(
-      object: MapLineVertex(:final planId, :final index),
+      object: MapLineVertex(:final sketchId, :final index),
       :final point,
     ) =>
       Transition.set(
         lineToolSlot,
         LineTool(
-          menu: LinePoint(line: planId, index: index, at: point),
+          menu: LinePoint(line: sketchId, index: index, at: point),
         ),
       ),
     HitObject(object: MapLineMidpoint()) => Transition.stay(),
     // Sur un calque, la route ou un pin, le point s'y pose.
     HitObject(
-      object: MapPlanEdge() || MapPlanTip() || MapPin() || RouteElements(),
+      object: MapSketchEdge() || MapSketchTip() || MapPin() || RouteElements(),
       :final point,
     ) =>
       _pose(point),
@@ -203,7 +208,7 @@ final class SketchLining extends TripMode with LineReshaping {
       return Transition.set(
         lineToolSlot,
         null,
-      ).dispatching(PlanDispatch(tripId, .startLine(id, start, point)));
+      ).dispatching(SketchDispatch(tripId, .startLine(id, start, point)));
     }
     return Transition.set(
       lineToolSlot,
@@ -233,6 +238,6 @@ final class SketchLining extends TripMode with LineReshaping {
   /// ligne disparaît.
   Transition removePoint(LinePoint point) =>
       Transition.set(lineToolSlot, null).dispatching(
-        PlanDispatch(tripId, .removeLinePoint(point.line, point.index)),
+        SketchDispatch(tripId, .removeLinePoint(point.line, point.index)),
       );
 }

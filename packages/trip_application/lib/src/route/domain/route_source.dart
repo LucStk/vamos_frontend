@@ -145,10 +145,10 @@ final class RouteSource {
     );
   }
 
-  /// Le curseur et les morceaux après une retouche des calques [plans]. Null
+  /// Le curseur et les morceaux après une retouche des calques [sketches]. Null
   /// s'il ne reste rien de la route.
-  RouteSource? resolved(List<StoredSketch> plans) {
-    final byId = {for (final p in plans) p.id.value: p};
+  RouteSource? resolved(List<StoredSketch> sketches) {
+    final byId = {for (final p in sketches) p.id.value: p};
     List<LatLng>? lineOf(RoutePiece piece) {
       final line = _lineOf(byId[piece.layer], piece.reversed);
       return line == null || line.length < 2 ? null : line;
@@ -175,11 +175,11 @@ final class RouteSource {
     );
   }
 
-  /// La route que donnent les calques [plans] : les morceaux bout à bout, le
+  /// La route que donnent les calques [sketches] : les morceaux bout à bout, le
   /// dernier coupé au curseur. Null s'il ne reste rien, ou si un morceau
   /// manque (appeler [resolved] d'abord).
-  DerivedRoute? derive(List<StoredSketch> plans) {
-    final byId = {for (final p in plans) p.id.value: p};
+  DerivedRoute? derive(List<StoredSketch> sketches) {
+    final byId = {for (final p in sketches) p.id.value: p};
     final geometry = <LatLng>[];
     final mobilities = <({int startIndex, MobilityType mobility})>[];
 
@@ -197,10 +197,10 @@ final class RouteSource {
     }
 
     for (final (i, piece) in pieces.take(cursor.piece + 1).indexed) {
-      final plan = byId[piece.layer];
-      final line = _lineOf(plan, piece.reversed);
-      if (plan == null || line == null || line.length < 2) return null;
-      final spans = _spansOf(plan, piece.reversed, line.length);
+      final sketch = byId[piece.layer];
+      final line = _lineOf(sketch, piece.reversed);
+      if (sketch == null || line == null || line.length < 2) return null;
+      final spans = _spansOf(sketch, piece.reversed, line.length);
       final lo = piece.entry == null ? null : _locate(line, piece.entry!, 0);
       final hi = i == cursor.piece
           ? _locate(line, cursor.point, cursor.along)
@@ -233,7 +233,7 @@ final class RouteSource {
 typedef CursorMove = ({RouteSource source, bool forward});
 
 /// La route [source] dont le curseur est posé en [target], sur un calque de
-/// [plans] : elle recule si [target] est sur ce qu'elle a déjà parcouru, en
+/// [sketches] : elle recule si [target] est sur ce qu'elle a déjà parcouru, en
 /// deçà du curseur ; sinon elle avance de calque en calque, par ceux qui se
 /// suivent bout à bout depuis le curseur. [source] null : la route n'a pas
 /// encore de calque, elle part de [origin]. Null si rien n'y mène.
@@ -244,11 +244,11 @@ typedef CursorMove = ({RouteSource source, bool forward});
 CursorMove? moveRouteCursor(
   RouteSource? source,
   LatLng target,
-  List<StoredSketch> plans, {
+  List<StoredSketch> sketches, {
   required LatLng origin,
 }) {
   final lines = <String, List<LatLng>>{
-    for (final p in plans)
+    for (final p in sketches)
       if (_lineOf(p, false) case final line? when line.length >= 2)
         p.id.value: line,
   };
@@ -465,19 +465,19 @@ const _eps = 1e-9;
 /// sommets serrés, le curseur se poserait jusqu'à 50 m à côté.
 const _targetTie = 1e-9;
 
-List<LatLng>? _lineOf(StoredSketch? plan, bool reversed) {
-  if (plan == null || plan.edges.length != 1) return null;
-  final line = plan.line;
+List<LatLng>? _lineOf(StoredSketch? sketch, bool reversed) {
+  if (sketch == null || sketch.edges.length != 1) return null;
+  final line = sketch.line;
   return reversed ? line.reversed.toList() : line;
 }
 
 /// Les portions de mobilité du calque, dans le sens du morceau.
 List<StoredSpan<MobilityType>> _spansOf(
-  StoredSketch plan,
+  StoredSketch sketch,
   bool reversed,
   int count,
 ) {
-  final spans = [...plan.edge.mobilities]
+  final spans = [...sketch.edge.mobilities]
     ..sort((a, b) => a.startIndex.compareTo(b.startIndex));
   if (!reversed) return spans;
   final n = count - 1;

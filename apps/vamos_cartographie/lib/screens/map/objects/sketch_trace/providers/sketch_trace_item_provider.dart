@@ -2,7 +2,7 @@ import 'package:domain_core/domain_core.dart';
 
 import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:vamos_cartographie/screens/map/engine/plan_store.dart';
+import 'package:vamos_cartographie/screens/map/engine/sketch_editor.dart';
 import 'package:vamos_cartographie/screens/map/objects/shared/mobility_runs.dart';
 import 'package:vamos_cartographie/screens/map/objects/sketch_trace/sketch_segment_item.dart';
 
@@ -21,7 +21,7 @@ List<SketchSegmentItem> sketchTraceItems(
   bool pending,
   MapCameraReader camera,
 ) {
-  final draft = ref.watch(currentPlanProvider).draft;
+  final draft = ref.watch(currentSketchEditorProvider).draft;
   if (draft == null) return const [];
 
   return [

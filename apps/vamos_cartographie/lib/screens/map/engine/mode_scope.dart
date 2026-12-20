@@ -12,7 +12,7 @@ import 'package:vamos_cartographie/data/trip/trip/injection/trip_data_loader.dar
 import 'package:vamos_cartographie/data/trip/trip/injection/trip_store.dart';
 import 'package:vamos_cartographie/screens/map/camera/camera_director_provider.dart';
 import 'package:vamos_cartographie/screens/map/camera/map_camera_provider.dart';
-import 'package:vamos_cartographie/screens/map/engine/plan_store.dart';
+import 'package:vamos_cartographie/screens/map/engine/sketch_editor.dart';
 import 'package:vamos_cartographie/screens/map/engine/trip_history.dart';
 import 'package:path_editor/path_editor.dart';
 
@@ -74,8 +74,8 @@ final class _TripScope implements TripScope {
       _ref.read(lastRouteMobilityProvider(tripId));
 
   @override
-  PlanEditor<TripId> get planEditor =>
-      _ref.read(planStoreProvider(tripId).notifier);
+  SketchEditor<TripId> get sketchEditor =>
+      _ref.read(sketchEditorProvider(tripId).notifier);
 
   @override
   TripHistory get history => _ref.read(tripHistoryProvider(tripId).notifier);

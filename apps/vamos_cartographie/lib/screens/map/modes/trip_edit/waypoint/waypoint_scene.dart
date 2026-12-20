@@ -6,8 +6,8 @@ import 'package:vamos_cartographie/screens/map/modes/trip_edit/waypoint/waypoint
 import 'package:vamos_cartographie/screens/map/objects/annotations/providers/localization_item_provider.dart';
 import 'package:vamos_cartographie/screens/map/objects/annotations/providers/search_result_item_provider.dart';
 import 'package:vamos_cartographie/screens/map/objects/pin/providers/pin_item_provider.dart';
-import 'package:vamos_cartographie/screens/map/objects/plan/line_draft_items.dart';
-import 'package:vamos_cartographie/screens/map/objects/plan/stored_plan_items.dart';
+import 'package:vamos_cartographie/screens/map/objects/sketch/line_draft_items.dart';
+import 'package:vamos_cartographie/screens/map/objects/sketch/stored_sketch_items.dart';
 import 'package:vamos_cartographie/screens/map/objects/route/route.dart';
 import 'package:vamos_cartographie/screens/map/objects/waypoint/providers/waypoint_item_provider.dart';
 import 'package:vamos_cartographie/screens/map/scene/scene_spec.dart';
@@ -50,10 +50,10 @@ SceneSpec tripEditScene(TripId tripId, {bool handles = false}) => SceneSpec(
     (ref, cam) => ref.watch(allPinItemProvider(tripId, cam)),
     (ref, cam) => ref.watch(allWaypointItemProvider(tripId, cam)),
     (ref, cam) => visibleWaypointAnchors(ref, tripId, cam),
-    // Les plans non validés : on les voit sans être dans l'outil, donc on sait
+    // Les tracés non validés : on les voit sans être dans l'outil, donc on sait
     // ce qui reste à décider.
-    (ref, cam) => planNodeItems(ref, tripId, cam),
-    (ref, cam) => storedPlanItems(ref, tripId, cam),
+    (ref, cam) => sketchNodeItems(ref, tripId, cam),
+    (ref, cam) => storedSketchItems(ref, tripId, cam),
     (ref, cam) => ref.watch(allSegmentItemProvider(tripId, cam)),
   ],
 );

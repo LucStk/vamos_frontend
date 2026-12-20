@@ -149,7 +149,7 @@ class _TripEditToolbarState extends ConsumerState<TripEditToolbar> {
   }
 
   void _chooseMobility(MobilityType type) {
-    ref.applyTransition(editingPlan(_tripId, .chooseMobility(type)));
+    ref.applyTransition(editingSketch(_tripId, .chooseMobility(type)));
     _closeBox();
   }
 

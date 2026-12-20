@@ -131,7 +131,7 @@ final class TripReadyMode extends TripMode {
         return _placeCursor(position);
       }
       if (e is MapSearchResult) return Transition.stay();
-      // Les plans non validés et les épingles ne sont pas dans la scène de
+      // Les tracés non validés et les épingles ne sont pas dans la scène de
       // lecture : on ne passe en édition que par le bouton prévu, jamais en
       // touchant la route.
       final end = g.hit?.narrow<RouteElements>();

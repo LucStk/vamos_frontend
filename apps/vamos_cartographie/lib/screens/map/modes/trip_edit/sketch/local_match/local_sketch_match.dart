@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:tile_analysis/matching.dart';
-import 'package:vamos_cartographie/screens/map/engine/plan_store.dart';
+import 'package:vamos_cartographie/screens/map/engine/sketch_editor.dart';
 import 'package:vamos_cartographie/screens/map/modes/trip_edit/sketch/local_match/match_tile_loader.dart';
 import 'package:path_editor/path_editor.dart';
 
@@ -42,7 +42,7 @@ MatchMobility? matchMobilityOf(MobilityType type) => switch (type) {
 final localSketchMatchProvider = FutureProvider.autoDispose
     .family<MatchResult?, MapCameraReader>((ref, camera) async {
       if (!kLocalSketchMatchPreview) return null;
-      final draft = ref.watch(currentPlanProvider).draft;
+      final draft = ref.watch(currentSketchEditorProvider).draft;
       if (draft == null || !draft.hasSegment) return null;
       // Le recalage vient d'être fondu dans le tracé : le proposer de nouveau
       // le montrerait par-dessus lui-même.
@@ -106,7 +106,7 @@ final localSketchMatchProvider = FutureProvider.autoDispose
       return cancelled ? null : result;
     });
 
-/// Les portions du recalage, en coordonnées monde, prêtes pour [SnapAction].
+/// Les portions du recalage, en coordonnées monde, prêtes pour [SnapStep].
 ///
 /// Deux portions voisines partagent leur point de jonction : il n'est gardé
 /// qu'une fois, comme le fait [MatchResult.path].

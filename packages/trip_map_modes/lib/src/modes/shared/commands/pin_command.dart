@@ -80,14 +80,14 @@ final class DeletePin extends Command<Done> {
 }
 
 /// Supprime le calque désigné sur la carte ; Annuler le rend.
-final class DropPlan extends Command<Done> {
-  const DropPlan({required this.tripId, required this.planId});
+final class DropSketch extends Command<Done> {
+  const DropSketch({required this.tripId, required this.sketchId});
   final TripId tripId;
-  final Id<StoredSketch> planId;
+  final Id<StoredSketch> sketchId;
 
   @override
   Future<Done?> handle(AppCommandScope h) async {
-    h.forTrip(tripId).planEditor.dispatch(.dropPlan(planId));
+    h.forTrip(tripId).sketchEditor.dispatch(.dropSketch(sketchId));
     return const Done();
   }
 }

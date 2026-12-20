@@ -7,13 +7,13 @@ import 'package:path_editor/path_editor.dart';
 /// L'historique, qui note ce qu'on lui fait rejouer.
 final class _History with HistoryRunner<EditStep>, TripHistory {
   @override
-  PlanHistory state = const PlanHistory.empty();
+  TripEditHistory state = const TripEditHistory.empty();
 
   final waypoints = <WaypointFields>[];
   final pinTexts = <(PinId, PinText)>[];
 
   @override
-  Future<void> replayPlan(PlanStep step, {required bool back}) =>
+  Future<void> replaySketch(SketchStep step, {required bool back}) =>
       throw UnimplementedError();
 
   @override

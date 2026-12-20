@@ -32,7 +32,7 @@ class _SceneHitTester implements HitTester {
         camera.screenToWorld(offset),
         camera.zoomScale,
       );
-      return under?.object is MapPlanEdge || under?.object is MapPlanTip
+      return under?.object is MapSketchEdge || under?.object is MapSketchTip
           ? HitObject(
               object: const MapEraser(),
               point: camera.screenToWorld(offset),
@@ -47,7 +47,7 @@ class _SceneHitTester implements HitTester {
     );
     // Sans le crayon en main, glisser sur un tracé gardé déplace la carte :
     // on le touche, on ne le saisit pas.
-    if (hit case HitObject(object: final MapPlanEdge edge, :final point, :final detail)
+    if (hit case HitObject(object: final MapSketchEdge edge, :final point, :final detail)
         when !dropTargetsOnly && _ref.read(mapModeProvider) is! SketchEdition) {
       return HitObject(object: edge.held, point: point, detail: detail);
     }

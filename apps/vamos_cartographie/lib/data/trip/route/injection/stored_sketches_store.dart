@@ -102,12 +102,12 @@ final class StoredSketchesStore {
 RouteSketchesRepositoryImpl routeSketchesRepository(Ref ref) =>
     RouteSketchesRepositoryImpl(ref.watch(clientProvider));
 
-/// Les calques d'un voyage, dans un seul état : les plans, leur rangement et
+/// Les calques d'un voyage, dans un seul état : les tracés, leur rangement et
 /// leurs compositions (voir `LayersStore`). Comme `RouteStoreNotifier` pour
 /// la route : les écritures, optimistes, sont dans `LayersStoreEditor`, et
 /// partent par la file de mutations.
 ///
-/// `PlanEditor` et `LayerEditor` écrivent ici ; la carte et la barre lisent
+/// `SketchEditor` et `LayerEditor` écrivent ici ; la carte et la barre lisent
 /// ce qui en découle ([storedSketchesProvider], [hiddenLayersProvider]…),
 /// sans qu'on ait à leur dire de relire.
 @Riverpod(keepAlive: true)
@@ -121,7 +121,7 @@ class LayersStoreNotifier extends _$LayersStoreNotifier
   @override
   LayersStore build(TripId tripId) {
     // La lecture part tout de suite : ce qui lit le rangement n'attend pas
-    // les plans pour la lancer.
+    // les tracés pour la lancer.
     Future.microtask(() => ready.ignore());
     return LayersStore.empty;
   }
@@ -142,7 +142,7 @@ class LayersStoreNotifier extends _$LayersStoreNotifier
   @override
   void layerChanged(
     Id<StoredSketch> layer,
-    List<StoredSketch> plans,
+    List<StoredSketch> sketches,
     Future<void> written,
   ) {
     final route = ref.read(routeStoreProvider(tripId)).route?.current;
@@ -159,7 +159,7 @@ class LayersStoreNotifier extends _$LayersStoreNotifier
     ref
         .read(routeStoreProvider(tripId).notifier)
         .followLayers(
-          plans,
+          sketches,
           confirmed: () async {
             try {
               await written;
@@ -178,9 +178,9 @@ class LayersStoreNotifier extends _$LayersStoreNotifier
 /// une écriture s'y voit tout de suite.
 @Riverpod(keepAlive: true)
 Future<List<StoredSketch>> storedSketches(Ref ref, TripId tripId) async {
-  ref.watch(layersStoreProvider(tripId).select((s) => s.plans));
+  ref.watch(layersStoreProvider(tripId).select((s) => s.sketches));
   await ref.read(layersStoreProvider(tripId).notifier).ready;
-  return ref.read(layersStoreProvider(tripId)).plans;
+  return ref.read(layersStoreProvider(tripId)).sketches;
 }
 
 /// Les calques composés de ce voyage, une fois lus.

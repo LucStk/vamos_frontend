@@ -16,14 +16,14 @@ sealed class SketchCommand<R extends Object> extends Command<R> {
 final class ResumeSketch extends SketchCommand<SketchDraft> {
   const ResumeSketch({
     required this.tripId,
-    required this.planId,
+    required this.sketchId,
     required this.edgeId,
   });
   final TripId tripId;
-  final Id<StoredSketch> planId;
+  final Id<StoredSketch> sketchId;
   final Id<StoredEdge> edgeId;
 
   @override
   Future<SketchDraft?> handle(AppCommandScope h) =>
-      h.forTrip(tripId).planEditor.loadSketch(planId, edgeId);
+      h.forTrip(tripId).sketchEditor.loadSketch(sketchId, edgeId);
 }

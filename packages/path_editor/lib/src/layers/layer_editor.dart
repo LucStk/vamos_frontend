@@ -1,10 +1,10 @@
 import 'package:domain_core/domain_core.dart';
-import 'package:path_editor/src/domain/same_items.dart';
-import 'package:path_editor/src/domain/stored_composition.dart';
-import 'package:path_editor/src/domain/stored_sketch.dart';
+import 'package:path_editor/src/layers/layer_arrangement.dart';
 import 'package:path_editor/src/layers/layer_tree.dart';
-import 'package:path_editor/src/layers/layers_repository.dart';
-import 'package:path_editor/src/layers/layers_store_editor.dart';
+import 'package:path_editor/src/layers/store/layers_store_editor.dart';
+import 'package:path_editor/src/model/stored_composition.dart';
+import 'package:path_editor/src/model/stored_sketch.dart';
+import 'package:path_editor/src/util/same_items.dart';
 
 /// Pourquoi des calques ne se composent pas.
 enum CompositionRefusal {
@@ -35,9 +35,9 @@ typedef LayerChange = ({LayerSnapshot before, LayerSnapshot after});
 /// comme un tout : les ranger, les masquer, en composer, choisir
 /// l'itinéraire suivi.
 ///
-/// Comme `PlanEditor`, un mixin que l'application monte en lui fournissant
+/// Comme `SketchEditor`, un mixin que l'application monte en lui fournissant
 /// ses dépendances. Ce qui se passe dans un calque — le dessiner, le gommer,
-/// le supprimer — reste à `PlanEditor`.
+/// le supprimer — reste à `SketchEditor`.
 ///
 /// Les intentions sont synchrones : l'état des calques change tout de suite,
 /// et l'écriture part ensuite. Sauf le masquage,
@@ -53,7 +53,7 @@ mixin LayerEditor<K> {
   LayersStoreEditor<K> get layerStore;
 
   /// Les calques déjà lus. Une composition se décide sur eux.
-  List<StoredSketch> get keptPlans => layerStore.state.plans;
+  List<StoredSketch> get keptSketches => layerStore.state.sketches;
 
   /// Signale l'échec d'une écriture, que rien n'attend.
   void reportFailure(String what, Object error, StackTrace stack);
@@ -61,11 +61,11 @@ mixin LayerEditor<K> {
   /// Confie [change] à l'historique, après ses écritures en cours.
   void recordLayers(LayerChange change);
 
-  /// Les ids des calques — esquisses puis compositions — dans l'ordre où la
+  /// Les ids des calques — tracés puis compositions — dans l'ordre où la
   /// barre les montre, du dessus au dessous.
   List<String> get orderedIds => orderedLayers(
     [
-      for (final p in keptPlans) p.id.value,
+      for (final p in keptSketches) p.id.value,
       for (final c in layerStore.state.compositions) c.id.value,
     ],
     layerStore.state.arrangement.order,
@@ -216,7 +216,7 @@ mixin LayerEditor<K> {
     if (layers.length < 2) return CompositionRefusal.tooFew;
     final pieces = chainedInAnyOrder(
       layers,
-      (id) => keptPlans.where((p) => p.id == id).firstOrNull?.line,
+      (id) => keptSketches.where((p) => p.id == id).firstOrNull?.line,
     );
     if (pieces == null) return CompositionRefusal.notChained;
 
@@ -249,7 +249,7 @@ mixin LayerEditor<K> {
     final pieces = chainedInAnyOrder([
       for (final p in current.pieces) p.layer,
       layer,
-    ], (id) => keptPlans.where((p) => p.id == id).firstOrNull?.line);
+    ], (id) => keptSketches.where((p) => p.id == id).firstOrNull?.line);
     if (pieces == null) return CompositionRefusal.notChained;
     _recording(() {
       _write(
@@ -293,8 +293,8 @@ mixin LayerEditor<K> {
   }
 
   /// Défait les dossiers et les assemblages de [rows] et de ce qui est sous
-  /// eux. Rend les calques (esquisses) qu'ils touchent, que
-  /// `PlanAction.dropPlans` supprime, et ce qui a changé ici, à lui passer
+  /// eux. Rend les calques (tracés) qu'ils touchent, que
+  /// `SketchIntent.dropSketches` supprime, et ce qui a changé ici, à lui passer
   /// pour qu'il range le tout en un seul pas. Sans calque à supprimer, le pas
   /// est rangé ici, et [change] est null.
   ({List<Id<StoredSketch>> sketches, LayerChange? change}) dropBranches(
@@ -418,7 +418,7 @@ Id<StoredComposition>? _followedIn(List<StoredComposition> compositions) =>
 
 /// [items] du dessus au dessous : ceux que l'utilisateur n'a pas encore
 /// rangés, du plus récent au plus ancien, puis les autres, dans son [order].
-/// [idOf] : l'id brut d'un calque, esquisse ou composition.
+/// [idOf] : l'id brut d'un calque, tracé ou composition.
 List<T> orderedLayers<T>(
   List<T> items,
   List<String> order,

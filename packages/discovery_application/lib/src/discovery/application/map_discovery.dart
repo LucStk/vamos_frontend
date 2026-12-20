@@ -44,7 +44,7 @@ final class TripDiscoveryState {
 /// tuiles de la vue, montre aussitôt ce que le cache en sait, et demande au
 /// serveur les tuiles manquantes ou périmées (une seule requête pour toutes).
 ///
-/// Comme `PlanEditor`, un mixin que l'application monte en lui fournissant
+/// Comme `SketchEditor`, un mixin que l'application monte en lui fournissant
 /// ses dépendances. Il ne suit pas la caméra lui-même : celui qui le monte
 /// appelle [refresh] quand le geste s'arrête, et lui dit ce que la carte
 /// montre ([view]).

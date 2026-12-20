@@ -9,7 +9,7 @@ import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:vamos_cartographie/data/trip/pin/injection/pin_store.dart';
 import 'package:vamos_cartographie/data/trip/waypoint/injection/waypoint_store.dart';
 import 'package:vamos_cartographie/screens/map/engine/mode_machine.dart';
-import 'package:vamos_cartographie/screens/map/engine/plan_store.dart';
+import 'package:vamos_cartographie/screens/map/engine/sketch_editor.dart';
 import 'package:vamos_cartographie/screens/map/modes/trip_edit/layers/hidden_layers.dart';
 import 'package:path_editor/path_editor.dart';
 
@@ -19,24 +19,24 @@ import 'package:path_editor/path_editor.dart';
 /// lui donne que les éditeurs qui savent rejouer ses pas. La barre d'outils
 /// le lit pour Annuler et Rétablir.
 final tripHistoryProvider =
-    NotifierProvider.family<TripHistoryNotifier, PlanHistory, TripId>(
+    NotifierProvider.family<TripHistoryNotifier, TripEditHistory, TripId>(
       TripHistoryNotifier.new,
     );
 
-class TripHistoryNotifier extends Notifier<PlanHistory>
+class TripHistoryNotifier extends Notifier<TripEditHistory>
     with HistoryRunner<EditStep>, TripHistory {
   TripHistoryNotifier(this.tripId);
 
   final TripId tripId;
 
   @override
-  PlanHistory build() {
+  TripEditHistory build() {
     // Annuler / Rétablir ne valent que dans l'édition : la lecture, ou un
     // autre voyage, ne doivent pas y revenir plus tard.
     ref.listen(mapModeProvider, (_, next) {
       if (!_editing(next)) forget();
     });
-    return const PlanHistory.empty();
+    return const TripEditHistory.empty();
   }
 
   static bool _editing(AppMode mode) =>
@@ -50,8 +50,9 @@ class TripHistoryNotifier extends Notifier<PlanHistory>
   }
 
   @override
-  Future<void> replayPlan(PlanStep step, {required bool back}) =>
-      ref.read(planStoreProvider(tripId).notifier).replayPlan(step, back: back);
+  Future<void> replaySketch(SketchStep step, {required bool back}) => ref
+      .read(sketchEditorProvider(tripId).notifier)
+      .replaySketch(step, back: back);
 
   // Les pins et les étapes se remettent tout de suite, ici ; le serveur suit,
   // dans leur file, et un refus les fait revenir. Annuler ne l'attend pas :

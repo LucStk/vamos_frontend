@@ -82,16 +82,16 @@ class _RouteEndHandleState extends ConsumerState<RouteEndHandle> {
         );
   }
 
-  List<StoredSketch> get _plans =>
+  List<StoredSketch> get _sketches =>
       ref.read(storedSketchesProvider(widget.tripId)).value ?? const [];
 
   /// Le doigt bouge : le curseur colle au calque visible le plus proche, et
   /// la route le suit.
   void _drag(Offset finger) {
     final hidden = ref.read(hiddenLayersProvider(widget.tripId));
-    final plans = _plans;
+    final sketches = _sketches;
     final snap = nearestOnLayers(ref.read(mapCameraProvider), finger, [
-      for (final p in plans)
+      for (final p in sketches)
         if (!hidden.contains(p.id) && p.edges.length == 1) p.line,
     ]);
     _snap = snap;
@@ -99,7 +99,7 @@ class _RouteEndHandleState extends ConsumerState<RouteEndHandle> {
     if (snap == null) {
       editor.releaseCursor();
     } else {
-      editor.showCursorAt(snap, plans);
+      editor.showCursorAt(snap, sketches);
     }
   }
 
@@ -141,7 +141,7 @@ class _RouteEndHandleState extends ConsumerState<RouteEndHandle> {
       context,
       widget.tripId,
       snap,
-      _plans,
+      _sketches,
       forwardIfUnknown: !back,
     );
   }

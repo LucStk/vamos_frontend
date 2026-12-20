@@ -22,7 +22,7 @@ import 'package:path_editor/path_editor.dart';
 /// et le retour à ce que le serveur garde sont dans `LayersStoreEditor`
 /// (path_editor), monté par `LayersStoreNotifier`.
 ///
-/// Le serveur reçoit le plan tel que [StoredSketch.toJson] l'écrit, et le
+/// Le serveur reçoit le tracé tel que [StoredSketch.toJson] l'écrit, et le
 /// vérifie avec les mêmes règles que lui.
 final class RouteSketchesRepositoryImpl implements LayersRepository<TripId> {
   RouteSketchesRepositoryImpl(this._client, {StoredSketchesStore? device})
@@ -30,7 +30,7 @@ final class RouteSketchesRepositoryImpl implements LayersRepository<TripId> {
 
   final Client _client;
 
-  /// Là où les plans étaient gardés avant : relu à chaque lecture, pour que
+  /// Là où les tracés étaient gardés avant : relu à chaque lecture, pour que
   /// rien de ce qui y était ne se perde. Vide après la première.
   final StoredSketchesStore _device;
 
@@ -49,7 +49,7 @@ final class RouteSketchesRepositoryImpl implements LayersRepository<TripId> {
     final folders = await _client.execute(
       GFetchLayerFoldersReq(vars: GFetchLayerFoldersVars(tripId: tripId.value)),
     );
-    final plans = <StoredSketch>[];
+    final sketches = <StoredSketch>[];
     final ranked = <(int, String)>[];
     final hidden = <String>{};
     final composed = <StoredComposition>[];
@@ -64,19 +64,19 @@ final class RouteSketchesRepositoryImpl implements LayersRepository<TripId> {
     }
     for (final raw in data.routeSketches) {
       try {
-        final plan = _fromServer(raw);
-        plans.add(plan);
+        final sketch = _fromServer(raw);
+        sketches.add(sketch);
         if (raw.rank case final rank?) ranked.add((rank, raw.id));
         if (raw.hidden) hidden.add(raw.id);
       } on FormatException {
-        // Le serveur vérifie ce qu'il garde : un plan qu'on ne relit pas ici
+        // Le serveur vérifie ce qu'il garde : un tracé qu'on ne relit pas ici
         // vient d'une autre version de l'application. On ne le devine pas.
         continue;
       }
     }
     ranked.sort((a, b) => a.$1.compareTo(b.$1));
     return (
-      plans: await _adoptDevicePlans(tripId, plans),
+      sketches: await _adoptDeviceSketches(tripId, sketches),
       arrangement: (
         order: [for (final (_, id) in ranked) id],
         hidden: hidden,
@@ -87,22 +87,24 @@ final class RouteSketchesRepositoryImpl implements LayersRepository<TripId> {
   });
 
   @override
-  Future<Either<Failure, Unit>> saveSketch(TripId tripId, StoredSketch plan) =>
-      guard(() async {
-        await _upload(tripId, plan);
-        return unit;
-      });
+  Future<Either<Failure, Unit>> saveSketch(
+    TripId tripId,
+    StoredSketch sketch,
+  ) => guard(() async {
+    await _upload(tripId, sketch);
+    return unit;
+  });
 
   @override
   Future<Either<Failure, Unit>> removeSketch(
     TripId tripId,
-    Id<StoredSketch> planId,
+    Id<StoredSketch> sketchId,
   ) => _done(
     _client.execute(
       GDeleteRouteSketchReq(
         vars: GDeleteRouteSketchVars(
           tripId: tripId.value,
-          sketchId: planId.value,
+          sketchId: sketchId.value,
         ),
       ),
     ),
@@ -111,7 +113,7 @@ final class RouteSketchesRepositoryImpl implements LayersRepository<TripId> {
   @override
   Future<Either<Failure, ComputedLayer>> compute(
     TripId tripId, {
-    required Id<StoredSketch> planId,
+    required Id<StoredSketch> sketchId,
     required List<LatLng> points,
     required MobilityType mobility,
   }) => guard(() async {
@@ -120,7 +122,7 @@ final class RouteSketchesRepositoryImpl implements LayersRepository<TripId> {
         vars: GRouteLayerVars(
           tripId: tripId.value,
           input: GRouteLayerInput(
-            sketchId: Value.present(planId.value),
+            sketchId: Value.present(sketchId.value),
             points: points.toGQLInput(),
             mobilityType: mobility.toGQL(),
             direct: true,
@@ -129,7 +131,7 @@ final class RouteSketchesRepositoryImpl implements LayersRepository<TripId> {
       ),
     );
     return (
-      plan: _fromServer(data.routeLayer.sketch),
+      sketch: _fromServer(data.routeLayer.sketch),
       failure: data.routeLayer.refinementError?.toRoutingFailure(),
     );
   });
@@ -227,38 +229,40 @@ final class RouteSketchesRepositoryImpl implements LayersRepository<TripId> {
     }
   }
 
-  /// Les plans encore gardés sur l'appareil montent au serveur, puis quittent
+  /// Les tracés encore gardés sur l'appareil montent au serveur, puis quittent
   /// l'appareil. Une fois par voyage : ensuite il n'y en a plus.
-  Future<List<StoredSketch>> _adoptDevicePlans(
+  Future<List<StoredSketch>> _adoptDeviceSketches(
     TripId tripId,
-    List<StoredSketch> plans,
+    List<StoredSketch> sketches,
   ) async {
     final onDevice = await _device.load(tripId);
-    if (onDevice.isEmpty) return plans;
+    if (onDevice.isEmpty) return sketches;
 
-    final byId = {for (final p in plans) p.id: p};
-    for (final plan in onDevice) {
-      final known = byId[plan.id];
-      if (known != null && !known.updatedAt.isBefore(plan.updatedAt)) continue;
-      byId[plan.id] = plan;
-      await _upload(tripId, plan);
+    final byId = {for (final p in sketches) p.id: p};
+    for (final sketch in onDevice) {
+      final known = byId[sketch.id];
+      if (known != null && !known.updatedAt.isBefore(sketch.updatedAt)) {
+        continue;
+      }
+      byId[sketch.id] = sketch;
+      await _upload(tripId, sketch);
     }
-    for (final plan in onDevice) {
-      await _device.remove(tripId, plan.id);
+    for (final sketch in onDevice) {
+      await _device.remove(tripId, sketch.id);
     }
     return byId.values.toList();
   }
 
-  Future<void> _upload(TripId tripId, StoredSketch plan) async {
-    final json = plan.toJson();
+  Future<void> _upload(TripId tripId, StoredSketch sketch) async {
+    final json = sketch.toJson();
     await _client.execute(
       GSaveRouteSketchReq(
         vars: GSaveRouteSketchVars(
           tripId: tripId.value,
           sketch: GRouteSketchInput(
-            id: plan.id.value,
-            title: Value.present(plan.title),
-            updatedAt: plan.updatedAt.toUtc().toIso8601String(),
+            id: sketch.id.value,
+            title: Value.present(sketch.title),
+            updatedAt: sketch.updatedAt.toUtc().toIso8601String(),
             nodes: json['nodes']!,
             edges: json['edges']!,
           ),

@@ -1,8 +1,8 @@
 import 'package:domain_core/domain_core.dart';
-import 'package:path_editor/src/domain/geometry_source.dart';
-import 'package:path_editor/src/domain/stored_composition.dart';
-import 'package:path_editor/src/domain/stored_sketch.dart';
-import 'package:path_editor/src/layers/layers_repository.dart';
+import 'package:path_editor/src/layers/layer_arrangement.dart';
+import 'package:path_editor/src/model/geometry_source.dart';
+import 'package:path_editor/src/model/stored_composition.dart';
+import 'package:path_editor/src/model/stored_sketch.dart';
 
 /// Une ligne de l'arbre des calques : un dossier ([LayerFolder]), un
 /// assemblage ([StoredComposition]) ou un calque ([StoredSketch]), à sa
@@ -16,7 +16,7 @@ extension LayerRowKind on LayerRow {
   bool get isBranch => item is LayerFolder || item is StoredComposition;
 }
 
-/// L'id brut d'un calque : esquisse ou assemblage.
+/// L'id brut d'un calque : tracé ou assemblage.
 String layerIdOf(Object layer) => switch (layer) {
   StoredSketch p => p.id.value,
   StoredComposition c => c.id.value,
@@ -24,9 +24,11 @@ String layerIdOf(Object layer) => switch (layer) {
 };
 
 /// Une trace GPS : un calque d'une ligne, enregistré par la géolocalisation.
-bool isGpsTrace(StoredSketch plan) =>
-    plan.edges.length == 1 &&
-    plan.edges.single.sources.any((s) => s.value == GeometrySource.gpsRecorded);
+bool isGpsTrace(StoredSketch sketch) =>
+    sketch.edges.length == 1 &&
+    sketch.edges.single.sources.any(
+      (s) => s.value == GeometrySource.gpsRecorded,
+    );
 
 /// Le numéro d'un calque parmi [all] : il suit sa naissance (l'ordre de son
 /// id), pas sa place, et ne change donc pas quand on le range.
@@ -38,7 +40,7 @@ int numberByBirth(String id, Iterable<String> all) =>
 /// dossier, ses calques ; sous un assemblage, les calques qu'il met à la
 /// suite, qui ne sont montrés que là.
 final class LayerTree {
-  /// [layers] : esquisses et assemblages, dans l'ordre de la barre (voir
+  /// [layers] : tracés et assemblages, dans l'ordre de la barre (voir
   /// `orderedLayers`).
   factory LayerTree.build(
     List<Object> layers,
@@ -121,7 +123,7 @@ final class LayerTree {
     return rows.sublist(start, end);
   }
 
-  /// Les calques (esquisses) que touchent [of] : eux-mêmes, ceux de leurs
+  /// Les calques (tracés) que touchent [of] : eux-mêmes, ceux de leurs
   /// dossiers et de leurs assemblages.
   List<StoredSketch> sketchesUnder(Iterable<LayerRow> of) {
     final out = <String, StoredSketch>{};

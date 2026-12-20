@@ -35,9 +35,9 @@ abstract class TripScope {
   /// voyage en cours. Les spans eux-mêmes restent hors de sa vue.
   MobilityType? get lastMobility;
 
-  /// Les plans de ce voyage : le tracé en cours, et ceux qui sont gardés sur
+  /// Les tracés de ce voyage : le tracé en cours, et ceux qui sont gardés sur
   /// l'appareil. Tout ce qui les regarde est là-bas.
-  PlanEditor<TripId> get planEditor;
+  SketchEditor<TripId> get sketchEditor;
 
   /// Ce qu'Annuler et Rétablir peuvent défaire et refaire dans ce voyage,
   /// tous éditeurs confondus.

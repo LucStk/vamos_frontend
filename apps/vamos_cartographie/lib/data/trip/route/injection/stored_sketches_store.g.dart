@@ -64,34 +64,34 @@ final class RouteSketchesRepositoryProvider
 String _$routeSketchesRepositoryHash() =>
     r'c36c7732b9c53c97da302c9803e32903f99b96c0';
 
-/// Les calques d'un voyage, dans un seul état : les plans, leur rangement et
+/// Les calques d'un voyage, dans un seul état : les tracés, leur rangement et
 /// leurs compositions (voir `LayersStore`). Comme `RouteStoreNotifier` pour
 /// la route : les écritures, optimistes, sont dans `LayersStoreEditor`, et
 /// partent par la file de mutations.
 ///
-/// `PlanEditor` et `LayerEditor` écrivent ici ; la carte et la barre lisent
+/// `SketchEditor` et `LayerEditor` écrivent ici ; la carte et la barre lisent
 /// ce qui en découle ([storedSketchesProvider], [hiddenLayersProvider]…),
 /// sans qu'on ait à leur dire de relire.
 
 @ProviderFor(LayersStoreNotifier)
 final layersStoreProvider = LayersStoreNotifierFamily._();
 
-/// Les calques d'un voyage, dans un seul état : les plans, leur rangement et
+/// Les calques d'un voyage, dans un seul état : les tracés, leur rangement et
 /// leurs compositions (voir `LayersStore`). Comme `RouteStoreNotifier` pour
 /// la route : les écritures, optimistes, sont dans `LayersStoreEditor`, et
 /// partent par la file de mutations.
 ///
-/// `PlanEditor` et `LayerEditor` écrivent ici ; la carte et la barre lisent
+/// `SketchEditor` et `LayerEditor` écrivent ici ; la carte et la barre lisent
 /// ce qui en découle ([storedSketchesProvider], [hiddenLayersProvider]…),
 /// sans qu'on ait à leur dire de relire.
 final class LayersStoreNotifierProvider
     extends $NotifierProvider<LayersStoreNotifier, LayersStore> {
-  /// Les calques d'un voyage, dans un seul état : les plans, leur rangement et
+  /// Les calques d'un voyage, dans un seul état : les tracés, leur rangement et
   /// leurs compositions (voir `LayersStore`). Comme `RouteStoreNotifier` pour
   /// la route : les écritures, optimistes, sont dans `LayersStoreEditor`, et
   /// partent par la file de mutations.
   ///
-  /// `PlanEditor` et `LayerEditor` écrivent ici ; la carte et la barre lisent
+  /// `SketchEditor` et `LayerEditor` écrivent ici ; la carte et la barre lisent
   /// ce qui en découle ([storedSketchesProvider], [hiddenLayersProvider]…),
   /// sans qu'on ait à leur dire de relire.
   LayersStoreNotifierProvider._({
@@ -139,14 +139,14 @@ final class LayersStoreNotifierProvider
 }
 
 String _$layersStoreNotifierHash() =>
-    r'3b9c6c97a83251650d9dfb70dd4ef9e3d1bbb2f7';
+    r'd2d2cedb70c66ca3f3b2827498b77f6bb74a9f97';
 
-/// Les calques d'un voyage, dans un seul état : les plans, leur rangement et
+/// Les calques d'un voyage, dans un seul état : les tracés, leur rangement et
 /// leurs compositions (voir `LayersStore`). Comme `RouteStoreNotifier` pour
 /// la route : les écritures, optimistes, sont dans `LayersStoreEditor`, et
 /// partent par la file de mutations.
 ///
-/// `PlanEditor` et `LayerEditor` écrivent ici ; la carte et la barre lisent
+/// `SketchEditor` et `LayerEditor` écrivent ici ; la carte et la barre lisent
 /// ce qui en découle ([storedSketchesProvider], [hiddenLayersProvider]…),
 /// sans qu'on ait à leur dire de relire.
 
@@ -168,12 +168,12 @@ final class LayersStoreNotifierFamily extends $Family
         isAutoDispose: false,
       );
 
-  /// Les calques d'un voyage, dans un seul état : les plans, leur rangement et
+  /// Les calques d'un voyage, dans un seul état : les tracés, leur rangement et
   /// leurs compositions (voir `LayersStore`). Comme `RouteStoreNotifier` pour
   /// la route : les écritures, optimistes, sont dans `LayersStoreEditor`, et
   /// partent par la file de mutations.
   ///
-  /// `PlanEditor` et `LayerEditor` écrivent ici ; la carte et la barre lisent
+  /// `SketchEditor` et `LayerEditor` écrivent ici ; la carte et la barre lisent
   /// ce qui en découle ([storedSketchesProvider], [hiddenLayersProvider]…),
   /// sans qu'on ait à leur dire de relire.
 
@@ -184,12 +184,12 @@ final class LayersStoreNotifierFamily extends $Family
   String toString() => r'layersStoreProvider';
 }
 
-/// Les calques d'un voyage, dans un seul état : les plans, leur rangement et
+/// Les calques d'un voyage, dans un seul état : les tracés, leur rangement et
 /// leurs compositions (voir `LayersStore`). Comme `RouteStoreNotifier` pour
 /// la route : les écritures, optimistes, sont dans `LayersStoreEditor`, et
 /// partent par la file de mutations.
 ///
-/// `PlanEditor` et `LayerEditor` écrivent ici ; la carte et la barre lisent
+/// `SketchEditor` et `LayerEditor` écrivent ici ; la carte et la barre lisent
 /// ce qui en découle ([storedSketchesProvider], [hiddenLayersProvider]…),
 /// sans qu'on ait à leur dire de relire.
 
@@ -279,7 +279,7 @@ final class StoredSketchesProvider
   }
 }
 
-String _$storedSketchesHash() => r'575613d429f6f0cba161fcd0b77c5239cf600f4e';
+String _$storedSketchesHash() => r'e2ab6566e1ee4190f7edaa790da3499f3c1c2f92';
 
 /// Les tracés gardés pour ce voyage, une fois lus. Suit l'état des calques :
 /// une écriture s'y voit tout de suite.

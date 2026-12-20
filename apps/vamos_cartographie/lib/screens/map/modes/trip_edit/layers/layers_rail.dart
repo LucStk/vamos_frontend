@@ -9,7 +9,7 @@ import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/screens/shared/trip/mobility_type_display.dart';
 import 'package:vamos_cartographie/data/trip/route/injection/stored_sketches_store.dart';
 import 'package:vamos_cartographie/screens/map/camera/map_camera_provider.dart';
-import 'package:vamos_cartographie/screens/map/engine/plan_store.dart';
+import 'package:vamos_cartographie/screens/map/engine/sketch_editor.dart';
 import 'package:vamos_cartographie/screens/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/screens/map/modes/trip_edit/gps/gps_confrontation_dialog.dart';
 import 'package:vamos_cartographie/screens/map/modes/trip_edit/layers/hidden_layers.dart';
@@ -139,9 +139,9 @@ class _LayersRailState extends ConsumerState<LayersRail> {
     _ => false,
   };
 
-  void _edit(PlanAction action) {
+  void _edit(SketchIntent action) {
     setState(() => _open = null);
-    ref.applyTransition(editingPlan(_tripId, action));
+    ref.applyTransition(editingSketch(_tripId, action));
   }
 
   void _say(String message) => ScaffoldMessenger.maybeOf(
@@ -218,7 +218,7 @@ class _LayersRailState extends ConsumerState<LayersRail> {
       _open = null;
     });
     if (gone.sketches.isNotEmpty) {
-      _edit(.dropPlans(gone.sketches, along: gone.change));
+      _edit(.dropSketches(gone.sketches, along: gone.change));
     }
   }
 
@@ -386,11 +386,12 @@ class _LayersRailState extends ConsumerState<LayersRail> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final plans = ref.watch(storedSketchesProvider(_tripId)).value ?? const [];
+    final sketches =
+        ref.watch(storedSketchesProvider(_tripId)).value ?? const [];
     final compositions =
         ref.watch(storedCompositionsProvider(_tripId)).value ?? const [];
     final layers = orderedLayers<Object>(
-      [...plans, ...compositions],
+      [...sketches, ...compositions],
       ref.watch(layerOrderProvider(_tripId)),
       layerIdOf,
     );
@@ -402,11 +403,11 @@ class _LayersRailState extends ConsumerState<LayersRail> {
         f.title ?? context.l10n.layerFolderNumbered(folders.indexOf(f) + 1);
     // Le numéro d'un calque suit sa naissance, pas sa place : il ne change
     // pas quand on le range.
-    final planIds = [for (final p in plans) p.id.value];
+    final sketchIds = [for (final p in sketches) p.id.value];
     final compositionIds = [for (final c in compositions) c.id.value];
     String nameOf(StoredSketch p) =>
         p.title ??
-        context.l10n.layerNumbered(numberByBirth(p.id.value, planIds));
+        context.l10n.layerNumbered(numberByBirth(p.id.value, sketchIds));
     String compositionName(StoredComposition c) =>
         c.title ??
         context.l10n.layerAssemblyNumbered(
@@ -427,15 +428,15 @@ class _LayersRailState extends ConsumerState<LayersRail> {
         : ref.watch(localSketchMatchProvider(camera)).value;
     final matched = match != null && match.stats.matchedLength > 0;
     final sourceId = ref.watch(
-      currentPlanProvider.select((s) => s.target?.planId),
+      currentSketchEditorProvider.select((s) => s.target?.sketchId),
     );
-    final source = plans.where((p) => p.id == sourceId).firstOrNull;
+    final source = sketches.where((p) => p.id == sourceId).firstOrNull;
     final matchHidden = ref.watch(matchPreviewHiddenProvider);
 
     // Le calque désigné sur la carte, ou celui que le crayon redessine : la
     // barre le montre comme tel.
-    final selectedPlan = switch (ref.watch(modeSelectionProvider)) {
-      MapPlanEdge(:final planId) => planId,
+    final selectedSketch = switch (ref.watch(modeSelectionProvider)) {
+      MapSketchEdge(:final sketchId) => sketchId,
       _ => pencil == null ? null : sourceId,
     };
 
@@ -521,7 +522,7 @@ class _LayersRailState extends ConsumerState<LayersRail> {
           );
         case StoredSketch():
           entry = _LayerEntry(
-            highlighted: selectedPlan == layer.id,
+            highlighted: selectedSketch == layer.id,
             name: nameOf(layer),
             attachment: context.l10n.layerFreeLine,
             mobility: layer.edges.firstOrNull?.mobilities.first.value,

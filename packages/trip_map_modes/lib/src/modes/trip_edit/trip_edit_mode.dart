@@ -55,7 +55,7 @@ final class TripEditMode extends TripMode with LineReshaping {
   static bool _hasPanel(ModeState st) =>
       st.slots.get(searchResultMarkerSlot) != null ||
       st.slots.get(selectionSlot) is MapWaypoint ||
-      st.slots.get(selectionSlot) is MapPlanEdge ||
+      st.slots.get(selectionSlot) is MapSketchEdge ||
       st.slots.get(selectionSlot) is MapPin;
 
   /// Retour : d'abord refermer le panneau ouvert, ensuite seulement quitter
@@ -121,9 +121,9 @@ final class TripEditMode extends TripMode with LineReshaping {
 
   /// Supprime le calque de la ligne désignée, puis la désélectionne.
   /// Annuler le rend.
-  Transition removePlanEdge(MapPlanEdge edge) =>
+  Transition removeSketchEdge(MapSketchEdge edge) =>
       Transition.set<MapObject>(selectionSlot, null).running(
-        DropPlan(tripId: tripId, planId: edge.planId),
+        DropSketch(tripId: tripId, sketchId: edge.sketchId),
       );
 
   /// Supprime le pin désigné, puis le désélectionne.
@@ -188,19 +188,21 @@ final class TripEditMode extends TripMode with LineReshaping {
       final MapWaypoint waypoint => _select(waypoint),
       // Une portion de tracé gardé, ou un pin : le toucher les désigne, et
       // leur menu s'ouvre.
-      final MapPlanEdge edge => _select(edge),
+      final MapSketchEdge edge => _select(edge),
       // Un point d'une ligne : la ligne entière.
-      MapLineVertex(:final planId, :final edgeId) ||
+      MapLineVertex(:final sketchId, :final edgeId) ||
       MapLineMidpoint(
-        :final planId,
+        :final sketchId,
         :final edgeId,
-      ) => _select(MapPlanEdge(tripId: tripId, planId: planId, edgeId: edgeId)),
+      ) => _select(
+        MapSketchEdge(tripId: tripId, sketchId: sketchId, edgeId: edgeId),
+      ),
       // Toucher le pin dont le menu est ouvert le referme.
       final MapPin pin => Transition.withState(
         (st) => st.slots.get(selectionSlot) == pin ? deselect : _select(pin),
       ),
       // Le bout d'un tracé gardé prend le crayon, pour le prolonger.
-      // MapPlanTip() => SketchEdition.takePencil(tripId),
+      // MapSketchTip() => SketchEdition.takePencil(tripId),
       // L'ancre d'une étape et le curseur se manipulent en les glissant.
       MapWaypointAnchor() || MapSearchResult() => Transition.stay(),
       _ => closeTool,
@@ -213,7 +215,7 @@ final class TripEditMode extends TripMode with LineReshaping {
   @override
   Transition onDragStart(DragStartGesture g) => switch (g.source) {
     // Depuis son bout, on le prolonge.
-    // HitObject(object: final MapPlanTip tip) => SketchEdition.continueFromTip(
+    // HitObject(object: final MapSketchTip tip) => SketchEdition.continueFromTip(
     //   tip,
     // ),
     HitObject(object: final MapWaypoint waypoint) => _select(waypoint),
@@ -235,11 +237,11 @@ final class TripEditMode extends TripMode with LineReshaping {
     // points paraissent.
     HitObject(
       object: final o &&
-          (MapLineVertex(:final planId, :final edgeId) ||
-              MapLineMidpoint(:final planId, :final edgeId)),
+          (MapLineVertex(:final sketchId, :final edgeId) ||
+              MapLineMidpoint(:final sketchId, :final edgeId)),
     ) =>
       _select(
-        MapPlanEdge(tripId: tripId, planId: planId, edgeId: edgeId),
+        MapSketchEdge(tripId: tripId, sketchId: sketchId, edgeId: edgeId),
       ).and(lineToolSlot, LineReshaping.grabbed(o, g.world)),
     _ => Transition.stay(),
   };
@@ -322,7 +324,7 @@ final class TripEditMode extends TripMode with LineReshaping {
   /// Où une étape glissée se pose : sur l'objet survolé, sauf un tracé
   /// gardé — il n'est cible que pour le crayon.
   static WorldOffset waypointDrop(DragUpdateGesture g) => switch (g.target) {
-    null || HitObject(object: MapPlanEdge()) => g.position.world,
+    null || HitObject(object: MapSketchEdge()) => g.position.world,
     final target => target.point,
   };
 

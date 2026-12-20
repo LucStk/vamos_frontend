@@ -12,8 +12,8 @@ import 'package:vamos_cartographie/screens/map/modes/trip/ui/trip_ui.dart';
 import 'package:vamos_cartographie/screens/map/scene/scene_spec.dart';
 import 'package:vamos_cartographie/screens/map/objects/annotations/providers/localization_item_provider.dart';
 import 'package:vamos_cartographie/screens/map/objects/annotations/providers/search_result_item_provider.dart';
-import 'package:vamos_cartographie/screens/map/objects/plan/stored_plan_items.dart';
-import 'package:vamos_cartographie/screens/map/objects/plan/stored_plan_item.dart';
+import 'package:vamos_cartographie/screens/map/objects/sketch/stored_sketch_items.dart';
+import 'package:vamos_cartographie/screens/map/objects/sketch/stored_sketch_item.dart';
 import 'package:vamos_cartographie/screens/map/objects/route/route.dart';
 
 ModeView tripReadyView(TripReadyMode m) => ModeView(
@@ -47,8 +47,8 @@ ModeView tripReadyView(TripReadyMode m) => ModeView(
       // que l'auteur n'a pas encore décidé. Les épingles, elles, ne sont qu'à
       // l'édition.
       (ref, cam) => m.readOnly
-          ? const <StoredPlanItem>[]
-          : storedPlanItems(ref, m.tripId, cam, muted: true),
+          ? const <StoredSketchItem>[]
+          : storedSketchItems(ref, m.tripId, cam, muted: true),
     ],
     // Un jour sélectionné : le reste de la route s'efface.
     traits: [(ref, cam) => dimOutsideSelectedDay(ref, m.tripId, cam)],

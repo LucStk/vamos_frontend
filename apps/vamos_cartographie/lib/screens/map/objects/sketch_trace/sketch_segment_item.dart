@@ -122,13 +122,13 @@ final class SketchSegmentItem extends LineItem {
   final bool pending;
 
   /// La mobilité en cours de dessin : le tracé en prend la couleur, comme les
-  /// plans gardés. Null : le papier nu.
+  /// tracés gardés. Null : le papier nu.
   final MobilityType? mobility;
 
   /// D'où vient la géométrie de cette portion : le motif de tirets le dit.
   final GeometrySource source;
 
-  /// Largeur du trait : fin, comme les plans gardés. Plus large pendant un
+  /// Largeur du trait : fin, comme les tracés gardés. Plus large pendant un
   /// calcul, pour que les hachures se lisent.
   @override
   ScreenLength get visualRadius => pending ? 5.px : 3.px;

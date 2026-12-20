@@ -1,6 +1,6 @@
 import 'package:riverpod/riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:vamos_cartographie/screens/map/engine/plan_store.dart';
+import 'package:vamos_cartographie/screens/map/engine/sketch_editor.dart';
 import 'package:path_editor/path_editor.dart';
 
 part 'sketch_mobility_type_provider.g.dart';
@@ -15,4 +15,4 @@ part 'sketch_mobility_type_provider.g.dart';
 /// Le choix survit à la sortie de l'outil et meurt avec le voyage.
 @Riverpod(keepAlive: true)
 MobilityType sketchMobilityType(Ref ref) =>
-    ref.watch(currentPlanProvider.select((e) => e.mobility));
+    ref.watch(currentSketchEditorProvider.select((e) => e.mobility));

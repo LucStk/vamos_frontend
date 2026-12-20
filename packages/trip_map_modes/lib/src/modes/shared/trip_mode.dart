@@ -7,7 +7,7 @@ import 'package:trip_map_modes/src/modes/shared/slots/pending_waypoint_slot.dart
 import 'package:trip_map_modes/src/modes/shared/slots/search_result_marker_slot.dart';
 import 'package:trip_map_modes/src/modes/shared/slots/selection_slot.dart';
 import 'package:trip_map_modes/src/modes/shared/slots/trip_return_view_slot.dart';
-import 'package:trip_map_modes/src/plan_editing/plan_dispatch.dart';
+import 'package:trip_map_modes/src/sketch_editing/sketch_dispatch.dart';
 import 'package:trip_map_modes/src/modes/trip/trip_loading_mode.dart';
 import 'package:trip_map_modes/src/modes/trip/trip_ready_mode.dart';
 import 'package:trip_map_modes/src/modes/trip_edit/trip_edit_mode.dart';
@@ -85,7 +85,7 @@ abstract class TripMode extends AppMode {
               // de choix : cette branche repasse à chaque retour à la lecture,
               // sortie d'outil comprise.
               .dispatching(
-                PlanDispatch(
+                SketchDispatch(
                   id,
                   .seedMobility(entry is TripReady ? entry.lastMobility : null),
                 ),

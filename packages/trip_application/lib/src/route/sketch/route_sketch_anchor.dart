@@ -48,7 +48,7 @@ final class RouteSectionSpot extends RouteSpot {
 }
 
 /// Ancre sur la route : le seul départ de tracé qui veut dire quelque chose
-/// pour le serveur. Une branche ([PlanSketchAnchor]) part d'un tracé qui
+/// pour le serveur. Une branche ([StoredSketchAnchor]) part d'un tracé qui
 /// n'est pas encore une route, donc elle ne peut pas être ajoutée au voyage
 /// telle quelle.
 final class RouteSketchAnchor extends SketchAnchor {

@@ -10,7 +10,7 @@ import 'package:vamos_cartographie/data/trip/route/injection/stored_sketches_sto
 import 'package:vamos_cartographie/data/trip/trip/injection/trip_data_loader.dart';
 import 'package:vamos_cartographie/screens/map/camera/map_camera_provider.dart';
 import 'package:vamos_cartographie/screens/map/engine/mode_machine.dart';
-import 'package:vamos_cartographie/screens/map/engine/plan_store.dart';
+import 'package:vamos_cartographie/screens/map/engine/sketch_editor.dart';
 import 'package:vamos_cartographie/screens/map/modes/shared/cursor_panel.dart';
 import 'package:vamos_cartographie/core/l10n/app_locale_provider.dart';
 import 'package:vamos_cartographie/core/l10n/l10n.dart';
@@ -62,7 +62,7 @@ Future<void> moveRouteEndTo(
   );
 }
 
-/// Pose le curseur de la route en [target], sur un calque de [plans] : la
+/// Pose le curseur de la route en [target], sur un calque de [sketches] : la
 /// route le suit tout de suite, puis le serveur confirme (voir
 /// `RouteEditor.moveCursor`). En cas d'échec, elle revient où elle était.
 Future<void> placeRouteCursor(
@@ -70,13 +70,13 @@ Future<void> placeRouteCursor(
   BuildContext context,
   TripId tripId,
   LatLng target,
-  List<StoredSketch> plans, {
+  List<StoredSketch> sketches, {
   required bool forwardIfUnknown,
 }) async {
   final messenger = ScaffoldMessenger.maybeOf(context);
   final result = await ref
       .read(routeStoreProvider(tripId).notifier)
-      .moveCursor(target, plans, forwardIfUnknown: forwardIfUnknown);
+      .moveCursor(target, sketches, forwardIfUnknown: forwardIfUnknown);
   _moved(
     ref,
     messenger,
@@ -129,11 +129,11 @@ Future<void> lineToCursor(
   final from = traceStart(ref, tripId);
   if (from == null) return;
   final messenger = ScaffoldMessenger.maybeOf(context);
-  final plans = ref.read(planStoreProvider(tripId).notifier);
+  final sketches = ref.read(sketchEditorProvider(tripId).notifier);
   final camera = ref.read(mapCameraProvider);
   try {
     if (computed) {
-      final failure = await plans.computeLine([
+      final failure = await sketches.computeLine([
         camera.worldOffsetToLatLng(from.point),
         camera.worldOffsetToLatLng(at),
       ]);
@@ -145,8 +145,8 @@ Future<void> lineToCursor(
         );
       }
     } else {
-      plans.dispatch(.drawLine(from: from.point, joints: const [], end: at));
-      await plans.writes;
+      sketches.dispatch(.drawLine(from: from.point, joints: const [], end: at));
+      await sketches.writes;
     }
   } on Object catch (e) {
     messenger?.showSnackBar(
@@ -166,6 +166,6 @@ Future<void> lineToCursor(
 /// relit.
 void layersChangedOnServer(WidgetRef ref, TripId tripId) {
   ref
-      .read(planStoreProvider(tripId).notifier)
-      .dispatch(const .routeMovedPlans());
+      .read(sketchEditorProvider(tripId).notifier)
+      .dispatch(const .routeMovedSketches());
 }

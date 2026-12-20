@@ -2,7 +2,7 @@ import 'package:domain_core/domain_core.dart';
 import 'package:map_engine/map_engine.dart';
 import 'package:trip_map_modes/src/modes/shared/slots/trip_return_view_slot.dart';
 import 'package:trip_map_modes/src/modes/shared/trip_mode.dart';
-import 'package:trip_map_modes/src/plan_editing/plan_dispatch.dart';
+import 'package:trip_map_modes/src/sketch_editing/sketch_dispatch.dart';
 
 /// La gomme en main : le doigt efface les tracés gardés là où il frotte, et
 /// le trou se recoud.
@@ -11,7 +11,7 @@ import 'package:trip_map_modes/src/plan_editing/plan_dispatch.dart';
 /// de là ; posé ailleurs, il déplace la carte. L'effacement se voit en
 /// direct, la gomme sous le doigt, et ne va sur l'appareil qu'au lever.
 ///
-/// Pas un `SketchToolMode` : la gomme touche aux plans gardés, donc le tracé
+/// Pas un `SketchToolMode` : la gomme touche aux tracés gardés, donc le tracé
 /// du crayon doit quitter la mémoire. Il sera relu du disque au besoin.
 final class SketchErasing extends TripMode {
   const SketchErasing(super.tripId);
@@ -30,11 +30,11 @@ final class SketchErasing extends TripMode {
   Transition onDragging(DragUpdateGesture g) => _rub([g.world]);
 
   @override
-  Transition onDragEnd(DragEndGesture g) => editingPlan(tripId, .endRub());
+  Transition onDragEnd(DragEndGesture g) => editingSketch(tripId, .endRub());
 
   @override
   Transition onDragCancel(DragCancelGesture g) =>
-      editingPlan(tripId, .cancelRub());
+      editingSketch(tripId, .cancelRub());
 
   /// Un simple appui efface ce qui est sous le doigt.
   @override

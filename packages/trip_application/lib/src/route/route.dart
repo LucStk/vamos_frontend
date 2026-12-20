@@ -3,7 +3,7 @@ export 'domain/route_insights.dart';
 export "domain/spans/spans.dart";
 export 'domain/route_source.dart';
 
-export "sketch/plan_history.dart";
+export "sketch/trip_history.dart";
 export "sketch/route_sketch_anchor.dart";
 
 export "application/route_editor.dart";
