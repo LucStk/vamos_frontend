@@ -2,7 +2,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/experimental/scope.dart';
-import 'package:vamos_cartographie/data/discovery/discovery/trip_discovery_provider.dart';
+import 'package:vamos_cartographie/screens/map/layers/trip_discovery_provider.dart';
 import 'package:vamos_cartographie/screens/map/camera/map_camera_lifecycle.dart';
 import 'package:vamos_cartographie/screens/map/camera/camera_director_provider.dart';
 import 'package:vamos_cartographie/screens/map/camera/map_camera_provider.dart';

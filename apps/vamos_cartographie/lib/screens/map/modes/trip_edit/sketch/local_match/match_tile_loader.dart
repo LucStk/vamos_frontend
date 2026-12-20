@@ -4,8 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:tile_analysis/matching.dart';
-import 'package:vamos_cartographie/screens/map/modes/trip_edit/sketch/local_match/gunzip_stub.dart'
-    if (dart.library.io) 'package:vamos_cartographie/screens/map/modes/trip_edit/sketch/local_match/gunzip_io.dart';
+import 'package:vamos_cartographie/core/network/gunzip/gunzip_stub.dart'
+    if (dart.library.io) 'package:vamos_cartographie/core/network/gunzip/gunzip_io.dart';
 
 /// La source des tuiles : la même que la carte (`assets/map/styles/vamos.json`,
 /// source `openmaptiles`). Son TileJSON donne l'adresse versionnée des tuiles.

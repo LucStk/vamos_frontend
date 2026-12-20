@@ -4,8 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:discovery_application/discovery_application.dart';
 import 'package:vamos_cartographie/data/discovery/atlas/data/territory_cache.dart';
-import 'package:vamos_cartographie/screens/map/modes/trip_edit/sketch/local_match/gunzip_stub.dart'
-    if (dart.library.io) 'package:vamos_cartographie/screens/map/modes/trip_edit/sketch/local_match/gunzip_io.dart';
+import 'package:vamos_cartographie/core/network/gunzip/gunzip_stub.dart'
+    if (dart.library.io) 'package:vamos_cartographie/core/network/gunzip/gunzip_io.dart';
 
 /// L'arbre des territoires, lu dans le fichier statique du backend : plus de
 /// requête GraphQL pour lui. Le serveur ne sert plus que les voyages.

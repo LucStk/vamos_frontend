@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vamos_cartographie/data/discovery/atlas/providers/atlas_repository_provider.dart';
 import 'package:vamos_cartographie/data/trip/trip/injection/trip_data_loader.dart';
-import 'package:vamos_cartographie/data/discovery/discovery/trip_discovery_provider.dart';
+import 'package:vamos_cartographie/screens/map/layers/trip_discovery_provider.dart';
 import 'package:vamos_cartographie/data/account/user_profile/user_profile.dart';
 import 'package:discovery_application/discovery_application.dart';
 
