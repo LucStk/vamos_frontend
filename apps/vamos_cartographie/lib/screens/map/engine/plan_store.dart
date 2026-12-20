@@ -16,7 +16,7 @@ part 'plan_store.g.dart';
 ///
 /// Tout ce qu'il fait est dans `PlanEditor` (le noyau `path_editor`) : ici on
 /// ne lui donne que ce qu'il ne peut pas avoir —
-/// l'appareil où les plans sont gardés, la caméra qui traduit les
+/// l'état des calques où les plans sont gardés, la caméra qui traduit les
 /// coordonnées, la route telle qu'elle est.
 ///
 /// Monté ici plutôt qu'avec les autres stores : son pont de coordonnées est la
@@ -42,19 +42,12 @@ class PlanStoreNotifier extends _$PlanStoreNotifier with PlanEditor<TripId> {
   TripId get owner => tripId;
 
   @override
-  StoredSketchesRepository<TripId> get plansRepo =>
-      ref.read(routeSketchesRepositoryProvider);
+  LayersStoreEditor<TripId> get layers =>
+      ref.read(layersStoreProvider(tripId).notifier);
 
   @override
   SketchProjector get projector =>
       _CameraProjector(ref.read(mapCameraProvider));
-
-  @override
-  List<StoredSketch> get keptPlans =>
-      ref.read(storedSketchesProvider(tripId)).value ?? const [];
-
-  @override
-  void plansChanged() => ref.invalidate(storedSketchesProvider(tripId));
 
   @override
   TripHistoryNotifier get history =>

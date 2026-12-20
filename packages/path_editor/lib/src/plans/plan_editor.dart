@@ -4,7 +4,7 @@ import 'package:latlong2/latlong.dart';
 
 import 'package:domain_core/domain_core.dart';
 import 'package:path_editor/src/plans/sketch_projector.dart';
-import 'package:path_editor/src/plans/stored_sketches_repository.dart';
+import 'package:path_editor/src/layers/layers_store_editor.dart';
 import 'package:path_editor/src/domain/routing_failure.dart';
 import 'package:path_editor/src/plans/plan_step.dart';
 import 'package:path_editor/src/plans/plan_merge.dart';
@@ -46,11 +46,13 @@ mixin PlanEditor<K> implements StateWriter<PlanStore>, PlanReading {
   /// À qui sont les plans.
   K get owner;
 
-  /// Les plans gardés.
-  StoredSketchesRepository<K> get plansRepo;
+  /// Les calques gardés : l'éditeur y lit les plans et y écrit. La carte suit
+  /// cet état, il n'y a rien à lui dire de relire.
+  LayersStoreEditor<K> get layers;
 
-  /// L'appareil a changé : ce qui lit les plans gardés doit les relire.
-  void plansChanged();
+  /// Les plans gardés, tels que l'état des calques les tient maintenant.
+  @override
+  List<StoredSketch> get keptPlans => layers.state.plans;
 
   /// L'historique : le crayon et la gomme y rangent leurs pas, et leurs
   /// écritures passent par sa file.
@@ -114,12 +116,11 @@ mixin PlanEditor<K> implements StateWriter<PlanStore>, PlanReading {
       await _put(step, back: false);
       history.recordPlans(step);
       dispatch(PlanSeamsLeft(seamsBetween(rub.before, rub.shown)));
-      plansChanged();
     }),
     AfterWrites(:final action) => _after(() async => dispatch(action)),
     PlansMovedElsewhere() => () {
-      plansRepo.forget(owner);
-      _changedElsewhere();
+      layers.reread().ignore();
+      history.forget();
     }(),
   };
 
@@ -127,8 +128,7 @@ mixin PlanEditor<K> implements StateWriter<PlanStore>, PlanReading {
   Future<void> _execute(PlanWrite write) async {
     switch (write) {
       case WriteDrawnLine(:final start, :final points, :final mobility):
-        await plansRepo.save(
-          owner,
+        layers.save(
           StoredSketch.singleEdge(
             id: await _freePlanId(),
             points: points,
@@ -138,10 +138,8 @@ mixin PlanEditor<K> implements StateWriter<PlanStore>, PlanReading {
             updatedAt: DateTime.now(),
           ),
         );
-        plansChanged();
       case WriteLine(:final id, :final points, :final mobility):
-        await plansRepo.save(owner, _line(id, points, mobility));
-        plansChanged();
+        layers.save(_line(id, points, mobility));
       case WriteLineEdit(:final id, :final edit):
         await _reshapeLine(id, edit);
       case WriteJoin(:final id, :final index, :final onto, :final ontoIndex):
@@ -164,42 +162,35 @@ mixin PlanEditor<K> implements StateWriter<PlanStore>, PlanReading {
         );
       case WriteRemoval(:final planIds):
         for (final id in planIds) {
-          await plansRepo.remove(owner, id);
+          layers.remove(id);
         }
-        plansChanged();
       case WriteMergeAll(:final planIds):
-        final merged = mergedAll(
-          _plansIn(await plansRepo.load(owner), planIds),
-        );
+        final merged = mergedAll(_plansIn(await layers.load(), planIds));
         if (merged == null) return;
-        await plansRepo.save(owner, merged);
+        layers.save(merged);
         for (final id in planIds.skip(1)) {
-          await plansRepo.remove(owner, id);
+          layers.remove(id);
         }
-        plansChanged();
       case WriteMergeInto(:final source, :final target):
-        final now = {for (final p in await plansRepo.load(owner)) p.id: p};
+        final now = {for (final p in await layers.load()) p.id: p};
         final merged = switch ((now[target], now[source])) {
           (final t?, final s?) => mergedInto(t, s),
           _ => null,
         };
         if (merged == null) return;
-        await plansRepo.save(owner, merged);
-        await plansRepo.remove(owner, source);
-        plansChanged();
+        layers.save(merged);
+        layers.remove(source);
       case WriteSeams(:final matched):
         await _snapSeams(matched);
       case WriteComputed(:final action, :final mobility):
         try {
           action._done.complete(
-            await plansRepo.compute(
-              owner,
+            await layers.compute(
               planId: await _freePlanId(),
               points: action.points,
               mobility: mobility,
             ),
           );
-          plansChanged();
         } on Object catch (e, stack) {
           action._done.completeError(e, stack);
         }
@@ -212,7 +203,7 @@ mixin PlanEditor<K> implements StateWriter<PlanStore>, PlanReading {
     Id<StoredSketch> onto,
     int ontoIndex,
   ) async {
-    final plans = await plansRepo.load(owner);
+    final plans = await layers.load();
     final plan = _planOf(plans, id);
     final other = _planOf(plans, onto);
     if (plan == null || other == null || id == onto) return;
@@ -224,27 +215,21 @@ mixin PlanEditor<K> implements StateWriter<PlanStore>, PlanReading {
     final at = otherLine[ontoIndex];
 
     if (plan.mobility != other.mobility) {
-      await plansRepo.save(
-        owner,
+      layers.save(
         _line(id, [...line]..[index] = at, plan.mobility, title: plan.title),
       );
-      plansChanged();
       return;
     }
     // Le bout lâché finit la ligne, et l'autre ligne part du bout touché.
     final head = index == 0 ? line.reversed.toList() : line;
     final tail = ontoIndex == 0 ? otherLine : otherLine.reversed.toList();
     final joined = [...head.sublist(0, head.length - 1), ...tail];
-    await plansRepo.save(
-      owner,
-      _line(id, joined, plan.mobility, title: plan.title),
-    );
-    await plansRepo.remove(owner, onto);
-    plansChanged();
+    layers.save(_line(id, joined, plan.mobility, title: plan.title));
+    layers.remove(onto);
   }
 
   Future<void> _reshapeLine(Id<StoredSketch> id, LineEdit edit) async {
-    final plan = _planOf(await plansRepo.load(owner), id);
+    final plan = _planOf(await layers.load(), id);
     if (plan == null || plan.edges.length != 1) return;
     final List<LatLng> changed;
     try {
@@ -253,14 +238,10 @@ mixin PlanEditor<K> implements StateWriter<PlanStore>, PlanReading {
       return;
     }
     if (changed.length < 2) {
-      await plansRepo.remove(owner, id);
+      layers.remove(id);
     } else {
-      await plansRepo.save(
-        owner,
-        _line(id, changed, plan.mobility, title: plan.title),
-      );
+      layers.save(_line(id, changed, plan.mobility, title: plan.title));
     }
-    plansChanged();
   }
 
   StoredSketch _line(
@@ -279,7 +260,7 @@ mixin PlanEditor<K> implements StateWriter<PlanStore>, PlanReading {
   );
 
   Future<void> _snapSeams(List<(RubSeam, List<LatLng>)> todo) async {
-    final plans = {for (final p in await plansRepo.load(owner)) p.id: p};
+    final plans = {for (final p in await layers.load()) p.id: p};
     final touched = <Id<StoredSketch>>{};
     for (final (seam, points) in todo) {
       final plan = plans[seam.planId];
@@ -297,9 +278,8 @@ mixin PlanEditor<K> implements StateWriter<PlanStore>, PlanReading {
       touched.add(plan.id);
     }
     for (final id in touched) {
-      await plansRepo.save(owner, plans[id]!);
+      layers.save(plans[id]!);
     }
-    if (touched.isNotEmpty) plansChanged();
   }
 
   // --- Les plans gardés ----------------------------------------------------
@@ -312,7 +292,7 @@ mixin PlanEditor<K> implements StateWriter<PlanStore>, PlanReading {
     Id<StoredSketch> planId,
     Id<StoredEdge> edgeId,
   ) async {
-    final (plan, edge) = _edgeOf(await plansRepo.load(owner), (
+    final (plan, edge) = _edgeOf(await layers.load(), (
       planId: planId,
       edgeId: edgeId,
     ));
@@ -354,22 +334,15 @@ mixin PlanEditor<K> implements StateWriter<PlanStore>, PlanReading {
     _after(() => _recording(() => _write(draft, chain)));
   }
 
-  /// Les plans ont changé hors du crayon et de la gomme : ce qui les lit doit
-  /// les relire, et l'historique ne peut plus y revenir.
-  void _changedElsewhere() {
-    plansChanged();
-    history.forget();
-  }
-
   /// Fait [write], et en retient un pas de l'historique s'il a changé
   /// quelque chose sur l'appareil.
   Future<void> _recording(
     Future<void> Function() write, {
     LayerChange? along,
   }) async {
-    final before = await plansRepo.load(owner);
+    final before = await layers.load();
     await write();
-    final after = await plansRepo.load(owner);
+    final after = await layers.load();
     final step = PlanStep.between(before, after).along(along);
     if (step.isEmpty) return;
     _record(step);
@@ -387,9 +360,8 @@ mixin PlanEditor<K> implements StateWriter<PlanStore>, PlanReading {
   /// font d'un pas du crayon ou de la gomme (voir `TripHistory`).
   Future<void> replayPlan(PlanStep step, {required bool back}) async {
     await _put(step, back: back);
-    final plans = await plansRepo.load(owner);
+    final plans = await layers.load();
     dispatch(PlanResumed(_resumedOn(plans)));
-    plansChanged();
   }
 
   /// Le tracé en mémoire, tel que [plans] le gardent : relu de son arête,
@@ -417,9 +389,9 @@ mixin PlanEditor<K> implements StateWriter<PlanStore>, PlanReading {
     for (final change in step.changes) {
       final plan = change.side(back: back);
       if (plan == null) {
-        await plansRepo.remove(owner, change.side(back: !back)!.id);
+        layers.remove(change.side(back: !back)!.id);
       } else {
-        await plansRepo.save(owner, plan);
+        layers.save(plan);
       }
     }
   }
@@ -438,15 +410,17 @@ mixin PlanEditor<K> implements StateWriter<PlanStore>, PlanReading {
   /// d'écriture quand on a effacé y aurait laissé son pas.
   Future<void> _forgetting(SketchTarget at) async {
     await _dropping(at);
-    _changedElsewhere();
+    // Les plans ont changé hors du crayon et de la gomme : l'historique ne
+    // peut plus y revenir.
+    history.forget();
   }
 
   /// Retire le calque : sa ligne est sa seule arête.
   Future<void> _dropping(SketchTarget at) async {
     try {
-      final (plan, edge) = _edgeOf(await plansRepo.load(owner), at);
+      final (plan, edge) = _edgeOf(await layers.load(), at);
       if (plan == null || edge == null) return;
-      await plansRepo.remove(owner, plan.id);
+      layers.remove(plan.id);
     } on Object catch (e, stack) {
       reportFailure('Tracé non supprimé', e, stack);
     }
@@ -459,14 +433,13 @@ mixin PlanEditor<K> implements StateWriter<PlanStore>, PlanReading {
       final at = target;
       if (at != null) {
         await _dropping(at);
-        plansChanged();
       }
       return;
     }
 
     // Le service décide seul entre calque neuf et réécriture de l'arête : ici on ne fait que traduire ce que le tracé a en mémoire.
     final written = writeSketch(
-      plans: await plansRepo.load(owner),
+      plans: await layers.load(),
       newPlanId: await _freePlanId(),
       write: SketchWrite(
         origin: _originOf(draft.startAnchor),
@@ -484,8 +457,7 @@ mixin PlanEditor<K> implements StateWriter<PlanStore>, PlanReading {
       ),
     );
 
-    await plansRepo.save(owner, written.plan);
-    plansChanged();
+    layers.save(written.plan);
 
     // Le tracé retient l'arête que l'écriture a choisie : le geste suivant la
     // retrouve au lieu d'en créer une autre. Un autre tracé, ouvert depuis,
@@ -505,13 +477,12 @@ mixin PlanEditor<K> implements StateWriter<PlanStore>, PlanReading {
     required List<LatLng> points,
     required List<StoredSpan<GeometrySource>> sources,
   }) async {
-    final (plan, edge) = _edgeOf(await plansRepo.load(owner), (
+    final (plan, edge) = _edgeOf(await layers.load(), (
       planId: planId,
       edgeId: edgeId,
     ));
     if (plan == null || edge == null) return;
-    await plansRepo.save(
-      owner,
+    layers.save(
       plan.withSplicedEdge(
         edge,
         from: from,
@@ -521,7 +492,6 @@ mixin PlanEditor<K> implements StateWriter<PlanStore>, PlanReading {
         mobilities: [StoredSpan(0, plan.mobility)],
       ),
     );
-    plansChanged();
   }
 
   /// L'ancre du tracé telle que le modèle la comprend.
@@ -540,7 +510,7 @@ mixin PlanEditor<K> implements StateWriter<PlanStore>, PlanReading {
   /// distinguent par l'instant de leur création, sans compteur à tenir.
   Future<Id<StoredSketch>> _freePlanId() async {
     final base = 'sketch-$owner';
-    final taken = {for (final p in await plansRepo.load(owner)) p.id.value};
+    final taken = {for (final p in await layers.load()) p.id.value};
     return Id<StoredSketch>(
       taken.contains(base)
           ? '$base-${DateTime.now().microsecondsSinceEpoch}'

@@ -168,5 +168,4 @@ void layersChangedOnServer(WidgetRef ref, TripId tripId) {
   ref
       .read(planStoreProvider(tripId).notifier)
       .dispatch(const .routeMovedPlans());
-  ref.invalidate(storedCompositionsProvider(tripId));
 }

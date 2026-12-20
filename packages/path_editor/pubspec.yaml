@@ -10,6 +10,7 @@ environment:
 resolution: workspace
 
 dependencies:
+  dartz: ^0.10.1
   latlong2: ^0.9.1
   domain_core:
     path: ../domain_core

@@ -82,7 +82,7 @@ final class HiddenLayersProvider
   }
 }
 
-String _$hiddenLayersHash() => r'c159fddb5f781045d3e565047882627310e5508d';
+String _$hiddenLayersHash() => r'78b18f3c657d88f9c0f67d00976394ad83847834';
 
 /// Les calques masqués d'un voyage : la carte ne les dessine pas, et on ne
 /// peut pas les toucher. Gardés au serveur, avec leur ordre ; ils se
@@ -175,7 +175,7 @@ final class LayerOrderProvider
   }
 }
 
-String _$layerOrderHash() => r'3765d0f946d6b871e27a10509ea8419bdfc1ced5';
+String _$layerOrderHash() => r'0649fae4f625196d85fb4d14618382794afddc87';
 
 /// L'ordre des calques d'un voyage, du dessus au dessous. Gardé au serveur ;
 /// il règle aussi l'ordre de dessin. Il se change par [LayerEditor].
@@ -272,7 +272,7 @@ final class LayerFoldersProvider
   }
 }
 
-String _$layerFoldersHash() => r'6d682a11c899593284d2ab02182d696d13230612';
+String _$layerFoldersHash() => r'2441994767ecd448be1b2efed0ca3dbbf3dcc1db';
 
 /// Les dossiers de calques d'un voyage. Gardés au serveur, avec l'ordre ;
 /// ils se changent par [LayerEditor].

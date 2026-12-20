@@ -4,6 +4,7 @@ import 'package:path_editor/src/domain/stored_composition.dart';
 import 'package:path_editor/src/domain/stored_sketch.dart';
 import 'package:path_editor/src/layers/layer_tree.dart';
 import 'package:path_editor/src/layers/layers_repository.dart';
+import 'package:path_editor/src/layers/layers_store_editor.dart';
 
 /// Pourquoi des calques ne se composent pas.
 enum CompositionRefusal {
@@ -38,8 +39,8 @@ typedef LayerChange = ({LayerSnapshot before, LayerSnapshot after});
 /// ses dépendances. Ce qui se passe dans un calque — le dessiner, le gommer,
 /// le supprimer — reste à `PlanEditor`.
 ///
-/// Les intentions sont synchrones : la mémoire du dépôt change tout de suite,
-/// [layersChanged] le dit, et l'écriture part ensuite. Sauf le masquage,
+/// Les intentions sont synchrones : l'état des calques change tout de suite,
+/// et l'écriture part ensuite. Sauf le masquage,
 /// chacune est un pas de l'historique, que [recordLayers] lui confie et que
 /// [restoreLayers] rejoue. L'historique n'est pas ici : celui qui monte
 /// l'éditeur le fournit.
@@ -47,14 +48,12 @@ mixin LayerEditor<K> {
   /// À qui sont les calques.
   K get owner;
 
-  LayersRepository<K> get layersRepo;
+  /// Les calques gardés : l'éditeur y lit le rangement et les compositions,
+  /// et y écrit. La barre et la carte suivent cet état.
+  LayersStoreEditor<K> get layerStore;
 
   /// Les calques déjà lus. Une composition se décide sur eux.
-  List<StoredSketch> get keptPlans;
-
-  /// Le rangement ou les compositions ont changé : ce qui les lit doit les
-  /// relire.
-  void layersChanged();
+  List<StoredSketch> get keptPlans => layerStore.state.plans;
 
   /// Signale l'échec d'une écriture, que rien n'attend.
   void reportFailure(String what, Object error, StackTrace stack);
@@ -67,9 +66,9 @@ mixin LayerEditor<K> {
   List<String> get orderedIds => orderedLayers(
     [
       for (final p in keptPlans) p.id.value,
-      for (final c in layersRepo.compositionsOf(owner)) c.id.value,
+      for (final c in layerStore.state.compositions) c.id.value,
     ],
-    layersRepo.arrangementOf(owner).order,
+    layerStore.state.arrangement.order,
     (id) => id,
   );
 
@@ -78,7 +77,7 @@ mixin LayerEditor<K> {
 
   /// Masque le calque [id], ou le montre s'il l'était.
   void toggleHidden(String id) {
-    final hidden = layersRepo.arrangementOf(owner).hidden;
+    final hidden = layerStore.state.arrangement.hidden;
     _arrange(
       hidden: hidden.contains(id)
           ? {
@@ -90,7 +89,7 @@ mixin LayerEditor<K> {
   }
 
   /// Les dossiers du voyage.
-  List<LayerFolder> get folders => layersRepo.arrangementOf(owner).folders;
+  List<LayerFolder> get folders => layerStore.state.arrangement.folders;
 
   /// Le dossier où est le calque [id], null s'il n'est dans aucun.
   LayerFolder? folderOf(String id) =>
@@ -184,7 +183,7 @@ mixin LayerEditor<K> {
   /// déjà. Pas un pas de l'historique.
   void toggleAllHidden(List<String> ids) {
     if (ids.isEmpty) return;
-    final hidden = layersRepo.arrangementOf(owner).hidden;
+    final hidden = layerStore.state.arrangement.hidden;
     final allHidden = ids.every(hidden.contains);
     _arrange(
       hidden: allHidden
@@ -229,7 +228,7 @@ mixin LayerEditor<K> {
         updatedAt: now,
       );
       final order = orderedIds;
-      _write('Composition', layersRepo.saveComposition(owner, composition));
+      _write('Composition', layerStore.saveComposition(composition));
       _arrange(order: [composition.id.value, ...order]);
     });
     return null;
@@ -242,8 +241,7 @@ mixin LayerEditor<K> {
     Id<StoredComposition> composition,
     Id<StoredSketch> layer,
   ) {
-    final current = layersRepo
-        .compositionsOf(owner)
+    final current = layerStore.state.compositions
         .where((c) => c.id == composition)
         .firstOrNull;
     if (current == null) return CompositionRefusal.tooFew;
@@ -256,8 +254,7 @@ mixin LayerEditor<K> {
     _recording(() {
       _write(
         'Assemblage',
-        layersRepo.saveComposition(
-          owner,
+        layerStore.saveComposition(
           StoredComposition(
             id: current.id,
             title: current.title,
@@ -267,15 +264,13 @@ mixin LayerEditor<K> {
           ),
         ),
       );
-      layersChanged();
     });
     return null;
   }
 
   /// Fait de [composition] l'itinéraire suivi ; null : plus d'itinéraire.
   void follow(Id<StoredComposition>? composition) => _recording(() {
-    _write('Itinéraire', layersRepo.follow(owner, composition));
-    layersChanged();
+    _write('Itinéraire', layerStore.follow(composition));
   });
 
   /// Fait ce qu'un glisser a décidé ([LayerTree.dropBefore], [dropInto]).
@@ -318,7 +313,7 @@ mixin LayerEditor<K> {
     };
     void drop() {
       for (final id in compositions) {
-        _write('Composition', layersRepo.removeComposition(owner, id));
+        _write('Composition', layerStore.removeComposition(id));
       }
       if (folders.isNotEmpty) {
         // Les dossiers vidés partent avec ce qu'ils gardaient.
@@ -329,7 +324,6 @@ mixin LayerEditor<K> {
           ],
         );
       }
-      if (compositions.isNotEmpty) layersChanged();
     }
 
     if (sketches.isEmpty) {
@@ -341,8 +335,7 @@ mixin LayerEditor<K> {
 
   /// Oublie la composition [id], pas ses calques.
   void dropComposition(Id<StoredComposition> id) => _recording(() {
-    _write('Composition', layersRepo.removeComposition(owner, id));
-    layersChanged();
+    _write('Composition', layerStore.removeComposition(id));
   });
 
   /// Remet les calques comme [snapshot] les montre : c'est ce qu'Annuler et
@@ -352,33 +345,31 @@ mixin LayerEditor<K> {
   /// Rend la main dès les calques remis en mémoire : Annuler n'attend pas le
   /// serveur.
   Future<void> restoreLayers(LayerSnapshot snapshot) async {
-    final current = [...layersRepo.compositionsOf(owner)];
+    final current = [...layerStore.state.compositions];
     final followed = _followedIn(current);
     final kept = {for (final c in snapshot.compositions) c.id};
     final writes = <Future<void>>[
       for (final c in current)
-        if (!kept.contains(c.id)) layersRepo.removeComposition(owner, c.id),
+        if (!kept.contains(c.id)) layerStore.removeComposition(c.id),
       for (final c in snapshot.compositions)
-        if (!current.any((k) => identical(k, c)))
-          layersRepo.saveComposition(owner, c),
+        if (!current.any((k) => identical(k, c))) layerStore.saveComposition(c),
       // Une composition réécrite ne dit pas au serveur qu'elle est suivie.
       if (_followedIn(snapshot.compositions) != followed)
-        layersRepo.follow(owner, _followedIn(snapshot.compositions)),
-      layersRepo.arrange(owner, (
+        layerStore.follow(_followedIn(snapshot.compositions)),
+      layerStore.arrange((
         order: snapshot.order,
-        hidden: layersRepo.arrangementOf(owner).hidden,
+        hidden: layerStore.state.arrangement.hidden,
         folders: snapshot.folders,
       )),
     ];
-    layersChanged();
     _write('Calques non remis', Future.wait(writes));
   }
 
   /// Ce que l'historique retient des calques, tels qu'ils sont.
   LayerSnapshot get _snapshot => (
-    order: layersRepo.arrangementOf(owner).order,
-    compositions: [...layersRepo.compositionsOf(owner)],
-    folders: layersRepo.arrangementOf(owner).folders,
+    order: layerStore.state.arrangement.order,
+    compositions: [...layerStore.state.compositions],
+    folders: layerStore.state.arrangement.folders,
   );
 
   /// Fait [change], et le confie à l'historique s'il a changé quelque chose.
@@ -405,16 +396,15 @@ mixin LayerEditor<K> {
     Set<String>? hidden,
     List<LayerFolder>? folders,
   }) {
-    final current = layersRepo.arrangementOf(owner);
+    final current = layerStore.state.arrangement;
     _write(
       'Rangement des calques',
-      layersRepo.arrange(owner, (
+      layerStore.arrange((
         order: order ?? current.order,
         hidden: hidden ?? current.hidden,
         folders: folders ?? current.folders,
       )),
     );
-    layersChanged();
   }
 
   void _write(String what, Future<void> write) => write.catchError(

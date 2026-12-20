@@ -10,9 +10,9 @@ part of 'plan_store.dart';
 // ignore_for_file: type=lint, type=warning
 /// L'éditeur de plan, monté.
 ///
-/// Tout ce qu'il fait est dans `PlanEditor` (`trip_application`), auprès de
-/// `RouteEditor` : ici on ne lui donne que ce qu'il ne peut pas avoir —
-/// l'appareil où les plans sont gardés, la caméra qui traduit les
+/// Tout ce qu'il fait est dans `PlanEditor` (le noyau `path_editor`) : ici on
+/// ne lui donne que ce qu'il ne peut pas avoir —
+/// l'état des calques où les plans sont gardés, la caméra qui traduit les
 /// coordonnées, la route telle qu'elle est.
 ///
 /// Monté ici plutôt qu'avec les autres stores : son pont de coordonnées est la
@@ -25,9 +25,9 @@ final planStoreProvider = PlanStoreNotifierFamily._();
 
 /// L'éditeur de plan, monté.
 ///
-/// Tout ce qu'il fait est dans `PlanEditor` (`trip_application`), auprès de
-/// `RouteEditor` : ici on ne lui donne que ce qu'il ne peut pas avoir —
-/// l'appareil où les plans sont gardés, la caméra qui traduit les
+/// Tout ce qu'il fait est dans `PlanEditor` (le noyau `path_editor`) : ici on
+/// ne lui donne que ce qu'il ne peut pas avoir —
+/// l'état des calques où les plans sont gardés, la caméra qui traduit les
 /// coordonnées, la route telle qu'elle est.
 ///
 /// Monté ici plutôt qu'avec les autres stores : son pont de coordonnées est la
@@ -38,9 +38,9 @@ final class PlanStoreNotifierProvider
     extends $NotifierProvider<PlanStoreNotifier, PlanStore> {
   /// L'éditeur de plan, monté.
   ///
-  /// Tout ce qu'il fait est dans `PlanEditor` (`trip_application`), auprès de
-  /// `RouteEditor` : ici on ne lui donne que ce qu'il ne peut pas avoir —
-  /// l'appareil où les plans sont gardés, la caméra qui traduit les
+  /// Tout ce qu'il fait est dans `PlanEditor` (le noyau `path_editor`) : ici on
+  /// ne lui donne que ce qu'il ne peut pas avoir —
+  /// l'état des calques où les plans sont gardés, la caméra qui traduit les
   /// coordonnées, la route telle qu'elle est.
   ///
   /// Monté ici plutôt qu'avec les autres stores : son pont de coordonnées est la
@@ -91,13 +91,13 @@ final class PlanStoreNotifierProvider
   }
 }
 
-String _$planStoreNotifierHash() => r'06e13745df57b1432ebb079358ec78961312513e';
+String _$planStoreNotifierHash() => r'137afb755e1976e9962275e8786e6db21e9d5a89';
 
 /// L'éditeur de plan, monté.
 ///
-/// Tout ce qu'il fait est dans `PlanEditor` (`trip_application`), auprès de
-/// `RouteEditor` : ici on ne lui donne que ce qu'il ne peut pas avoir —
-/// l'appareil où les plans sont gardés, la caméra qui traduit les
+/// Tout ce qu'il fait est dans `PlanEditor` (le noyau `path_editor`) : ici on
+/// ne lui donne que ce qu'il ne peut pas avoir —
+/// l'état des calques où les plans sont gardés, la caméra qui traduit les
 /// coordonnées, la route telle qu'elle est.
 ///
 /// Monté ici plutôt qu'avec les autres stores : son pont de coordonnées est la
@@ -125,9 +125,9 @@ final class PlanStoreNotifierFamily extends $Family
 
   /// L'éditeur de plan, monté.
   ///
-  /// Tout ce qu'il fait est dans `PlanEditor` (`trip_application`), auprès de
-  /// `RouteEditor` : ici on ne lui donne que ce qu'il ne peut pas avoir —
-  /// l'appareil où les plans sont gardés, la caméra qui traduit les
+  /// Tout ce qu'il fait est dans `PlanEditor` (le noyau `path_editor`) : ici on
+  /// ne lui donne que ce qu'il ne peut pas avoir —
+  /// l'état des calques où les plans sont gardés, la caméra qui traduit les
   /// coordonnées, la route telle qu'elle est.
   ///
   /// Monté ici plutôt qu'avec les autres stores : son pont de coordonnées est la
@@ -144,9 +144,9 @@ final class PlanStoreNotifierFamily extends $Family
 
 /// L'éditeur de plan, monté.
 ///
-/// Tout ce qu'il fait est dans `PlanEditor` (`trip_application`), auprès de
-/// `RouteEditor` : ici on ne lui donne que ce qu'il ne peut pas avoir —
-/// l'appareil où les plans sont gardés, la caméra qui traduit les
+/// Tout ce qu'il fait est dans `PlanEditor` (le noyau `path_editor`) : ici on
+/// ne lui donne que ce qu'il ne peut pas avoir —
+/// l'état des calques où les plans sont gardés, la caméra qui traduit les
 /// coordonnées, la route telle qu'elle est.
 ///
 /// Monté ici plutôt qu'avec les autres stores : son pont de coordonnées est la

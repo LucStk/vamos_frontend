@@ -1,5 +1,6 @@
 import 'package:domain_core/domain_core.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/data/trip/route/injection/stored_sketches_store.dart';
@@ -12,37 +13,24 @@ part 'hidden_layers.g.dart';
 /// peut pas les toucher. Gardés au serveur, avec leur ordre ; ils se
 /// changent par [LayerEditor].
 @Riverpod(keepAlive: true)
-Set<Id<StoredSketch>> hiddenLayers(Ref ref, TripId tripId) {
-  // Relu quand les plans le sont : le rangement arrive avec eux.
-  ref.watch(storedSketchesProvider(tripId));
-  return {
-    for (final id
-        in ref
-            .read(routeSketchesRepositoryProvider)
-            .arrangementOf(tripId)
-            .hidden)
-      Id<StoredSketch>(id),
-  };
-}
+Set<Id<StoredSketch>> hiddenLayers(Ref ref, TripId tripId) => {
+  for (final id in ref.watch(
+    layersStoreProvider(tripId).select((s) => s.arrangement.hidden),
+  ))
+    Id<StoredSketch>(id),
+};
 
 /// L'ordre des calques d'un voyage, du dessus au dessous. Gardé au serveur ;
 /// il règle aussi l'ordre de dessin. Il se change par [LayerEditor].
 @Riverpod(keepAlive: true)
-List<String> layerOrder(Ref ref, TripId tripId) {
-  ref.watch(storedSketchesProvider(tripId));
-  return ref.read(routeSketchesRepositoryProvider).arrangementOf(tripId).order;
-}
+List<String> layerOrder(Ref ref, TripId tripId) =>
+    ref.watch(layersStoreProvider(tripId).select((s) => s.arrangement.order));
 
 /// Les dossiers de calques d'un voyage. Gardés au serveur, avec l'ordre ;
 /// ils se changent par [LayerEditor].
 @Riverpod(keepAlive: true)
-List<LayerFolder> layerFolders(Ref ref, TripId tripId) {
-  ref.watch(storedSketchesProvider(tripId));
-  return ref
-      .read(routeSketchesRepositoryProvider)
-      .arrangementOf(tripId)
-      .folders;
-}
+List<LayerFolder> layerFolders(Ref ref, TripId tripId) =>
+    ref.watch(layersStoreProvider(tripId).select((s) => s.arrangement.folders));
 
 /// La gestion des calques du voyage [tripId] : les ranger, les masquer, les
 /// composer.
@@ -61,20 +49,8 @@ final class _AppLayerEditor with LayerEditor<TripId> {
   TripId get owner => tripId;
 
   @override
-  LayersRepository<TripId> get layersRepo =>
-      _ref.read(routeSketchesRepositoryProvider);
-
-  @override
-  List<StoredSketch> get keptPlans =>
-      _ref.read(storedSketchesProvider(tripId)).value ?? const [];
-
-  @override
-  void layersChanged() {
-    _ref.invalidate(hiddenLayersProvider(tripId));
-    _ref.invalidate(layerOrderProvider(tripId));
-    _ref.invalidate(layerFoldersProvider(tripId));
-    _ref.invalidate(storedCompositionsProvider(tripId));
-  }
+  LayersStoreEditor<TripId> get layerStore =>
+      _ref.read(layersStoreProvider(tripId).notifier);
 
   @override
   void reportFailure(String what, Object error, StackTrace stack) =>

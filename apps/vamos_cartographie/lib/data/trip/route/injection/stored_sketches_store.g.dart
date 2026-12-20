@@ -8,14 +8,14 @@ part of 'stored_sketches_store.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Les plans, gardés au serveur. Gardé en vie : il tient en mémoire les plans
-/// déjà lus, pour qu'un geste n'attende pas une lecture réseau.
+/// Les calques, au serveur. Sans état, comme le dépôt de la route : ce qui
+/// est tenu en mémoire est dans [LayersStoreNotifier].
 
 @ProviderFor(routeSketchesRepository)
 final routeSketchesRepositoryProvider = RouteSketchesRepositoryProvider._();
 
-/// Les plans, gardés au serveur. Gardé en vie : il tient en mémoire les plans
-/// déjà lus, pour qu'un geste n'attende pas une lecture réseau.
+/// Les calques, au serveur. Sans état, comme le dépôt de la route : ce qui
+/// est tenu en mémoire est dans [LayersStoreNotifier].
 
 final class RouteSketchesRepositoryProvider
     extends
@@ -25,8 +25,8 @@ final class RouteSketchesRepositoryProvider
           RouteSketchesRepositoryImpl
         >
     with $Provider<RouteSketchesRepositoryImpl> {
-  /// Les plans, gardés au serveur. Gardé en vie : il tient en mémoire les plans
-  /// déjà lus, pour qu'un geste n'attende pas une lecture réseau.
+  /// Les calques, au serveur. Sans état, comme le dépôt de la route : ce qui
+  /// est tenu en mémoire est dans [LayersStoreNotifier].
   RouteSketchesRepositoryProvider._()
     : super(
         from: null,
@@ -62,22 +62,166 @@ final class RouteSketchesRepositoryProvider
 }
 
 String _$routeSketchesRepositoryHash() =>
-    r'b957ee17b76439f5c9a21e5918817e6982786846';
+    r'c36c7732b9c53c97da302c9803e32903f99b96c0';
 
-/// Les tracés gardés pour ce voyage.
+/// Les calques d'un voyage, dans un seul état : les plans, leur rangement et
+/// leurs compositions (voir `LayersStore`). Comme `RouteStoreNotifier` pour
+/// la route : les écritures, optimistes, sont dans `LayersStoreEditor`, et
+/// partent par la file de mutations.
 ///
-/// Invalidé par les écritures du tracé (voir `PlanEditor`), pour que la carte
-/// montre ce qui est gardé sans qu'on ait à le lui dire deux fois. La relecture
-/// vient de la mémoire du dépôt, pas du réseau.
+/// `PlanEditor` et `LayerEditor` écrivent ici ; la carte et la barre lisent
+/// ce qui en découle ([storedSketchesProvider], [hiddenLayersProvider]…),
+/// sans qu'on ait à leur dire de relire.
+
+@ProviderFor(LayersStoreNotifier)
+final layersStoreProvider = LayersStoreNotifierFamily._();
+
+/// Les calques d'un voyage, dans un seul état : les plans, leur rangement et
+/// leurs compositions (voir `LayersStore`). Comme `RouteStoreNotifier` pour
+/// la route : les écritures, optimistes, sont dans `LayersStoreEditor`, et
+/// partent par la file de mutations.
+///
+/// `PlanEditor` et `LayerEditor` écrivent ici ; la carte et la barre lisent
+/// ce qui en découle ([storedSketchesProvider], [hiddenLayersProvider]…),
+/// sans qu'on ait à leur dire de relire.
+final class LayersStoreNotifierProvider
+    extends $NotifierProvider<LayersStoreNotifier, LayersStore> {
+  /// Les calques d'un voyage, dans un seul état : les plans, leur rangement et
+  /// leurs compositions (voir `LayersStore`). Comme `RouteStoreNotifier` pour
+  /// la route : les écritures, optimistes, sont dans `LayersStoreEditor`, et
+  /// partent par la file de mutations.
+  ///
+  /// `PlanEditor` et `LayerEditor` écrivent ici ; la carte et la barre lisent
+  /// ce qui en découle ([storedSketchesProvider], [hiddenLayersProvider]…),
+  /// sans qu'on ait à leur dire de relire.
+  LayersStoreNotifierProvider._({
+    required LayersStoreNotifierFamily super.from,
+    required TripId super.argument,
+  }) : super(
+         retry: null,
+         name: r'layersStoreProvider',
+         isAutoDispose: false,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$layersStoreNotifierHash();
+
+  @override
+  String toString() {
+    return r'layersStoreProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  LayersStoreNotifier create() => LayersStoreNotifier();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(LayersStore value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<LayersStore>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is LayersStoreNotifierProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$layersStoreNotifierHash() =>
+    r'3b9c6c97a83251650d9dfb70dd4ef9e3d1bbb2f7';
+
+/// Les calques d'un voyage, dans un seul état : les plans, leur rangement et
+/// leurs compositions (voir `LayersStore`). Comme `RouteStoreNotifier` pour
+/// la route : les écritures, optimistes, sont dans `LayersStoreEditor`, et
+/// partent par la file de mutations.
+///
+/// `PlanEditor` et `LayerEditor` écrivent ici ; la carte et la barre lisent
+/// ce qui en découle ([storedSketchesProvider], [hiddenLayersProvider]…),
+/// sans qu'on ait à leur dire de relire.
+
+final class LayersStoreNotifierFamily extends $Family
+    with
+        $ClassFamilyOverride<
+          LayersStoreNotifier,
+          LayersStore,
+          LayersStore,
+          LayersStore,
+          TripId
+        > {
+  LayersStoreNotifierFamily._()
+    : super(
+        retry: null,
+        name: r'layersStoreProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: false,
+      );
+
+  /// Les calques d'un voyage, dans un seul état : les plans, leur rangement et
+  /// leurs compositions (voir `LayersStore`). Comme `RouteStoreNotifier` pour
+  /// la route : les écritures, optimistes, sont dans `LayersStoreEditor`, et
+  /// partent par la file de mutations.
+  ///
+  /// `PlanEditor` et `LayerEditor` écrivent ici ; la carte et la barre lisent
+  /// ce qui en découle ([storedSketchesProvider], [hiddenLayersProvider]…),
+  /// sans qu'on ait à leur dire de relire.
+
+  LayersStoreNotifierProvider call(TripId tripId) =>
+      LayersStoreNotifierProvider._(argument: tripId, from: this);
+
+  @override
+  String toString() => r'layersStoreProvider';
+}
+
+/// Les calques d'un voyage, dans un seul état : les plans, leur rangement et
+/// leurs compositions (voir `LayersStore`). Comme `RouteStoreNotifier` pour
+/// la route : les écritures, optimistes, sont dans `LayersStoreEditor`, et
+/// partent par la file de mutations.
+///
+/// `PlanEditor` et `LayerEditor` écrivent ici ; la carte et la barre lisent
+/// ce qui en découle ([storedSketchesProvider], [hiddenLayersProvider]…),
+/// sans qu'on ait à leur dire de relire.
+
+abstract class _$LayersStoreNotifier extends $Notifier<LayersStore> {
+  late final _$args = ref.$arg as TripId;
+  TripId get tripId => _$args;
+
+  LayersStore build(TripId tripId);
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<LayersStore, LayersStore>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<LayersStore, LayersStore>,
+              LayersStore,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, () => build(_$args));
+  }
+}
+
+/// Les tracés gardés pour ce voyage, une fois lus. Suit l'état des calques :
+/// une écriture s'y voit tout de suite.
 
 @ProviderFor(storedSketches)
 final storedSketchesProvider = StoredSketchesFamily._();
 
-/// Les tracés gardés pour ce voyage.
-///
-/// Invalidé par les écritures du tracé (voir `PlanEditor`), pour que la carte
-/// montre ce qui est gardé sans qu'on ait à le lui dire deux fois. La relecture
-/// vient de la mémoire du dépôt, pas du réseau.
+/// Les tracés gardés pour ce voyage, une fois lus. Suit l'état des calques :
+/// une écriture s'y voit tout de suite.
 
 final class StoredSketchesProvider
     extends
@@ -89,11 +233,8 @@ final class StoredSketchesProvider
     with
         $FutureModifier<List<StoredSketch>>,
         $FutureProvider<List<StoredSketch>> {
-  /// Les tracés gardés pour ce voyage.
-  ///
-  /// Invalidé par les écritures du tracé (voir `PlanEditor`), pour que la carte
-  /// montre ce qui est gardé sans qu'on ait à le lui dire deux fois. La relecture
-  /// vient de la mémoire du dépôt, pas du réseau.
+  /// Les tracés gardés pour ce voyage, une fois lus. Suit l'état des calques :
+  /// une écriture s'y voit tout de suite.
   StoredSketchesProvider._({
     required StoredSketchesFamily super.from,
     required TripId super.argument,
@@ -138,13 +279,10 @@ final class StoredSketchesProvider
   }
 }
 
-String _$storedSketchesHash() => r'cdb10818adec6c169700259e2e6d90193d0e67ae';
+String _$storedSketchesHash() => r'575613d429f6f0cba161fcd0b77c5239cf600f4e';
 
-/// Les tracés gardés pour ce voyage.
-///
-/// Invalidé par les écritures du tracé (voir `PlanEditor`), pour que la carte
-/// montre ce qui est gardé sans qu'on ait à le lui dire deux fois. La relecture
-/// vient de la mémoire du dépôt, pas du réseau.
+/// Les tracés gardés pour ce voyage, une fois lus. Suit l'état des calques :
+/// une écriture s'y voit tout de suite.
 
 final class StoredSketchesFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<List<StoredSketch>>, TripId> {
@@ -157,11 +295,8 @@ final class StoredSketchesFamily extends $Family
         isAutoDispose: false,
       );
 
-  /// Les tracés gardés pour ce voyage.
-  ///
-  /// Invalidé par les écritures du tracé (voir `PlanEditor`), pour que la carte
-  /// montre ce qui est gardé sans qu'on ait à le lui dire deux fois. La relecture
-  /// vient de la mémoire du dépôt, pas du réseau.
+  /// Les tracés gardés pour ce voyage, une fois lus. Suit l'état des calques :
+  /// une écriture s'y voit tout de suite.
 
   StoredSketchesProvider call(TripId tripId) =>
       StoredSketchesProvider._(argument: tripId, from: this);
@@ -170,14 +305,12 @@ final class StoredSketchesFamily extends $Family
   String toString() => r'storedSketchesProvider';
 }
 
-/// Les calques composés de ce voyage. Lus avec les plans ; à invalider après
-/// une écriture de composition.
+/// Les calques composés de ce voyage, une fois lus.
 
 @ProviderFor(storedCompositions)
 final storedCompositionsProvider = StoredCompositionsFamily._();
 
-/// Les calques composés de ce voyage. Lus avec les plans ; à invalider après
-/// une écriture de composition.
+/// Les calques composés de ce voyage, une fois lus.
 
 final class StoredCompositionsProvider
     extends
@@ -189,8 +322,7 @@ final class StoredCompositionsProvider
     with
         $FutureModifier<List<StoredComposition>>,
         $FutureProvider<List<StoredComposition>> {
-  /// Les calques composés de ce voyage. Lus avec les plans ; à invalider après
-  /// une écriture de composition.
+  /// Les calques composés de ce voyage, une fois lus.
   StoredCompositionsProvider._({
     required StoredCompositionsFamily super.from,
     required TripId super.argument,
@@ -236,10 +368,9 @@ final class StoredCompositionsProvider
 }
 
 String _$storedCompositionsHash() =>
-    r'b7301f616e8d13c0ec3802c2b1d6e53252bc51d2';
+    r'46ca6b657043e4b1c14048a43d1cf2ea6c866523';
 
-/// Les calques composés de ce voyage. Lus avec les plans ; à invalider après
-/// une écriture de composition.
+/// Les calques composés de ce voyage, une fois lus.
 
 final class StoredCompositionsFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<List<StoredComposition>>, TripId> {
@@ -252,8 +383,7 @@ final class StoredCompositionsFamily extends $Family
         isAutoDispose: false,
       );
 
-  /// Les calques composés de ce voyage. Lus avec les plans ; à invalider après
-  /// une écriture de composition.
+  /// Les calques composés de ce voyage, une fois lus.
 
   StoredCompositionsProvider call(TripId tripId) =>
       StoredCompositionsProvider._(argument: tripId, from: this);

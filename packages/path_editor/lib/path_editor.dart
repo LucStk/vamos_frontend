@@ -15,6 +15,8 @@ export 'src/domain/stored_sketch.dart';
 export 'src/layers/layer_editor.dart';
 export 'src/layers/layer_tree.dart';
 export 'src/layers/layers_repository.dart';
+export 'src/layers/layers_store.dart';
+export 'src/layers/layers_store_editor.dart';
 
 export 'src/plans/plan_editor.dart';
 export 'src/plans/plan_merge.dart';
@@ -27,5 +29,4 @@ export 'src/plans/sketch_anchor.dart';
 export 'src/plans/sketch_draft.dart';
 export 'src/plans/sketch_history.dart';
 export 'src/plans/sketch_projector.dart';
-export 'src/plans/stored_sketches_repository.dart';
 export 'src/plans/sketch_write.dart';

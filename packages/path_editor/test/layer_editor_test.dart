@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dartz/dartz.dart';
 import 'package:domain_core/domain_core.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:test/test.dart';
@@ -8,80 +9,120 @@ import 'package:path_editor/path_editor.dart';
 /// Le propriétaire des calques : pour l'app, un voyage.
 const _owner = 't';
 
-/// Le rangement et les compositions, en mémoire.
-final class _Repo implements LayersRepository<String> {
-  LayerArrangement arrangement = (
-    order: const [],
-    hidden: const {},
-    folders: const [],
-  );
-  final compositions = <StoredComposition>[];
-  Id<StoredComposition>? get followed =>
-      compositions.where((c) => c.followed).firstOrNull?.id;
-
-  @override
-  LayerArrangement arrangementOf(String owner) => arrangement;
-
+/// Le serveur des calques : il garde tout, une fois [server] passé.
+final class _Remote implements LayersRepository<String> {
   /// Ce que le serveur met à répondre : la mémoire change avant.
   Future<void> server = Future.value();
 
-  @override
-  Future<void> arrange(String owner, LayerArrangement arrangement) async {
-    this.arrangement = arrangement;
+  Future<Either<Failure, Unit>> _kept() async {
     await server;
+    return const Right(unit);
   }
 
   @override
-  List<StoredComposition> compositionsOf(String owner) => compositions;
+  Future<Either<Failure, LayersRead>> fetch(String owner) async => const Right((
+    plans: <StoredSketch>[],
+    arrangement: (
+      order: <String>[],
+      hidden: <String>{},
+      folders: <LayerFolder>[],
+    ),
+    compositions: <StoredComposition>[],
+  ));
 
   @override
-  Future<void> saveComposition(
+  Future<Either<Failure, Unit>> saveSketch(String owner, StoredSketch plan) =>
+      _kept();
+
+  @override
+  Future<Either<Failure, Unit>> removeSketch(
+    String owner,
+    Id<StoredSketch> planId,
+  ) => _kept();
+
+  @override
+  Future<Either<Failure, ComputedLayer>> compute(
+    String owner, {
+    required Id<StoredSketch> planId,
+    required List<LatLng> points,
+    required MobilityType mobility,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<Either<Failure, Unit>> arrange(
+    String owner,
+    LayerArrangement arrangement,
+  ) => _kept();
+
+  @override
+  Future<Either<Failure, Unit>> saveComposition(
     String owner,
     StoredComposition composition,
-  ) async => compositions
-    ..removeWhere((c) => c.id == composition.id)
-    ..add(composition);
+  ) => _kept();
 
   @override
-  Future<void> follow(String owner, Id<StoredComposition>? id) async {
-    // Comme le dépôt de l'application : chaque composition est réécrite.
-    final followed = [
-      for (final c in compositions)
-        StoredComposition(
-          id: c.id,
-          title: c.title,
-          pieces: c.pieces,
-          updatedAt: c.updatedAt,
-          followed: c.id == id,
-        ),
-    ];
-    compositions
-      ..clear()
-      ..addAll(followed);
-  }
-
-  @override
-  Future<void> removeComposition(
+  Future<Either<Failure, Unit>> follow(
     String owner,
-    Id<StoredComposition> id,
-  ) async => compositions.removeWhere((c) => c.id == id);
+    Id<StoredComposition>? compositionId,
+  ) => _kept();
+
+  @override
+  Future<Either<Failure, Unit>> removeComposition(
+    String owner,
+    Id<StoredComposition> compositionId,
+  ) => _kept();
 }
 
-final class _Editor with LayerEditor<String> {
-  _Editor(this.layersRepo, this.keptPlans);
+/// Les calques gardés, en mémoire.
+final class _Repo
+    with OptimisticRunner<LayersStore>, LayersStoreEditor<String> {
+  final remote = _Remote();
 
   @override
   String get owner => _owner;
 
   @override
-  final _Repo layersRepo;
+  LayersRepository<String> get layersRepo => remote;
+
+  @override
+  final mutationQueue = MutationQueue<Object>();
+
+  LayersStore _state = LayersStore.empty;
+
+  /// Combien de fois l'état a changé : ce que la barre relit.
+  int changes = 0;
+
+  @override
+  LayersStore get state => _state;
+
+  @override
+  set state(LayersStore next) {
+    _state = next;
+    changes++;
+  }
+
+  LayerArrangement get arrangement => state.arrangement;
+  set arrangement(LayerArrangement next) => state = state.arranged(next);
+
+  List<StoredComposition> get compositions => state.compositions;
+
+  Id<StoredComposition>? get followed =>
+      compositions.where((c) => c.followed).firstOrNull?.id;
+
+  set server(Future<void> next) => remote.server = next;
+}
+
+final class _Editor with LayerEditor<String> {
+  _Editor(this.layerStore, this.keptPlans);
+
+  @override
+  String get owner => _owner;
+
+  @override
+  final _Repo layerStore;
 
   @override
   final List<StoredSketch> keptPlans;
-
-  int changes = 0;
-  @override
-  void layersChanged() => changes++;
 
   @override
   void reportFailure(String what, Object error, StackTrace stack) =>
@@ -111,7 +152,7 @@ final class _History with HistoryRunner<LayerChange> {
 /// L'éditeur de calques branché sur l'historique, comme l'application le
 /// monte.
 final class _Both with LayerEditor<String> {
-  _Both(this.layersRepo, this.keptPlans) {
+  _Both(this.layerStore, this.keptPlans) {
     history.layers = this;
   }
 
@@ -125,13 +166,10 @@ final class _Both with LayerEditor<String> {
   String get owner => _owner;
 
   @override
-  final _Repo layersRepo;
+  final _Repo layerStore;
 
   @override
   final List<StoredSketch> keptPlans;
-
-  @override
-  void layersChanged() {}
 
   @override
   void recordLayers(LayerChange change) => history.recordAfter(change);
@@ -172,12 +210,13 @@ void main() {
       hidden: const {'a'},
       folders: const [],
     );
+    final before = repo.changes;
     editor.reorder(['c', 'b', 'a']);
     await Future<void>.delayed(Duration.zero);
 
     expect(repo.arrangement.order, ['c', 'b', 'a']);
     expect(repo.arrangement.hidden, {'a'});
-    expect(editor.changes, 1);
+    expect(repo.changes, before + 1);
   });
 
   test('masquer puis montrer un calque ne touche pas aux autres', () {
@@ -229,7 +268,7 @@ void main() {
           CompositionRefusal.notChained,
         );
         expect(repo.compositions, isEmpty);
-        expect(editor.changes, 0);
+        expect(repo.changes, 0);
       },
     );
 
@@ -455,30 +494,27 @@ void main() {
     expect(repo.arrangement.folders, hasLength(1));
   });
 
-  test(
-    'un dossier qui garde un assemblage se défait, et rend de quoi faire un '
-    'seul pas avec ses calques',
-    () {
-      expect(editor.compose([Id('a'), Id('b')]), isNull);
-      final ab = repo.compositions.single;
-      editor.fileAllInto([ab.id.value], editor.createFolder(const []));
-      final before = editor.steps.length;
+  test('un dossier qui garde un assemblage se défait, et rend de quoi faire un '
+      'seul pas avec ses calques', () {
+    expect(editor.compose([Id('a'), Id('b')]), isNull);
+    final ab = repo.compositions.single;
+    editor.fileAllInto([ab.id.value], editor.createFolder(const []));
+    final before = editor.steps.length;
 
-      final tree = LayerTree.build(
-        [ab, ...editor.keptPlans],
-        repo.arrangement.folders,
-        repo.compositions,
-      );
-      final gone = editor.dropBranches(tree, [tree.rows.first]);
-      expect(gone.sketches, [Id<StoredSketch>('a'), Id<StoredSketch>('b')]);
-      expect(repo.compositions, isEmpty);
-      expect(repo.arrangement.folders, isEmpty);
-      // Rien n'est rangé ici : le pas part avec la suppression des calques.
-      expect(editor.steps, hasLength(before));
-      expect(gone.change!.before.compositions.single.id, ab.id);
-      expect(gone.change!.after.compositions, isEmpty);
-    },
-  );
+    final tree = LayerTree.build(
+      [ab, ...editor.keptPlans],
+      repo.arrangement.folders,
+      repo.compositions,
+    );
+    final gone = editor.dropBranches(tree, [tree.rows.first]);
+    expect(gone.sketches, [Id<StoredSketch>('a'), Id<StoredSketch>('b')]);
+    expect(repo.compositions, isEmpty);
+    expect(repo.arrangement.folders, isEmpty);
+    // Rien n'est rangé ici : le pas part avec la suppression des calques.
+    expect(editor.steps, hasLength(before));
+    expect(gone.change!.before.compositions.single.id, ab.id);
+    expect(gone.change!.after.compositions, isEmpty);
+  });
 
   test('un glisser décidé par l\'arbre se fait par l\'éditeur', () {
     expect(editor.apply(const Reorder(['b', 'a', 'c'])), isNull);

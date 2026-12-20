@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:dartz/dartz.dart';
 import 'package:domain_core/domain_core.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:test/test.dart';
@@ -8,54 +9,122 @@ import 'package:path_editor/path_editor.dart';
 
 final _trip = TripId('t');
 
-/// Les plans gardés, en mémoire : ce que l'appareil ferait, sans l'appareil.
-final class _Repo implements StoredSketchesRepository<TripId> {
-  final List<StoredSketch> plans = [];
+/// Le serveur des calques : il garde tout, tout de suite.
+final class _Server implements LayersRepository<TripId> {
+  int reads = 0;
+
+  final kept = <Id<StoredSketch>, StoredSketch>{};
 
   @override
-  Future<List<StoredSketch>> load(TripId tripId) async => List.of(plans);
-
-  @override
-  Future<void> save(TripId tripId, StoredSketch plan) async {
-    plans
-      ..removeWhere((p) => p.id == plan.id)
-      ..insert(0, plan);
+  Future<Either<Failure, LayersRead>> fetch(TripId owner) async {
+    reads++;
+    return Right((
+      plans: [...kept.values],
+      arrangement: (
+        order: <String>[],
+        hidden: <String>{},
+        folders: <LayerFolder>[],
+      ),
+      compositions: <StoredComposition>[],
+    ));
   }
 
   @override
-  Future<void> remove(TripId tripId, Id<StoredSketch> planId) async =>
-      plans.removeWhere((p) => p.id == planId);
+  Future<Either<Failure, Unit>> saveSketch(
+    TripId owner,
+    StoredSketch plan,
+  ) async {
+    kept[plan.id] = plan;
+    return const Right(unit);
+  }
 
   @override
-  void forget(TripId tripId) {}
+  Future<Either<Failure, Unit>> removeSketch(
+    TripId owner,
+    Id<StoredSketch> planId,
+  ) async {
+    kept.remove(planId);
+    return const Right(unit);
+  }
 
   /// Le « routeur » passe par le milieu, un degré plus au nord.
   @override
-  Future<RoutingFailure?> compute(
-    TripId tripId, {
+  Future<Either<Failure, ComputedLayer>> compute(
+    TripId owner, {
     required Id<StoredSketch> planId,
     required List<LatLng> points,
     required MobilityType mobility,
   }) async {
     final (a, b) = (points.first, points.last);
-    await save(
-      tripId,
-      StoredSketch.singleEdge(
-        id: planId,
-        startPoint: a,
-        points: [
-          LatLng(
-            (a.latitude + b.latitude) / 2 + 1,
-            (a.longitude + b.longitude) / 2,
-          ),
-          b,
-        ],
-        sources: const [StoredSpan(0, GeometrySource.computed)],
-        mobilities: [StoredSpan(0, mobility)],
-        updatedAt: DateTime.now(),
-      ),
+    final plan = kept[planId] = StoredSketch.singleEdge(
+      id: planId,
+      startPoint: a,
+      points: [
+        LatLng(
+          (a.latitude + b.latitude) / 2 + 1,
+          (a.longitude + b.longitude) / 2,
+        ),
+        b,
+      ],
+      sources: const [StoredSpan(0, GeometrySource.computed)],
+      mobilities: [StoredSpan(0, mobility)],
+      updatedAt: DateTime.now(),
     );
-    return null;
+    return Right((plan: plan, failure: null));
+  }
+
+  @override
+  Future<Either<Failure, Unit>> arrange(
+    TripId owner,
+    LayerArrangement arrangement,
+  ) async => const Right(unit);
+
+  @override
+  Future<Either<Failure, Unit>> saveComposition(
+    TripId owner,
+    StoredComposition composition,
+  ) async => const Right(unit);
+
+  @override
+  Future<Either<Failure, Unit>> follow(
+    TripId owner,
+    Id<StoredComposition>? compositionId,
+  ) async => const Right(unit);
+
+  @override
+  Future<Either<Failure, Unit>> removeComposition(
+    TripId owner,
+    Id<StoredComposition> compositionId,
+  ) async => const Right(unit);
+}
+
+/// Les calques gardés, en mémoire : ce que l'application monte, sans elle.
+final class _Repo
+    with OptimisticRunner<LayersStore>, LayersStoreEditor<TripId> {
+  @override
+  final _Server layersRepo = _Server();
+
+  @override
+  TripId get owner => _trip;
+
+  @override
+  final mutationQueue = MutationQueue<Object>();
+
+  @override
+  LayersStore state = LayersStore.empty;
+
+  List<StoredSketch> get plans => state.plans;
+
+  /// Des plans déjà gardés au serveur, et lus.
+  void seed(List<StoredSketch> plans) {
+    for (final p in plans) {
+      layersRepo.kept[p.id] = p;
+    }
+    state = state.readFrom((
+      plans: [...this.plans, ...plans],
+      arrangement: state.arrangement,
+      compositions: state.compositions,
+    ), since: state.writes);
   }
 }
 
@@ -103,7 +172,7 @@ final class _History with HistoryRunner<EditStep>, TripHistory {
 }
 
 final class _Editor with PlanEditor<TripId> {
-  _Editor(this.plansRepo) {
+  _Editor(this.layers) {
     history.editor = this;
   }
 
@@ -120,17 +189,10 @@ final class _Editor with PlanEditor<TripId> {
   TripId get owner => _trip;
 
   @override
-  final StoredSketchesRepository<TripId> plansRepo;
+  final _Repo layers;
 
   @override
   final SketchProjector projector = _Projector();
-
-  @override
-  List<StoredSketch> get keptPlans => (plansRepo as _Repo).plans;
-
-  int changes = 0;
-  @override
-  void plansChanged() => changes++;
 
   final failures = <String>[];
   @override
@@ -962,7 +1024,7 @@ void main() {
         );
 
     setUp(() {
-      repo.plans.addAll([
+      repo.seed([
         line('a', 6.0, 6.1),
         line('b', 6.2, 6.3),
         line('c', 6.1, 6.2),
@@ -984,7 +1046,7 @@ void main() {
     );
 
     test('un calque qui ne touche pas les autres : rien ne fond', () {
-      repo.plans.add(line('far', 7.0, 7.1));
+      repo.seed([line('far', 7.0, 7.1)]);
       expect(editor.dispatch(.mergeAll([Id('a'), Id('far')])), isFalse);
     });
 
@@ -1105,11 +1167,13 @@ void main() {
       editor.dispatch(.start(_anchor));
       _stroke(editor, [_w(1, 0), _w(2, 0)]);
       await editor.writes;
-      final before = editor.changes;
+      final before = repo.layersRepo.reads;
 
       editor.dispatch(.routeMovedPlans());
       expect(editor.history.state.canUndo, isFalse);
-      expect(editor.changes, before + 1);
+      await editor.writes;
+      // Les plans sont relus au serveur.
+      expect(repo.layersRepo.reads, before + 1);
     });
   });
 }
