@@ -5,7 +5,6 @@ import 'package:flutter_map_vector_tiles/flutter_map_vector_tiles.dart' as vt;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/atlas/providers/atlas_camera_provider.dart';
 import 'package:vamos_cartographie/atlas/providers/atlas_providers.dart';
 import 'package:vamos_cartographie/atlas/territory_map/plate_painter.dart';
@@ -13,6 +12,7 @@ import 'package:vamos_cartographie/atlas/territory_map/shape_thumbnail.dart';
 import 'package:vamos_cartographie/map/camera/flutter_map_camera.dart';
 import 'package:vamos_cartographie/map/layers/map_style_provider.dart';
 import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:discovery_application/discovery_application.dart';
 
 /// Marge laissée autour du cadre quand la caméra se recale sur lui.
 const _fitPadding = MapEdgeInsets.all(24);

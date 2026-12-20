@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/atlas/providers/atlas_providers.dart';
 import 'package:vamos_cartographie/atlas/providers/territory_search_provider.dart';
 import 'package:vamos_cartographie/atlas/territory_level_display.dart';
 import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:discovery_application/discovery_application.dart';
 
 /// La barre de recherche de l'Atlas : viser une planche par son nom.
 ///

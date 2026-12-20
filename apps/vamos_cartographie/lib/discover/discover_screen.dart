@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/discover/providers/discover_feed_provider.dart';
 import 'package:vamos_cartographie/domain_features/auth/providers/providers.dart';
 import 'package:vamos_cartographie/domain_features/trip/presentation/trip_grid_card.dart';
@@ -8,6 +7,7 @@ import 'package:vamos_cartographie/routing/presentation/map_switch_bar.dart';
 import 'package:vamos_cartographie/routing/routes/auth_routes.dart';
 import 'package:vamos_cartographie/routing/trip_navigation.dart';
 import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:discovery_application/discovery_application.dart';
 
 /// Les onglets, dans l'ordre de la barre.
 const _tabs = [

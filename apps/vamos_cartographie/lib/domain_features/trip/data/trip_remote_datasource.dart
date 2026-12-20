@@ -11,6 +11,7 @@ import 'package:vamos_cartographie/core/network/ferry_client_x.dart';
 import 'package:vamos_cartographie/domain_features/route/data/graphql/__generated__/route_fields.data.gql.dart';
 import 'package:vamos_cartographie/domain_features/trip/data/graphql/graphql.dart';
 import 'package:vamos_cartographie/domain_features/trip/data/trip_mappers.dart';
+import 'package:discovery_application/discovery_application.dart';
 
 /// Datasource distant pour les opérations sur les trips.
 /// Communique directement avec le backend via le ferryClient Ferry (GraphQL).

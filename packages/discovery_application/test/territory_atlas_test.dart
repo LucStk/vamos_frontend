@@ -1,7 +1,7 @@
 import 'package:domain_core/domain_core.dart';
 import 'package:test/test.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:trip_application/trip_application.dart';
+import 'package:discovery_application/discovery_application.dart';
 
 MapLatLngBounds boxOf(double west, double south, double east, double north) =>
     MapLatLngBounds(west: west, south: south, east: east, north: north);

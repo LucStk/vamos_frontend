@@ -1,9 +1,9 @@
-import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/core/mappers/geometry_mappers/position_mapper.dart';
 import 'package:vamos_cartographie/domain_features/atlas/data/graphql/graphql.dart';
 import 'package:vamos_cartographie/domain_features/route/data/mappers/mobility_type_mapper.dart';
 import 'package:vamos_cartographie/domain_features/trip/data/trip_mappers.dart';
 import 'package:vamos_cartographie/domain_features/user_profile/data/user_profile_mappers.dart';
+import 'package:discovery_application/discovery_application.dart';
 
 /// ---------------------------------------------------------------------------
 /// GraphQL -> Domain

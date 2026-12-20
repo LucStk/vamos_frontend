@@ -6,6 +6,7 @@ environment:
 
 workspace:
   - apps/vamos_cartographie
+  - packages/discovery_application
   - packages/domain_core
   - packages/map_canvas
   - packages/map_engine

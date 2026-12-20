@@ -1,7 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:domain_core/domain_core.dart';
 import 'package:ferry/ferry.dart';
-import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/core/erreur_handler.dart';
 import 'package:vamos_cartographie/core/graphql/graphql.dart';
 import 'package:vamos_cartographie/core/network/network.dart';
@@ -9,6 +8,7 @@ import 'package:vamos_cartographie/domain_features/route/data/mappers/mobility_t
 import 'package:vamos_cartographie/domain_features/trip/data/trip_mappers.dart';
 import 'package:vamos_cartographie/domain_features/trip_feed/data/graphql/graphql.dart';
 import 'package:vamos_cartographie/domain_features/user_profile/data/user_profile_mappers.dart';
+import 'package:discovery_application/discovery_application.dart';
 
 /// Les onglets de la Découverte. Toujours réseau : les tendances bougent.
 class TripFeedRepositoryImpl extends TripFeedRepository {

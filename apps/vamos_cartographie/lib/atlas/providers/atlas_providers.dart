@@ -1,11 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/domain_features/atlas/providers/atlas_repository_provider.dart';
 import 'package:vamos_cartographie/domain_features/trip/injection/trip_data_loader.dart';
 import 'package:vamos_cartographie/domain_features/trip/injection/trip_discovery_provider.dart';
 import 'package:vamos_cartographie/domain_features/user_profile/user_profile.dart';
+import 'package:discovery_application/discovery_application.dart';
 
 part 'atlas_providers.g.dart';
 

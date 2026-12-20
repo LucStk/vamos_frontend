@@ -2,6 +2,7 @@ import 'package:domain_core/domain_core.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:stored_file_application/stored_file_application.dart';
 import 'package:test/test.dart';
+import 'package:discovery_application/discovery_application.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:user_profile_application/domain/user_profile_model.dart';
 

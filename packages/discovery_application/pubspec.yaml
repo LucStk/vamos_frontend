@@ -1,0 +1,27 @@
+name: discovery_application
+description: "Découvrir les voyages des autres : par la carte, par l'atlas, par le fil."
+publish_to: "none"
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.11.4
+
+resolution: workspace
+
+dependencies:
+  latlong2: ^0.9.1
+  dartz: ^0.10.1
+  domain_core:
+    path: ../domain_core
+  path_editor:
+    path: ../path_editor
+  trip_application:
+    path: ../trip_application
+  user_profile_application:
+    path: ../user_profile_application
+
+dev_dependencies:
+  stored_file_application:
+    path: ../stored_file_application
+  test: ^1.30.0

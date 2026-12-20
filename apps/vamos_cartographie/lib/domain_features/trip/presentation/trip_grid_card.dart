@@ -1,7 +1,6 @@
 import 'package:domain_core/domain_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:trip_application/trip_application.dart';
 import 'package:user_profile_application/domain/domain.dart';
 import 'package:vamos_cartographie/domain_features/stored_file/injection/injection.dart';
 import 'package:vamos_cartographie/domain_features/stored_file/presentation/thumbnail_view.dart';
@@ -12,6 +11,7 @@ import 'package:vamos_cartographie/domain_features/user_profile/user_profile.dar
 import 'package:vamos_cartographie/map/objects/trip/style/trip_palette.dart';
 import 'package:vamos_cartographie/routing/routes/auth_routes.dart';
 import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:discovery_application/discovery_application.dart';
 
 /// La carte verticale d'un voyage, faite pour une grille de deux ou trois par
 /// ligne : l'Atlas et la Découverte.

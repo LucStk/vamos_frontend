@@ -17,6 +17,7 @@ import 'package:vamos_cartographie/domain_features/user_profile/user_profile.dar
 import 'package:vamos_cartographie/map/objects/trip/style/trip_palette.dart';
 import 'package:vamos_cartographie/routing/routes/auth_routes.dart';
 import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:discovery_application/discovery_application.dart';
 
 /// La carte résumé d'un voyage choisi par le serveur à une échelle.
 ///

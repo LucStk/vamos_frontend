@@ -1,10 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/domain_features/auth/providers/providers.dart';
 import 'package:vamos_cartographie/domain_features/trip/injection/trip_data_loader.dart';
 import 'package:vamos_cartographie/domain_features/trip_feed/providers/trip_feed_repository_provider.dart';
 import 'package:vamos_cartographie/domain_features/user_profile/user_profile.dart';
+import 'package:discovery_application/discovery_application.dart';
 
 part 'discover_feed_provider.g.dart';
 

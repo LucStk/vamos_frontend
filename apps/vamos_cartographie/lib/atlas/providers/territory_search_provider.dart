@@ -1,6 +1,6 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/atlas/providers/atlas_providers.dart';
+import 'package:discovery_application/discovery_application.dart';
 
 part 'territory_search_provider.g.dart';
 

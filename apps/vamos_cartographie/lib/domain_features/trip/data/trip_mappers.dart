@@ -13,6 +13,7 @@ import 'package:vamos_cartographie/domain_features/stored_file/data/mappers/stor
 import 'package:vamos_cartographie/domain_features/trip/data/graphql/graphql.dart';
 import 'package:vamos_cartographie/domain_features/trip/data/trip_status_mapper.dart';
 import 'package:vamos_cartographie/domain_features/user_profile/data/user_profile_mappers.dart';
+import 'package:discovery_application/discovery_application.dart';
 
 /// ---------------------------------------------------------------------------
 /// GraphQL -> Domain

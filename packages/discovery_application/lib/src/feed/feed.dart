@@ -1,6 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:domain_core/domain_core.dart';
-import 'package:trip_application/src/discovery/domain/discovered_trip.dart';
+import 'package:discovery_application/src/discovery/domain/discovered_trip.dart';
 
 /// Les onglets de la page Découverte : une grille de voyages sans carte.
 enum TripFeedTab {

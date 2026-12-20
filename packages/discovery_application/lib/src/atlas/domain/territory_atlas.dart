@@ -1,6 +1,6 @@
 import 'package:latlong2/latlong.dart';
-import 'package:trip_application/src/atlas/domain/stored_territory.dart';
-import 'package:trip_application/src/atlas/domain/territory.dart';
+import 'package:discovery_application/src/atlas/domain/stored_territory.dart';
+import 'package:discovery_application/src/atlas/domain/territory.dart';
 
 /// L'arbre des territoires en entier, en mémoire.
 ///

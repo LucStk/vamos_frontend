@@ -1,5 +1,5 @@
-import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:discovery_application/discovery_application.dart';
 
 /// Comment nommer une échelle à l'écran.
 ///

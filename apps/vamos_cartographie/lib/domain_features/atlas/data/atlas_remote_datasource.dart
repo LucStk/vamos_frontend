@@ -1,9 +1,9 @@
 import 'package:ferry/ferry.dart';
 import 'package:gql_tristate_value/gql_tristate_value.dart';
-import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/core/network/network.dart';
 import 'package:vamos_cartographie/domain_features/atlas/data/graphql/graphql.dart';
 import 'package:vamos_cartographie/domain_features/trip/data/trip_mappers.dart';
+import 'package:discovery_application/discovery_application.dart';
 
 /// Datasource distant de l'Atlas : les voyages seulement, les territoires
 /// arrivent par [TerritoryFileDatasource]. Renvoie des types GQL bruts : c'est

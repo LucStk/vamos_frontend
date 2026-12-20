@@ -9,10 +9,10 @@ import 'package:flutter/foundation.dart';
 // qui gagne — en silence, d'où un `Path<LatLng>` qui ne sait rien dessiner.
 import 'package:latlong2/latlong.dart' hide Path;
 import 'package:material_ui/material_ui.dart';
-import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/atlas/providers/atlas_providers.dart';
 import 'package:vamos_cartographie/map/camera/flutter_map_camera.dart';
 import 'package:vamos_cartographie/map/objects/trip/style/trip_palette.dart';
+import 'package:discovery_application/discovery_application.dart';
 
 /// Un enfant du cadre, projeté : sa forme et sa teinte.
 ///

@@ -1,9 +1,9 @@
 import 'package:domain_core/domain_core.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:trip_application/src/discovery/domain/discovered_trip.dart';
-import 'package:trip_application/src/discovery/domain/discovery_filters.dart';
-import 'package:trip_application/src/discovery/domain/discovery_tile.dart';
-import 'package:trip_application/src/trip/domain/trip.dart';
+import 'package:discovery_application/src/discovery/domain/discovered_trip.dart';
+import 'package:discovery_application/src/discovery/domain/discovery_filters.dart';
+import 'package:discovery_application/src/discovery/domain/discovery_tile.dart';
+import 'package:trip_application/trip_application.dart';
 import 'package:path_editor/path_editor.dart';
 
 /// Un voyage à dessiner : son tracé à l'échelle du cadre qui l'a choisi (une

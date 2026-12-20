@@ -1,9 +1,9 @@
 import 'package:dartz/dartz.dart';
 import 'package:domain_core/domain_core.dart';
-import 'package:trip_application/src/atlas/domain/atlas_trip_page.dart';
-import 'package:trip_application/src/atlas/domain/territory.dart';
-import 'package:trip_application/src/atlas/domain/territory_atlas.dart';
-import 'package:trip_application/src/discovery/domain/discovery_filters.dart';
+import 'package:discovery_application/src/atlas/domain/atlas_trip_page.dart';
+import 'package:discovery_application/src/atlas/domain/territory.dart';
+import 'package:discovery_application/src/atlas/domain/territory_atlas.dart';
+import 'package:discovery_application/src/discovery/domain/discovery_filters.dart';
 
 abstract class AtlasRepository {
   /// L'arbre entier, contours compris, lu dans le fichier statique que publie

@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
-import 'package:trip_application/trip_application.dart';
+import 'package:discovery_application/discovery_application.dart';
 import 'package:vamos_cartographie/domain_features/atlas/data/territory_cache.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/sketch/local_match/gunzip_stub.dart'
     if (dart.library.io) 'package:vamos_cartographie/map/modes/trip_edit/sketch/local_match/gunzip_io.dart';

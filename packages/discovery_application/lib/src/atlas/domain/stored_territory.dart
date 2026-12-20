@@ -1,6 +1,6 @@
 import 'package:domain_core/domain_core.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:trip_application/src/atlas/domain/territory.dart';
+import 'package:discovery_application/src/atlas/domain/territory.dart';
 
 /// Un morceau de territoire : son contour, et ses trous.
 ///

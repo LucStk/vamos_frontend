@@ -4,7 +4,6 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:riverpod/riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:trip_application/trip_application.dart';
 import 'package:trip_map_modes/trip_map_modes.dart' show ExploreMode;
 import 'package:vamos_cartographie/domain_features/trip/injection/trip_data_loader.dart';
 import 'package:vamos_cartographie/domain_features/trip/injection/trip_store.dart';
@@ -12,6 +11,7 @@ import 'package:vamos_cartographie/domain_features/user_profile/user_profile.dar
 import 'package:vamos_cartographie/map/camera/flutter_map_camera.dart';
 import 'package:vamos_cartographie/map/camera/map_camera_provider.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
+import 'package:discovery_application/discovery_application.dart';
 
 part 'trip_discovery_provider.g.dart';
 
@@ -130,7 +130,7 @@ class TripDiscovery extends _$TripDiscovery {
     _inFlight.addAll(keys);
     final generation = _generation;
     final result = await ref
-        .read(tripRepositoryProvider)
+        .read(discoveryRepositoryProvider)
         .discoverTrips(missing, filters, perTile: _steps[_step].perTile);
     _inFlight.removeAll(keys);
     if (!ref.mounted || generation != _generation) return;

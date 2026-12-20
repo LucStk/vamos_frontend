@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:latlong2/latlong.dart';
 import 'package:test/test.dart';
-import 'package:trip_application/trip_application.dart';
+import 'package:discovery_application/discovery_application.dart';
 
 /// Un fichier tel que `export_territories` l'écrit, relu par `jsonDecode`.
 Map<String, dynamic> fileOf(List<Map<String, Object?>> territories) =>

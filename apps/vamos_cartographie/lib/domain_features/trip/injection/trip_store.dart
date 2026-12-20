@@ -1,3 +1,4 @@
+import "package:discovery_application/discovery_application.dart";
 import "package:domain_core/domain_core.dart";
 import "package:riverpod/riverpod.dart";
 import "package:riverpod_annotation/riverpod_annotation.dart";
@@ -7,6 +8,7 @@ import "package:vamos_cartographie/core/injection/error_logger.dart";
 import "package:vamos_cartographie/core/injection/mutation_queue_provider.dart";
 import "package:vamos_cartographie/domain_features/auth/providers/providers.dart";
 import "package:vamos_cartographie/domain_features/stored_file/injection/injection.dart";
+import "package:vamos_cartographie/domain_features/trip/data/discovery_repository_impl.dart";
 import "package:vamos_cartographie/domain_features/trip/data/trip_remote_datasource.dart";
 import "package:vamos_cartographie/domain_features/trip/data/trip_repository_impl.dart";
 
@@ -21,6 +23,11 @@ TripRemoteDatasource tripRemoteDatasource(Ref ref) {
 TripRepository tripRepository(Ref ref) {
   return TripRepositoryImpl(ref.watch(tripRemoteDatasourceProvider));
 }
+
+/// La découverte des voyages des autres (`discovery_application`).
+final discoveryRepositoryProvider = Provider<DiscoveryRepository>(
+  (ref) => DiscoveryRepositoryImpl(ref.watch(tripRemoteDatasourceProvider)),
+);
 
 @Riverpod(keepAlive: true)
 class TripStoreNotifier extends _$TripStoreNotifier

@@ -1,8 +1,8 @@
 import 'package:domain_core/domain_core.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:trip_application/src/atlas/domain/stored_territory.dart';
-import 'package:trip_application/src/atlas/domain/territory.dart';
-import 'package:trip_application/src/atlas/domain/territory_atlas.dart';
+import 'package:discovery_application/src/atlas/domain/stored_territory.dart';
+import 'package:discovery_application/src/atlas/domain/territory.dart';
+import 'package:discovery_application/src/atlas/domain/territory_atlas.dart';
 
 /// L'arbre lu dans le fichier statique que publie le serveur
 /// (`export_territories`), déjà décodé du JSON.

@@ -1,8 +1,7 @@
 import 'package:latlong2/latlong.dart';
-import 'package:trip_application/src/discovery/domain/discovery_tile.dart';
+import 'package:discovery_application/src/discovery/domain/discovery_tile.dart';
 import 'package:path_editor/path_editor.dart';
-import 'package:trip_application/src/trip/domain/trip.dart';
-import 'package:trip_application/src/trip_bundle.dart';
+import 'package:trip_application/trip_application.dart';
 import 'package:user_profile_application/domain/user_profile_model.dart';
 
 /// Un voyage choisi par le serveur à une échelle : une tuile de la carte, ou

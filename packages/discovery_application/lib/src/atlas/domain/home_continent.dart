@@ -1,4 +1,4 @@
-import 'package:trip_application/src/atlas/domain/territory.dart';
+import 'package:discovery_application/src/atlas/domain/territory.dart';
 
 /// Les codes ISO 3166-1 alpha-2 par continent, nommés comme le serveur.
 ///

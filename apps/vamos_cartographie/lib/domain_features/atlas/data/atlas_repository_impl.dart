@@ -1,11 +1,11 @@
 import 'package:dartz/dartz.dart';
 import 'package:domain_core/domain_core.dart';
-import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/core/erreur_handler.dart';
 import 'package:vamos_cartographie/core/errors/exceptions_mappers/exceptions_mappers.dart';
 import 'package:vamos_cartographie/domain_features/atlas/data/atlas_mappers.dart';
 import 'package:vamos_cartographie/domain_features/atlas/data/atlas_remote_datasource.dart';
 import 'package:vamos_cartographie/domain_features/atlas/data/territory_file_datasource.dart';
+import 'package:discovery_application/discovery_application.dart';
 
 class AtlasRepositoryImpl extends AtlasRepository {
   AtlasRepositoryImpl(this.remote, this.territories);

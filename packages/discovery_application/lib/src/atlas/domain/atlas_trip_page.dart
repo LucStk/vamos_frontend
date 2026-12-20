@@ -1,4 +1,4 @@
-import 'package:trip_application/src/discovery/domain/discovered_trip.dart';
+import 'package:discovery_application/src/discovery/domain/discovered_trip.dart';
 
 /// Une page de la bibliothèque d'une sélection, du plus pertinent au moins.
 final class AtlasTripPage {
