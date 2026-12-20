@@ -140,6 +140,11 @@ final class TripReadyMode extends TripMode {
       }
     }
 
+    // La jonction entre deux jours ouvre le jour qui commence là.
+    if (e case MapDayJunction(:final nextDayEndsAt)) {
+      return _select(MapDaySegment(tripId: tripId, endsAt: nextDayEndsAt));
+    }
+
     // Un jour est sélectionné : en toucher un morceau l'ouvre ; toucher le
     // morceau ouvert revient au jour.
     if (g.hit case HitObject(

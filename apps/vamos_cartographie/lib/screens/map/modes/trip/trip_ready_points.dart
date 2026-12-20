@@ -55,8 +55,8 @@ List<SceneItem> tripReadyWaypointItems(
   ];
 }
 
-/// Un point noir à chaque jonction entre deux jours : là où la halte qui
-/// termine un jour commence le suivant. Rien pour un voyage sans jours.
+/// Un point à chaque jonction entre deux jours : là où la halte qui termine
+/// un jour commence le suivant. Rien pour un voyage sans jours.
 List<SceneItem> dayJunctionItems(
   Ref ref,
   TripId tripId,
@@ -68,11 +68,17 @@ List<SceneItem> dayJunctionItems(
   if (polyline == null) return const [];
 
   return [
-    for (final d in days)
-      if (d.endsAt case final endsAt?)
+    // Le dernier jour finit à l'arrivée : seuls les précédents ont une
+    // jonction, et un jour après elle.
+    for (var i = 0; i < days.length - 1; i++)
+      if (days[i].endsAt case final endsAt?)
         DayJunctionItem(
-          object: MapDayJunction(tripId: tripId, endsAt: endsAt),
-          worldPosition: polyline.pointAt(d.to),
+          object: MapDayJunction(
+            tripId: tripId,
+            endsAt: endsAt,
+            nextDayEndsAt: days[i + 1].endsAt,
+          ),
+          worldPosition: polyline.pointAt(days[i].to),
         ),
   ];
 }

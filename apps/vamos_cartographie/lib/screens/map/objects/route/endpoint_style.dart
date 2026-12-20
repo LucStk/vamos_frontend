@@ -37,6 +37,21 @@ abstract final class EndpointStyle {
     ),
   ]);
 
+  /// Rayon du point d'une jonction entre deux jours, liseré compris, en px
+  /// écran : plus petit que la cible du départ.
+  static const junctionRadius = 6.0;
+
+  /// Jonction entre deux jours : un point plein, du vert et du liseré blanc
+  /// du départ, sans son anneau. Un jour commence là.
+  static DrawCommand junction(WorldOffset at) => DrawGroup([
+    DrawCircle(center: at, radius: junctionRadius.px, style: Fill(_white)),
+    DrawCircle(
+      center: at,
+      radius: (junctionRadius - 1.5).px,
+      style: Fill(_green),
+    ),
+  ]);
+
   /// Arrivée : un drapeau à damier, le pied de son mât sur la coordonnée.
   static DrawCommand end(WorldOffset at) => DrawGroup([
     // Silhouette blanche : elle sert de fond aux cases claires du damier et,
