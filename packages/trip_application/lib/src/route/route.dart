@@ -1,4 +1,5 @@
 export "domain/route.dart";
+export "domain/trip_extent.dart";
 export 'domain/route_insights.dart';
 export "domain/spans/spans.dart";
 export 'domain/route_source.dart';

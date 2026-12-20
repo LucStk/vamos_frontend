@@ -268,7 +268,12 @@ class _TripReadyUiState extends ConsumerState<TripReadyUi> {
                       FloatingActionButton(
                         heroTag: null,
                         tooltip: context.l10n.tripEdit,
-                        onPressed: () => ref.applyTransition(mode.edit),
+                        onPressed: () {
+                          // Les marges se lisent avant que l'édition ne
+                          // remplace cette interface ; le cadrage suit.
+                          frameTripForEditing(ref, context, mode.tripId);
+                          ref.applyTransition(mode.edit);
+                        },
                         child: const Icon(Icons.edit),
                       ),
                   ],

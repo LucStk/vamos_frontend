@@ -4,10 +4,12 @@ import 'package:domain_core/domain_core.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:path_editor/path_editor.dart';
 import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/data/trip/day/providers/day_providers.dart';
 import 'package:vamos_cartographie/data/trip/route/injection/route_store.dart';
+import 'package:vamos_cartographie/data/trip/route/injection/stored_sketches_store.dart';
 import 'package:vamos_cartographie/data/trip/waypoint/injection/waypoint_queries.dart';
 import 'package:vamos_cartographie/screens/map/camera/camera_director_provider.dart';
 import 'package:vamos_cartographie/screens/map/camera/map_camera_provider.dart';
@@ -121,6 +123,47 @@ void frameSelection(
       .submit(CameraRequest(target, priority: CameraPriority.explicit));
 }
 
+/// Ce que la barre d'outils de l'édition et le rail des calques couvrent du
+/// bas de l'écran, zone sûre non comprise.
+const _editChromeHeight = 140.0;
+
+/// Cadre la caméra sur toute l'emprise du voyage, tracés compris
+/// ([tripExtent]), en entrant dans l'édition : la carte au-dessus de la
+/// barre d'outils.
+///
+/// Les tracés sont attendus, ils ne sont pas lus avant l'édition ; s'ils ne
+/// viennent pas, la route seule est cadrée.
+Future<void> frameTripForEditing(
+  WidgetRef ref,
+  BuildContext context,
+  TripId tripId,
+) async {
+  // Tout se lit avant d'attendre : l'interface qui appelle est remplacée
+  // par celle de l'édition, et son `ref` avec elle.
+  final padding = selectionFramePadding(
+    context,
+    covered: MediaQuery.paddingOf(context).bottom + _editChromeHeight,
+  );
+  final director = ref.read(cameraDirectorProvider);
+  final route = ref.read(routeStoreProvider(tripId)).route?.current;
+  final loading = ref.read(storedSketchesProvider(tripId).future);
+  List<StoredSketch> sketches;
+  try {
+    sketches = await loading;
+  } on Object catch (e) {
+    debugPrint('Tracés illisibles, cadrage sur la route seule : $e');
+    sketches = const [];
+  }
+  final bounds = _withMinSpan(tripExtent(route, sketches));
+  if (bounds == null) return;
+  director.submit(
+    CameraRequest(
+      FitBounds(bounds, padding: padding),
+      priority: CameraPriority.explicit,
+    ),
+  );
+}
+
 /// Amène [position] au milieu de la partie de la carte que la fiche laisse
 /// libre (et non au milieu de l'écran, qu'elle recouvre en partie), sans
 /// toucher au zoom.
@@ -172,7 +215,11 @@ MapLatLngBounds? _runBounds(
 
 MapLatLngBounds? _boundsOf(List<LatLng>? points) {
   if (points == null || points.isEmpty) return null;
-  final b = MapLatLngBounds.fromPoints(points);
+  return _withMinSpan(MapLatLngBounds.fromPoints(points));
+}
+
+MapLatLngBounds? _withMinSpan(MapLatLngBounds? b) {
+  if (b == null) return null;
   // Étendue minimale, centrée sur les points.
   final lat = max(b.north - b.south, _minSpan);
   final lng = max(b.east - b.west, _minSpan);
