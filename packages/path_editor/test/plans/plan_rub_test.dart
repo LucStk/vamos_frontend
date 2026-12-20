@@ -3,7 +3,7 @@ import 'dart:ui';
 import 'package:domain_core/domain_core.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:test/test.dart';
-import 'package:trip_application/trip_application.dart';
+import 'package:path_editor/path_editor.dart';
 
 Id<StoredNode> _n(String id) => Id<StoredNode>(id);
 Id<StoredEdge> _e(String id) => Id<StoredEdge>(id);
@@ -107,16 +107,16 @@ void main() {
     test('suit le chemin du doigt, pas seulement ses points', () {
       // Deux positions du doigt, de x = 1,5 à x = 3,5 : 2 et 3 sont sur le
       // chemin, sans qu'aucune position ne tombe dessus.
-      final rub = PlanRub.over([_line()], _world)
-          .rubbedTo(_w(1.5), radius: 0.1)
-          .rubbedTo(_w(3.5), radius: 0.1);
+      final rub = PlanRub.over([
+        _line(),
+      ], _world).rubbedTo(_w(1.5), radius: 0.1).rubbedTo(_w(3.5), radius: 0.1);
       expect(rub.shown.single.edges.single.points, [_p(1), _p(4)]);
     });
 
     test('le doigt levé, le geste suivant repart de là où il est posé', () {
-      final lifted = PlanRub.over([_line()], _world)
-          .rubbedTo(_w(1.5), radius: 0.1)
-          .lifted();
+      final lifted = PlanRub.over([
+        _line(),
+      ], _world).rubbedTo(_w(1.5), radius: 0.1).lifted();
       expect(lifted.last, isNull);
       // Un premier point sans chemin derrière lui : rien entre 1,5 et 3,5.
       final next = lifted.rubbedTo(_w(3.5), radius: 0.1);
@@ -124,9 +124,9 @@ void main() {
     });
 
     test('le plan qui n\'a plus rien disparaît de ce qui est montré', () {
-      final rub = PlanRub.over([_line()], _world)
-          .rubbedTo(_w(0.5), radius: 0.1)
-          .rubbedTo(_w(5.5), radius: 0.1);
+      final rub = PlanRub.over([
+        _line(),
+      ], _world).rubbedTo(_w(0.5), radius: 0.1).rubbedTo(_w(5.5), radius: 0.1);
       expect(rub.shown, isEmpty);
     });
   });
@@ -138,7 +138,7 @@ void main() {
 
     test('annuler puis rétablir rend le même pas', () {
       final a = step('a');
-      final h = const PlanHistory.empty().recorded(a);
+      final h = const EditHistory<PlanStep>.empty().recorded(a);
       expect(h.canUndo, isTrue);
       expect(h.toUndo, same(a));
 
@@ -151,10 +151,7 @@ void main() {
     test('un pas ne retient que les plans qui ont changé', () {
       final kept = _line();
       final retitled = StoredSketch.fromJson({...kept.toJson(), 'title': 'x'});
-      final added = StoredSketch.fromJson({
-        ...kept.toJson(),
-        'id': 'neuf',
-      });
+      final added = StoredSketch.fromJson({...kept.toJson(), 'id': 'neuf'});
       // Même tracé, autre date : rien n'a changé.
       final touched = StoredSketch.fromJson({
         ...kept.toJson(),
@@ -173,7 +170,7 @@ void main() {
     });
 
     test('un geste neuf efface ce qui était annulé', () {
-      final h = const PlanHistory.empty()
+      final h = const EditHistory<PlanStep>.empty()
           .recorded(step('a'))
           .undone()
           .recorded(step('b'));
@@ -181,7 +178,7 @@ void main() {
     });
 
     test('les gestes les plus anciens s\'oublient', () {
-      var h = const PlanHistory.empty();
+      var h = const EditHistory<PlanStep>.empty();
       final first = step('premier');
       h = h.recorded(first);
       for (var i = 0; i < EditHistory.limit; i++) {

@@ -1,11 +1,13 @@
 import 'dart:ui';
 
 import 'package:domain_core/domain_core.dart';
-import 'package:trip_application/src/route/sketch/sketch_action.dart';
-import 'package:trip_application/src/route/sketch/sketch_anchor.dart';
-import 'package:trip_application/src/route/sketch/sketch_history.dart';
-import 'package:trip_application/src/route/sketch/sketch_write.dart';
-import 'package:path_editor/path_editor.dart';
+import 'package:path_editor/src/plans/sketch_action.dart';
+import 'package:path_editor/src/plans/sketch_anchor.dart';
+import 'package:path_editor/src/plans/sketch_history.dart';
+import 'package:path_editor/src/plans/sketch_write.dart';
+import 'package:path_editor/src/domain/geometry_source.dart';
+import 'package:path_editor/src/domain/mobility_type.dart';
+import 'package:path_editor/src/domain/same_items.dart';
 
 /// Tracé en cours de saisie, destiné à un calque.
 ///

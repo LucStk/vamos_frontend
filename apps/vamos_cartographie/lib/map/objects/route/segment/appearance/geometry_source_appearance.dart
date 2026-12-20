@@ -1,5 +1,5 @@
-import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/map/objects/route/segment/appearance/segment_appearance.dart';
+import 'package:path_editor/path_editor.dart';
 
 /// Superpose un motif de tirets selon le [GeometrySource] d'un tronçon.
 ///

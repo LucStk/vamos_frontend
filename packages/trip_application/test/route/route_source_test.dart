@@ -2,6 +2,7 @@ import 'package:domain_core/domain_core.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:test/test.dart';
 import 'package:trip_application/trip_application.dart';
+import 'package:path_editor/path_editor.dart';
 
 /// Un calque qui passe par [points] (lat, lng), d'une seule mobilité.
 StoredSketch layer(

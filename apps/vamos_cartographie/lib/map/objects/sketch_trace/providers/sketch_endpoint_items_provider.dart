@@ -6,6 +6,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/map/engine/plan_store.dart';
 import 'package:vamos_cartographie/map/objects/route/route.dart';
+import 'package:path_editor/path_editor.dart';
 
 part 'sketch_endpoint_items_provider.g.dart';
 

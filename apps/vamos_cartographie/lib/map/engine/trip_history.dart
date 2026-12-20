@@ -11,6 +11,7 @@ import 'package:vamos_cartographie/domain_features/waypoint/injection/waypoint_s
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/engine/plan_store.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/layers/hidden_layers.dart';
+import 'package:path_editor/path_editor.dart';
 
 /// L'historique d'un voyage en édition, monté.
 ///

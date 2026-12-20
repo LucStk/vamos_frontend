@@ -9,6 +9,7 @@ import 'package:vamos_cartographie/map/entities/common/elevation_chart.dart';
 import 'package:vamos_cartographie/map/entities/common/stats/stat_item.dart';
 import 'package:vamos_cartographie/map/entities/trip/sheet_pages/stats/route_insights_labels.dart';
 import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:path_editor/path_editor.dart';
 
 /// Le parcours d'une modalité à pied ou à vélo : profil d'élévation, nature
 /// des voies (type de route, revêtement, aménagement cyclable).

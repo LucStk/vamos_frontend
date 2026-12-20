@@ -1,5 +1,5 @@
-import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/core/graphql/__generated__/schema.schema.gql.dart';
+import 'package:path_editor/path_editor.dart';
 
 // 1. De ton modèle local (MobilityType) VERS GraphQL (GMobilityType)
 extension MobilityTypeMapper on MobilityType {

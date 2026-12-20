@@ -18,6 +18,8 @@ dependencies:
     path: ../domain_core
   map_engine:
     path: ../map_engine
+  path_editor:
+    path: ../path_editor
   trip_application:
     path: ../trip_application
   user_profile_application:

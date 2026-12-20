@@ -1,7 +1,7 @@
 // Ce que les modes disent à l'éditeur de plan, dans le tour du geste.
 //
-// L'éditeur lui-même vit dans `trip_application` — `PlanEditor`, à côté de
-// `RouteEditor` —, et l'application le monte sur un provider. Ici il n'y a que
+// L'éditeur lui-même vit dans le noyau `path_editor` — `PlanEditor` —, et
+// l'application le monte sur un provider. Ici il n'y a que
 // le chemin : une intention (`editingPlan`) ou une lecture (`withPlan`), et le
 // dispatch qui les porte.
 //

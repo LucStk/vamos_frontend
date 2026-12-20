@@ -2,6 +2,7 @@ import 'package:domain_core/domain_core.dart';
 import 'package:trip_map_modes/src/app_scope.dart';
 import 'package:map_engine/map_engine.dart';
 import 'package:trip_application/trip_application.dart';
+import 'package:path_editor/path_editor.dart';
 
 /// Ce qu'un geste veut dire pour le plan, porté jusqu'à son éditeur dans le
 /// tour du geste.
@@ -12,7 +13,7 @@ final class PlanDispatch extends Dispatch {
 
   /// Ce que le geste veut dire. Une intention de l'éditeur, pas un calcul :
   /// tout ce qui demande de connaître le tracé se décide là-bas.
-  final void Function(PlanEditor plan) intent;
+  final void Function(PlanEditor<TripId> plan) intent;
 
   @override
   void handle(AppCommandScope scope) =>
@@ -24,7 +25,7 @@ final class PlanDispatch extends Dispatch {
 /// [PlanDispatch] et `dispatching`.
 Transition editingPlan(
   TripId tripId,
-  void Function(PlanEditor plan) intent,
+  void Function(PlanEditor<TripId> plan) intent,
 ) => Transition.stay().dispatching(PlanDispatch(tripId, intent));
 
 /// Se décide sur le tracé tel qu'il est en ce moment.

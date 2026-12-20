@@ -10,6 +10,7 @@ import 'package:trip_map_modes/src/modes/trip_edit/trip_edit_mode.dart';
 import 'package:trip_map_modes/src/plan_editing/plan_dispatch.dart';
 import 'package:trip_map_modes/src/modes/shared/slots/trip_return_view_slot.dart';
 import 'package:trip_application/trip_application.dart';
+import 'package:path_editor/path_editor.dart';
 
 /// Le crayon : on dessine depuis la route, depuis sa pointe, ou en repassant
 /// sur un tracé gardé — revenir dessus en redessine une portion, le quitter y

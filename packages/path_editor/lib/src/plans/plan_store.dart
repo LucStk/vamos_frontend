@@ -1,10 +1,10 @@
 import 'package:domain_core/domain_core.dart';
-import 'package:trip_application/src/route/sketch/plan_rub.dart';
-import 'package:trip_application/src/route/sketch/sketch_action.dart';
-import 'package:trip_application/src/route/sketch/sketch_anchor.dart';
-import 'package:trip_application/src/route/sketch/sketch_draft.dart';
-import 'package:trip_application/src/route/sketch/sketch_write.dart';
-import 'package:path_editor/path_editor.dart';
+import 'package:path_editor/src/plans/plan_rub.dart';
+import 'package:path_editor/src/plans/sketch_action.dart';
+import 'package:path_editor/src/plans/sketch_anchor.dart';
+import 'package:path_editor/src/plans/sketch_draft.dart';
+import 'package:path_editor/src/plans/sketch_write.dart';
+import 'package:path_editor/src/domain/mobility_type.dart';
 
 /// L'état de l'édition d'un plan : le tracé en cours et la mobilité dans
 /// laquelle on dessine, avec ce que les gestes veulent dire sur eux.

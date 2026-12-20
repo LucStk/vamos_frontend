@@ -2,9 +2,9 @@
 
 import 'package:material_ui/material_ui.dart';
 import 'package:map_canvas/map_canvas.dart';
-import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/domain_features/trip/presentation/mobility_type_display.dart';
 import 'package:vamos_cartographie/map/objects/route/segment/appearance/segment_appearance.dart';
+import 'package:path_editor/path_editor.dart';
 
 /// Adaptateur « canvas » : ne définit AUCUN style, il traduit
 /// [MobilityTypeStyle] (source de vérité) en types `map_canvas`.

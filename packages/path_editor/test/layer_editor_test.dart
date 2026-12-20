@@ -434,30 +434,49 @@ void main() {
     expect(repo.arrangement.folders, isEmpty);
   });
 
+  test('défaire un dossier vide est un pas, qui revient', () async {
+    final both = _Both(repo, [_layer('a', 0, 1)]);
+    both.createFolder(const []);
+    await both.writes;
+    final tree = LayerTree.build(
+      both.keptPlans,
+      repo.arrangement.folders,
+      const [],
+    );
+
+    final gone = both.dropBranches(tree, [tree.rows.first]);
+    await both.writes;
+    expect(gone.sketches, isEmpty);
+    expect(gone.change, isNull);
+    expect(repo.arrangement.folders, isEmpty);
+
+    both.undo();
+    await both.writes;
+    expect(repo.arrangement.folders, hasLength(1));
+  });
+
   test(
-    'défaire un dossier qui garde un assemblage est un seul pas, qui revient',
-    () async {
-      final both = _Both(repo, [_layer('a', 0, 1), _layer('b', 1, 2)]);
-      expect(both.compose([Id('a'), Id('b')]), isNull);
+    'un dossier qui garde un assemblage se défait, et rend de quoi faire un '
+    'seul pas avec ses calques',
+    () {
+      expect(editor.compose([Id('a'), Id('b')]), isNull);
       final ab = repo.compositions.single;
-      both.fileAllInto([ab.id.value], both.createFolder(const []));
-      await both.writes;
+      editor.fileAllInto([ab.id.value], editor.createFolder(const []));
+      final before = editor.steps.length;
 
       final tree = LayerTree.build(
-        [ab, ...both.keptPlans],
+        [ab, ...editor.keptPlans],
         repo.arrangement.folders,
         repo.compositions,
       );
-      final gone = both.dropBranches(tree, [tree.rows.first]);
-      await both.writes;
-      expect(gone, [Id<StoredSketch>('a'), Id<StoredSketch>('b')]);
+      final gone = editor.dropBranches(tree, [tree.rows.first]);
+      expect(gone.sketches, [Id<StoredSketch>('a'), Id<StoredSketch>('b')]);
       expect(repo.compositions, isEmpty);
       expect(repo.arrangement.folders, isEmpty);
-
-      both.undo();
-      await both.writes;
-      expect(repo.compositions.single.id, ab.id);
-      expect(repo.arrangement.folders.single.layers, [ab.id.value]);
+      // Rien n'est rangé ici : le pas part avec la suppression des calques.
+      expect(editor.steps, hasLength(before));
+      expect(gone.change!.before.compositions.single.id, ab.id);
+      expect(gone.change!.after.compositions, isEmpty);
     },
   );
 

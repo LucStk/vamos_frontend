@@ -11,6 +11,7 @@ import 'package:vamos_cartographie/map/camera/map_camera_provider.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/layers/hidden_layers.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/layers/route_cursor.dart';
+import 'package:path_editor/path_editor.dart';
 
 /// Le curseur de la route : sa fin, à saisir. Tenu, il colle au calque
 /// visible le plus proche du doigt, et la route le suit tout de suite : elle

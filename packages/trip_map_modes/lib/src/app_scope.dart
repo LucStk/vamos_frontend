@@ -4,6 +4,7 @@ import 'package:map_engine/map_engine.dart';
 import 'package:trip_application/trip_application.dart';
 
 import "package:user_profile_application/user_profile_application.dart";
+import 'package:path_editor/path_editor.dart';
 
 /// Ce que l'application prête aux commandes des modes du voyage.
 abstract class AppCommandScope implements CommandScope {
@@ -36,7 +37,7 @@ abstract class TripScope {
 
   /// Les plans de ce voyage : le tracé en cours, et ceux qui sont gardés sur
   /// l'appareil. Tout ce qui les regarde est là-bas.
-  PlanEditor get planEditor;
+  PlanEditor<TripId> get planEditor;
 
   /// Ce qu'Annuler et Rétablir peuvent défaire et refaire dans ce voyage,
   /// tous éditeurs confondus.

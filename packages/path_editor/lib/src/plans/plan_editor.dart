@@ -3,25 +3,27 @@ import 'dart:async';
 import 'package:latlong2/latlong.dart';
 
 import 'package:domain_core/domain_core.dart';
-import 'package:trip_application/src/route/application/sketch_projector.dart';
-import 'package:trip_application/src/route/application/stored_sketches_repository.dart';
-import 'package:trip_application/src/route/domain/routing_failure.dart';
-import 'package:trip_application/src/route/sketch/plan_history.dart';
-import 'package:trip_application/src/route/sketch/plan_merge.dart';
-import 'package:trip_application/src/route/sketch/plan_restore.dart';
-import 'package:trip_application/src/route/sketch/plan_rub.dart';
-import 'package:trip_application/src/route/sketch/plan_store.dart';
-import 'package:trip_application/src/route/sketch/sketch_action.dart';
-import 'package:trip_application/src/route/sketch/sketch_anchor.dart';
-import 'package:trip_application/src/route/sketch/sketch_draft.dart';
-import 'package:trip_application/src/route/sketch/sketch_write.dart';
-import 'package:trip_application/src/trip/domain/trip.dart';
-import 'package:path_editor/path_editor.dart';
+import 'package:path_editor/src/plans/sketch_projector.dart';
+import 'package:path_editor/src/plans/stored_sketches_repository.dart';
+import 'package:path_editor/src/domain/routing_failure.dart';
+import 'package:path_editor/src/plans/plan_step.dart';
+import 'package:path_editor/src/plans/plan_merge.dart';
+import 'package:path_editor/src/plans/plan_restore.dart';
+import 'package:path_editor/src/plans/plan_rub.dart';
+import 'package:path_editor/src/plans/plan_store.dart';
+import 'package:path_editor/src/plans/sketch_action.dart';
+import 'package:path_editor/src/plans/sketch_anchor.dart';
+import 'package:path_editor/src/plans/sketch_draft.dart';
+import 'package:path_editor/src/plans/sketch_write.dart';
+import 'package:path_editor/src/domain/geometry_source.dart';
+import 'package:path_editor/src/domain/mobility_type.dart';
+import 'package:path_editor/src/domain/stored_sketch.dart';
+import 'package:path_editor/src/layers/layer_editor.dart';
 
-/// L'édition des plans d'un voyage : le tracé en cours, et ceux qui sont
-/// gardés.
+/// L'édition des plans d'un propriétaire [K] (un voyage, pour l'app) : le
+/// tracé en cours, et ceux qui sont gardés.
 ///
-/// Comme [RouteEditor] et `WaypointEditor` : un mixin qui fait avancer un état
+/// Comme `RouteEditor` et `WaypointEditor` : un mixin qui fait avancer un état
 /// ([PlanStore]) et écrit à côté, que l'application monte sur un provider en
 /// lui fournissant ses dépendances. Il ne passe pas par la file de mutations :
 /// les plans ne sont pas la route, et leur dépôt ordonne ses écritures.
@@ -31,11 +33,12 @@ import 'package:path_editor/path_editor.dart';
 /// ce qui mérite le disque. C'est aussi pourquoi ses intentions sont
 /// synchrones et ne rendent rien : un trait doit suivre le doigt pendant qu'un
 /// itinéraire se calcule.
-mixin PlanEditor implements StateWriter<PlanStore> {
-  TripId get tripId;
+mixin PlanEditor<K> implements StateWriter<PlanStore> {
+  /// À qui sont les plans.
+  K get owner;
 
   /// Les plans gardés.
-  StoredSketchesRepository get plansRepo;
+  StoredSketchesRepository<K> get plansRepo;
 
   /// Le pont entre les latitudes du disque et les offsets de la scène.
   SketchProjector get projector;
@@ -48,9 +51,9 @@ mixin PlanEditor implements StateWriter<PlanStore> {
   /// L'appareil a changé : ce qui lit les plans gardés doit les relire.
   void plansChanged();
 
-  /// L'historique du voyage : le crayon et la gomme y rangent leurs pas, et
-  /// leurs écritures passent par sa file.
-  HistoryRunner<EditStep> get history;
+  /// L'historique : le crayon et la gomme y rangent leurs pas, et leurs
+  /// écritures passent par sa file.
+  PlanRecorder get history;
 
   // --- Ce que les gestes veulent dire -------------------------------------
 
@@ -289,7 +292,7 @@ mixin PlanEditor implements StateWriter<PlanStore> {
     _after(
       () => _recording(() async {
         await plansRepo.save(
-          tripId,
+          owner,
           StoredSketch.singleEdge(
             id: await _freePlanId(),
             points: points,
@@ -316,7 +319,7 @@ mixin PlanEditor implements StateWriter<PlanStore> {
     final points = [projector.toLatLng(a), projector.toLatLng(b)];
     _after(
       () => _recording(() async {
-        await plansRepo.save(tripId, _line(id, points, mobility));
+        await plansRepo.save(owner, _line(id, points, mobility));
         plansChanged();
       }),
     );
@@ -351,7 +354,7 @@ mixin PlanEditor implements StateWriter<PlanStore> {
     int ontoIndex,
   ) => _after(
     () => _recording(() async {
-      final plans = await plansRepo.load(tripId);
+      final plans = await plansRepo.load(owner);
       final plan = _planOf(plans, id);
       final other = _planOf(plans, onto);
       if (plan == null || other == null || id == onto) return;
@@ -364,7 +367,7 @@ mixin PlanEditor implements StateWriter<PlanStore> {
 
       if (plan.mobility != other.mobility) {
         await plansRepo.save(
-          tripId,
+          owner,
           _line(id, [...line]..[index] = at, plan.mobility, title: plan.title),
         );
         plansChanged();
@@ -375,10 +378,10 @@ mixin PlanEditor implements StateWriter<PlanStore> {
       final tail = ontoIndex == 0 ? otherLine : otherLine.reversed.toList();
       final joined = [...head.sublist(0, head.length - 1), ...tail];
       await plansRepo.save(
-        tripId,
+        owner,
         _line(id, joined, plan.mobility, title: plan.title),
       );
-      await plansRepo.remove(tripId, onto);
+      await plansRepo.remove(owner, onto);
       plansChanged();
     }),
   );
@@ -388,7 +391,7 @@ mixin PlanEditor implements StateWriter<PlanStore> {
     List<LatLng> Function(List<LatLng> line) change,
   ) => _after(
     () => _recording(() async {
-      final plan = _planOf(await plansRepo.load(tripId), id);
+      final plan = _planOf(await plansRepo.load(owner), id);
       if (plan == null || plan.edges.length != 1) return;
       final line = plan.line;
       final List<LatLng> changed;
@@ -398,10 +401,10 @@ mixin PlanEditor implements StateWriter<PlanStore> {
         return;
       }
       if (changed.length < 2) {
-        await plansRepo.remove(tripId, id);
+        await plansRepo.remove(owner, id);
       } else {
         await plansRepo.save(
-          tripId,
+          owner,
           _line(id, changed, plan.mobility, title: plan.title),
         );
       }
@@ -437,7 +440,7 @@ mixin PlanEditor implements StateWriter<PlanStore> {
         try {
           computed.complete(
             await plansRepo.compute(
-              tripId,
+              owner,
               planId: await _freePlanId(),
               points: points,
               mobility: mobility,
@@ -503,21 +506,22 @@ mixin PlanEditor implements StateWriter<PlanStore> {
     if (state.target?.planId == planId) _apply(state.cleared());
     _after(
       () => _recording(() async {
-        await plansRepo.remove(tripId, planId);
+        await plansRepo.remove(owner, planId);
         plansChanged();
       }),
     );
   }
 
   /// Supprime les calques [planIds] en entier, en un seul pas de
-  /// l'historique.
-  void dropPlans(List<Id<StoredSketch>> planIds) {
+  /// l'historique. [along] : ce que la même suppression a changé aux calques
+  /// (`LayerEditor.takeBranches`), rangé dans ce pas.
+  void dropPlans(List<Id<StoredSketch>> planIds, {LayerChange? along}) {
     if (planIds.isEmpty) return;
     if (planIds.contains(state.target?.planId)) _apply(state.cleared());
     _after(
-      () => _recording(() async {
+      () => _recording(along: along, () async {
         for (final id in planIds) {
-          await plansRepo.remove(tripId, id);
+          await plansRepo.remove(owner, id);
         }
         plansChanged();
       }),
@@ -538,12 +542,12 @@ mixin PlanEditor implements StateWriter<PlanStore> {
     _after(
       () => _recording(() async {
         final merged = mergedAll(
-          _plansIn(await plansRepo.load(tripId), planIds),
+          _plansIn(await plansRepo.load(owner), planIds),
         );
         if (merged == null) return;
-        await plansRepo.save(tripId, merged);
+        await plansRepo.save(owner, merged);
         for (final id in planIds.skip(1)) {
-          await plansRepo.remove(tripId, id);
+          await plansRepo.remove(owner, id);
         }
         plansChanged();
       }),
@@ -575,15 +579,15 @@ mixin PlanEditor implements StateWriter<PlanStore> {
     if (state.target?.planId == source) _apply(state.cleared());
     _after(
       () => _recording(() async {
-        final plans = await plansRepo.load(tripId);
+        final plans = await plansRepo.load(owner);
         final now = {for (final p in plans) p.id: p};
         final merged = switch ((now[target], now[source])) {
           (final t?, final s?) => mergedInto(t, s),
           _ => null,
         };
         if (merged == null) return;
-        await plansRepo.save(tripId, merged);
-        await plansRepo.remove(tripId, source);
+        await plansRepo.save(owner, merged);
+        await plansRepo.remove(owner, source);
         plansChanged();
       }),
     );
@@ -618,7 +622,7 @@ mixin PlanEditor implements StateWriter<PlanStore> {
     _after(() async {
       final step = PlanStep.between(rub.before, rub.shown);
       await _put(step, back: false);
-      history.record(step);
+      history.recordPlans(step);
       _apply(state.withSeams(seamsBetween(rub.before, rub.shown)));
       plansChanged();
     });
@@ -639,7 +643,7 @@ mixin PlanEditor implements StateWriter<PlanStore> {
     _apply(state.withSeams(const []));
     _after(
       () => _recording(() async {
-        final plans = {for (final p in await plansRepo.load(tripId)) p.id: p};
+        final plans = {for (final p in await plansRepo.load(owner)) p.id: p};
         final touched = <Id<StoredSketch>>{};
         for (final (seam, points) in todo) {
           final plan = plans[seam.planId];
@@ -659,7 +663,7 @@ mixin PlanEditor implements StateWriter<PlanStore> {
           touched.add(plan.id);
         }
         for (final id in touched) {
-          await plansRepo.save(tripId, plans[id]!);
+          await plansRepo.save(owner, plans[id]!);
         }
         if (touched.isNotEmpty) plansChanged();
       }),
@@ -686,7 +690,7 @@ mixin PlanEditor implements StateWriter<PlanStore> {
     Id<StoredSketch> planId,
     Id<StoredEdge> edgeId,
   ) async {
-    final (plan, edge) = _edgeOf(await plansRepo.load(tripId), (
+    final (plan, edge) = _edgeOf(await plansRepo.load(owner), (
       planId: planId,
       edgeId: edgeId,
     ));
@@ -722,7 +726,7 @@ mixin PlanEditor implements StateWriter<PlanStore> {
   /// La route a avancé sur un plan, ou reculé dans un : le serveur a écrit
   /// les plans avec elle, ceux d'ici sont à relire.
   void routeMovedPlans() {
-    plansRepo.forget(tripId);
+    plansRepo.forget(owner);
     _changedElsewhere();
   }
 
@@ -773,11 +777,14 @@ mixin PlanEditor implements StateWriter<PlanStore> {
 
   /// Fait [write], et en retient un pas de l'historique s'il a changé
   /// quelque chose sur l'appareil.
-  Future<void> _recording(Future<void> Function() write) async {
-    final before = await plansRepo.load(tripId);
+  Future<void> _recording(
+    Future<void> Function() write, {
+    LayerChange? along,
+  }) async {
+    final before = await plansRepo.load(owner);
     await write();
-    final after = await plansRepo.load(tripId);
-    final step = PlanStep.between(before, after);
+    final after = await plansRepo.load(owner);
+    final step = PlanStep.between(before, after).along(along);
     if (step.isEmpty) return;
     _record(step);
   }
@@ -785,16 +792,16 @@ mixin PlanEditor implements StateWriter<PlanStore> {
   /// Retient [step]. Les coutures de la gomme ne valent plus : les plans ont
   /// changé.
   void _record(PlanStep step) {
-    history.record(step);
+    history.recordPlans(step);
     if (state.seams.isNotEmpty) _apply(state.withSeams(const []));
   }
 
   /// Remet [step] sur l'appareil (ou le défait), puis reprend le tracé en
   /// mémoire là où cette photo le laisse. C'est ce qu'Annuler et Rétablir
-  /// font d'un pas du crayon ou de la gomme (voir [TripHistory]).
+  /// font d'un pas du crayon ou de la gomme (voir `TripHistory`).
   Future<void> replayPlan(PlanStep step, {required bool back}) async {
     await _put(step, back: back);
-    final plans = await plansRepo.load(tripId);
+    final plans = await plansRepo.load(owner);
     _apply(state.resumed(_resumedOn(plans)));
     plansChanged();
   }
@@ -824,9 +831,9 @@ mixin PlanEditor implements StateWriter<PlanStore> {
     for (final change in step.changes) {
       final plan = change.side(back: back);
       if (plan == null) {
-        await plansRepo.remove(tripId, change.side(back: !back)!.id);
+        await plansRepo.remove(owner, change.side(back: !back)!.id);
       } else {
-        await plansRepo.save(tripId, plan);
+        await plansRepo.save(owner, plan);
       }
     }
   }
@@ -851,9 +858,9 @@ mixin PlanEditor implements StateWriter<PlanStore> {
   /// Retire le calque : sa ligne est sa seule arête.
   Future<void> _dropping(SketchTarget at) async {
     try {
-      final (plan, edge) = _edgeOf(await plansRepo.load(tripId), at);
+      final (plan, edge) = _edgeOf(await plansRepo.load(owner), at);
       if (plan == null || edge == null) return;
-      await plansRepo.remove(tripId, plan.id);
+      await plansRepo.remove(owner, plan.id);
     } on Object catch (e, stack) {
       reportFailure('Tracé non supprimé', e, stack);
     }
@@ -873,7 +880,7 @@ mixin PlanEditor implements StateWriter<PlanStore> {
 
     // Le service décide seul entre calque neuf et réécriture de l'arête : ici on ne fait que traduire ce que le tracé a en mémoire.
     final written = writeSketch(
-      plans: await plansRepo.load(tripId),
+      plans: await plansRepo.load(owner),
       newPlanId: await _freePlanId(),
       write: SketchWrite(
         origin: _originOf(draft.startAnchor),
@@ -891,7 +898,7 @@ mixin PlanEditor implements StateWriter<PlanStore> {
       ),
     );
 
-    await plansRepo.save(tripId, written.plan);
+    await plansRepo.save(owner, written.plan);
     plansChanged();
 
     // Le tracé retient l'arête que l'écriture a choisie : le geste suivant la
@@ -912,13 +919,13 @@ mixin PlanEditor implements StateWriter<PlanStore> {
     required List<LatLng> points,
     required List<StoredSpan<GeometrySource>> sources,
   }) async {
-    final (plan, edge) = _edgeOf(await plansRepo.load(tripId), (
+    final (plan, edge) = _edgeOf(await plansRepo.load(owner), (
       planId: planId,
       edgeId: edgeId,
     ));
     if (plan == null || edge == null) return;
     await plansRepo.save(
-      tripId,
+      owner,
       plan.withSplicedEdge(
         edge,
         from: from,
@@ -946,8 +953,8 @@ mixin PlanEditor implements StateWriter<PlanStore> {
   /// Le premier tracé d'un voyage prend le nom simple ; les suivants se
   /// distinguent par l'instant de leur création, sans compteur à tenir.
   Future<Id<StoredSketch>> _freePlanId() async {
-    final base = 'sketch-${tripId.value}';
-    final taken = {for (final p in await plansRepo.load(tripId)) p.id.value};
+    final base = 'sketch-$owner';
+    final taken = {for (final p in await plansRepo.load(owner)) p.id.value};
     return Id<StoredSketch>(
       taken.contains(base)
           ? '$base-${DateTime.now().microsecondsSinceEpoch}'

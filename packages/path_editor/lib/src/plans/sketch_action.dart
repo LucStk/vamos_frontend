@@ -1,5 +1,7 @@
 import 'package:domain_core/domain_core.dart';
-import 'package:path_editor/path_editor.dart';
+import 'package:path_editor/src/domain/geometry_source.dart';
+import 'package:path_editor/src/domain/mobility_type.dart';
+import 'package:path_editor/src/plans/sketch_history.dart';
 
 /// Portion homogène d'un tracé : ses points, et d'où vient sa géométrie.
 ///

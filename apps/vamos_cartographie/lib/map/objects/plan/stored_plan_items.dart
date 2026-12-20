@@ -12,6 +12,7 @@ import 'package:vamos_cartographie/map/objects/plan/plan_node_item.dart';
 import 'package:vamos_cartographie/map/objects/plan/plan_tip_item.dart';
 import 'package:vamos_cartographie/map/objects/plan/stored_plan_item.dart';
 import 'package:vamos_cartographie/map/objects/shared/mobility_runs.dart';
+import 'package:path_editor/path_editor.dart';
 
 /// Les plans gardés du voyage, dessinés en croquis : ce n'est pas encore de la
 /// route, et c'est ce que le style hachuré dit.

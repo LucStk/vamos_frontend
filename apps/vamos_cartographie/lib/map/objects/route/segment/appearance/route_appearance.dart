@@ -1,9 +1,9 @@
 import 'package:riverpod/riverpod.dart';
-import 'package:trip_application/trip_application.dart';
 import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/objects/route/segment/appearance/mobility_appearance.dart';
 import 'package:vamos_cartographie/map/objects/route/segment/appearance/segment_appearance.dart';
+import 'package:path_editor/path_editor.dart';
 
 /// Comment se dessine une portion de route de mobilité [mobility].
 ///

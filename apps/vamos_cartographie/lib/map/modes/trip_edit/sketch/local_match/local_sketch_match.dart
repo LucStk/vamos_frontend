@@ -4,9 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:sketch_matching/sketch_matching.dart';
-import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/map/engine/plan_store.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/sketch/local_match/match_tile_loader.dart';
+import 'package:path_editor/path_editor.dart';
 
 /// Prototype : recale le tracé en cours côté client, et l'affiche par-dessus
 /// le trait (voir `localMatchItems`). Le passer à false le coupe entièrement

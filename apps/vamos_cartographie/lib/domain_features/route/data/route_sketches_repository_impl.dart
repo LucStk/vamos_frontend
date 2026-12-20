@@ -10,6 +10,7 @@ import 'package:vamos_cartographie/domain_features/route/data/graphql/graphql.da
 import 'package:vamos_cartographie/domain_features/route/data/mappers/mobility_type_mapper.dart';
 import 'package:vamos_cartographie/domain_features/route/data/mappers/route_mappers.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/stored_sketches_store.dart';
+import 'package:path_editor/path_editor.dart';
 
 /// Les plans d'un voyage, gardés **au serveur** (`RouteSketch`) : ils suivent
 /// l'utilisateur d'un appareil à l'autre.
@@ -33,7 +34,7 @@ import 'package:vamos_cartographie/domain_features/route/injection/stored_sketch
 /// Le rangement des calques et leurs compositions arrivent avec eux, et
 /// s'écrivent de la même façon.
 final class RouteSketchesRepositoryImpl
-    implements StoredSketchesRepository, LayersRepository<TripId> {
+    implements StoredSketchesRepository<TripId>, LayersRepository<TripId> {
   RouteSketchesRepositoryImpl(
     this._client, {
     StoredSketchesStore? device,

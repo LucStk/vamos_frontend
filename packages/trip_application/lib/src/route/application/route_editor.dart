@@ -3,6 +3,7 @@ import 'package:domain_core/domain_core.dart';
 import 'package:latlong2/latlong.dart';
 
 import 'package:trip_application/trip_application.dart';
+import 'package:path_editor/path_editor.dart';
 
 mixin RouteEditor on OptimisticRunner<RouteStore> {
   TripId get tripId;

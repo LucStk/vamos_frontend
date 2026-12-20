@@ -28,6 +28,8 @@ dependencies:
     path: ../../packages/terrain_elevation
   domain_core:
     path: ../../packages/domain_core
+  path_editor:
+    path: ../../packages/path_editor
   trip_application:
     path: ../../packages/trip_application
   user_profile_application:

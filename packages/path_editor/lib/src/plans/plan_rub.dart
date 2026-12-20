@@ -2,8 +2,9 @@ import 'dart:ui';
 
 import 'package:domain_core/domain_core.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:trip_application/src/route/sketch/sketch_action.dart';
-import 'package:path_editor/path_editor.dart';
+import 'package:path_editor/src/plans/sketch_action.dart';
+import 'package:path_editor/src/domain/mobility_type.dart';
+import 'package:path_editor/src/domain/stored_sketch.dart';
 
 /// Un coup de gomme sur les plans gardés : ce qu'ils étaient, et ce qu'en
 /// laisse le doigt jusqu'ici.

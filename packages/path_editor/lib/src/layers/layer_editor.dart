@@ -298,9 +298,15 @@ mixin LayerEditor<K> {
   }
 
   /// Défait les dossiers et les assemblages de [rows] et de ce qui est sous
-  /// eux, en un seul pas de l'historique. Rend les calques (esquisses) qu'ils
-  /// touchent : les supprimer est l'affaire de `PlanEditor`.
-  List<Id<StoredSketch>> dropBranches(LayerTree tree, List<LayerRow> rows) {
+  /// eux. Rend les calques (esquisses) qu'ils touchent, que
+  /// `PlanEditor.dropPlans` supprime, et ce qui a changé ici, à lui passer
+  /// pour qu'il range le tout en un seul pas. Sans calque à supprimer, le pas
+  /// est rangé ici, et [change] est null.
+  ({List<Id<StoredSketch>> sketches, LayerChange? change}) dropBranches(
+    LayerTree tree,
+    List<LayerRow> rows,
+  ) {
+    final sketches = [for (final p in tree.sketchesUnder(rows)) p.id];
     final compositions = {
       for (final r in rows)
         for (final s in tree.subtree(r))
@@ -310,7 +316,7 @@ mixin LayerEditor<K> {
       for (final r in rows)
         if (r.item case final LayerFolder f) f.id,
     };
-    _recording(() {
+    void drop() {
       for (final id in compositions) {
         _write('Composition', layersRepo.removeComposition(owner, id));
       }
@@ -324,8 +330,13 @@ mixin LayerEditor<K> {
         );
       }
       if (compositions.isNotEmpty) layersChanged();
-    });
-    return [for (final p in tree.sketchesUnder(rows)) p.id];
+    }
+
+    if (sketches.isEmpty) {
+      _recording(drop);
+      return (sketches: sketches, change: null);
+    }
+    return (sketches: sketches, change: _changing(drop));
   }
 
   /// Oublie la composition [id], pas ses calques.
@@ -372,15 +383,20 @@ mixin LayerEditor<K> {
 
   /// Fait [change], et le confie à l'historique s'il a changé quelque chose.
   void _recording(void Function() change) {
+    if (_changing(change) case final done?) recordLayers(done);
+  }
+
+  /// Fait [change], et rend ce qu'il a changé ; null s'il n'a rien changé.
+  LayerChange? _changing(void Function() change) {
     final before = _snapshot;
     change();
     final after = _snapshot;
     if (sameItems(before.order, after.order) &&
         sameItems(before.compositions, after.compositions) &&
         sameItems(before.folders, after.folders)) {
-      return;
+      return null;
     }
-    recordLayers((before: before, after: after));
+    return (before: before, after: after);
   }
 
   /// Change le rangement, en ne touchant qu'à ce qui est donné.

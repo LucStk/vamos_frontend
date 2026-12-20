@@ -13,6 +13,7 @@ import 'package:vamos_cartographie/map/engine/trip_history.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/sketch/providers/sketch_mobility_type_provider.dart';
 import 'package:vamos_cartographie/map/ui/chrome/sheets/sheet_metrics.dart';
 import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:path_editor/path_editor.dart';
 
 /// La barre d'outils de l'édition du voyage, en bas de l'écran :
 ///

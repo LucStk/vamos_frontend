@@ -1,6 +1,11 @@
 import 'package:domain_core/domain_core.dart';
 
-enum RoutingFailureReason { routerUnavailable, noRouteFound, emptyRoute, unknown }
+enum RoutingFailureReason {
+  routerUnavailable,
+  noRouteFound,
+  emptyRoute,
+  unknown,
+}
 
 /// Le routeur n'a pas pu affiner le tracé : la géométrie à main levée est
 /// conservée telle quelle (sections DRAWN).

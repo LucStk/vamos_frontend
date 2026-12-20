@@ -8,13 +8,14 @@ import 'package:vamos_cartographie/domain_features/route/injection/stored_sketch
 import 'package:vamos_cartographie/map/camera/map_camera_provider.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/engine/trip_history.dart';
+import 'package:path_editor/path_editor.dart';
 
 part 'plan_store.g.dart';
 
 /// L'éditeur de plan, monté.
 ///
-/// Tout ce qu'il fait est dans `PlanEditor` (`trip_application`), auprès de
-/// `RouteEditor` : ici on ne lui donne que ce qu'il ne peut pas avoir —
+/// Tout ce qu'il fait est dans `PlanEditor` (le noyau `path_editor`) : ici on
+/// ne lui donne que ce qu'il ne peut pas avoir —
 /// l'appareil où les plans sont gardés, la caméra qui traduit les
 /// coordonnées, la route telle qu'elle est.
 ///
@@ -23,7 +24,7 @@ part 'plan_store.g.dart';
 ///
 /// La scène et les panneaux le lisent par [currentPlanProvider].
 @Riverpod(keepAlive: true)
-class PlanStoreNotifier extends _$PlanStoreNotifier with PlanEditor {
+class PlanStoreNotifier extends _$PlanStoreNotifier with PlanEditor<TripId> {
   @override
   PlanStore build(TripId tripId) {
     // Le tracé en mémoire ne vit que dans l'outil : en sortir le laisse sur
@@ -38,11 +39,15 @@ class PlanStoreNotifier extends _$PlanStoreNotifier with PlanEditor {
   }
 
   @override
-  StoredSketchesRepository get plansRepo =>
+  TripId get owner => tripId;
+
+  @override
+  StoredSketchesRepository<TripId> get plansRepo =>
       ref.read(routeSketchesRepositoryProvider);
 
   @override
-  SketchProjector get projector => _CameraProjector(ref.read(mapCameraProvider));
+  SketchProjector get projector =>
+      _CameraProjector(ref.read(mapCameraProvider));
 
   @override
   List<StoredSketch> get keptPlans =>

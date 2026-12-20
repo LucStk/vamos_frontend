@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/domain_features/day/providers/day_providers.dart';
 import 'package:vamos_cartographie/map/entities/day/sheet_pages/run_stats.dart';
+import 'package:path_editor/path_editor.dart';
 
 /// La distance d'un jour, et ce qu'on y fait avec chaque mobilité.
 typedef DayStats = ({

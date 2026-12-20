@@ -7,6 +7,7 @@ import 'package:vamos_cartographie/domain_features/route/injection/route_store.d
 import 'package:vamos_cartographie/domain_features/route/injection/span_queries.dart';
 import 'package:vamos_cartographie/map/modes/shared/helpers/section_slice.dart';
 import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:path_editor/path_editor.dart';
 
 /// Ce qu'on sait d'un morceau de journée, calculé depuis la route affichée.
 ///

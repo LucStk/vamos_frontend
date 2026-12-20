@@ -1,8 +1,8 @@
-import 'package:trip_application/src/route/application/sketch_projector.dart';
-import 'package:trip_application/src/route/sketch/sketch_anchor.dart';
-import 'package:trip_application/src/route/sketch/sketch_draft.dart';
-import 'package:trip_application/src/route/sketch/sketch_history.dart';
-import 'package:path_editor/path_editor.dart';
+import 'package:path_editor/src/plans/sketch_projector.dart';
+import 'package:path_editor/src/plans/sketch_anchor.dart';
+import 'package:path_editor/src/plans/sketch_draft.dart';
+import 'package:path_editor/src/plans/sketch_history.dart';
+import 'package:path_editor/src/domain/stored_sketch.dart';
 
 /// Du plan gardé vers le tampon d'édition.
 ///

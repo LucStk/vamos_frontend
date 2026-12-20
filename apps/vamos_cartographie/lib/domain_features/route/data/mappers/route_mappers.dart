@@ -8,6 +8,7 @@ import 'package:vamos_cartographie/domain_features/route/data/graphql/graphql.da
 import 'package:vamos_cartographie/domain_features/route/data/mappers/geometry_source_mapper.dart';
 import 'package:vamos_cartographie/domain_features/route/data/mappers/mobility_type_mapper.dart';
 import 'package:vamos_cartographie/domain_features/route/data/route_failures.dart';
+import 'package:path_editor/path_editor.dart';
 
 extension RouteSectionMapper on GMobilitySpan {
   MobilitySpanRemoteModel toMobilityDomain() => MobilitySpanRemoteModel(

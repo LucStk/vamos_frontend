@@ -1,7 +1,7 @@
 import 'package:domain_core/domain_core.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:test/test.dart';
-import 'package:trip_application/trip_application.dart';
+import 'package:path_editor/path_editor.dart';
 
 Id<StoredSketch> _p(String id) => Id<StoredSketch>(id);
 Id<StoredEdge> _e(String id) => Id<StoredEdge>(id);
@@ -28,11 +28,8 @@ SketchWrite _write({
 );
 
 /// Un calque déjà gardé.
-StoredSketch _kept() => writeSketch(
-  plans: const [],
-  write: _write(),
-  newPlanId: _p('plan-1'),
-).plan;
+StoredSketch _kept() =>
+    writeSketch(plans: const [], write: _write(), newPlanId: _p('plan-1')).plan;
 
 void main() {
   group('writeSketch', () {

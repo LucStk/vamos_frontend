@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/domain_features/trip/presentation/mobility_type_display.dart';
 import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:path_editor/path_editor.dart';
 
 /// Le sous-titre d'une fiche : ses chiffres ([values]) à la suite, séparés par
 /// des points, puis la [mobility] principale (son icône et son nom). Rien si

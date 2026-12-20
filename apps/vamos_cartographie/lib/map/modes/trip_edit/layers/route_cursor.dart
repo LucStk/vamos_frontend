@@ -14,6 +14,7 @@ import 'package:vamos_cartographie/map/engine/plan_store.dart';
 import 'package:vamos_cartographie/map/modes/shared/cursor_panel.dart';
 import 'package:vamos_cartographie/l10n/app_locale_provider.dart';
 import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:path_editor/path_editor.dart';
 
 /// Le voyage suit un itinéraire : la route peut avancer sur lui.
 bool followsItinerary(WidgetRef ref, TripId tripId) =>

@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:domain_core/domain_core.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:trip_application/src/pin/domain/pin_model.dart';
@@ -11,40 +9,12 @@ sealed class EditStep {
   const EditStep();
 }
 
-/// Un geste sur les plans gardés : les seuls plans qu'il a touchés, avant
-/// et après.
-///
-/// Des photos plutôt que des actions à rejouer : le crayon et la gomme
-/// touchent le même graphe de façons très différentes, et revenir en arrière
-/// n'a alors qu'à remettre une photo sur l'appareil.
-final class PlanStep extends EditStep {
-  const PlanStep(this.changes);
+/// Un geste du crayon, de la gomme ou d'une suppression de calques
+/// (`PlanEditor`), tel que l'historique du voyage le range.
+final class PlanEditStep extends EditStep {
+  const PlanEditStep(this.step);
 
-  /// Les plans qui diffèrent entre [before] et [after], tous les plans du
-  /// voyage de part et d'autre. Vide si le geste n'a rien changé.
-  factory PlanStep.between(
-    List<StoredSketch> before,
-    List<StoredSketch> after,
-  ) {
-    final was = {for (final p in before) p.id: p};
-    final now = {for (final p in after) p.id: p};
-    return PlanStep([
-      for (final id in {...was.keys, ...now.keys})
-        if (!_sameContent(was[id], now[id])) Change(was[id], now[id]),
-    ]);
-  }
-
-  final List<Change<StoredSketch>> changes;
-
-  bool get isEmpty => changes.isEmpty;
-}
-
-/// Même tracé, à la date de modification près.
-bool _sameContent(StoredSketch? a, StoredSketch? b) {
-  if (a == null || b == null) return a == b;
-  String text(StoredSketch p) =>
-      jsonEncode({...p.toJson()}..remove('updatedAt'));
-  return text(a) == text(b);
+  final PlanStep step;
 }
 
 /// Un pin déplacé : où il était, où il est.
@@ -107,7 +77,7 @@ typedef PlanHistory = EditHistory<EditStep>;
 ///
 /// Comme les autres éditeurs, un mixin que l'application monte en lui
 /// fournissant de quoi rejouer chaque sorte de pas.
-mixin TripHistory on HistoryRunner<EditStep> {
+mixin TripHistory on HistoryRunner<EditStep> implements PlanRecorder {
   /// Remet sur l'appareil les plans de [step] (voir `PlanEditor`).
   Future<void> replayPlan(PlanStep step, {required bool back});
 
@@ -123,6 +93,17 @@ mixin TripHistory on HistoryRunner<EditStep> {
   /// Redonne au pin [pin] ce texte, ici et au serveur.
   Future<void> setPinText(PinId pin, PinText text);
 
+  @override
+  void recordPlans(PlanStep step) => record(PlanEditStep(step));
+
+  /// Remet les plans de [step], puis les calques qui ont changé avec eux.
+  Future<void> _replayPlan(PlanStep step, {required bool back}) async {
+    await replayPlan(step, back: back);
+    if (step.layers case final layers?) {
+      await restoreLayers(back ? layers.before : layers.after);
+    }
+  }
+
   /// Retient une étape modifiée, si elle l'a vraiment été.
   void recordWaypoint(WaypointFields before, WaypointFields after) {
     if (WaypointChanges.between(before, after).isEmpty) return;
@@ -137,7 +118,7 @@ mixin TripHistory on HistoryRunner<EditStep> {
 
   @override
   Future<void> replay(EditStep step, {required bool back}) => switch (step) {
-    PlanStep() => replayPlan(step, back: back),
+    PlanEditStep(:final step) => _replayPlan(step, back: back),
     PinMoveStep(:final pin, :final from, :final to) => movePin(
       pin,
       back ? from : to,

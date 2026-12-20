@@ -1,10 +1,10 @@
 import 'package:domain_core/domain_core.dart';
 import 'package:map_engine/map_engine.dart';
-import 'package:trip_application/trip_application.dart';
 import 'package:trip_map_modes/src/objects/objects.dart';
 import 'package:trip_map_modes/src/modes/shared/slots/trip_return_view_slot.dart';
 import 'package:trip_map_modes/src/modes/shared/trip_mode.dart';
 import 'package:trip_map_modes/src/plan_editing/plan_dispatch.dart';
+import 'package:path_editor/path_editor.dart';
 
 /// Ce que l'outil Lignes a en main : le premier point d'une ligne à
 /// venir, le point qu'on glisse, et le point dont le menu est ouvert.

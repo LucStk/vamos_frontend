@@ -3,10 +3,10 @@ import 'dart:ui';
 import 'package:domain_core/domain_core.dart';
 import 'package:map_canvas/map_canvas.dart';
 import 'package:trip_map_modes/trip_map_modes.dart';
-import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/map/objects/route/segment/appearance/mobility_appearance.dart';
 
 import 'dart:math' as math;
+import 'package:path_editor/path_editor.dart';
 
 /// Un calque : un pointillé à la couleur de la mobilité de chaque portion.
 ///

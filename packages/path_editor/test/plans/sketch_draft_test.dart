@@ -2,25 +2,35 @@ import 'dart:ui';
 
 import 'package:domain_core/domain_core.dart';
 import 'package:test/test.dart';
-import 'package:trip_application/trip_application.dart';
+import 'package:path_editor/path_editor.dart';
 
 WorldOffset _w(double x, double y) => WorldOffset(Offset(x, y));
 
 /// Les positions d'un tracé, comparables entre elles : `WorldOffset` n'a pas
 /// d'égalité de valeur, mais l'`Offset` qu'il porte en a une.
-List<Offset> _at(SketchDraft draft) => [
-  for (final p in draft.points) p.value,
-];
+List<Offset> _at(SketchDraft draft) => [for (final p in draft.points) p.value];
 
 List<Offset> _offsets(List<WorldOffset> points) => [
   for (final p in points) p.value,
 ];
 
 /// Une ancre sur l'arrivée de la route, à l'origine du repère.
-const _anchor = RouteSketchAnchor(
-  spot: RouteEndSpot(),
-  point: WorldOffset(Offset.zero),
-);
+
+/// Une ancre hors des plans gardés : pour l'app, un point de la route.
+final class _Spot extends SketchAnchor {
+  const _Spot(this.name, {required super.point});
+
+  final String name;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _Spot && other.name == name && other.point.value == point.value;
+
+  @override
+  int get hashCode => Object.hash(name, point.value);
+}
+
+const _anchor = _Spot('end', point: WorldOffset(Offset.zero));
 
 const _bike = MobilityType.bike;
 const _train = MobilityType.train;
@@ -58,7 +68,10 @@ void main() {
 
       expect(_at(drawn), equals(_offsets([_w(1, 0), _w(2, 0)])));
       expect(drawn.mobilities, equals(const [SketchSpan(0, _bike)]));
-      expect(drawn.sources, equals(const [SketchSpan(0, GeometrySource.drawn)]));
+      expect(
+        drawn.sources,
+        equals(const [SketchSpan(0, GeometrySource.drawn)]),
+      );
       // Rien n'est encore gardé : l'écriture choisira l'arête.
       expect(drawn.target, isNull);
       expect(drawn.hasSegment, isTrue);
@@ -91,11 +104,9 @@ void main() {
     });
 
     test('un geste de même mobilité ne coupe pas de portion', () {
-      final drawn = _stroke(
-        _stroke(_fresh(), [_w(1, 0)], _bike),
-        [_w(2, 0)],
-        _bike,
-      );
+      final drawn = _stroke(_stroke(_fresh(), [_w(1, 0)], _bike), [
+        _w(2, 0),
+      ], _bike);
       expect(drawn.mobilities, equals(const [SketchSpan(0, _bike)]));
     });
   });
@@ -147,18 +158,21 @@ void main() {
       expect(moved.target?.planId, Id<StoredSketch>('p2'));
     });
 
-    test('deux tracés de même historique mais de base différente diffèrent', () {
-      // Sans ça, un enregistrement pouvait être escamoté : le mode compare le
-      // tracé d'avant et celui d'après pour savoir s'il a changé.
-      final other = SketchDraft.restored(
-        startAnchor: _anchor,
-        target: (planId: Id<StoredSketch>('p'), edgeId: Id<StoredEdge>('e')),
-        points: [_w(9, 0), _w(8, 0)],
-        sources: const [SketchSpan(0, GeometrySource.drawn)],
-        mobilities: const [SketchSpan(0, _bike)],
-      );
-      expect(other == _restored(), isFalse);
-    });
+    test(
+      'deux tracés de même historique mais de base différente diffèrent',
+      () {
+        // Sans ça, un enregistrement pouvait être escamoté : le mode compare le
+        // tracé d'avant et celui d'après pour savoir s'il a changé.
+        final other = SketchDraft.restored(
+          startAnchor: _anchor,
+          target: (planId: Id<StoredSketch>('p'), edgeId: Id<StoredEdge>('e')),
+          points: [_w(9, 0), _w(8, 0)],
+          sources: const [SketchSpan(0, GeometrySource.drawn)],
+          mobilities: const [SketchSpan(0, _bike)],
+        );
+        expect(other == _restored(), isFalse);
+      },
+    );
   });
 
   group("le point d'ouverture", () {
@@ -232,11 +246,10 @@ void main() {
     });
 
     test('le dernier trait seulement, parti du précédent', () {
-      final mixed = _stroke(
-        _stroke(_fresh(), [_w(1, 0), _w(2, 0)], _bike),
-        [_w(3, 0), _w(4, 0)],
-        _train,
-      );
+      final mixed = _stroke(_stroke(_fresh(), [_w(1, 0), _w(2, 0)], _bike), [
+        _w(3, 0),
+        _w(4, 0),
+      ], _train);
       final run = mixed.lastRun;
       expect(run.mobility, _train);
       expect(run.from?.value, const Offset(2, 0));
@@ -265,11 +278,10 @@ void main() {
     test('laisse les portions précédentes intactes', () {
       // Le bug : recaler le trait en train repeignait tout le tracé en train,
       // et le collait aux rails jusqu'au premier point à vélo.
-      final mixed = _stroke(
-        _stroke(_fresh(), [_w(1, 0), _w(2, 0)], _bike),
-        [_w(3, 0), _w(4, 0)],
-        _train,
-      );
+      final mixed = _stroke(_stroke(_fresh(), [_w(1, 0), _w(2, 0)], _bike), [
+        _w(3, 0),
+        _w(4, 0),
+      ], _train);
       final snapped = mixed.snapped(const [
         SketchSection(
           points: [WorldOffset(Offset(30, 0))],
@@ -277,10 +289,7 @@ void main() {
         ),
       ]);
 
-      expect(
-        _at(snapped),
-        equals(_offsets([_w(1, 0), _w(2, 0), _w(30, 0)])),
-      );
+      expect(_at(snapped), equals(_offsets([_w(1, 0), _w(2, 0), _w(30, 0)])));
       expect(
         snapped.mobilities,
         equals(const [SketchSpan(0, _bike), SketchSpan(2, _train)]),
@@ -300,11 +309,9 @@ void main() {
     });
 
     test('annuler rend la portion telle qu\'elle était dessinée', () {
-      final mixed = _stroke(
-        _stroke(_fresh(), [_w(1, 0), _w(2, 0)], _bike),
-        [_w(3, 0)],
-        _train,
-      );
+      final mixed = _stroke(_stroke(_fresh(), [_w(1, 0), _w(2, 0)], _bike), [
+        _w(3, 0),
+      ], _train);
       final snapped = mixed.snapped(const [
         SketchSection(
           points: [WorldOffset(Offset(30, 0))],

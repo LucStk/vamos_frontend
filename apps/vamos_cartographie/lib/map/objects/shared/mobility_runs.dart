@@ -1,4 +1,4 @@
-import 'package:trip_application/trip_application.dart';
+import 'package:path_editor/path_editor.dart';
 
 /// Les portions d'une polyligne, coupées à chaque changement de mobilité **ou**
 /// de provenance.

@@ -9,6 +9,7 @@ import 'package:vamos_cartographie/domain_features/auth/data/sign_in_failures.da
 import 'package:vamos_cartographie/domain_features/route/data/route_failures.dart';
 import 'package:vamos_cartographie/domain_features/user_profile/data/user_profile_failures.dart';
 import 'package:vamos_cartographie/l10n/app_localizations.dart';
+import 'package:path_editor/path_editor.dart';
 
 export 'package:vamos_cartographie/l10n/app_localizations.dart';
 

@@ -3,6 +3,7 @@ import 'package:domain_core/domain_core.dart';
 import 'package:map_engine/map_engine.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:trip_map_modes/src/app_scope.dart';
+import 'package:path_editor/path_editor.dart';
 
 sealed class SketchCommand<R extends Object> extends Command<R> {
   const SketchCommand();

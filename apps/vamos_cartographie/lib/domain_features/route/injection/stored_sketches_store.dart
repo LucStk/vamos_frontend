@@ -11,6 +11,7 @@ import 'package:vamos_cartographie/core/injection/client_provider.dart';
 import 'package:vamos_cartographie/domain_features/route/data/route_sketches_repository_impl.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/route_store.dart';
 import 'package:vamos_cartographie/domain_features/trip/injection/trip_data_loader.dart';
+import 'package:path_editor/path_editor.dart';
 
 part 'stored_sketches_store.g.dart';
 
@@ -21,7 +22,7 @@ part 'stored_sketches_store.g.dart';
 /// [RouteSketchesRepositoryImpl] les monte au serveur puis les efface d'ici.
 ///
 /// `shared_preferences` : un blob unique par voyage, relu et réécrit en entier.
-final class StoredSketchesStore implements StoredSketchesRepository {
+final class StoredSketchesStore implements StoredSketchesRepository<TripId> {
   const StoredSketchesStore();
 
   static String _key(TripId tripId) => 'sketches_${tripId.value}';

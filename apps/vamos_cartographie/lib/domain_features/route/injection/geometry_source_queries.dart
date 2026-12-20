@@ -3,6 +3,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/span_queries.dart';
 import 'package:vamos_cartographie/domain_features/route/injection/span_ranges_provider.dart';
+import 'package:path_editor/path_editor.dart';
 
 part 'geometry_source_queries.g.dart';
 

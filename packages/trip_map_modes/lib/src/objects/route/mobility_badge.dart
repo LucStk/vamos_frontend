@@ -3,6 +3,7 @@
 // Pastille de modalité posée au milieu d'une section, cliquable.
 import 'package:map_engine/map_engine.dart';
 import 'package:trip_application/trip_application.dart';
+import 'package:path_editor/path_editor.dart';
 
 ///
 /// Objet distinct de [MapSection] : sans ça, le hit-test ne permettrait pas

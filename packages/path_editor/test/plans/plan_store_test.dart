@@ -2,28 +2,34 @@ import 'dart:ui';
 
 import 'package:domain_core/domain_core.dart';
 import 'package:test/test.dart';
-import 'package:trip_application/trip_application.dart';
+import 'package:path_editor/path_editor.dart';
 
 WorldOffset _w(double x, double y) => WorldOffset(Offset(x, y));
 
 /// `WorldOffset` n'a pas d'égalité de valeur ; l'`Offset` qu'il porte en a une.
-List<Offset> _at(PlanStore e) => [
-  for (final p in e.draft!.points) p.value,
-];
+List<Offset> _at(PlanStore e) => [for (final p in e.draft!.points) p.value];
 
 List<MobilityType> _mobilities(PlanStore e) => [
   for (final s in e.draft!.mobilities) s.value,
 ];
 
-const _anchor = RouteSketchAnchor(
-  spot: RouteEndSpot(),
-  point: WorldOffset(Offset.zero),
-);
+/// Une ancre hors des plans gardés : pour l'app, un point de la route.
+final class _Spot extends SketchAnchor {
+  const _Spot(this.name, {required super.point});
 
-const _elsewhere = RouteSketchAnchor(
-  spot: RouteStartSpot(),
-  point: WorldOffset(Offset(9, 9)),
-);
+  final String name;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _Spot && other.name == name && other.point.value == point.value;
+
+  @override
+  int get hashCode => Object.hash(name, point.value);
+}
+
+const _anchor = _Spot('end', point: WorldOffset(Offset.zero));
+
+const _elsewhere = _Spot('start', point: WorldOffset(Offset(9, 9)));
 
 const _bike = MobilityType.bike;
 const _train = MobilityType.train;
@@ -53,7 +59,10 @@ void main() {
     test('les gestes qui demandent un tracé ne fabriquent rien', () {
       const e = PlanStore.idle;
       final failure = NotFoundFailure(resourceType: 'x', resourceId: 'y');
-      final target = (planId: Id<StoredSketch>('p'), edgeId: Id<StoredEdge>('e'));
+      final target = (
+        planId: Id<StoredSketch>('p'),
+        edgeId: Id<StoredEdge>('e'),
+      );
 
       expect(e.grabbedAt(_w(1, 1)), same(e));
       expect(e.extended(_w(1, 1)), same(e));

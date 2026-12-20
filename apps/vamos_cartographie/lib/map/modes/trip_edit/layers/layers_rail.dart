@@ -16,6 +16,7 @@ import 'package:vamos_cartographie/map/modes/trip_edit/layers/hidden_layers.dart
 import 'package:vamos_cartographie/map/modes/trip_edit/sketch/local_match/local_sketch_match.dart';
 import 'package:vamos_cartographie/map/objects/route/segment/appearance/mobility_appearance.dart';
 import 'package:vamos_cartographie/l10n/l10n.dart';
+import 'package:path_editor/path_editor.dart';
 
 /// Les calques du voyage, dans une barre horizontale posée au-dessus de la
 /// boîte à outils, du dessus à gauche au dessous à droite. Son symbole est
@@ -209,15 +210,16 @@ class _LayersRailState extends ConsumerState<LayersRail> {
   ];
 
   /// Supprime [rows] : les calques, et les dossiers et assemblages avec
-  /// tous leurs calques. Les dossiers et les assemblages partent en un pas,
-  /// leurs calques en un autre.
+  /// tous leurs calques. Un seul pas de l'historique.
   void _delete(LayerTree tree, List<LayerRow> rows) {
-    final sketches = _layers.dropBranches(tree, rows);
+    final gone = _layers.dropBranches(tree, rows);
     setState(() {
       _selected = null;
       _open = null;
     });
-    if (sketches.isNotEmpty) _edit((s) => s.dropPlans(sketches));
+    if (gone.sketches.isNotEmpty) {
+      _edit((s) => s.dropPlans(gone.sketches, along: gone.change));
+    }
   }
 
   /// Masque tous les calques de [rows], ou les montre tous s'ils l'étaient.

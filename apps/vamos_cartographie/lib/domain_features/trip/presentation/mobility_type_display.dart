@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vamos_cartographie/l10n/l10n.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/ui_kit/ui_kit.dart';
+import 'package:path_editor/path_editor.dart';
 
 extension ExtMobilityTypeStyle on MobilitySpanFields {
   MobilityTypeStyle get mobilityTypeDisplay => mobilityType.display;

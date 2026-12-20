@@ -1,7 +1,7 @@
 import 'package:riverpod/riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/map/engine/plan_store.dart';
+import 'package:path_editor/path_editor.dart';
 
 part 'sketch_mobility_type_provider.g.dart';
 

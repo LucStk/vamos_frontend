@@ -2,6 +2,7 @@ import 'package:domain_core/domain_core.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:test/test.dart';
 import 'package:trip_application/trip_application.dart';
+import 'package:path_editor/path_editor.dart';
 
 /// L'historique, qui note ce qu'on lui fait rejouer.
 final class _History with HistoryRunner<EditStep>, TripHistory {
