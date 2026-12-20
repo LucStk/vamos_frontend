@@ -209,4 +209,35 @@ void main() {
       expect(e.targetedAt(e.target!), same(e));
     });
   });
+
+  group('le trait parti d\'une arête gardée', () {
+    test(
+      'compte ses points sur l\'arête, puis retient qu\'il l\'a quittée',
+      () {
+        var e = _started().leavingFrom(2);
+        expect(e.trail, (count: 0, position: 2.0, left: false));
+        e = e.extended(_w(1, 0)).alongTrail(2.5);
+        expect(e.trail, (count: 1, position: 2.5, left: false));
+        e = e.extended(_w(2, 0)).offTrail();
+        expect(e.trail, (count: 1, position: 2.5, left: true));
+        // Parti, le doigt qui repasse sur l'arête ne compte plus.
+        expect(e.alongTrail(3), same(e));
+      },
+    );
+
+    test('survit aux gestes, pas à un tracé neuf ni à l\'oubli', () {
+      final e = _started().leavingFrom(0).extended(_w(1, 0)).choosing(_bike);
+      expect(e.trail, isNotNull);
+      expect(e.startedAt(_elsewhere).trail, isNull);
+      expect(e.cleared().trail, isNull);
+      expect(e.adopted(_kept()).trail, isNull);
+      expect(e.withoutTrail().trail, isNull);
+    });
+
+    test('sans trait suivi, rien à oublier', () {
+      final e = _started();
+      expect(e.withoutTrail(), same(e));
+      expect(e.offTrail(), same(e));
+    });
+  });
 }

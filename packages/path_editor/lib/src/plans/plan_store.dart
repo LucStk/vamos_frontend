@@ -23,8 +23,19 @@ import 'package:path_editor/src/domain/mobility_type.dart';
 /// Pas d'égalité de valeur, volontairement. Un trait pose un point par image,
 /// et chaque comparaison parcourrait toute sa liste de points ; l'identité
 /// suffit, puisqu'une intention qui ne change rien rend déjà `this`.
+/// Le trait en cours, s'il est parti d'une arête gardée : combien de ses
+/// premiers points sont restés posés sur elle, où sur elle était le dernier,
+/// et si le doigt l'a quittée depuis.
+typedef PlanTrail = ({int count, double position, bool left});
+
 final class PlanStore {
-  const PlanStore({this.draft, this.chosen, this.rub, this.seams = const []});
+  const PlanStore({
+    this.draft,
+    this.chosen,
+    this.rub,
+    this.seams = const [],
+    this.trail,
+  });
 
   /// Rien en cours, aucune mobilité choisie.
   static const idle = PlanStore();
@@ -55,6 +66,11 @@ final class PlanStore {
 
   /// Où ce tracé est gardé, null tant qu'il ne l'est pas.
   SketchTarget? get target => draft?.target;
+
+  /// Le trait en cours, s'il est parti d'une arête gardée ; null pour tout
+  /// autre trait. Il dit au lever du doigt si le trait redessine l'arête ou y
+  /// greffe une branche. Un tracé ouvert, repris ou oublié l'efface.
+  final PlanTrail? trail;
 
   /// Le coup de gomme en cours, ou le dernier : la carte montre ce qu'il
   /// laisse plutôt que le disque. Null hors de la gomme.
@@ -95,13 +111,46 @@ final class PlanStore {
   /// pas effacer un choix fait entre-temps.
   PlanStore seeded(MobilityType? type) => chosen != null || type == null
       ? this
-      : PlanStore(draft: draft, chosen: type, rub: rub, seams: seams);
+      : PlanStore(
+          draft: draft,
+          chosen: type,
+          rub: rub,
+          seams: seams,
+          trail: trail,
+        );
 
   /// Oublie le tracé. La mobilité choisie reste : elle appartient au crayon,
   /// pas au tracé. L'historique aussi : il raconte les plans gardés, et eux
   /// restent.
   PlanStore cleared() =>
       draft == null ? this : PlanStore(chosen: chosen, rub: rub, seams: seams);
+
+  /// Le tracé vient de s'ouvrir sur une arête gardée, en [position] sur elle.
+  PlanStore leavingFrom(double position) =>
+      _withTrail((count: 0, position: position, left: false));
+
+  /// Le doigt parti d'une arête gardée est encore sur elle, en [position].
+  PlanStore alongTrail(double position) => switch (trail) {
+    (:final count, left: false, position: _) => _withTrail((
+      count: count + 1,
+      position: position,
+      left: false,
+    )),
+    _ => this,
+  };
+
+  /// Le doigt parti d'une arête gardée l'a quittée.
+  PlanStore offTrail() => switch (trail) {
+    (:final count, :final position, left: false) => _withTrail((
+      count: count,
+      position: position,
+      left: true,
+    )),
+    _ => this,
+  };
+
+  /// Le trait n'est plus suivi sur son arête.
+  PlanStore withoutTrail() => trail == null ? this : _withTrail(null);
 
   /// Retient où le pointeur a saisi le crayon, par rapport à sa pointe.
   PlanStore grabbedAt(WorldOffset pointer) =>
@@ -141,7 +190,13 @@ final class PlanStore {
   /// Choisit la mobilité des gestes à venir.
   PlanStore choosing(MobilityType type) => type == chosen
       ? this
-      : PlanStore(draft: draft, chosen: type, rub: rub, seams: seams);
+      : PlanStore(
+          draft: draft,
+          chosen: type,
+          rub: rub,
+          seams: seams,
+          trail: trail,
+        );
 
   // --- Historique et gomme -------------------------------------------------
 
@@ -153,16 +208,40 @@ final class PlanStore {
   /// Le coup de gomme devient [next]. Null rend la carte au disque.
   PlanStore rubbing(PlanRub? next) => identical(next, rub)
       ? this
-      : PlanStore(draft: draft, chosen: chosen, rub: next, seams: seams);
+      : PlanStore(
+          draft: draft,
+          chosen: chosen,
+          rub: next,
+          seams: seams,
+          trail: trail,
+        );
 
   /// Retient les segments recousus par le dernier coup de gomme.
-  PlanStore withSeams(List<RubSeam> next) =>
-      PlanStore(draft: draft, chosen: chosen, rub: rub, seams: next);
+  PlanStore withSeams(List<RubSeam> next) => PlanStore(
+    draft: draft,
+    chosen: chosen,
+    rub: rub,
+    seams: next,
+    trail: trail,
+  );
 
   // --- Copies --------------------------------------------------------------
 
-  PlanStore _with(SketchDraft? next) =>
-      PlanStore(draft: next, chosen: chosen, rub: rub, seams: seams);
+  PlanStore _with(SketchDraft? next) => PlanStore(
+    draft: next,
+    chosen: chosen,
+    rub: rub,
+    seams: seams,
+    trail: trail,
+  );
+
+  PlanStore _withTrail(PlanTrail? next) => PlanStore(
+    draft: draft,
+    chosen: chosen,
+    rub: rub,
+    seams: seams,
+    trail: next,
+  );
 
   /// Applique [change] au tracé en cours. Sans tracé, ou si l'action ne change
   /// rien — un undo sans rien à annuler —, rend `this` : l'appelant y lit qu'il
