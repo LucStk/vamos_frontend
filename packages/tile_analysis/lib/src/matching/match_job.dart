@@ -2,14 +2,14 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:latlong2/latlong.dart';
-import 'package:sketch_matching/src/geo/local_projection.dart';
-import 'package:sketch_matching/src/geo/tile_math.dart';
-import 'package:sketch_matching/src/graph/road_graph.dart';
-import 'package:sketch_matching/src/graph/road_profile.dart';
-import 'package:sketch_matching/src/graph/tile_roads.dart';
-import 'package:sketch_matching/src/matching/hmm_matcher.dart';
-import 'package:sketch_matching/src/matching/match_params.dart';
-import 'package:sketch_matching/src/matching/match_result.dart';
+import 'package:tile_analysis/src/geo/local_projection.dart';
+import 'package:tile_analysis/src/geo/tile_math.dart';
+import 'package:tile_analysis/src/matching/graph/road_graph.dart';
+import 'package:tile_analysis/src/matching/graph/road_profile.dart';
+import 'package:tile_analysis/src/matching/graph/tile_roads.dart';
+import 'package:tile_analysis/src/matching/hmm_matcher.dart';
+import 'package:tile_analysis/src/matching/match_params.dart';
+import 'package:tile_analysis/src/matching/match_result.dart';
 
 /// Tout ce qu'il faut pour recaler un tracé : de simples données, à passer
 /// telles quelles à un isolate (`Isolate.run`, `compute`).

@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import 'package:sketch_matching/src/mvt/protobuf_reader.dart';
+import 'package:tile_analysis/src/matching/mvt/protobuf_reader.dart';
 
 /// Types de géométrie d'une tuile vectorielle.
 enum MvtGeomType { unknown, point, lineString, polygon }

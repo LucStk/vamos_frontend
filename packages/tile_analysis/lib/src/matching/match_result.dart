@@ -11,10 +11,7 @@ class MatchedSection {
 
 /// Le tracé recalé, et de quoi juger le calcul.
 class MatchResult {
-  const MatchResult({
-    required this.sections,
-    required this.stats,
-  });
+  const MatchResult({required this.sections, required this.stats});
 
   /// Dans l'ordre du dessin ; recalés et non recalés alternent.
   final List<MatchedSection> sections;

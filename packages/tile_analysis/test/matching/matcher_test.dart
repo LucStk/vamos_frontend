@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:latlong2/latlong.dart';
-import 'package:sketch_matching/sketch_matching.dart';
+import 'package:tile_analysis/matching.dart';
 import 'package:test/test.dart';
 
 import 'support/mvt_encoder.dart';
@@ -115,10 +115,12 @@ void main() {
       // Une rue à sens unique vers l'ouest (de 300 à 0), et un détour à
       // double sens par le nord : en voiture vers l'est, il faut le détour.
       final b = RoadGraphBuilder(MatchMobility.car)
-        ..addLine(
-          [300, 0, 0, 0],
-          const RoadAttributes(roadClass: 'minor', oneway: 1),
-        )
+        ..addLine([
+          300,
+          0,
+          0,
+          0,
+        ], const RoadAttributes(roadClass: 'minor', oneway: 1))
         ..addLine([0, 0, 0, 60, 300, 60, 300, 0], _minor);
       final m = HmmMatcher(b.build(), sigma: 30);
       final chains = m.match(m.resample(_sketch([0, 0, 300, 0], 3)));
@@ -158,27 +160,28 @@ void main() {
     test('train : suit la bifurcation, ignore la route plus proche', () {
       final b = RoadGraphBuilder(MatchMobility.train)
         ..addLine([0, 0, 20000, 0], const RoadAttributes(roadClass: 'rail'))
-        ..addLine(
-          [20000, 0, 40000, 0],
-          const RoadAttributes(roadClass: 'rail'),
-        )
-        ..addLine(
-          [20000, 0, 30000, 2500, 40000, 6000],
-          const RoadAttributes(roadClass: 'rail'),
-        )
-        ..addLine(
-          [0, 300, 40000, 300],
-          const RoadAttributes(roadClass: 'primary'),
-        );
+        ..addLine([20000, 0, 40000, 0], const RoadAttributes(roadClass: 'rail'))
+        ..addLine([
+          20000,
+          0,
+          30000,
+          2500,
+          40000,
+          6000,
+        ], const RoadAttributes(roadClass: 'rail'))
+        ..addLine([
+          0,
+          300,
+          40000,
+          300,
+        ], const RoadAttributes(roadClass: 'primary'));
       final m = HmmMatcher(
         b.build(),
         sigma: 1500,
         params: MatchParams.forMobility(MatchMobility.train),
       );
       final chains = m.match(
-        m.resample(
-          wobble([0, 700, 20000, 700, 30000, 3200, 40000, 6700], 400),
-        ),
+        m.resample(wobble([0, 700, 20000, 700, 30000, 3200, 40000, 6700], 400)),
       );
       expect(chains, hasLength(1));
       final xy = chains.single.xy;
@@ -204,20 +207,26 @@ void main() {
     test('bateau : les ferries seulement', () {
       final b = RoadGraphBuilder(MatchMobility.boat)
         ..addLine([0, 0, 30000, 0], const RoadAttributes(roadClass: 'ferry'))
-        ..addLine(
-          [0, -200, 30000, -200],
-          const RoadAttributes(roadClass: 'primary'),
-        );
+        ..addLine([
+          0,
+          -200,
+          30000,
+          -200,
+        ], const RoadAttributes(roadClass: 'primary'));
       final g = b.build();
       expect(g.edgeCount, 1);
       final params = MatchParams.forMobility(MatchMobility.boat);
       final near = HmmMatcher(g, sigma: 1000, params: params);
-      final chains = near.match(near.resample(wobble([0, 500, 30000, 500], 300)));
+      final chains = near.match(
+        near.resample(wobble([0, 500, 30000, 500], 300)),
+      );
       expect(chains, hasLength(1));
       // Loin de toute ligne : rien à suivre, le dessin reste.
       final far = HmmMatcher(g, sigma: 1000, params: params);
-      expect(far.match(far.resample(wobble([0, 20000, 30000, 20000], 300))),
-          isEmpty);
+      expect(
+        far.match(far.resample(wobble([0, 20000, 30000, 20000], 300))),
+        isEmpty,
+      );
     });
 
     test('bus : préfère le couloir de bus', () {
@@ -227,7 +236,8 @@ void main() {
         ..addLine([0, 0, 0, 30], _minor)
         ..addLine([1000, 0, 1000, 30], _minor);
       final m = HmmMatcher(b.build(), sigma: 25);
-      final xy = m.match(m.resample(wobble([0, 15, 1000, 15], 3, step: 10)))
+      final xy = m
+          .match(m.resample(wobble([0, 15, 1000, 15], 3, step: 10)))
           .single
           .xy;
       for (var i = 0; i + 1 < xy.length; i += 2) {
@@ -259,8 +269,7 @@ void main() {
         ]),
       ]);
       // Le tracé suit la rue, avec un léger écart.
-      LatLng at(double px, double py) =>
-          tilePointToLatLng(tile, px, py, 4096);
+      LatLng at(double px, double py) => tilePointToLatLng(tile, px, py, 4096);
       final sketch = [
         for (var px = 520.0; px <= 3000; px += 120) at(px, 1990),
         for (var py = 1880.0; py >= 520; py -= 120) at(3010, py),
@@ -286,9 +295,21 @@ void main() {
       for (final p in result.path) {
         final m = proj.project(p);
         final d1 = projectOnSegment(
-          m.x, m.y, road[0].x, road[0].y, road[1].x, road[1].y).distance;
+          m.x,
+          m.y,
+          road[0].x,
+          road[0].y,
+          road[1].x,
+          road[1].y,
+        ).distance;
         final d2 = projectOnSegment(
-          m.x, m.y, road[1].x, road[1].y, road[2].x, road[2].y).distance;
+          m.x,
+          m.y,
+          road[1].x,
+          road[1].y,
+          road[2].x,
+          road[2].y,
+        ).distance;
         expect(math.min(d1, d2), lessThan(1));
       }
     });

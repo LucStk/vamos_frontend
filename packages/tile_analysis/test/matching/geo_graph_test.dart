@@ -1,5 +1,5 @@
 import 'package:latlong2/latlong.dart';
-import 'package:sketch_matching/sketch_matching.dart';
+import 'package:tile_analysis/matching.dart';
 import 'package:test/test.dart';
 
 const _minor = RoadAttributes(roadClass: 'minor');
@@ -18,15 +18,26 @@ RoadGraph _graph(
 void main() {
   group('tuiles', () {
     test('tuile z14 d\'un point', () {
-      expect(tileOf(const LatLng(48.8566, 2.3522), 14), const TileId(14, 8299, 5636));
-      expect(tileOf(const LatLng(45.764, 4.8357), 14), const TileId(14, 8412, 5844));
+      expect(
+        tileOf(const LatLng(48.8566, 2.3522), 14),
+        const TileId(14, 8299, 5636),
+      );
+      expect(
+        tileOf(const LatLng(45.764, 4.8357), 14),
+        const TileId(14, 8412, 5844),
+      );
     });
 
     test('coin d\'une tuile', () {
       final p = tilePointToLatLng(const TileId(14, 8298, 5636), 0, 0, 4096);
       expect(p.latitude, closeTo(48.864714, 1e-5));
       expect(p.longitude, closeTo(2.329101, 1e-5));
-      final q = tilePointToLatLng(const TileId(14, 8298, 5636), 4096, 4096, 4096);
+      final q = tilePointToLatLng(
+        const TileId(14, 8298, 5636),
+        4096,
+        4096,
+        4096,
+      );
       expect(q.latitude, closeTo(48.850258, 1e-5));
       expect(q.longitude, closeTo(2.351074, 1e-5));
     });
@@ -59,8 +70,13 @@ void main() {
 
   group('clipLineToBox', () {
     test('coupe une ligne qui sort et rentre', () {
-      final pieces = clipLineToBox([-10, 5, 10, 5, 10, 20, 5, 20, 5, 5], 0, 0,
-          15, 15);
+      final pieces = clipLineToBox(
+        [-10, 5, 10, 5, 10, 20, 5, 20, 5, 5],
+        0,
+        0,
+        15,
+        15,
+      );
       expect(pieces, hasLength(2));
       expect(pieces[0], [0.0, 5.0, 10.0, 5.0, 10.0, 15.0]);
       expect(pieces[1], [5.0, 15.0, 5.0, 5.0]);
@@ -111,12 +127,9 @@ void main() {
     });
 
     test('sens unique en voiture : une seule direction', () {
-      final g = _graph(
-        [
-          ([0, 0, 100, 0], const RoadAttributes(roadClass: 'minor', oneway: 1)),
-        ],
-        mobility: MatchMobility.car,
-      );
+      final g = _graph([
+        ([0, 0, 100, 0], const RoadAttributes(roadClass: 'minor', oneway: 1)),
+      ], mobility: MatchMobility.car);
       expect(g.edgeCount, 1);
       final from = g.edgeFrom[0];
       final to = g.edgeTo[0];
@@ -125,13 +138,10 @@ void main() {
     });
 
     test('une autoroute n\'existe pas à vélo', () {
-      final g = _graph(
-        [
-          ([0, 0, 100, 0], const RoadAttributes(roadClass: 'motorway')),
-          ([0, 10, 100, 10], _minor),
-        ],
-        mobility: MatchMobility.bike,
-      );
+      final g = _graph([
+        ([0, 0, 100, 0], const RoadAttributes(roadClass: 'motorway')),
+        ([0, 10, 100, 10], _minor),
+      ], mobility: MatchMobility.bike);
       expect(g.edgeCount, 1);
     });
 

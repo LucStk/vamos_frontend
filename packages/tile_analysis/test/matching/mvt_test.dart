@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import 'package:sketch_matching/sketch_matching.dart';
+import 'package:tile_analysis/matching.dart';
 import 'package:test/test.dart';
 
 import 'support/mvt_encoder.dart';
@@ -17,10 +17,32 @@ void main() {
 
     test('lit un int64 négatif (10 octets)', () {
       // -1 en complément à deux sur 64 bits.
-      final bytes = [0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x01];
+      final bytes = [
+        0xff,
+        0xff,
+        0xff,
+        0xff,
+        0xff,
+        0xff,
+        0xff,
+        0xff,
+        0xff,
+        0x01,
+      ];
       expect(ProtobufReader(Uint8List.fromList(bytes)).readInt64(), -1);
       // -5
-      final minus5 = [0xfb, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x01];
+      final minus5 = [
+        0xfb,
+        0xff,
+        0xff,
+        0xff,
+        0xff,
+        0xff,
+        0xff,
+        0xff,
+        0xff,
+        0x01,
+      ];
       expect(ProtobufReader(Uint8List.fromList(minus5)).readInt64(), -5);
     });
 
@@ -59,7 +81,11 @@ void main() {
             [0, 0, 50, 50],
             [60, 60, 80, 80],
           ],
-          properties: {'class': 'path', 'subclass': 'cycleway', 'access': false},
+          properties: {
+            'class': 'path',
+            'subclass': 'cycleway',
+            'access': false,
+          },
         ),
         TestFeature(
           type: 1,
@@ -83,10 +109,10 @@ void main() {
     });
 
     test('lit les attributs', () {
-      final f = decodeMvt(tile, layers: const {'transportation'})
-          .single
-          .features
-          .first;
+      final f = decodeMvt(
+        tile,
+        layers: const {'transportation'},
+      ).single.features.first;
       expect(f.type, MvtGeomType.lineString);
       expect(f.properties['class'], 'minor');
       expect(f.properties['oneway'], 1);
@@ -94,21 +120,20 @@ void main() {
     });
 
     test('lit la géométrie, en plusieurs parties', () {
-      final features = decodeMvt(tile, layers: const {'transportation'})
-          .single
-          .features;
+      final features = decodeMvt(
+        tile,
+        layers: const {'transportation'},
+      ).single.features;
       expect(features[0].geometry.single, [100, 200, 300, 200, 300, 400]);
       expect(features[1].geometry, hasLength(2));
       expect(features[1].geometry[1], [60, 60, 80, 80]);
     });
 
     test('referme un polygone (ClosePath)', () {
-      final ring = decodeMvt(tile, layers: const {'water'})
-          .single
-          .features
-          .single
-          .geometry
-          .single;
+      final ring = decodeMvt(
+        tile,
+        layers: const {'water'},
+      ).single.features.single.geometry.single;
       expect(ring, [0, 0, 10, 0, 10, 10, 0, 0]);
     });
   });
@@ -184,8 +209,10 @@ void main() {
       }
       expect(roadCost(ferry, MatchMobility.boat).forward, 1.0);
       expect(
-        roadCost(const RoadAttributes(roadClass: 'minor'), MatchMobility.boat)
-            .forward,
+        roadCost(
+          const RoadAttributes(roadClass: 'minor'),
+          MatchMobility.boat,
+        ).forward,
         isNull,
       );
     });

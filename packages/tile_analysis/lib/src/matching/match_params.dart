@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:sketch_matching/src/graph/road_profile.dart';
+import 'package:tile_analysis/src/matching/graph/road_profile.dart';
 
 /// Réglages du recalage. Les valeurs par défaut sont un point de départ, à
 /// ajuster en comparant avec Valhalla (`trace_route`) sur de vrais tracés.

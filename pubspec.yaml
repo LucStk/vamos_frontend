@@ -11,9 +11,8 @@ workspace:
   - packages/map_canvas
   - packages/map_engine
   - packages/path_editor
-  - packages/sketch_matching
-  - packages/terrain_elevation
   - packages/stored_file_application
+  - packages/tile_analysis
   - packages/trip_application
   - packages/trip_map_modes
   - packages/user_profile_application

@@ -3,8 +3,7 @@ import 'dart:typed_data';
 
 import 'package:image/image.dart' as img;
 import 'package:latlong2/latlong.dart';
-import 'package:sketch_matching/sketch_matching.dart';
-import 'package:terrain_elevation/terrain_elevation.dart';
+import 'package:tile_analysis/elevation.dart';
 import 'package:test/test.dart';
 
 /// Une tuile Terrarium dont l'altitude ne dépend que de la colonne :

@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import 'package:sketch_matching/src/graph/road_graph.dart';
-import 'package:sketch_matching/src/matching/dijkstra.dart';
-import 'package:sketch_matching/src/matching/match_params.dart';
+import 'package:tile_analysis/src/matching/graph/road_graph.dart';
+import 'package:tile_analysis/src/matching/dijkstra.dart';
+import 'package:tile_analysis/src/matching/match_params.dart';
 
 /// Un point du tracé rééchantillonné, en mètres.
 typedef SketchSample = ({double x, double y});
@@ -147,7 +147,9 @@ class HmmMatcher {
       scores = Float64List.fromList([for (final c in columns[i]) c.emission]);
       back
         ..clear()
-        ..add(Int32List(columns[i].length)..fillRange(0, columns[i].length, -1));
+        ..add(
+          Int32List(columns[i].length)..fillRange(0, columns[i].length, -1),
+        );
     }
 
     for (var i = 0; i < samples.length; i++) {
@@ -180,8 +182,8 @@ class HmmMatcher {
           if (r == null) continue;
           final transition =
               -((r.length - drawn).abs() +
-                      params.classWeight * (r.cost - r.length)) /
-                  beta;
+                  params.classWeight * (r.cost - r.length)) /
+              beta;
           final score = scores[k] + transition + column[j].emission;
           if (score > next[j]) {
             next[j] = score;
@@ -339,7 +341,8 @@ class HmmMatcher {
               : (path.first.isOdd
                     ? graph.edgeTo[path.first ~/ 2]
                     : graph.edgeFrom[path.first ~/ 2]);
-          final exitOffset = exit == graph.edgeTo[a.edge] &&
+          final exitOffset =
+              exit == graph.edgeTo[a.edge] &&
                   graph.edgeForwardCost[a.edge].isFinite
               ? graph.edgeLength[a.edge]
               : 0.0;
@@ -395,7 +398,9 @@ List<double> cleanPath(List<double> xy, {double tolerance = 0.5}) {
     }
     pts.add(p);
   }
-  return [for (final p in pts) ...[p.$1, p.$2]];
+  return [
+    for (final p in pts) ...[p.$1, p.$2],
+  ];
 }
 
 /// Simplifie une ligne (x0, y0…) par Douglas–Peucker : on ne garde que les
@@ -415,8 +420,14 @@ List<double> simplifyPolyline(List<double> xy, double tolerance) {
     var best = -1;
     var bestD = tolerance;
     for (var k = i + 1; k < j; k++) {
-      final d = projectOnSegment(xy[k * 2], xy[k * 2 + 1], ax, ay, bx, by)
-          .distance;
+      final d = projectOnSegment(
+        xy[k * 2],
+        xy[k * 2 + 1],
+        ax,
+        ay,
+        bx,
+        by,
+      ).distance;
       if (d > bestD) {
         bestD = d;
         best = k;

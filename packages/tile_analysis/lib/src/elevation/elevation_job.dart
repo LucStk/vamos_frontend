@@ -1,10 +1,10 @@
 import 'dart:typed_data';
 
 import 'package:latlong2/latlong.dart';
-import 'package:sketch_matching/sketch_matching.dart';
-import 'package:terrain_elevation/src/elevation_encoding.dart';
-import 'package:terrain_elevation/src/elevation_grid.dart';
-import 'package:terrain_elevation/src/elevation_profile.dart';
+import 'package:tile_analysis/src/geo/tile_math.dart';
+import 'package:tile_analysis/src/elevation/elevation_encoding.dart';
+import 'package:tile_analysis/src/elevation/elevation_grid.dart';
+import 'package:tile_analysis/src/elevation/elevation_profile.dart';
 
 /// Tout ce qu'il faut pour calculer le profil d'un tracé : de simples
 /// données, à passer telles quelles à un isolate (`Isolate.run`, `compute`).

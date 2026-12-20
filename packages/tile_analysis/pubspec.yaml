@@ -1,0 +1,19 @@
+name: tile_analysis
+description: "Calculs côté client sur les tuiles de carte : recalage d'un tracé sur le réseau routier (OpenMapTiles), profil d'altitude (Terrarium, Terrain-RGB)."
+publish_to: "none"
+
+version: 0.1.0
+
+environment:
+  sdk: ^3.11.4
+
+resolution: workspace
+
+# Dart pur : utilisable dans un isolate, testable sans Flutter. Deux points
+# d'entrée : `matching.dart` et `elevation.dart`.
+dependencies:
+  image: ^4.5.4
+  latlong2: ^0.9.1
+
+dev_dependencies:
+  test: ^1.30.0

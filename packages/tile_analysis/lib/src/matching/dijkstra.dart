@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import 'package:sketch_matching/src/graph/road_graph.dart';
+import 'package:tile_analysis/src/matching/graph/road_graph.dart';
 
 /// Un point de départ : un nœud, déjà atteint avec ce coût et cette longueur.
 typedef DijkstraSeed = ({int node, double cost, double length});

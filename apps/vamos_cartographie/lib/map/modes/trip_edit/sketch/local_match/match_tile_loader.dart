@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
-import 'package:sketch_matching/sketch_matching.dart';
+import 'package:tile_analysis/matching.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/sketch/local_match/gunzip_stub.dart'
     if (dart.library.io) 'package:vamos_cartographie/map/modes/trip_edit/sketch/local_match/gunzip_io.dart';
 

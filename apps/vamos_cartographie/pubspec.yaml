@@ -22,10 +22,8 @@ dependencies:
     path: ../../packages/map_engine
   trip_map_modes:
     path: ../../packages/trip_map_modes
-  sketch_matching:
-    path: ../../packages/sketch_matching
-  terrain_elevation:
-    path: ../../packages/terrain_elevation
+  tile_analysis:
+    path: ../../packages/tile_analysis
   discovery_application:
     path: ../../packages/discovery_application
   domain_core:

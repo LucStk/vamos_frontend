@@ -1,4 +1,4 @@
-import 'package:terrain_elevation/terrain_elevation.dart';
+import 'package:tile_analysis/elevation.dart';
 
 /// D'où l'app tire les altitudes : des tuiles raster d'élévation, lues côté
 /// client pour calculer le dénivelé d'un tracé.

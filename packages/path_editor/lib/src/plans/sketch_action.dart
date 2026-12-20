@@ -5,7 +5,7 @@ import 'package:path_editor/src/plans/sketch_history.dart';
 
 /// Portion homogène d'un tracé : ses points, et d'où vient sa géométrie.
 ///
-/// Un recalage (`sketch_matching`) produit des portions alternées :
+/// Un recalage (`tile_analysis`) produit des portions alternées :
 /// [GeometrySource.matched] là où le tracé suit une voie connue du client,
 /// [GeometrySource.drawn] là où il garde le dessin. C'est la même découpe que
 /// la piste d'édition côté serveur, à un décalage d'indices près.
@@ -50,7 +50,7 @@ final class EraseAction extends SketchAction {
 }
 
 /// Remplace la dernière portion du tracé par un chemin recalé
-/// (`sketch_matching`), découpé selon ce que le recalage a trouvé.
+/// (`tile_analysis`), découpé selon ce que le recalage a trouvé.
 ///
 /// La dernière portion seulement : un recalage suit un seul réseau, et c'est
 /// celui de la mobilité dans laquelle cette portion a été dessinée. Ce qui

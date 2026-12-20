@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:image/image.dart' as img;
-import 'package:terrain_elevation/src/elevation_encoding.dart';
+import 'package:tile_analysis/src/elevation/elevation_encoding.dart';
 
 /// Les altitudes d'une tuile, une par pixel, ligne après ligne (y vers le
 /// sud).

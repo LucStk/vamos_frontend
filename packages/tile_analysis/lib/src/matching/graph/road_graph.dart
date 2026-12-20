@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import 'package:sketch_matching/src/graph/road_profile.dart';
+import 'package:tile_analysis/src/matching/graph/road_profile.dart';
 
 /// Le réseau routier, en graphe orienté : des nœuds (carrefours, extrémités)
 /// reliés par des arêtes qui gardent leur géométrie (en mètres, repère
@@ -426,10 +426,7 @@ class _Line {
   ({double x, double y}) at(double param) {
     final i = param.floor().clamp(0, vertexCount - 2);
     final t = param - i;
-    return (
-      x: x(i) + (x(i + 1) - x(i)) * t,
-      y: y(i) + (y(i + 1) - y(i)) * t,
-    );
+    return (x: x(i) + (x(i + 1) - x(i)) * t, y: y(i) + (y(i + 1) - y(i)) * t);
   }
 
   /// Les points de la ligne entre les paramètres [p0] et [p1] (p0 < p1).

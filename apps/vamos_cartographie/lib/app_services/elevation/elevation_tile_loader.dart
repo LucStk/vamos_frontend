@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
-import 'package:sketch_matching/sketch_matching.dart';
+import 'package:tile_analysis/matching.dart';
 import 'package:vamos_cartographie/core/network/elevation_tiles_config.dart';
 
 /// Charge les tuiles d'élévation ([ElevationTilesConfig]) et les garde en

@@ -1,10 +1,10 @@
 import 'dart:typed_data';
 
-import 'package:sketch_matching/src/geo/local_projection.dart';
-import 'package:sketch_matching/src/geo/tile_math.dart';
-import 'package:sketch_matching/src/graph/road_graph.dart';
-import 'package:sketch_matching/src/graph/road_profile.dart';
-import 'package:sketch_matching/src/mvt/mvt_decoder.dart';
+import 'package:tile_analysis/src/geo/local_projection.dart';
+import 'package:tile_analysis/src/geo/tile_math.dart';
+import 'package:tile_analysis/src/matching/graph/road_graph.dart';
+import 'package:tile_analysis/src/matching/graph/road_profile.dart';
+import 'package:tile_analysis/src/matching/mvt/mvt_decoder.dart';
 
 /// La couche des voies, dans le schéma OpenMapTiles.
 const kTransportationLayer = 'transportation';

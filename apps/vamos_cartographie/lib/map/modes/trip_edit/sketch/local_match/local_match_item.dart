@@ -4,7 +4,7 @@ import 'package:domain_core/domain_core.dart';
 import 'package:map_canvas/map_canvas.dart';
 import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:material_ui/material_ui.dart' show Colors;
-import 'package:sketch_matching/sketch_matching.dart';
+import 'package:tile_analysis/matching.dart';
 
 /// Un morceau du tracé recalé localement (prototype), par-dessus le trait.
 ///
