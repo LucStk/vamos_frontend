@@ -8,3 +8,4 @@ library;
 export 'src/atlas/atlas.dart';
 export 'src/discovery/discovery.dart';
 export 'src/feed/feed.dart';
+export 'src/feed/feed_paging.dart';

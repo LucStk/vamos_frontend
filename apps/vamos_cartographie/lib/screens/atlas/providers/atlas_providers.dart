@@ -6,16 +6,9 @@ import 'package:vamos_cartographie/data/trip/trip/injection/trip_data_loader.dar
 import 'package:vamos_cartographie/screens/map/layers/trip_discovery_provider.dart';
 import 'package:vamos_cartographie/data/account/user_profile/user_profile.dart';
 import 'package:discovery_application/discovery_application.dart';
+import 'package:domain_core/domain_core.dart';
 
 part 'atlas_providers.g.dart';
-
-/// Une ligne de la bibliothèque : le voyage, et son rang dans la liste.
-///
-/// Le rang est la légende : c'est le même nombre sur la carte résumé et sur le
-/// tracé de la planche. Les couleurs, elles, viennent de l'identifiant
-/// (`tripColor`) et peuvent se répéter — il n'y en a que dix. C'est le nombre
-/// qui désambiguïse.
-typedef AtlasTripRow = ({int index, VisibleTrip trip});
 
 /// Le territoire dont on regarde la planche. `null` : le monde, dont on ne
 /// connaît pas encore l'identifiant (il arrive avec la première planche).
@@ -117,53 +110,10 @@ class AtlasSelection extends _$AtlasSelection {
   void clear() => state = const {};
 }
 
-/// La bibliothèque de la sélection courante : ce que la partie basse montre.
-final class AtlasLibraryState {
-  const AtlasLibraryState({
-    this.trips = const [],
-    this.totalCount = 0,
-    this.hasMore = false,
-    this.loading = false,
-  });
-
-  final List<VisibleTrip> trips;
-
-  /// Voyages à cette échelle, pas seulement ceux déjà chargés.
-  final int totalCount;
-  final bool hasMore;
-  final bool loading;
-
-  @override
-  bool operator ==(Object other) =>
-      other is AtlasLibraryState &&
-      other.totalCount == totalCount &&
-      other.hasMore == hasMore &&
-      other.loading == loading &&
-      listEquals(other.trips, trips);
-
-  @override
-  int get hashCode =>
-      Object.hash(totalCount, hasMore, loading, Object.hashAll(trips));
-}
-
-/// Charge la bibliothèque de la sélection, page par page.
-///
-/// Repart de la première page à chaque changement de sélection ou de filtres :
-/// le classement du serveur est propre à une sélection, on ne peut pas y
-/// recoller les pages d'une autre.
+/// Charge la bibliothèque de la sélection, page par page : la logique est
+/// dans `AtlasPaging` (discovery_application).
 @Riverpod(keepAlive: true)
-class AtlasLibrary extends _$AtlasLibrary {
-  static const _pageSize = 20;
-
-  /// Lignes d'avance à charger sous la fenêtre visible, pour que la planche
-  /// n'attende jamais pendant un défilement rapide.
-  static const _lookahead = 6;
-
-  /// Incrémenté à chaque changement de sélection : les réponses parties sous
-  /// l'ancienne ne doivent pas s'ajouter à la nouvelle liste.
-  int _generation = 0;
-  bool _inFlight = false;
-
+class AtlasLibrary extends _$AtlasLibrary with AtlasPaging {
   @override
   AtlasLibraryState build() {
     // Le CADRE et non la planche : `atlasPlateProvider` émet aussi quand il
@@ -172,101 +122,40 @@ class AtlasLibrary extends _$AtlasLibrary {
     // une requête pour rien, et un aller-retour de l'état de chargement.
     // `Territory` s'égale par identifiant, donc ce `select` ne réveille la
     // bibliothèque que quand on change vraiment de territoire.
-    final frame = ref.watch(
-      atlasPlateProvider.select((plate) => plate.value?.frame),
-    );
-    final selection = ref.watch(atlasSelectionProvider);
+    ref.watch(atlasPlateProvider.select((plate) => plate.value?.frame));
+    ref.watch(atlasSelectionProvider);
     // Les mêmes filtres que l'Explorer : ce que l'utilisateur veut voir ne
     // dépend pas de la vue par laquelle il le cherche.
-    final filters = ref.watch(tripDiscoveryFiltersProvider);
-    _generation++;
-    if (frame == null) return const AtlasLibraryState();
-
-    // Rien de sélectionné : c'est tout le cadre qu'on regarde.
-    final targets = selection.isEmpty ? {frame.id} : selection;
-    Future.microtask(() => _load(targets, filters, from: 0));
-    return const AtlasLibraryState(loading: true);
+    ref.watch(tripDiscoveryFiltersProvider);
+    return restart();
   }
 
-  /// Charge la suite si la fenêtre visible approche du bas de ce qui est là.
-  void ensureLoadedUpTo(int row) {
-    final current = state;
-    if (!current.hasMore || _inFlight) return;
-    if (row + _lookahead < current.trips.length) return;
+  @override
+  AtlasRepository get atlasRepo => ref.read(atlasRepositoryProvider);
 
-    final plate = ref.read(atlasPlateProvider).value;
-    if (plate == null) return;
+  /// Rien de sélectionné : c'est tout le cadre qu'on regarde.
+  @override
+  Set<TerritoryId>? get targets {
+    final frame = ref.read(atlasPlateProvider).value?.frame;
+    if (frame == null) return null;
     final selection = ref.read(atlasSelectionProvider);
-    _load(
-      selection.isEmpty ? {plate.frame.id} : selection,
-      ref.read(tripDiscoveryFiltersProvider),
-      from: current.trips.length,
-    );
+    return selection.isEmpty ? {frame.id} : selection;
   }
 
-  Future<void> _load(
-    Set<TerritoryId> targets,
-    TripDiscoveryFilters filters, {
-    required int from,
-  }) async {
-    // Pas de garde sur `_inFlight` ici : une nouvelle sélection doit partir
-    // même si la page précédente est encore en vol — c'est le compteur de
-    // génération qui écarte la réponse périmée. Seule la pagination
-    // (`ensureLoadedUpTo`) refuse d'empiler les requêtes, pour ne pas ajouter
-    // deux fois la même page.
-    if (!ref.mounted) return;
-    final generation = _generation;
-    _inFlight = true;
-    if (from > 0) {
-      state = AtlasLibraryState(
-        trips: state.trips,
-        totalCount: state.totalCount,
-        hasMore: state.hasMore,
-        loading: true,
-      );
-    }
+  @override
+  TripDiscoveryFilters get filters => ref.read(tripDiscoveryFiltersProvider);
 
-    final result = await ref
-        .read(atlasRepositoryProvider)
-        .tripsInTerritories(targets, filters, offset: from, limit: _pageSize);
-    _inFlight = false;
-    if (!ref.mounted || generation != _generation) return;
+  @override
+  bool get active => ref.mounted;
 
-    result.fold(
-      (failure) {
-        debugPrint('tripsInTerritories : $failure');
-        state = AtlasLibraryState(
-          trips: state.trips,
-          totalCount: state.totalCount,
-          hasMore: false,
-        );
-      },
-      (page) {
-        _ingest(page);
-        final arrived = [
-          for (final t in page.trips)
-            VisibleTrip(
-              id: t.id,
-              score: t.score,
-              preview: t.preview,
-              daysCount: t.daysCount,
-              lengthM: t.lengthM,
-              mainMobility: t.mainMobility,
-            ),
-        ];
-        state = AtlasLibraryState(
-          trips: from == 0 ? arrived : [...state.trips, ...arrived],
-          totalCount: page.totalCount,
-          hasMore: page.hasMore,
-        );
-      },
-    );
-  }
+  @override
+  void reportFailure(String what, Failure failure) =>
+      debugPrint('$what : $failure');
 
   /// Titres, photos et auteurs rejoignent les stores, comme pour la
   /// découverte : les cartes résumé s'affichent sans requête de plus.
-  void _ingest(AtlasTripPage page) {
-    if (page.trips.isEmpty) return;
+  @override
+  void received(AtlasTripPage page) {
     ingestTripSummaries(ref, [for (final t in page.trips) t.summary]);
     var profiles = ref.read(profileStoreProvider);
     for (final t in page.trips) {
@@ -300,10 +189,5 @@ class AtlasVisibleRows extends _$AtlasVisibleRows {
 @Riverpod(keepAlive: true)
 List<AtlasTripRow> atlasVisibleTrips(Ref ref) {
   final trips = ref.watch(atlasLibraryProvider.select((s) => s.trips));
-  final window = ref.watch(atlasVisibleRowsProvider);
-  if (window.last < window.first || trips.isEmpty) return const [];
-
-  final first = window.first.clamp(0, trips.length - 1);
-  final last = window.last.clamp(0, trips.length - 1);
-  return [for (var i = first; i <= last; i++) (index: i, trip: trips[i])];
+  return rowsIn(trips, ref.watch(atlasVisibleRowsProvider));
 }
