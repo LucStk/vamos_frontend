@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:map_canvas/map_canvas.dart';
+import 'package:vamos_cartographie/screens/map/objects/route/endpoint_style.dart';
 import 'package:vamos_cartographie/screens/map/objects/shared/badge/badge_style.dart';
 import 'package:vamos_cartographie/screens/map/objects/waypoint/style/waypoint_style.dart';
 
@@ -23,6 +24,7 @@ final class AnchorWaypointItem extends PointItem {
 
     required this.polyline,
     this.visualKind = WaypointVisualKind.end,
+    this.dayStart = false,
   });
 
   @override
@@ -31,6 +33,10 @@ final class AnchorWaypointItem extends PointItem {
   final WorldOffset worldPosition;
   final WaypointVisualKind visualKind;
   final RoutePolyline polyline;
+
+  /// L'ancre d'une halte : un jour commence là. Elle prend le petit point de
+  /// la jonction entre deux jours, et non la pastille d'ancre.
+  final bool dayStart;
 
   /// Rayon du disque affiché (avant `look.scale`).
   @override
@@ -44,11 +50,13 @@ final class AnchorWaypointItem extends PointItem {
   @override
   DrawCommand toDrawCommand({
     MapPaintContext context = const MapPaintContext(),
-  }) => BadgeStyle.build(
-    anchor: worldPosition,
-    color: Colors.grey,
-    glyph: anchorGlyph,
-    look: BadgeStyle.resolver.resolve(context),
-    radius: 8,
-  );
+  }) => dayStart
+      ? EndpointStyle.junction(worldPosition)
+      : BadgeStyle.build(
+          anchor: worldPosition,
+          color: Colors.grey,
+          glyph: anchorGlyph,
+          look: BadgeStyle.resolver.resolve(context),
+          radius: 8,
+        );
 }

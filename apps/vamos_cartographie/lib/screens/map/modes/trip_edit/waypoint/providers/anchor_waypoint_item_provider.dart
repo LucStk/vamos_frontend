@@ -29,6 +29,7 @@ List<SceneItem> anchorWaypointItem(
       polyline: polyline,
       object: MapWaypointAnchor(tripId: tripId, waypointId: waypointId),
       worldPosition: anchorPos,
+      dayStart: waypoint.stay != null,
     ),
     ChainWaypointItem(
       object: MapChainWaypoint(tripId: tripId, waypointId: waypointId),
@@ -52,13 +53,18 @@ List<SceneItem> allWaypointAnchorItem(
 /// Couche des ancres en édition : on ne voit que celles des étapes (haltes de
 /// nuit) et celle du waypoint sélectionné, pour ne pas surcharger la carte.
 ///
+/// [withStays] à faux : seule l'ancre du waypoint sélectionné. En lecture,
+/// les jonctions entre les jours marquent déjà les haltes, et c'est elles
+/// qu'on touche pour ouvrir un jour.
+///
 /// Fonction simple et non provider : elle suit la sélection et les haltes
 /// elle-même, et réutilise les items de [anchorWaypointItemProvider].
 List<SceneItem> visibleWaypointAnchors(
   Ref ref,
   TripId tripId,
-  MapCameraReader camera,
-) {
+  MapCameraReader camera, {
+  bool withStays = true,
+}) {
   final selected = ref.watch(modeSelectionProvider);
   final selectedId = selected is MapWaypoint && selected.tripId == tripId
       ? selected.id
@@ -67,7 +73,10 @@ List<SceneItem> visibleWaypointAnchors(
   return [
     for (final id in ref.watch(allWaypointIdsProvider(tripId)))
       if (id == selectedId ||
-          ref.watch(waypointProvider(tripId, id).select((w) => w.stay != null)))
+          withStays &&
+              ref.watch(
+                waypointProvider(tripId, id).select((w) => w.stay != null),
+              ))
         ...ref.watch(anchorWaypointItemProvider(tripId, id, camera)),
   ];
 }

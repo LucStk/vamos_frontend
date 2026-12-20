@@ -38,7 +38,8 @@ ModeView tripReadyView(TripReadyMode m) => ModeView(
       (ref, cam) => tripReadyWaypointItems(ref, m.tripId, cam),
       // L'étape dont la fiche est ouverte montre son ancre et le lien qui l'y
       // rattache : les deux se manipulent, sans bouton pour les activer.
-      (ref, cam) => visibleWaypointAnchors(ref, m.tripId, cam),
+      (ref, cam) =>
+          visibleWaypointAnchors(ref, m.tripId, cam, withStays: false),
       (ref, cam) => dayJunctionItems(ref, m.tripId, cam),
       (ref, cam) => tripRouteItems(ref, m.tripId, cam),
       // Les calques, sous la route : seules leurs parties pas encore validées
