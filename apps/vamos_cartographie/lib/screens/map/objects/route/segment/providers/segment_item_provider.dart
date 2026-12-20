@@ -45,7 +45,7 @@ SegmentItem? segmentItem(
 
   return SegmentItem(
     polyline: polyline,
-    // Sur les calques, une sélection bleue ; pour un visiteur, la couleur de
+    // Sur les calques, une sélection grise ; pour un visiteur, la couleur de
     // la mobilité (voir `routeAppearance`).
     appearance: routeAppearance(ref, mobilityType),
     worldSegments: projectLine(slice, cameraReader.latLngToWorldOffset),

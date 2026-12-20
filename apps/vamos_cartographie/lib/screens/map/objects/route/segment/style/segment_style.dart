@@ -72,7 +72,7 @@ abstract final class SegmentStyle {
     SegmentLook look, {
     required ScreenLength radius,
   }) {
-    if (a.selection) return _selection(path, a, look);
+    if (a.selection) return _selection(path, a, look, radius: radius);
     final dash = a.dash == null ? null : [for (final d in a.dash!) d.px];
     // Un rail se dessine plein : ce sont ses traverses qui le font
     // reconnaître, et un pointillé sous un autre ne dirait plus rien.
@@ -129,29 +129,33 @@ abstract final class SegmentStyle {
     );
   }
 
-  /// Largeur de la bande d'une sélection au repos (px).
-  static const _band = 12.0;
+  /// Ce que la bande d'une sélection déborde du trait et de son liseré (px).
+  static const _selectionExtra = 4.0;
 
-  /// Une bande translucide, plus pâle sur ses bords : on voit à travers elle
-  /// les calques qu'elle sélectionne. Elle s'élargit avec le look (survol,
-  /// sélection), et s'efface avec lui.
+  /// Une bande translucide, à peine plus large qu'un trait : on voit à travers
+  /// elle les calques qu'elle sélectionne. C'est l'aura du jour sélectionné
+  /// (`DaySegmentItem`) : elle suit le look (survol, sélection) et s'efface
+  /// avec lui.
   static SegmentLayers _selection(
     Path path,
     SegmentAppearance a,
-    SegmentLook look,
-  ) {
-    final o = look.opacity;
-    final width = _band * look.widthScale / resolver.base.widthScale;
-    Stroke band(double alpha, double w) => Stroke(
-      _fade(a.color.withValues(alpha: alpha), o),
-      width: w.px,
-      cap: StrokeCap.round,
-      join: StrokeJoin.round,
-    );
+    SegmentLook look, {
+    required ScreenLength radius,
+  }) {
+    final width =
+        radius.value * 2 * look.widthScale + look.casing * 2 + _selectionExtra;
     return (
       halo: null,
-      casing: DrawPath(path: path, style: band(0.18, width + 6 + look.halo)),
-      main: DrawPath(path: path, style: band(0.30, width)),
+      casing: const DrawGroup([]),
+      main: DrawPath(
+        path: path,
+        style: Stroke(
+          _fade(a.color, look.opacity),
+          width: width.px,
+          cap: StrokeCap.round,
+          join: StrokeJoin.round,
+        ),
+      ),
     );
   }
 

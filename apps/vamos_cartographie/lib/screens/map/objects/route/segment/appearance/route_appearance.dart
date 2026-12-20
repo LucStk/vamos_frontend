@@ -7,7 +7,7 @@ import 'package:path_editor/path_editor.dart';
 
 /// Comment se dessine une portion de route de mobilité [mobility].
 ///
-/// En édition, l'auteur voit ses calques : la route est une sélection bleue
+/// En édition, l'auteur voit ses calques : la route est une sélection grise
 /// posée sous eux, et ce sont eux qui disent la mobilité. En lecture (auteur
 /// comme visiteur), la route prend la couleur de ses mobilités ; les calques
 /// de l'auteur n'y sont qu'un fond gris, sous elle.

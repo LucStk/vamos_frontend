@@ -25,7 +25,7 @@ List<SketchSegmentItem> sketchTraceItems(
   if (draft == null) return const [];
 
   return [
-    for (final (line, mobility, source) in styledRuns(
+    for (final (line, mobility, _) in styledRuns(
       draft.points,
       [for (final s in draft.mobilities) (s.startIndex, s.value)],
       [for (final s in draft.sources) (s.startIndex, s.value)],
@@ -35,7 +35,6 @@ List<SketchSegmentItem> sketchTraceItems(
         worldSegments: projectLine<WorldOffset>(line, (w) => w),
         pending: pending,
         mobility: mobility,
-        source: source,
       ),
   ];
 }

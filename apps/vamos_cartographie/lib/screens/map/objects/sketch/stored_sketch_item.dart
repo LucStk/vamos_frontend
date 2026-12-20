@@ -19,7 +19,6 @@ final class StoredSketchItem extends LineItem {
     required this.object,
     required this.worldSegments,
     required this.mobility,
-    required this.source,
     required this.polyline,
     this.focused = false,
     this.muted = false,
@@ -33,10 +32,6 @@ final class StoredSketchItem extends LineItem {
 
   /// La mobilité de cette portion : une arête peut en changer en route.
   final MobilityType mobility;
-
-  /// D'où vient la géométrie de cette portion : le motif de tirets le dit,
-  /// comme pour le tracé en cours.
-  final GeometrySource source;
 
   /// L'arête entière, pas seulement cette portion : les positions que le doigt
   /// vise doivent être celles qu'indexent les pistes.
@@ -83,6 +78,5 @@ final class StoredSketchItem extends LineItem {
     time: context.time,
     // Sans teinte, le style rend son gris transparent.
     tint: muted ? null : MobilityAppearances.of(mobility).color,
-    source: source,
   );
 }

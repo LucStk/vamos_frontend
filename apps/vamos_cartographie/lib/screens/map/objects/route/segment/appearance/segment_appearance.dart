@@ -17,16 +17,17 @@ final class SegmentAppearance {
   /// Des traverses en travers du trait : le dessin d'une voie ferrée.
   final bool ties;
 
-  /// Une sélection : une bande large et translucide, posée sous les calques
+  /// Une sélection : une bande fine et translucide, posée sous les calques
   /// qu'elle recouvre, et non un trait.
   final bool selection;
 
   static const fallback = SegmentAppearance(color: Color(0xFF9E9E9E));
 
-  /// La route : une sélection bleue sur les calques qu'elle parcourt. Ce sont
-  /// les calques, au-dessus, qui disent la mobilité.
+  /// La route : une sélection grise sur les calques qu'elle parcourt, comme
+  /// l'aura du jour sélectionné. Ce sont les calques, au-dessus, qui disent
+  /// la mobilité.
   static const route = SegmentAppearance(
-    color: Color(0xFF1E88E5),
+    color: Color(0x66757575),
     selection: true,
   );
 }

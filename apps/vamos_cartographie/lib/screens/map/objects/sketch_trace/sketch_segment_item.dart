@@ -8,13 +8,13 @@ import 'package:vamos_cartographie/screens/map/objects/route/segment/appearance/
 import 'dart:math' as math;
 import 'package:path_editor/path_editor.dart';
 
-/// Un calque : un pointillé à la couleur de la mobilité de chaque portion.
+/// Un calque : un trait plein à la couleur de la mobilité de chaque portion.
 ///
-/// La route n'a pas de couleur à elle : c'est une sélection bleue posée sous
+/// La route n'a pas de couleur à elle : c'est une sélection grise posée sous
 /// les calques qu'elle parcourt (`SegmentAppearance.route`). Ce sont donc les
-/// calques qui disent la mobilité, et leurs tirets, bien détachés, d'où vient
-/// leur géométrie. Pendant que le serveur calcule, le papier hachuré animé
-/// reprend la main : cet état-là est passager et doit se voir comme tel.
+/// calques qui disent la mobilité. Pendant que le serveur calcule, le papier
+/// hachuré animé reprend la main : cet état-là est passager et doit se voir
+/// comme tel.
 abstract final class SketchSegmentStyle {
   static const _fill = Color(0xFFF2F2F2); // papier
   static const _fillBusy = Color(0xFFDDE8F5); // bleu pâle : en cours
@@ -24,21 +24,8 @@ abstract final class SketchSegmentStyle {
   static const _pulsePeriod = 1.4; // secondes
   static const _hatchSpeed = 28.0; // px / s
 
-  /// Le motif de tirets dit d'où vient la géométrie, sur la même échelle de
-  /// confiance que la route (`GeometrySourceAppearance`) : tirets longs quand
-  /// le trait suit une voie connue, courts quand il est à main levée.
-  ///
-  /// Les vides sont larges : le tracé se lit comme un pointillé et non comme
-  /// un trait.
-  static List<double> _dashFor(GeometrySource source) => switch (source) {
-    GeometrySource.drawn || GeometrySource.lined => const [5.0, 11.0],
-    GeometrySource.matched ||
-    GeometrySource.computed ||
-    GeometrySource.gpsRecorded => const [15.0, 11.0],
-  };
-
-  /// Liseré blanc, pour que les tirets se détachent du fond de carte et de la
-  /// sélection bleue de la route.
+  /// Liseré blanc, pour que le trait se détache du fond de carte et de la
+  /// sélection grise de la route.
   static const _casing = Color(0x73FFFFFF); // blanc ~45 %
 
   /// Le gris d'un tracé sans mobilité connue.
@@ -55,23 +42,14 @@ abstract final class SketchSegmentStyle {
     bool pending = false,
     double time = 0,
     Color? tint,
-    GeometrySource source = GeometrySource.drawn,
   }) {
     if (pending) return _busy(path, radius: radius, time: time, tint: tint);
 
     final width = radius.value;
-    final dash = _dashFor(source);
-    Stroke stroke(Color c, double w) => Stroke(
-      c,
-      width: w.px,
-      dash: [for (final d in dash) d.px],
-      // Cap rond sur un pointillé : il « bave », comme sur la route.
-      cap: StrokeCap.butt,
-      join: StrokeJoin.round,
-    );
+    Stroke stroke(Color c, double w) =>
+        Stroke(c, width: w.px, cap: StrokeCap.round, join: StrokeJoin.round);
 
     return DrawGroup([
-      // Le liseré est pointillé aussi, sinon il comblerait les vides.
       DrawPath(path: path, style: stroke(_casing, width + 3)),
       DrawPath(path: path, style: stroke(tint ?? _trace, width)),
     ]);
@@ -109,7 +87,6 @@ final class SketchSegmentItem extends LineItem {
     required this.worldSegments,
     this.pending = false,
     this.mobility,
-    this.source = GeometrySource.drawn,
   });
 
   @override
@@ -124,9 +101,6 @@ final class SketchSegmentItem extends LineItem {
   /// La mobilité en cours de dessin : le tracé en prend la couleur, comme les
   /// tracés gardés. Null : le papier nu.
   final MobilityType? mobility;
-
-  /// D'où vient la géométrie de cette portion : le motif de tirets le dit.
-  final GeometrySource source;
 
   /// Largeur du trait : fin, comme les tracés gardés. Plus large pendant un
   /// calcul, pour que les hachures se lisent.
@@ -145,6 +119,5 @@ final class SketchSegmentItem extends LineItem {
     pending: pending,
     time: context.time,
     tint: mobility == null ? null : MobilityAppearances.of(mobility).color,
-    source: source,
   );
 }

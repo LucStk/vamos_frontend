@@ -66,7 +66,7 @@ List<StoredSketchItem> storedSketchItems(
       // Une arête peut changer de mobilité ou de provenance en route : une
       // portion par changement, toutes désignant la même arête et la même
       // polyligne.
-      for (final (run, mobility, source) in styledRuns(
+      for (final (run, mobility, _) in styledRuns(
         line,
         [for (final s in edge.mobilities) (s.startIndex, s.value)],
         [for (final s in edge.sources) (s.startIndex, s.value)],
@@ -80,7 +80,6 @@ List<StoredSketchItem> storedSketchItems(
             ),
             worldSegments: projectLine(run, camera.latLngToWorldOffset),
             mobility: mobility,
-            source: source,
             polyline: RoutePolyline(world),
             focused: focus.contains(sketch.id),
             muted: muted,
