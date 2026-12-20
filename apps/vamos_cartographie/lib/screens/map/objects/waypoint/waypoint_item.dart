@@ -5,7 +5,7 @@ import 'package:domain_core/domain_core.dart';
 
 import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:map_canvas/map_canvas.dart';
-import 'package:vamos_cartographie/data/trip/waypoint/presentation/waypoint_kind_display.dart';
+import 'package:vamos_cartographie/screens/shared/waypoint/waypoint_kind_display.dart';
 import 'package:vamos_cartographie/screens/map/objects/shared/badge/badge_look.dart';
 import 'package:vamos_cartographie/screens/map/objects/shared/badge/badge_style.dart';
 import 'package:vamos_cartographie/screens/map/objects/shared/pin/pin_shape.dart';

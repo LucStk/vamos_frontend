@@ -9,7 +9,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/data/trip/route/injection/route_polyline_provider.dart';
 import 'package:vamos_cartographie/data/trip/waypoint/injection/waypoint_queries.dart';
-import 'package:vamos_cartographie/data/trip/waypoint/presentation/waypoint_kind_display.dart';
+import 'package:vamos_cartographie/screens/shared/waypoint/waypoint_kind_display.dart';
 import 'package:vamos_cartographie/screens/map/objects/waypoint/waypoint_item.dart';
 
 part 'waypoint_item_provider.g.dart';

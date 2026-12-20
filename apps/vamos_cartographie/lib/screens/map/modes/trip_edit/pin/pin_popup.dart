@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/experimental/scope.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/data/trip/pin/injection/pin_store.dart';
-import 'package:vamos_cartographie/data/trip/waypoint/presentation/waypoint_kind_display.dart';
+import 'package:vamos_cartographie/screens/shared/waypoint/waypoint_kind_display.dart';
 import 'package:vamos_cartographie/screens/map/camera/map_camera_provider.dart';
 import 'package:vamos_cartographie/screens/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/screens/map/engine/trip_history.dart';

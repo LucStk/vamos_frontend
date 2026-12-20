@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vamos_cartographie/screens/discover/providers/discover_feed_provider.dart';
 import 'package:vamos_cartographie/data/account/auth/providers/providers.dart';
-import 'package:vamos_cartographie/data/trip/trip/presentation/trip_grid_card.dart';
+import 'package:vamos_cartographie/screens/shared/trip/trip_grid_card.dart';
 import 'package:vamos_cartographie/routing/presentation/map_switch_bar.dart';
 import 'package:vamos_cartographie/routing/routes/auth_routes.dart';
 import 'package:vamos_cartographie/routing/trip_navigation.dart';

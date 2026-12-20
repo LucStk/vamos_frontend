@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/data/trip/route/injection/route_store.dart';
-import 'package:vamos_cartographie/data/trip/trip/presentation/mobility_type_display.dart';
+import 'package:vamos_cartographie/screens/shared/trip/mobility_type_display.dart';
 import 'package:vamos_cartographie/screens/map/camera/map_camera_provider.dart';
 import 'package:vamos_cartographie/screens/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/screens/map/engine/trip_history.dart';

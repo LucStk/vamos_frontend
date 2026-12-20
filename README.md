@@ -73,6 +73,8 @@ apps/vamos_cartographie/lib/
 │   ├── account/           # auth, user_profile
 │   └── shared/            # geosearch, stored_file
 ├── screens/
+│   ├── account/           # connexion, inscription, profils, recherche
+│   ├── shared/            # widgets métier partagés : voyage, contenu, étape…
 │   ├── map/
 │   │   ├── engine/        # machine à modes, gestes, hit-test (côté app)
 │   │   ├── modes/         # une vue et une UI par mode

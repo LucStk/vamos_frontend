@@ -2,7 +2,7 @@
 
 import 'package:material_ui/material_ui.dart';
 import 'package:map_canvas/map_canvas.dart';
-import 'package:vamos_cartographie/data/trip/trip/presentation/mobility_type_display.dart';
+import 'package:vamos_cartographie/screens/shared/trip/mobility_type_display.dart';
 import 'package:vamos_cartographie/screens/map/objects/route/segment/appearance/segment_appearance.dart';
 import 'package:path_editor/path_editor.dart';
 
