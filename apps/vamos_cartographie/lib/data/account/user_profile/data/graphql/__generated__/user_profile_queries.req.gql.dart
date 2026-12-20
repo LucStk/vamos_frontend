@@ -8,8 +8,6 @@ import 'package:gql/ast.dart' as _i4;
 import 'package:gql_exec/gql_exec.dart' as _i3;
 import 'package:vamos_cartographie/core/graphql/__generated__/schema.utils.gql.dart'
     as _gqlUtils;
-import 'package:vamos_cartographie/data/shared/stored_file/data/graphql/__generated__/file_storage_fields.ast.gql.dart'
-    as _i7;
 import 'package:vamos_cartographie/data/account/user_profile/data/graphql/__generated__/user_profile_fields.ast.gql.dart'
     as _i6;
 import 'package:vamos_cartographie/data/account/user_profile/data/graphql/__generated__/user_profile_queries.ast.gql.dart'
@@ -18,6 +16,8 @@ import 'package:vamos_cartographie/data/account/user_profile/data/graphql/__gene
     as _i2;
 import 'package:vamos_cartographie/data/account/user_profile/data/graphql/__generated__/user_profile_queries.var.gql.dart'
     as _i8;
+import 'package:vamos_cartographie/data/shared/stored_file/data/graphql/__generated__/file_storage_fields.ast.gql.dart'
+    as _i7;
 
 class GGetMeReq implements _i1.OperationRequest<_i2.GGetMeData, Null> {
   GGetMeReq({

@@ -9,18 +9,18 @@ import 'package:vamos_cartographie/core/graphql/__generated__/geo_fields.ast.gql
     as _i8;
 import 'package:vamos_cartographie/core/graphql/__generated__/schema.utils.gql.dart'
     as _gqlUtils;
+import 'package:vamos_cartographie/data/account/user_profile/data/graphql/__generated__/user_profile_fields.ast.gql.dart'
+    as _i5;
+import 'package:vamos_cartographie/data/shared/stored_file/data/graphql/__generated__/file_storage_fields.ast.gql.dart'
+    as _i6;
 import 'package:vamos_cartographie/data/trip/pin/data/graphql/__generated__/pin_fields.ast.gql.dart'
     as _i7;
 import 'package:vamos_cartographie/data/trip/route/data/graphql/__generated__/route_fields.ast.gql.dart'
     as _i9;
-import 'package:vamos_cartographie/data/shared/stored_file/data/graphql/__generated__/file_storage_fields.ast.gql.dart'
-    as _i5;
 import 'package:vamos_cartographie/data/trip/trip/data/graphql/__generated__/trip_fields.ast.gql.dart'
     as _i4;
 import 'package:vamos_cartographie/data/trip/trip/data/graphql/__generated__/trip_fields.data.gql.dart'
     as _i2;
-import 'package:vamos_cartographie/data/account/user_profile/data/graphql/__generated__/user_profile_fields.ast.gql.dart'
-    as _i6;
 import 'package:vamos_cartographie/data/trip/waypoint/data/graphql/__generated__/waypoint_fields.ast.gql.dart'
     as _i10;
 
@@ -42,8 +42,8 @@ class GTripSummaryReq
 
   static const _i3.DocumentNode _document = _i3.DocumentNode(definitions: [
     _i4.TripSummary,
-    _i5.StoredFile,
-    _i6.UserProfileDetails,
+    _i5.UserProfileDetails,
+    _i6.StoredFile,
   ]);
 
   _i2.GTripSummaryData? parseData(Map<String, dynamic> json) =>
@@ -108,6 +108,8 @@ class GTripFullReq implements _i1.FragmentRequest<_i2.GTripFullData, Null> {
   static const _i3.DocumentNode _document = _i3.DocumentNode(definitions: [
     _i4.TripSummary,
     _i4.TripFull,
+    _i5.UserProfileDetails,
+    _i6.StoredFile,
     _i7.PinDetails,
     _i8.LatLng,
     _i8.Bounds,
@@ -118,8 +120,6 @@ class GTripFullReq implements _i1.FragmentRequest<_i2.GTripFullData, Null> {
     _i10.DayNoteDetails,
     _i10.StayDetails,
     _i10.WaypointDetails,
-    _i5.StoredFile,
-    _i6.UserProfileDetails,
   ]);
 
   _i2.GTripFullData? parseData(Map<String, dynamic> json) =>

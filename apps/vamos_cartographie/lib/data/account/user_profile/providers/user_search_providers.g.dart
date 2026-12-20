@@ -53,7 +53,7 @@ final class UserSearchProvider
   }
 }
 
-String _$userSearchHash() => r'8a0038e9db171eee1f228ab38bd1fa528a609ddf';
+String _$userSearchHash() => r'23ebcdecff2e5fbd82ad280cf4ec7239a07ca696';
 
 /// Recherche d'utilisateurs par début de nom (autocomplétion).
 ///

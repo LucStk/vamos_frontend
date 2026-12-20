@@ -5,17 +5,17 @@
 
 import 'package:gql/ast.dart' as _i1;
 import 'package:vamos_cartographie/core/graphql/__generated__/geo_fields.ast.gql.dart'
+    as _i5;
+import 'package:vamos_cartographie/data/account/user_profile/data/graphql/__generated__/user_profile_fields.ast.gql.dart'
+    as _i2;
+import 'package:vamos_cartographie/data/shared/stored_file/data/graphql/__generated__/file_storage_fields.ast.gql.dart'
     as _i3;
 import 'package:vamos_cartographie/data/trip/pin/data/graphql/__generated__/pin_fields.ast.gql.dart'
-    as _i2;
-import 'package:vamos_cartographie/data/trip/route/data/graphql/__generated__/route_fields.ast.gql.dart'
     as _i4;
-import 'package:vamos_cartographie/data/shared/stored_file/data/graphql/__generated__/file_storage_fields.ast.gql.dart'
+import 'package:vamos_cartographie/data/trip/route/data/graphql/__generated__/route_fields.ast.gql.dart'
     as _i6;
-import 'package:vamos_cartographie/data/account/user_profile/data/graphql/__generated__/user_profile_fields.ast.gql.dart'
-    as _i7;
 import 'package:vamos_cartographie/data/trip/waypoint/data/graphql/__generated__/waypoint_fields.ast.gql.dart'
-    as _i5;
+    as _i7;
 
 const TripSummary = _i1.FragmentDefinitionNode(
   name: _i1.NameNode(value: 'TripSummary'),
@@ -201,19 +201,19 @@ const TripFull = _i1.FragmentDefinitionNode(
 const document = _i1.DocumentNode(definitions: [
   TripSummary,
   TripFull,
-  _i2.PinDetails,
-  _i3.LatLng,
-  _i3.Bounds,
-  _i4.MobilitySpan,
-  _i4.EditSpan,
-  _i4.TripRoute,
-  _i4.TripRouteEditing,
-  _i4.EditRouteResult,
-  _i5.DayNoteDetails,
-  _i5.StayDetails,
-  _i5.WaypointDetails,
-  _i6.StoredFile,
-  _i6.UploadConfigFields,
-  _i7.UserProfileDetails,
-  _i7.CreateProfileResult,
+  _i2.UserProfileDetails,
+  _i2.CreateProfileResult,
+  _i3.StoredFile,
+  _i3.UploadConfigFields,
+  _i4.PinDetails,
+  _i5.LatLng,
+  _i5.Bounds,
+  _i6.MobilitySpan,
+  _i6.EditSpan,
+  _i6.TripRoute,
+  _i6.TripRouteEditing,
+  _i6.EditRouteResult,
+  _i7.DayNoteDetails,
+  _i7.StayDetails,
+  _i7.WaypointDetails,
 ]);

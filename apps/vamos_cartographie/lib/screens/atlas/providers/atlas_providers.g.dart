@@ -309,27 +309,18 @@ abstract class _$AtlasSelection extends $Notifier<Set<TerritoryId>> {
   }
 }
 
-/// Charge la bibliothèque de la sélection, page par page.
-///
-/// Repart de la première page à chaque changement de sélection ou de filtres :
-/// le classement du serveur est propre à une sélection, on ne peut pas y
-/// recoller les pages d'une autre.
+/// Charge la bibliothèque de la sélection, page par page : la logique est
+/// dans `AtlasPaging` (discovery_application).
 
 @ProviderFor(AtlasLibrary)
 final atlasLibraryProvider = AtlasLibraryProvider._();
 
-/// Charge la bibliothèque de la sélection, page par page.
-///
-/// Repart de la première page à chaque changement de sélection ou de filtres :
-/// le classement du serveur est propre à une sélection, on ne peut pas y
-/// recoller les pages d'une autre.
+/// Charge la bibliothèque de la sélection, page par page : la logique est
+/// dans `AtlasPaging` (discovery_application).
 final class AtlasLibraryProvider
     extends $NotifierProvider<AtlasLibrary, AtlasLibraryState> {
-  /// Charge la bibliothèque de la sélection, page par page.
-  ///
-  /// Repart de la première page à chaque changement de sélection ou de filtres :
-  /// le classement du serveur est propre à une sélection, on ne peut pas y
-  /// recoller les pages d'une autre.
+  /// Charge la bibliothèque de la sélection, page par page : la logique est
+  /// dans `AtlasPaging` (discovery_application).
   AtlasLibraryProvider._()
     : super(
         from: null,
@@ -357,13 +348,10 @@ final class AtlasLibraryProvider
   }
 }
 
-String _$atlasLibraryHash() => r'7214ad826f71ab6c5ea0291223ab284d2f46c6cb';
+String _$atlasLibraryHash() => r'f29077ea62b15c62950b00c431e165acb9a3f8dd';
 
-/// Charge la bibliothèque de la sélection, page par page.
-///
-/// Repart de la première page à chaque changement de sélection ou de filtres :
-/// le classement du serveur est propre à une sélection, on ne peut pas y
-/// recoller les pages d'une autre.
+/// Charge la bibliothèque de la sélection, page par page : la logique est
+/// dans `AtlasPaging` (discovery_application).
 
 abstract class _$AtlasLibrary extends $Notifier<AtlasLibraryState> {
   AtlasLibraryState build();
@@ -504,4 +492,4 @@ final class AtlasVisibleTripsProvider
   }
 }
 
-String _$atlasVisibleTripsHash() => r'2527cd7fe01e3a9caee1d4e88ac3e07705d35abe';
+String _$atlasVisibleTripsHash() => r'4a82962b1cd8ec29d59760bbe50cfc2cae07c73d';

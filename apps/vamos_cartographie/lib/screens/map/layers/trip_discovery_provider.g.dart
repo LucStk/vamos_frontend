@@ -69,30 +69,39 @@ abstract class _$TripDiscoveryFiltersNotifier
   }
 }
 
-/// Suit la caméra : à chaque arrêt du geste, calcule les tuiles de la vue,
-/// affiche aussitôt ce que le cache en sait, et demande au serveur les tuiles
-/// manquantes ou périmées (une seule requête pour toutes).
+/// La découverte des voyages sur la carte, montée.
 ///
-/// Le cache vit dans le notifier : il survit aux changements de filtres et de
-/// caméra, ce qui permet de réafficher sans requête une zone déjà vue.
+/// Tout ce qu'elle fait est dans `MapDiscovery` (`discovery_application`) :
+/// ici, elle suit la caméra et lui dit, à chaque arrêt du geste, ce que la
+/// carte montre.
+///
+/// Seulement en exploration, la seule vue qui dessine ces voyages : ailleurs
+/// (un voyage ouvert, en lecture ou en édition), suivre la caméra ferait une
+/// requête au serveur à chaque pan ou zoom, pour rien.
 
 @ProviderFor(TripDiscovery)
 final tripDiscoveryProvider = TripDiscoveryProvider._();
 
-/// Suit la caméra : à chaque arrêt du geste, calcule les tuiles de la vue,
-/// affiche aussitôt ce que le cache en sait, et demande au serveur les tuiles
-/// manquantes ou périmées (une seule requête pour toutes).
+/// La découverte des voyages sur la carte, montée.
 ///
-/// Le cache vit dans le notifier : il survit aux changements de filtres et de
-/// caméra, ce qui permet de réafficher sans requête une zone déjà vue.
+/// Tout ce qu'elle fait est dans `MapDiscovery` (`discovery_application`) :
+/// ici, elle suit la caméra et lui dit, à chaque arrêt du geste, ce que la
+/// carte montre.
+///
+/// Seulement en exploration, la seule vue qui dessine ces voyages : ailleurs
+/// (un voyage ouvert, en lecture ou en édition), suivre la caméra ferait une
+/// requête au serveur à chaque pan ou zoom, pour rien.
 final class TripDiscoveryProvider
     extends $NotifierProvider<TripDiscovery, TripDiscoveryState> {
-  /// Suit la caméra : à chaque arrêt du geste, calcule les tuiles de la vue,
-  /// affiche aussitôt ce que le cache en sait, et demande au serveur les tuiles
-  /// manquantes ou périmées (une seule requête pour toutes).
+  /// La découverte des voyages sur la carte, montée.
   ///
-  /// Le cache vit dans le notifier : il survit aux changements de filtres et de
-  /// caméra, ce qui permet de réafficher sans requête une zone déjà vue.
+  /// Tout ce qu'elle fait est dans `MapDiscovery` (`discovery_application`) :
+  /// ici, elle suit la caméra et lui dit, à chaque arrêt du geste, ce que la
+  /// carte montre.
+  ///
+  /// Seulement en exploration, la seule vue qui dessine ces voyages : ailleurs
+  /// (un voyage ouvert, en lecture ou en édition), suivre la caméra ferait une
+  /// requête au serveur à chaque pan ou zoom, pour rien.
   TripDiscoveryProvider._()
     : super(
         from: null,
@@ -120,14 +129,17 @@ final class TripDiscoveryProvider
   }
 }
 
-String _$tripDiscoveryHash() => r'5776413bc933ef087ba372f6d185af0e40d35b6e';
+String _$tripDiscoveryHash() => r'b90ad84f1dfd1934a61bc5fc146fff58695da4bd';
 
-/// Suit la caméra : à chaque arrêt du geste, calcule les tuiles de la vue,
-/// affiche aussitôt ce que le cache en sait, et demande au serveur les tuiles
-/// manquantes ou périmées (une seule requête pour toutes).
+/// La découverte des voyages sur la carte, montée.
 ///
-/// Le cache vit dans le notifier : il survit aux changements de filtres et de
-/// caméra, ce qui permet de réafficher sans requête une zone déjà vue.
+/// Tout ce qu'elle fait est dans `MapDiscovery` (`discovery_application`) :
+/// ici, elle suit la caméra et lui dit, à chaque arrêt du geste, ce que la
+/// carte montre.
+///
+/// Seulement en exploration, la seule vue qui dessine ces voyages : ailleurs
+/// (un voyage ouvert, en lecture ou en édition), suivre la caméra ferait une
+/// requête au serveur à chaque pan ou zoom, pour rien.
 
 abstract class _$TripDiscovery extends $Notifier<TripDiscoveryState> {
   TripDiscoveryState build();

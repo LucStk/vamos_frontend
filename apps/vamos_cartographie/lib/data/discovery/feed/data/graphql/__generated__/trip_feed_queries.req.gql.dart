@@ -8,18 +8,18 @@ import 'package:gql/ast.dart' as _i5;
 import 'package:gql_exec/gql_exec.dart' as _i4;
 import 'package:vamos_cartographie/core/graphql/__generated__/schema.utils.gql.dart'
     as _gqlUtils;
-import 'package:vamos_cartographie/data/shared/stored_file/data/graphql/__generated__/file_storage_fields.ast.gql.dart'
+import 'package:vamos_cartographie/data/account/user_profile/data/graphql/__generated__/user_profile_fields.ast.gql.dart'
     as _i8;
-import 'package:vamos_cartographie/data/trip/trip/data/graphql/__generated__/trip_fields.ast.gql.dart'
-    as _i7;
 import 'package:vamos_cartographie/data/discovery/feed/data/graphql/__generated__/trip_feed_queries.ast.gql.dart'
     as _i6;
 import 'package:vamos_cartographie/data/discovery/feed/data/graphql/__generated__/trip_feed_queries.data.gql.dart'
     as _i2;
 import 'package:vamos_cartographie/data/discovery/feed/data/graphql/__generated__/trip_feed_queries.var.gql.dart'
     as _i3;
-import 'package:vamos_cartographie/data/account/user_profile/data/graphql/__generated__/user_profile_fields.ast.gql.dart'
+import 'package:vamos_cartographie/data/shared/stored_file/data/graphql/__generated__/file_storage_fields.ast.gql.dart'
     as _i9;
+import 'package:vamos_cartographie/data/trip/trip/data/graphql/__generated__/trip_fields.ast.gql.dart'
+    as _i7;
 
 class GTripFeedReq
     implements _i1.OperationRequest<_i2.GTripFeedData, _i3.GTripFeedVars> {
@@ -62,8 +62,8 @@ class GTripFeedReq
   static const _i5.DocumentNode _document = _i5.DocumentNode(definitions: [
     _i6.TripFeed,
     _i7.TripSummary,
-    _i8.StoredFile,
-    _i9.UserProfileDetails,
+    _i8.UserProfileDetails,
+    _i9.StoredFile,
   ]);
 
   static const _i4.Operation _operation = _i4.Operation(

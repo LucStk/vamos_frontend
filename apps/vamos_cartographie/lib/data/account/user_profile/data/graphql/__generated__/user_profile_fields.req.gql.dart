@@ -7,12 +7,12 @@ import 'package:ferry_exec/ferry_exec.dart' as _i1;
 import 'package:gql/ast.dart' as _i3;
 import 'package:vamos_cartographie/core/graphql/__generated__/schema.utils.gql.dart'
     as _gqlUtils;
-import 'package:vamos_cartographie/data/shared/stored_file/data/graphql/__generated__/file_storage_fields.ast.gql.dart'
-    as _i5;
 import 'package:vamos_cartographie/data/account/user_profile/data/graphql/__generated__/user_profile_fields.ast.gql.dart'
     as _i4;
 import 'package:vamos_cartographie/data/account/user_profile/data/graphql/__generated__/user_profile_fields.data.gql.dart'
     as _i2;
+import 'package:vamos_cartographie/data/shared/stored_file/data/graphql/__generated__/file_storage_fields.ast.gql.dart'
+    as _i5;
 
 class GUserProfileDetailsReq
     implements _i1.FragmentRequest<_i2.GUserProfileDetailsData, Null> {

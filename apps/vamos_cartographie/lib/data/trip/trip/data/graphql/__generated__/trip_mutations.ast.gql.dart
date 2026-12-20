@@ -5,19 +5,19 @@
 
 import 'package:gql/ast.dart' as _i1;
 import 'package:vamos_cartographie/core/graphql/__generated__/geo_fields.ast.gql.dart'
-    as _i3;
-import 'package:vamos_cartographie/data/trip/pin/data/graphql/__generated__/pin_fields.ast.gql.dart'
+    as _i4;
+import 'package:vamos_cartographie/data/account/user_profile/data/graphql/__generated__/user_profile_fields.ast.gql.dart'
     as _i7;
-import 'package:vamos_cartographie/data/trip/route/data/graphql/__generated__/route_fields.ast.gql.dart'
-    as _i2;
 import 'package:vamos_cartographie/data/shared/stored_file/data/graphql/__generated__/file_storage_fields.ast.gql.dart'
-    as _i5;
+    as _i2;
+import 'package:vamos_cartographie/data/trip/pin/data/graphql/__generated__/pin_fields.ast.gql.dart'
+    as _i8;
+import 'package:vamos_cartographie/data/trip/route/data/graphql/__generated__/route_fields.ast.gql.dart'
+    as _i3;
 import 'package:vamos_cartographie/data/trip/trip/data/graphql/__generated__/trip_fields.ast.gql.dart'
     as _i6;
-import 'package:vamos_cartographie/data/account/user_profile/data/graphql/__generated__/user_profile_fields.ast.gql.dart'
-    as _i8;
 import 'package:vamos_cartographie/data/trip/waypoint/data/graphql/__generated__/waypoint_fields.ast.gql.dart'
-    as _i4;
+    as _i5;
 
 const UpdateTrip = _i1.OperationDefinitionNode(
   type: _i1.OperationType.mutation,
@@ -334,21 +334,21 @@ const document = _i1.DocumentNode(definitions: [
   SetTripOrigin,
   SaveTrip,
   UnSaveTrip,
-  _i2.MobilitySpan,
-  _i2.EditSpan,
-  _i2.TripRoute,
-  _i2.TripRouteEditing,
-  _i2.EditRouteResult,
-  _i3.LatLng,
-  _i3.Bounds,
-  _i4.DayNoteDetails,
-  _i4.StayDetails,
-  _i4.WaypointDetails,
-  _i5.StoredFile,
-  _i5.UploadConfigFields,
+  _i2.StoredFile,
+  _i2.UploadConfigFields,
+  _i3.MobilitySpan,
+  _i3.EditSpan,
+  _i3.TripRoute,
+  _i3.TripRouteEditing,
+  _i3.EditRouteResult,
+  _i4.LatLng,
+  _i4.Bounds,
+  _i5.DayNoteDetails,
+  _i5.StayDetails,
+  _i5.WaypointDetails,
   _i6.TripSummary,
   _i6.TripFull,
-  _i7.PinDetails,
-  _i8.UserProfileDetails,
-  _i8.CreateProfileResult,
+  _i7.UserProfileDetails,
+  _i7.CreateProfileResult,
+  _i8.PinDetails,
 ]);

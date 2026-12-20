@@ -10,10 +10,12 @@ import 'package:vamos_cartographie/core/graphql/__generated__/geo_fields.ast.gql
     as _i11;
 import 'package:vamos_cartographie/core/graphql/__generated__/schema.utils.gql.dart'
     as _gqlUtils;
-import 'package:vamos_cartographie/data/trip/route/data/graphql/__generated__/route_fields.ast.gql.dart'
-    as _i10;
+import 'package:vamos_cartographie/data/account/user_profile/data/graphql/__generated__/user_profile_fields.ast.gql.dart'
+    as _i9;
 import 'package:vamos_cartographie/data/shared/stored_file/data/graphql/__generated__/file_storage_fields.ast.gql.dart'
     as _i7;
+import 'package:vamos_cartographie/data/trip/route/data/graphql/__generated__/route_fields.ast.gql.dart'
+    as _i10;
 import 'package:vamos_cartographie/data/trip/trip/data/graphql/__generated__/trip_fields.ast.gql.dart'
     as _i8;
 import 'package:vamos_cartographie/data/trip/trip/data/graphql/__generated__/trip_mutations.ast.gql.dart'
@@ -22,8 +24,6 @@ import 'package:vamos_cartographie/data/trip/trip/data/graphql/__generated__/tri
     as _i2;
 import 'package:vamos_cartographie/data/trip/trip/data/graphql/__generated__/trip_mutations.var.gql.dart'
     as _i3;
-import 'package:vamos_cartographie/data/account/user_profile/data/graphql/__generated__/user_profile_fields.ast.gql.dart'
-    as _i9;
 
 class GUpdateTripReq
     implements _i1.OperationRequest<_i2.GUpdateTripData, _i3.GUpdateTripVars> {

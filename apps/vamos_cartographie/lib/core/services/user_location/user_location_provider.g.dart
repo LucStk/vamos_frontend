@@ -42,7 +42,7 @@ final class UserLocationNotifierProvider
 }
 
 String _$userLocationNotifierHash() =>
-    r'22b3260e700aa1d3d62dfbdb7ed97eecfd13eee3';
+    r'435b25c46c137f7ed3ab77f59bdb67c54a31cd31';
 
 abstract class _$UserLocationNotifier extends $Notifier<UserLocationState> {
   UserLocationState build();

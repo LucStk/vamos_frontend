@@ -41,7 +41,7 @@ final class PlaceSearchProvider
   }
 }
 
-String _$placeSearchHash() => r'1df0e5ea5a84170e99ff34edee85993e737ef9a4';
+String _$placeSearchHash() => r'477d87cf927ca2d9264a0a35f36a7364ada98899';
 
 abstract class _$PlaceSearch extends $Notifier<PlaceSearchState> {
   PlaceSearchState build();
