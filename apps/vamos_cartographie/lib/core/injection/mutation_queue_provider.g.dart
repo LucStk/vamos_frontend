@@ -8,9 +8,16 @@ part of 'mutation_queue_provider.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// La file commune des écritures. Ses clés ne sont pas toutes des `Id` :
+/// les calques d'un voyage s'y rangent sous `(LayersStore, tripId)`, à part
+/// des autres écritures du voyage.
 
 @ProviderFor(mutationQueue)
 final mutationQueueProvider = MutationQueueProvider._();
+
+/// La file commune des écritures. Ses clés ne sont pas toutes des `Id` :
+/// les calques d'un voyage s'y rangent sous `(LayersStore, tripId)`, à part
+/// des autres écritures du voyage.
 
 final class MutationQueueProvider
     extends
@@ -20,6 +27,9 @@ final class MutationQueueProvider
           MutationQueue<dynamic>
         >
     with $Provider<MutationQueue<dynamic>> {
+  /// La file commune des écritures. Ses clés ne sont pas toutes des `Id` :
+  /// les calques d'un voyage s'y rangent sous `(LayersStore, tripId)`, à part
+  /// des autres écritures du voyage.
   MutationQueueProvider._()
     : super(
         from: null,
@@ -54,4 +64,4 @@ final class MutationQueueProvider
   }
 }
 
-String _$mutationQueueHash() => r'5113eaaf34b2381aab92c9776cceea92e657fbd7';
+String _$mutationQueueHash() => r'838abf42029f84e8142fa2f1619dbc2d978977e6';
