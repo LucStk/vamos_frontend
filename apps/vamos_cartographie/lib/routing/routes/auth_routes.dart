@@ -11,7 +11,7 @@ import 'package:vamos_cartographie/data/account/user_profile/presentation/profil
 import 'package:vamos_cartographie/data/account/user_profile/presentation/profile/editor_profile_page.dart';
 import 'package:vamos_cartographie/data/account/user_profile/presentation/profile/viewer_profile_page.dart';
 import 'package:vamos_cartographie/data/account/user_profile/presentation/search/user_search_page.dart';
-import 'package:vamos_cartographie/map/engine/mode_machine.dart';
+import 'package:vamos_cartographie/screens/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/routing/trip_navigation.dart';
 
 part 'auth_routes.g.dart';

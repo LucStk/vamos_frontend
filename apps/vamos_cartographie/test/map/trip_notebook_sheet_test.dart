@@ -7,7 +7,7 @@ import 'package:vamos_cartographie/data/trip/content/domain/content_container.da
 import 'package:vamos_cartographie/data/trip/content/injection/content_providers.dart';
 import 'package:vamos_cartographie/data/trip/content/presentation/content_carousel_picker.dart';
 import 'package:vamos_cartographie/l10n/app_localizations.dart';
-import 'package:vamos_cartographie/map/modes/trip/ui/trip_notebook.dart';
+import 'package:vamos_cartographie/screens/map/modes/trip/ui/trip_notebook.dart';
 
 const _blocks = <ContentBlock>[
   NoteBlock(id: Id('n1'), order: 0, title: 'Lisbonne', text: 'Arrivée.'),

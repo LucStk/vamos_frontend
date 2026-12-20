@@ -8,7 +8,7 @@ import 'package:vamos_cartographie/data/trip/trip/injection/trip_store.dart';
 import 'package:vamos_cartographie/data/trip/trip/presentation/mobility_type_display.dart';
 import 'package:vamos_cartographie/data/trip/trip/presentation/trip_favorite_button.dart';
 import 'package:vamos_cartographie/data/account/user_profile/user_profile.dart';
-import 'package:vamos_cartographie/map/objects/trip/style/trip_palette.dart';
+import 'package:vamos_cartographie/screens/map/objects/trip/style/trip_palette.dart';
 import 'package:vamos_cartographie/routing/routes/auth_routes.dart';
 import 'package:vamos_cartographie/l10n/l10n.dart';
 import 'package:discovery_application/discovery_application.dart';

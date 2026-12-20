@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:map_canvas/map_canvas.dart';
 // ignore: implementation_imports
 import 'package:map_canvas/src/render/paint_path.dart' show dashPolylines;
-import 'package:vamos_cartographie/map/objects/route/segment/geometry/rounded_polyline.dart';
+import 'package:vamos_cartographie/screens/map/objects/route/segment/geometry/rounded_polyline.dart';
 
 /// Distance de [p] à la polyligne [line].
 double _distanceTo(Offset p, List<Offset> line) {

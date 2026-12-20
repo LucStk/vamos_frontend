@@ -1,0 +1,71 @@
+import 'package:map_canvas/map_canvas.dart';
+import 'package:trip_map_modes/trip_map_modes.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:vamos_cartographie/screens/map/camera/map_camera_provider.dart';
+import 'package:vamos_cartographie/screens/map/engine/mode_machine.dart';
+import 'package:vamos_cartographie/screens/map/modes/mode_view.dart';
+
+// Adapte le chemin au fichier qui déclare `selectSpanScene`.
+import 'package:vamos_cartographie/screens/map/objects/annotations/providers/localization_item_provider.dart';
+import 'package:vamos_cartographie/screens/map/scene/map_layer.dart';
+import 'package:vamos_cartographie/screens/map/scene/scene_spec.dart';
+part 'map_scene.g.dart';
+
+/// Items de la scène, en coordonnées MONDE.
+///
+/// La caméra n'est qu'une clé de famille : la projection monde est fixe
+/// (`referenceZoom`), donc les items ne dépendent pas de l'état de la vue
+/// (pan, zoom, rotation). Ce provider ne se recalcule pas quand la caméra
+/// bouge ; c'est `CameraTransform` qui applique la matrice de vue.
+
+final baseLayers = <Layer>[
+  (ref, cam) => [?ref.watch(localizationItemProvider(cam))],
+];
+
+@Riverpod(keepAlive: true)
+List<SceneItem> sceneItems(Ref ref, MapCameraController camera) {
+  final mode = ref.watch(mapModeProvider);
+  final items = [
+    for (final layer in [...baseLayers, ...viewFor(mode).scene.layers])
+      ...layer(ref, camera),
+  ];
+
+  // Tri STABLE : `List.sort` ne l'est pas en Dart. À priorité égale, l'ordre
+  // des couches doit être conservé, sinon les segments et les badges (qui
+  // partagent le même objet, donc la même priorité) se mélangent.
+  final order = List<int>.generate(items.length, (i) => i)
+    ..sort((i, j) {
+      final byPriority = items[j].zIndex.compareTo(items[i].zIndex);
+      return byPriority != 0 ? byPriority : i.compareTo(j);
+    });
+  return [for (final i in order) items[i]];
+}
+
+/// Traits de la scène : sélection globale du mode, plus la mise en avant
+/// déclarée par la scène courante. Séparé de [sceneItems] pour qu'un
+/// changement de sélection ne reconstruise pas la liste des items.
+@Riverpod(keepAlive: true)
+Map<Object, Set<VisualTrait>> sceneTraits(Ref ref, MapCameraController camera) {
+  final mode = ref.watch(mapModeProvider);
+  final selected = ref.watch(modeSelectionProvider);
+  return mergeTraits([
+    if (selected != null)
+      {
+        selected: {VisualTrait.selected},
+      },
+    for (final source in viewFor(mode).scene.traits) source(ref, camera),
+  ]);
+}
+
+/// Scène courante. Vide tant que la carte n'est pas montée : `cameraOrNull`
+/// vaut alors `null`, et `latLngToWorldOffset` (appelé par les items) lèverait
+/// une exception.
+@Riverpod(keepAlive: true)
+MapScene mapScene(Ref ref) {
+  final camera = ref.watch(readyCameraProvider);
+  if (camera == null) return const MapScene(items: []);
+  return MapScene(
+    items: ref.watch(sceneItemsProvider(camera)),
+    traits: ref.watch(sceneTraitsProvider(camera)),
+  );
+}

@@ -9,9 +9,9 @@ import 'package:vamos_cartographie/data/shared/geosearch/data/geosearch_failures
 import 'package:vamos_cartographie/data/shared/geosearch/domain/poi_area.dart';
 import 'package:vamos_cartographie/data/shared/geosearch/domain/point_of_interest.dart';
 import 'package:vamos_cartographie/data/shared/geosearch/injection/geosearch_providers.dart';
-import 'package:vamos_cartographie/map/camera/flutter_map_camera.dart';
-import 'package:vamos_cartographie/map/camera/map_camera_provider.dart';
-import 'package:vamos_cartographie/map/engine/mode_machine.dart';
+import 'package:vamos_cartographie/screens/map/camera/flutter_map_camera.dart';
+import 'package:vamos_cartographie/screens/map/camera/map_camera_provider.dart';
+import 'package:vamos_cartographie/screens/map/engine/mode_machine.dart';
 
 part 'poi_layer_provider.g.dart';
 

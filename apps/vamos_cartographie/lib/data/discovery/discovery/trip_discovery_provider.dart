@@ -7,9 +7,9 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:trip_map_modes/trip_map_modes.dart' show ExploreMode;
 import 'package:vamos_cartographie/data/trip/trip/injection/trip_data_loader.dart';
 import 'package:vamos_cartographie/data/account/user_profile/user_profile.dart';
-import 'package:vamos_cartographie/map/camera/flutter_map_camera.dart';
-import 'package:vamos_cartographie/map/camera/map_camera_provider.dart';
-import 'package:vamos_cartographie/map/engine/mode_machine.dart';
+import 'package:vamos_cartographie/screens/map/camera/flutter_map_camera.dart';
+import 'package:vamos_cartographie/screens/map/camera/map_camera_provider.dart';
+import 'package:vamos_cartographie/screens/map/engine/mode_machine.dart';
 import 'package:discovery_application/discovery_application.dart';
 import 'package:vamos_cartographie/data/discovery/discovery/discovery_repository_provider.dart';
 

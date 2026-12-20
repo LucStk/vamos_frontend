@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:vamos_cartographie/map/engine/map_back_scope.dart';
-import 'package:vamos_cartographie/map/map_screen.dart';
+import 'package:vamos_cartographie/screens/map/engine/map_back_scope.dart';
+import 'package:vamos_cartographie/screens/map/map_screen.dart';
 
 /// Héberge l'unique MapScreen, monté une seule fois pour toute la vie de l'app.
 /// Les pages (profil, login...) sont affichées PAR-DESSUS via [overlay].

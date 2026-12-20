@@ -1,0 +1,62 @@
+import 'package:domain_core/domain_core.dart';
+
+import 'package:trip_map_modes/trip_map_modes.dart';
+
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:vamos_cartographie/screens/map/camera/map_camera_provider.dart';
+import 'package:vamos_cartographie/screens/map/engine/mode_machine.dart';
+import 'package:vamos_cartographie/screens/map/scene/map_scene.dart';
+
+part 'hit_test_engine.g.dart';
+
+@Riverpod(keepAlive: true)
+HitTester hitTester(Ref ref) => _SceneHitTester(ref);
+
+class _SceneHitTester implements HitTester {
+  _SceneHitTester(this._ref);
+  final Ref _ref;
+
+  @override
+  HitObject? hitTest({
+    required ScreenOffset offset,
+    MapObject? exclude,
+    bool dropTargetsOnly = false,
+  }) {
+    final scene = _ref.read(mapSceneProvider);
+    final camera = _ref.read(mapCameraProvider);
+    // La gomme en main : appuyer sur un tracé gardé saisit la gomme, et le
+    // doigt frotte de là ; ailleurs, il déplace la carte. Elle ne se dépose
+    // sur rien.
+    if (!dropTargetsOnly && _ref.read(mapModeProvider) is SketchErasing) {
+      final under = scene.hitTest(
+        camera.screenToWorld(offset),
+        camera.zoomScale,
+      );
+      return under?.object is MapPlanEdge || under?.object is MapPlanTip
+          ? HitObject(
+              object: const MapEraser(),
+              point: camera.screenToWorld(offset),
+            )
+          : null;
+    }
+    final hit = scene.hitTest(
+      camera.screenToWorld(offset),
+      camera.zoomScale,
+      exclude: exclude,
+      dropTargetsOnly: dropTargetsOnly,
+    );
+    // Sans le crayon en main, glisser sur un tracé gardé déplace la carte :
+    // on le touche, on ne le saisit pas.
+    if (hit case HitObject(object: final MapPlanEdge edge, :final point, :final detail)
+        when !dropTargetsOnly && _ref.read(mapModeProvider) is! SketchEdition) {
+      return HitObject(object: edge.held, point: point, detail: detail);
+    }
+    return hit;
+  }
+
+  @override
+  DragDetail? dragDetail(MapObject dragged, WorldOffset p) {
+    final scene = _ref.read(mapSceneProvider);
+    return scene.dragDetail(dragged, p);
+  }
+}
