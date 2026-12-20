@@ -11,6 +11,7 @@ import 'package:vamos_cartographie/screens/shared/content/content_story_view.dar
 import 'package:vamos_cartographie/data/shared/stored_file/injection/injection.dart';
 import 'package:vamos_cartographie/ui_kit/inputs/options_menu_button.dart';
 import 'package:vamos_cartographie/ui_kit/theme/theme.dart';
+import 'package:vamos_cartographie/ui_kit/views/notebook_paper.dart';
 import 'package:vamos_cartographie/ui_kit/views/paper_lines.dart';
 import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
@@ -282,7 +283,7 @@ class _ContentNotebookState extends ConsumerState<ContentNotebook>
           final t = Curves.easeOut.transform(animation.value);
           return Material(
             elevation: 8 * t,
-            color: _NotebookBlock.paper.withValues(alpha: t),
+            color: NotebookPaperPainter.paper.withValues(alpha: t),
             borderRadius: BorderRadius.circular(8),
             child: child,
           );
@@ -294,9 +295,6 @@ class _ContentNotebookState extends ConsumerState<ContentNotebook>
 /// dessous ; ou la note, son titre puis son texte.
 class _NotebookBlock extends StatelessWidget {
   const _NotebookBlock({required this.block, this.editable = false});
-
-  /// Le papier du carnet, sous un bloc soulevé.
-  static const paper = Color(0xFFF2E4BD);
 
   final ContentBlock block;
 

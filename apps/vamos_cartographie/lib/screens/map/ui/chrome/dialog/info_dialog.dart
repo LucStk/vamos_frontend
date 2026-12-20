@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vamos_cartographie/screens/map/ui/chrome/sheets/sheet_metrics.dart';
 import 'package:vamos_cartographie/ui_kit/inputs/pinned_actions.dart';
+import 'package:vamos_cartographie/ui_kit/views/notebook_paper.dart';
 
 /// Part de la hauteur disponible prise par une fiche à son ouverture (voyage,
 /// jour, morceau, waypoint) : la carte reste visible au-dessus.
@@ -90,6 +91,7 @@ class InfoDialog extends StatefulWidget {
     this.onSettle,
     this.contentKey,
     this.footer,
+    this.notebook = false,
   }) : assert(sections.length > 0);
 
   /// Le nom de l'objet, dans l'en-tête (typiquement un champ modifiable en
@@ -136,6 +138,10 @@ class InfoDialog extends StatefulWidget {
   /// Fixé en bas du dialog, sous le contenu qui défile : visible quel que
   /// soit l'onglet.
   final Widget? footer;
+
+  /// La fiche prend l'allure du carnet du voyage : papier jauni, spirale en
+  /// haut.
+  final bool notebook;
 
   @override
   State<InfoDialog> createState() => _InfoDialogState();
@@ -482,9 +488,15 @@ class _InfoDialogState extends State<InfoDialog> with TickerProviderStateMixin {
               // centré, il tient le milieu de la fiche repliée au maximum.
               height: 20,
               child: Center(
+                // En carnet, la spirale tient lieu de barre : elle ne se
+                // montre que pour dire que lâcher reviendra en arrière.
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 120),
-                  width: _willClose ? 48 : 36,
+                  width: widget.notebook && !_willClose
+                      ? 0
+                      : _willClose
+                      ? 48
+                      : 36,
                   height: 4,
                   decoration: BoxDecoration(
                     // Lâcher reviendra en arrière : la barre le dit.
@@ -642,6 +654,46 @@ class _InfoDialogState extends State<InfoDialog> with TickerProviderStateMixin {
     );
   }
 
+  /// La fiche en carnet : la feuille jaunie commence sous la spirale, qui
+  /// dépasse au-dessus d'elle.
+  Widget _notebook(double contentHeight, Widget content) {
+    const overhang = NotebookSpiralPainter.overhang;
+    return Stack(
+      children: [
+        Positioned.fill(
+          top: overhang,
+          child: Material(
+            elevation: kSheetElevation,
+            borderRadius: BorderRadius.circular(14),
+            clipBehavior: Clip.antiAlias,
+            color: NotebookPaperPainter.paper,
+            child: CustomPaint(
+              painter: NotebookPaperPainter(),
+              isComplex: true,
+              willChange: false,
+              child: OverflowBox(
+                alignment: Alignment.topCenter,
+                minHeight: contentHeight - overhang,
+                maxHeight: contentHeight - overhang,
+                child: content,
+              ),
+            ),
+          ),
+        ),
+        // Un décor, que le doigt traverse.
+        const Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          height: overhang * 2,
+          child: IgnorePointer(
+            child: CustomPaint(painter: NotebookSpiralPainter()),
+          ),
+        ),
+      ],
+    );
+  }
+
   /// Le cadre de la fiche, à [height] (visible), son contenu posé à
   /// [contentHeight] et coupé au besoin. Il surgit du bas à l'ouverture et
   /// suit le doigt : de côté (voisine) et vers le bas (retour).
@@ -686,18 +738,20 @@ class _InfoDialogState extends State<InfoDialog> with TickerProviderStateMixin {
               child: GestureDetector(
                 onHorizontalDragUpdate: hasNeighbour ? _onSwipeUpdate : null,
                 onHorizontalDragEnd: hasNeighbour ? _onSwipeEnd : null,
-                child: Material(
-                  elevation: kSheetElevation,
-                  borderRadius: BorderRadius.circular(20),
-                  clipBehavior: Clip.antiAlias,
-                  color: Theme.of(context).colorScheme.surface,
-                  child: OverflowBox(
-                    alignment: Alignment.topCenter,
-                    minHeight: contentHeight,
-                    maxHeight: contentHeight,
-                    child: content,
-                  ),
-                ),
+                child: widget.notebook
+                    ? _notebook(contentHeight, content)
+                    : Material(
+                        elevation: kSheetElevation,
+                        borderRadius: BorderRadius.circular(20),
+                        clipBehavior: Clip.antiAlias,
+                        color: Theme.of(context).colorScheme.surface,
+                        child: OverflowBox(
+                          alignment: Alignment.topCenter,
+                          minHeight: contentHeight,
+                          maxHeight: contentHeight,
+                          child: content,
+                        ),
+                      ),
               ),
             ),
           ],
