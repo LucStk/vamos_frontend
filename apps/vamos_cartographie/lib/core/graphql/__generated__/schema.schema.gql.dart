@@ -758,6 +758,90 @@ enum GMobilityType {
   }
 }
 
+class GMoveRouteInput {
+  const GMoveRouteInput({
+    required this.lat,
+    required this.lng,
+    this.basedOn = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+
+  factory GMoveRouteInput.fromJson(Map<String, dynamic> json) {
+    return GMoveRouteInput(
+      lat: (json['lat'] as num).toDouble(),
+      lng: (json['lng'] as num).toDouble(),
+      basedOn: json.containsKey('basedOn')
+          ? Value.present(
+              json['basedOn'] == null ? null : (json['basedOn'] as String))
+          : Value.absent(),
+      updatedAt: json.containsKey('updatedAt')
+          ? Value.present(
+              json['updatedAt'] == null ? null : (json['updatedAt'] as String))
+          : Value.absent(),
+    );
+  }
+
+  final double lat;
+
+  final double lng;
+
+  final Value<String> basedOn;
+
+  final Value<String> updatedAt;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    final _$latValue = this.lat;
+    _$result['lat'] = _$latValue;
+    final _$lngValue = this.lng;
+    _$result['lng'] = _$lngValue;
+    final _$basedOnValue = this.basedOn;
+    if (_$basedOnValue.isPresent) {
+      final _$basedOnRequired = _$basedOnValue.requireValue;
+      _$result['basedOn'] =
+          _$basedOnRequired == null ? null : _$basedOnRequired;
+    }
+    final _$updatedAtValue = this.updatedAt;
+    if (_$updatedAtValue.isPresent) {
+      final _$updatedAtRequired = _$updatedAtValue.requireValue;
+      _$result['updatedAt'] =
+          _$updatedAtRequired == null ? null : _$updatedAtRequired;
+    }
+    return _$result;
+  }
+
+  GMoveRouteInput copyWith({
+    double? lat,
+    double? lng,
+    Value<String>? basedOn,
+    Value<String>? updatedAt,
+  }) {
+    return GMoveRouteInput(
+      lat: lat ?? this.lat,
+      lng: lng ?? this.lng,
+      basedOn: basedOn ?? this.basedOn,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GMoveRouteInput &&
+            _gqlUtils.deepEquals(toJson(), other.toJson()));
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(runtimeType, _gqlUtils.deepHash(toJson()));
+  }
+
+  @override
+  String toString() {
+    return 'GMoveRouteInput(lat: $lat, lng: $lng, basedOn: $basedOn, updatedAt: $updatedAt)';
+  }
+}
+
 enum GRefinementFailure {
   ROUTER_UNAVAILABLE,
   NO_ROUTE_FOUND,
@@ -876,128 +960,6 @@ enum GResultMode {
   }
 }
 
-enum GRouteEditErrorCode {
-  STALE_ROUTE,
-  INVALID_ANCHOR,
-  INVALID_EDIT,
-  TRIP_NOT_FOUND,
-  gUnknownEnumValue;
-
-  static GRouteEditErrorCode fromJson(String value) {
-    switch (value) {
-      case r'STALE_ROUTE':
-        return GRouteEditErrorCode.STALE_ROUTE;
-      case r'INVALID_ANCHOR':
-        return GRouteEditErrorCode.INVALID_ANCHOR;
-      case r'INVALID_EDIT':
-        return GRouteEditErrorCode.INVALID_EDIT;
-      case r'TRIP_NOT_FOUND':
-        return GRouteEditErrorCode.TRIP_NOT_FOUND;
-      default:
-        return GRouteEditErrorCode.gUnknownEnumValue;
-    }
-  }
-
-  String toJson() {
-    switch (this) {
-      case GRouteEditErrorCode.STALE_ROUTE:
-        return r'STALE_ROUTE';
-      case GRouteEditErrorCode.INVALID_ANCHOR:
-        return r'INVALID_ANCHOR';
-      case GRouteEditErrorCode.INVALID_EDIT:
-        return r'INVALID_EDIT';
-      case GRouteEditErrorCode.TRIP_NOT_FOUND:
-        return r'TRIP_NOT_FOUND';
-      case GRouteEditErrorCode.gUnknownEnumValue:
-        return r'gUnknownEnumValue';
-    }
-  }
-}
-
-class GMoveRouteInput {
-  const GMoveRouteInput({
-    required this.lat,
-    required this.lng,
-    this.basedOn = const Value.absent(),
-    this.updatedAt = const Value.absent(),
-  });
-
-  factory GMoveRouteInput.fromJson(Map<String, dynamic> json) {
-    return GMoveRouteInput(
-      lat: (json['lat'] as num).toDouble(),
-      lng: (json['lng'] as num).toDouble(),
-      basedOn: json.containsKey('basedOn')
-          ? Value.present(
-              json['basedOn'] == null ? null : (json['basedOn'] as String))
-          : Value.absent(),
-      updatedAt: json.containsKey('updatedAt')
-          ? Value.present(
-              json['updatedAt'] == null ? null : (json['updatedAt'] as String))
-          : Value.absent(),
-    );
-  }
-
-  final double lat;
-
-  final double lng;
-
-  final Value<String> basedOn;
-
-  final Value<String> updatedAt;
-
-  Map<String, dynamic> toJson() {
-    final _$result = <String, dynamic>{};
-    final _$latValue = this.lat;
-    _$result['lat'] = _$latValue;
-    final _$lngValue = this.lng;
-    _$result['lng'] = _$lngValue;
-    final _$basedOnValue = this.basedOn;
-    if (_$basedOnValue.isPresent) {
-      final _$basedOnRequired = _$basedOnValue.requireValue;
-      _$result['basedOn'] =
-          _$basedOnRequired == null ? null : _$basedOnRequired;
-    }
-    final _$updatedAtValue = this.updatedAt;
-    if (_$updatedAtValue.isPresent) {
-      final _$updatedAtRequired = _$updatedAtValue.requireValue;
-      _$result['updatedAt'] =
-          _$updatedAtRequired == null ? null : _$updatedAtRequired;
-    }
-    return _$result;
-  }
-
-  GMoveRouteInput copyWith({
-    double? lat,
-    double? lng,
-    Value<String>? basedOn,
-    Value<String>? updatedAt,
-  }) {
-    return GMoveRouteInput(
-      lat: lat ?? this.lat,
-      lng: lng ?? this.lng,
-      basedOn: basedOn ?? this.basedOn,
-      updatedAt: updatedAt ?? this.updatedAt,
-    );
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other is GMoveRouteInput &&
-            _gqlUtils.deepEquals(toJson(), other.toJson()));
-  }
-
-  @override
-  int get hashCode {
-    return Object.hash(runtimeType, _gqlUtils.deepHash(toJson()));
-  }
-
-  @override
-  String toString() {
-    return 'GMoveRouteInput(lat: $lat, lng: $lng, basedOn: $basedOn, updatedAt: $updatedAt)';
-  }
-}
-
 class GRouteCompositionInput {
   const GRouteCompositionInput({
     required this.id,
@@ -1071,6 +1033,137 @@ class GRouteCompositionInput {
   @override
   String toString() {
     return 'GRouteCompositionInput(id: $id, title: $title, updatedAt: $updatedAt, pieces: $pieces)';
+  }
+}
+
+enum GRouteEditErrorCode {
+  STALE_ROUTE,
+  INVALID_ANCHOR,
+  INVALID_EDIT,
+  TRIP_NOT_FOUND,
+  gUnknownEnumValue;
+
+  static GRouteEditErrorCode fromJson(String value) {
+    switch (value) {
+      case r'STALE_ROUTE':
+        return GRouteEditErrorCode.STALE_ROUTE;
+      case r'INVALID_ANCHOR':
+        return GRouteEditErrorCode.INVALID_ANCHOR;
+      case r'INVALID_EDIT':
+        return GRouteEditErrorCode.INVALID_EDIT;
+      case r'TRIP_NOT_FOUND':
+        return GRouteEditErrorCode.TRIP_NOT_FOUND;
+      default:
+        return GRouteEditErrorCode.gUnknownEnumValue;
+    }
+  }
+
+  String toJson() {
+    switch (this) {
+      case GRouteEditErrorCode.STALE_ROUTE:
+        return r'STALE_ROUTE';
+      case GRouteEditErrorCode.INVALID_ANCHOR:
+        return r'INVALID_ANCHOR';
+      case GRouteEditErrorCode.INVALID_EDIT:
+        return r'INVALID_EDIT';
+      case GRouteEditErrorCode.TRIP_NOT_FOUND:
+        return r'TRIP_NOT_FOUND';
+      case GRouteEditErrorCode.gUnknownEnumValue:
+        return r'gUnknownEnumValue';
+    }
+  }
+}
+
+class GRouteLayerInput {
+  const GRouteLayerInput({
+    this.sketchId = const Value.absent(),
+    required this.points,
+    required this.mobilityType,
+    required this.direct,
+    this.title = const Value.absent(),
+  });
+
+  factory GRouteLayerInput.fromJson(Map<String, dynamic> json) {
+    return GRouteLayerInput(
+      sketchId: json.containsKey('sketchId')
+          ? Value.present(
+              json['sketchId'] == null ? null : (json['sketchId'] as String))
+          : Value.absent(),
+      points: (json['points'] as List<dynamic>)
+          .map((_$e) => GLatLngInput.fromJson((_$e as Map<String, dynamic>)))
+          .toList(),
+      mobilityType: GMobilityType.fromJson((json['mobilityType'] as String)),
+      direct: (json['direct'] as bool),
+      title: json.containsKey('title')
+          ? Value.present(
+              json['title'] == null ? null : (json['title'] as String))
+          : Value.absent(),
+    );
+  }
+
+  final Value<String> sketchId;
+
+  final List<GLatLngInput> points;
+
+  final GMobilityType mobilityType;
+
+  final bool direct;
+
+  final Value<String> title;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    final _$sketchIdValue = this.sketchId;
+    if (_$sketchIdValue.isPresent) {
+      final _$sketchIdRequired = _$sketchIdValue.requireValue;
+      _$result['sketchId'] =
+          _$sketchIdRequired == null ? null : _$sketchIdRequired;
+    }
+    final _$pointsValue = this.points;
+    _$result['points'] = _$pointsValue.map((_$e) => _$e.toJson()).toList();
+    final _$mobilityTypeValue = this.mobilityType;
+    _$result['mobilityType'] = _$mobilityTypeValue.toJson();
+    final _$directValue = this.direct;
+    _$result['direct'] = _$directValue;
+    final _$titleValue = this.title;
+    if (_$titleValue.isPresent) {
+      final _$titleRequired = _$titleValue.requireValue;
+      _$result['title'] = _$titleRequired == null ? null : _$titleRequired;
+    }
+    return _$result;
+  }
+
+  GRouteLayerInput copyWith({
+    Value<String>? sketchId,
+    List<GLatLngInput>? points,
+    GMobilityType? mobilityType,
+    bool? direct,
+    Value<String>? title,
+  }) {
+    return GRouteLayerInput(
+      sketchId: sketchId ?? this.sketchId,
+      points: points ?? this.points,
+      mobilityType: mobilityType ?? this.mobilityType,
+      direct: direct ?? this.direct,
+      title: title ?? this.title,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GRouteLayerInput &&
+            _gqlUtils.deepEquals(toJson(), other.toJson()));
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(runtimeType, _gqlUtils.deepHash(toJson()));
+  }
+
+  @override
+  String toString() {
+    return 'GRouteLayerInput(sketchId: $sketchId, points: $points, mobilityType: $mobilityType, direct: $direct, title: $title)';
   }
 }
 
@@ -1447,6 +1540,7 @@ class GTripUpdateInput {
     this.title = const Value.absent(),
     this.status = const Value.absent(),
     this.date = const Value.absent(),
+    this.language = const Value.absent(),
     this.origin = const Value.absent(),
   });
 
@@ -1465,6 +1559,10 @@ class GTripUpdateInput {
           ? Value.present(
               json['date'] == null ? null : (json['date'] as String))
           : Value.absent(),
+      language: json.containsKey('language')
+          ? Value.present(
+              json['language'] == null ? null : (json['language'] as String))
+          : Value.absent(),
       origin: json.containsKey('origin')
           ? Value.present(json['origin'] == null
               ? null
@@ -1478,6 +1576,8 @@ class GTripUpdateInput {
   final Value<GTripStatus> status;
 
   final Value<String> date;
+
+  final Value<String> language;
 
   final Value<GLatLngInput> origin;
 
@@ -1499,6 +1599,12 @@ class GTripUpdateInput {
       final _$dateRequired = _$dateValue.requireValue;
       _$result['date'] = _$dateRequired == null ? null : _$dateRequired;
     }
+    final _$languageValue = this.language;
+    if (_$languageValue.isPresent) {
+      final _$languageRequired = _$languageValue.requireValue;
+      _$result['language'] =
+          _$languageRequired == null ? null : _$languageRequired;
+    }
     final _$originValue = this.origin;
     if (_$originValue.isPresent) {
       final _$originRequired = _$originValue.requireValue;
@@ -1512,12 +1618,14 @@ class GTripUpdateInput {
     Value<String>? title,
     Value<GTripStatus>? status,
     Value<String>? date,
+    Value<String>? language,
     Value<GLatLngInput>? origin,
   }) {
     return GTripUpdateInput(
       title: title ?? this.title,
       status: status ?? this.status,
       date: date ?? this.date,
+      language: language ?? this.language,
       origin: origin ?? this.origin,
     );
   }
@@ -1536,7 +1644,7 @@ class GTripUpdateInput {
 
   @override
   String toString() {
-    return 'GTripUpdateInput(title: $title, status: $status, date: $date, origin: $origin)';
+    return 'GTripUpdateInput(title: $title, status: $status, date: $date, language: $language, origin: $origin)';
   }
 }
 
@@ -1758,99 +1866,6 @@ class GWaypointUpdateInput {
   @override
   String toString() {
     return 'GWaypointUpdateInput(anchorPosition: $anchorPosition, location: $location, title: $title, kind: $kind, vertexId: $vertexId)';
-  }
-}
-
-class GRouteLayerInput {
-  const GRouteLayerInput({
-    this.sketchId = const Value.absent(),
-    required this.points,
-    required this.mobilityType,
-    required this.direct,
-    this.title = const Value.absent(),
-  });
-
-  factory GRouteLayerInput.fromJson(Map<String, dynamic> json) {
-    return GRouteLayerInput(
-      sketchId: json.containsKey('sketchId')
-          ? Value.present(
-              json['sketchId'] == null ? null : (json['sketchId'] as String))
-          : Value.absent(),
-      points: (json['points'] as List<dynamic>)
-          .map((_$e) => GLatLngInput.fromJson((_$e as Map<String, dynamic>)))
-          .toList(),
-      mobilityType: GMobilityType.fromJson((json['mobilityType'] as String)),
-      direct: (json['direct'] as bool),
-      title: json.containsKey('title')
-          ? Value.present(
-              json['title'] == null ? null : (json['title'] as String))
-          : Value.absent(),
-    );
-  }
-
-  final Value<String> sketchId;
-
-  final List<GLatLngInput> points;
-
-  final GMobilityType mobilityType;
-
-  final bool direct;
-
-  final Value<String> title;
-
-  Map<String, dynamic> toJson() {
-    final _$result = <String, dynamic>{};
-    final _$sketchIdValue = this.sketchId;
-    if (_$sketchIdValue.isPresent) {
-      final _$sketchIdRequired = _$sketchIdValue.requireValue;
-      _$result['sketchId'] =
-          _$sketchIdRequired == null ? null : _$sketchIdRequired;
-    }
-    final _$pointsValue = this.points;
-    _$result['points'] = _$pointsValue.map((_$e) => _$e.toJson()).toList();
-    final _$mobilityTypeValue = this.mobilityType;
-    _$result['mobilityType'] = _$mobilityTypeValue.toJson();
-    final _$directValue = this.direct;
-    _$result['direct'] = _$directValue;
-    final _$titleValue = this.title;
-    if (_$titleValue.isPresent) {
-      final _$titleRequired = _$titleValue.requireValue;
-      _$result['title'] = _$titleRequired == null ? null : _$titleRequired;
-    }
-    return _$result;
-  }
-
-  GRouteLayerInput copyWith({
-    Value<String>? sketchId,
-    List<GLatLngInput>? points,
-    GMobilityType? mobilityType,
-    bool? direct,
-    Value<String>? title,
-  }) {
-    return GRouteLayerInput(
-      sketchId: sketchId ?? this.sketchId,
-      points: points ?? this.points,
-      mobilityType: mobilityType ?? this.mobilityType,
-      direct: direct ?? this.direct,
-      title: title ?? this.title,
-    );
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other is GRouteLayerInput &&
-            _gqlUtils.deepEquals(toJson(), other.toJson()));
-  }
-
-  @override
-  int get hashCode {
-    return Object.hash(runtimeType, _gqlUtils.deepHash(toJson()));
-  }
-
-  @override
-  String toString() {
-    return 'GRouteLayerInput(sketchId: $sketchId, points: $points, mobilityType: $mobilityType, direct: $direct, title: $title)';
   }
 }
 
