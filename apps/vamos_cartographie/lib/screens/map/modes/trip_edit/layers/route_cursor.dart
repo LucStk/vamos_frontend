@@ -145,7 +145,7 @@ Future<void> lineToCursor(
         );
       }
     } else {
-      plans.drawLine(from: from.point, joints: const [], end: at);
+      plans.dispatch(.drawLine(from: from.point, joints: const [], end: at));
       await plans.writes;
     }
   } on Object catch (e) {
@@ -165,6 +165,8 @@ Future<void> lineToCursor(
 /// Le serveur a changé des calques ou des compositions du voyage : on les
 /// relit.
 void layersChangedOnServer(WidgetRef ref, TripId tripId) {
-  ref.read(planStoreProvider(tripId).notifier).routeMovedPlans();
+  ref
+      .read(planStoreProvider(tripId).notifier)
+      .dispatch(const .routeMovedPlans());
   ref.invalidate(storedCompositionsProvider(tripId));
 }

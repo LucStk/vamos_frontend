@@ -126,19 +126,16 @@ mixin LineReshaping on TripMode {
     lineToolSlot,
     (t) => switch (t.drag) {
       final d? => Transition.set(lineToolSlot, null).dispatching(
-        PlanDispatch(
-          tripId,
-          (s) => switch (d) {
-            LineDrag(:final onto?) => s.joinLines(
-              d.line,
-              d.index,
-              onto.line,
-              onto.index,
-            ),
-            LineDrag(insert: true) => s.insertLinePoint(d.line, d.index, d.at),
-            _ => s.moveLinePoint(d.line, d.index, d.at),
-          },
-        ),
+        PlanDispatch(tripId, switch (d) {
+          LineDrag(:final onto?) => .joinLines(
+            d.line,
+            d.index,
+            onto.line,
+            onto.index,
+          ),
+          LineDrag(insert: true) => .insertLinePoint(d.line, d.index, d.at),
+          _ => .moveLinePoint(d.line, d.index, d.at),
+        }),
       ),
       null => null,
     },
@@ -206,7 +203,7 @@ final class SketchLining extends TripMode with LineReshaping {
       return Transition.set(
         lineToolSlot,
         null,
-      ).dispatching(PlanDispatch(tripId, (s) => s.startLine(id, start, point)));
+      ).dispatching(PlanDispatch(tripId, .startLine(id, start, point)));
     }
     return Transition.set(
       lineToolSlot,
@@ -236,6 +233,6 @@ final class SketchLining extends TripMode with LineReshaping {
   /// ligne disparaît.
   Transition removePoint(LinePoint point) =>
       Transition.set(lineToolSlot, null).dispatching(
-        PlanDispatch(tripId, (s) => s.removeLinePoint(point.line, point.index)),
+        PlanDispatch(tripId, .removeLinePoint(point.line, point.index)),
       );
 }

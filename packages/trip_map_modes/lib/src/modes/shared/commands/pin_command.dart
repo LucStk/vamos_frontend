@@ -87,7 +87,7 @@ final class DropPlan extends Command<Done> {
 
   @override
   Future<Done?> handle(AppCommandScope h) async {
-    h.forTrip(tripId).planEditor.dropPlan(planId);
+    h.forTrip(tripId).planEditor.dispatch(.dropPlan(planId));
     return const Done();
   }
 }

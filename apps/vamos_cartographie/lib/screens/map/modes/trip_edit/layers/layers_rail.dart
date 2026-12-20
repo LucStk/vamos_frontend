@@ -139,9 +139,9 @@ class _LayersRailState extends ConsumerState<LayersRail> {
     _ => false,
   };
 
-  void _edit(void Function(PlanEditor s) intent) {
+  void _edit(PlanAction action) {
     setState(() => _open = null);
-    ref.applyTransition(editingPlan(_tripId, intent));
+    ref.applyTransition(editingPlan(_tripId, action));
   }
 
   void _say(String message) => ScaffoldMessenger.maybeOf(
@@ -218,7 +218,7 @@ class _LayersRailState extends ConsumerState<LayersRail> {
       _open = null;
     });
     if (gone.sketches.isNotEmpty) {
-      _edit((s) => s.dropPlans(gone.sketches, along: gone.change));
+      _edit(.dropPlans(gone.sketches, along: gone.change));
     }
   }
 
@@ -254,7 +254,7 @@ class _LayersRailState extends ConsumerState<LayersRail> {
       return;
     }
     _endSelection();
-    _edit((s) => s.mergeAll([for (final p in sketches) p.id]));
+    _edit(.mergeAll([for (final p in sketches) p.id]));
   }
 
   /// Assemble les calques sélectionnés : un assemblage les met à la suite,

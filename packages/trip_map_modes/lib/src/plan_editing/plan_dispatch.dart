@@ -7,26 +7,24 @@ import 'package:path_editor/path_editor.dart';
 /// Ce qu'un geste veut dire pour le plan, porté jusqu'à son éditeur dans le
 /// tour du geste.
 final class PlanDispatch extends Dispatch {
-  const PlanDispatch(this.tripId, this.intent);
+  const PlanDispatch(this.tripId, this.action);
 
   final TripId tripId;
 
-  /// Ce que le geste veut dire. Une intention de l'éditeur, pas un calcul :
-  /// tout ce qui demande de connaître le tracé se décide là-bas.
-  final void Function(PlanEditor<TripId> plan) intent;
+  /// Ce que le geste veut dire. Une action de l'éditeur, pas un calcul :
+  /// tout ce qui demande de connaître le tracé se décide dans sa transition.
+  final PlanAction action;
 
   @override
   void handle(AppCommandScope scope) =>
-      intent(scope.forTrip(tripId).planEditor);
+      scope.forTrip(tripId).planEditor.dispatch(action);
 }
 
 /// Dit à l'éditeur de plan ce que ce geste veut dire, sans rien changer
 /// d'autre. Pour l'enchaîner à un changement de mode ou d'overlay, voir
 /// [PlanDispatch] et `dispatching`.
-Transition editingPlan(
-  TripId tripId,
-  void Function(PlanEditor<TripId> plan) intent,
-) => Transition.stay().dispatching(PlanDispatch(tripId, intent));
+Transition editingPlan(TripId tripId, PlanAction action) =>
+    Transition.stay().dispatching(PlanDispatch(tripId, action));
 
 /// Se décide sur le tracé tel qu'il est en ce moment.
 ///
@@ -63,7 +61,9 @@ final class RubDispatch extends Dispatch {
   @override
   void handle(AppCommandScope scope) {
     final plan = scope.forTrip(tripId).planEditor
-      ..rubThrough(points, radius: radiusPx / scope.camera.zoomScale);
-    if (lifts) plan.endRub();
+      ..dispatch(
+        .rubThrough(points, radius: radiusPx / scope.camera.zoomScale),
+      );
+    if (lifts) plan.dispatch(const .endRub());
   }
 }

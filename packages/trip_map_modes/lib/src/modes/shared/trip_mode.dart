@@ -87,9 +87,7 @@ abstract class TripMode extends AppMode {
               .dispatching(
                 PlanDispatch(
                   id,
-                  (s) => s.seedMobility(
-                    entry is TripReady ? entry.lastMobility : null,
-                  ),
+                  .seedMobility(entry is TripReady ? entry.lastMobility : null),
                 ),
               );
           return focus ? opened.running(FocusTrip(id)) : opened;

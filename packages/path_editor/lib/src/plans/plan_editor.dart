@@ -20,33 +20,34 @@ import 'package:path_editor/src/domain/mobility_type.dart';
 import 'package:path_editor/src/domain/stored_sketch.dart';
 import 'package:path_editor/src/layers/layer_editor.dart';
 
+part 'plan_action.dart';
+part 'plan_effect.dart';
+part 'plan_transition.dart';
+
 /// L'édition des plans d'un propriétaire [K] (un voyage, pour l'app) : le
 /// tracé en cours, et ceux qui sont gardés.
 ///
-/// Comme `RouteEditor` et `WaypointEditor` : un mixin qui fait avancer un état
-/// ([PlanStore]) et écrit à côté, que l'application monte sur un provider en
-/// lui fournissant ses dépendances. Il ne passe pas par la file de mutations :
-/// les plans ne sont pas la route, et leur dépôt ordonne ses écritures.
+/// Une machine d'états, sur le modèle de `ModeMachine` (map_engine) : les
+/// gestes lui envoient des [PlanAction] par [dispatch], [planTransition] en
+/// tire l'état d'après ([PlanStore]) et les effets à lancer ([PlanEffect]),
+/// et l'éditeur pose l'état puis exécute les effets dans la file de
+/// l'historique. Tout ce qui se décide est dans la transition, pure ; ici il
+/// ne reste que l'exécution.
 ///
-/// Les gestes lui parlent par intentions — `release`, `erase`, `dropPlan` — et non
+/// Un mixin que l'application monte sur un provider en lui fournissant ses
+/// dépendances. Il ne passe pas par la file de mutations : les plans ne sont
+/// pas la route, et leur dépôt ordonne ses écritures.
+///
+/// Les gestes lui parlent par intentions — `.release()`, `.erase(n)` — et non
 /// en lui passant un tracé : lui seul sait ce qu'il tient, et lui seul décide
-/// ce qui mérite le disque. C'est aussi pourquoi ses intentions sont
-/// synchrones et ne rendent rien : un trait doit suivre le doigt pendant qu'un
-/// itinéraire se calcule.
-mixin PlanEditor<K> implements StateWriter<PlanStore> {
+/// ce qui mérite le disque. C'est aussi pourquoi [dispatch] est synchrone :
+/// un trait doit suivre le doigt pendant qu'un itinéraire se calcule.
+mixin PlanEditor<K> implements StateWriter<PlanStore>, PlanReading {
   /// À qui sont les plans.
   K get owner;
 
   /// Les plans gardés.
   StoredSketchesRepository<K> get plansRepo;
-
-  /// Le pont entre les latitudes du disque et les offsets de la scène.
-  SketchProjector get projector;
-
-  /// Les plans gardés, tels qu'ils ont déjà été lus. Vides tant que la lecture
-  /// n'a pas abouti : ce qui s'en sert se décide dans le tour du geste, et ne
-  /// peut pas l'attendre.
-  List<StoredSketch> get keptPlans;
 
   /// L'appareil a changé : ce qui lit les plans gardés doit les relire.
   void plansChanged();
@@ -55,224 +56,77 @@ mixin PlanEditor<K> implements StateWriter<PlanStore> {
   /// écritures passent par sa file.
   PlanRecorder get history;
 
-  // --- Ce que les gestes veulent dire -------------------------------------
+  // --- La machine ---------------------------------------------------------
 
-  /// Ouvre un tracé à [anchor], et abandonne celui d'avant.
-  void start(SketchAnchor anchor, {bool opensAtAnchor = false}) {
-    _chain = Object();
-    _apply(state.startedAt(anchor, opensAtAnchor: opensAtAnchor));
-  }
-
-  /// Le tracé devient [draft] : un tracé repris du disque, ou celui qu'un
-  /// aperçu vient de construire.
-  void adopt(SketchDraft draft) {
-    _chain = Object();
-    _apply(state.adopted(draft));
-  }
-
-  /// Oublie le tracé, sur l'appareil comme en mémoire.
-  ///
-  /// L'historique est oublié : on efface aussi quand le tracé vient de
-  /// devenir de la route, et revenir à une photo d'avant le doublerait.
-  void clear() {
-    final at = state.target;
-    final chain = _chain;
-    _apply(state.cleared());
-    history.forget();
-    // Le seul moment où l'on peut encore oublier ce qui était gardé : après,
-    // plus personne ne sait où il était. Une écriture encore en route peut
-    // l'apprendre entre-temps : la chaîne le retrouvera.
-    _forget(at, chain);
-  }
-
-  /// Le doigt se lève : le geste devient une action annulable, et ce qui est
-  /// tracé mérite le disque.
-  ///
-  /// Parti d'une arête gardée, le trait y greffe une branche, à l'endroit où
-  /// le doigt l'a quittée.
-  void release() {
-    final on = state.trail;
-    if (on != null && on.count > 0) return _releaseOffPlan(on);
-    final released = state.released();
-    _apply(released.withoutTrail(), keeps: !identical(released, state));
-  }
-
-  /// Reprend l'arête gardée [edgeId] là où elle s'arrête : le crayon s'y pose,
-  /// et le trait qui suit la prolonge.
-  ///
-  /// Rien si le crayon y est déjà posé pour ouvrir un calque neuf dans une
-  /// autre mobilité (voir [chooseMobility]) : son bout est sous le crayon, et
-  /// le saisir ne doit pas rouvrir le calque qu'on vient de fermer, dans son
-  /// ancienne mobilité. Revenu à la sienne, on le prolonge.
-  void continuePlan({
-    required Id<StoredSketch> planId,
-    required Id<StoredEdge> edgeId,
-  }) {
-    final (plan, edge) = _edgeOf(keptPlans, (planId: planId, edgeId: edgeId));
-    if (plan == null || edge == null) return;
-    if (state.draft
-        case SketchDraft(
-          target: null,
-          points: [],
-          startAnchor: PlanSketchAnchor(
-            planId: final at,
-            spot: PlanVertexSpot(edgeId: final on, :final vertex),
-          ),
-        )
-        when at == planId &&
-            on == edgeId &&
-            vertex == plan.lineOf(edge).length - 1 &&
-            state.mobility != edge.mobilities.lastOrNull?.value) {
-      return;
+  /// Envoie [action] : l'état change dans ce tour-ci, les écritures suivent
+  /// dans la file de l'historique. Faux si l'action a été refusée (voir
+  /// [planTransition]) : rien n'a alors changé.
+  bool dispatch(PlanAction action) {
+    final t = planTransition(state, action, this);
+    if (t == null) return false;
+    final before = _chain;
+    _commit(t);
+    for (final effect in t.effects) {
+      _run(effect, before);
     }
-    adopt(plan.draftOf(edge, projector: projector));
+    return true;
   }
 
-  /// Retient où le pointeur a saisi le crayon.
-  void grab(WorldOffset pointer) => _apply(state.grabbedAt(pointer));
-
-  /// Allonge le geste en cours, et accroche — ou décroche — son arrivée.
-  void extend(WorldOffset pointer, {SketchAnchor? endingAt}) =>
-      _apply(state.extended(pointer, endingAt: endingAt));
-
-  void erase(int count) => _apply(state.erased(count), keeps: true);
-
-  // --- Repasser sur un tracé gardé -----------------------------------------
-
-  /// Ouvre un tracé sur l'arête gardée [edgeId], au sommet le plus proche de
-  /// [position] : le trait qui suit la redessine s'il se lève sur elle
-  /// ([releaseOn]), et y greffe une branche sinon ([release]).
-  void startOnPlan({
-    required Id<StoredSketch> planId,
-    required Id<StoredEdge> edgeId,
-    required double position,
-  }) {
-    final anchor = planAnchorAt(
-      planId: planId,
-      edgeId: edgeId,
-      position: position,
-    );
-    if (anchor == null) return;
-    start(anchor);
-    _apply(state.leavingFrom(position));
-  }
-
-  /// Le doigt parti d'une arête gardée est sur elle : en [position] sur sa
-  /// polyligne, en [pointer] sur la carte, déjà posé sur l'arête — elle est
-  /// collante.
-  void alongPlan(WorldOffset pointer, {required double position}) =>
-      _apply(state.extended(pointer).alongTrail(position));
-
-  /// Le doigt parti d'une arête gardée l'a quittée : le trait va où il est.
-  void offPlan(WorldOffset pointer) =>
-      _apply(state.extended(pointer).offTrail());
-
-  /// Le trait parti d'une arête gardée se lève ailleurs : c'est une branche,
-  /// greffée là où le doigt a quitté l'arête. Ce qu'il a suivi sur elle avant
-  /// de la quitter ne compte pas.
+  /// Calcule l'itinéraire qui passe par [points], dans la mobilité du crayon,
+  /// et en fait un calque neuf. Un pas de l'historique.
   ///
-  /// Rien si le doigt ne l'a jamais quittée.
-  void _releaseOffPlan(PlanTrail on) {
-    final drawn = state.released().draft;
-    final start = drawn?.startAnchor;
-    final spot = start is PlanSketchAnchor ? start.spot : null;
-    final rest = drawn == null || on.count >= drawn.points.length
-        ? const <WorldOffset>[]
-        : drawn.points.sublist(on.count);
-    final anchor = start is PlanSketchAnchor && spot is PlanVertexSpot
-        ? planAnchorAt(
-            planId: start.planId,
-            edgeId: spot.edgeId,
-            position: on.position,
-          )
-        : null;
-    if (!on.left || rest.isEmpty || anchor == null) {
-      _apply(state.cleared());
-      return;
-    }
-    _apply(state.startedAt(anchor).appended(rest), keeps: true);
+  /// Rend la raison si le routeur a échoué (le calque garde alors [points]
+  /// tels quels), ou l'erreur de l'écriture.
+  Future<RoutingFailure?> computeLine(List<LatLng> points) {
+    final action = PlanComputeLine(points);
+    dispatch(action);
+    return action.result;
   }
 
-  /// Le doigt se lève sur l'arête gardée [edgeId] du plan [planId], en
-  /// [position] sur elle.
-  ///
-  /// Un trait parti de cette même arête redessine la portion qui va de son
-  /// départ jusqu'ici : elle est remplacée par ce qui vient d'être dessiné,
-  /// dans un sens ou dans l'autre, et le tracé en mémoire s'arrête là.
-  ///
-  /// Tout autre trait se lève comme d'habitude ([release]) : parti d'une
-  /// arête, c'est une branche.
-  void releaseOn(
-    Id<StoredEdge> edgeId,
-    double position, {
-    Id<StoredSketch>? planId,
-  }) {
-    final released = state.released();
-    final drawn = released.draft;
-    final start = drawn?.startAnchor;
-    if (drawn == null ||
-        drawn.target != null ||
-        !drawn.hasSegment ||
-        start is! PlanSketchAnchor) {
-      return release();
+  /// Pose l'état d'après. Une action qui n'a rien changé rend l'état tel
+  /// quel : il n'y a alors rien à redessiner.
+  void _commit(PlanTransition t) {
+    final next = t.next;
+    // Un tracé qui ne part plus de la même ancre est un autre tracé.
+    if (t.opens ||
+        !identical(next.draft?.startAnchor, state.draft?.startAnchor)) {
+      _chain = Object();
     }
-    final spot = start.spot;
-    final (_, edge) = _edgeOf(keptPlans, (
-      planId: start.planId,
-      edgeId: edgeId,
-    ));
-    if (spot is! PlanVertexSpot ||
-        edge == null ||
-        spot.edgeId != edgeId ||
-        (planId != null && planId != start.planId)) {
-      return release();
-    }
-    final end = position.round().clamp(0, edge.pointCount - 1);
-    if (end == spot.vertex) return release();
-
-    // Dessiné à rebours de l'arête : on retourne le trait, l'arête garde son
-    // sens. Un seul geste, donc une seule provenance ; la mobilité reste
-    // celle du calque.
-    final forward = spot.vertex < end;
-    final points = [for (final p in drawn.points) projector.toLatLng(p)];
-    final sources = [
-      for (final s in drawn.sources) StoredSpan(s.startIndex, s.value),
-    ];
-
-    _apply(released.cleared());
-    _after(
-      () => _recording(
-        () => _splicing(
-          start.planId,
-          edgeId,
-          from: forward ? spot.vertex : end,
-          to: forward ? end : spot.vertex,
-          points: forward ? points : points.reversed.toList(),
-          sources: forward ? sources : [StoredSpan(0, sources.last.value)],
-        ),
-      ),
-    );
+    if (!identical(next, state)) state = next;
   }
 
-  // --- L'outil Lignes ------------------------------------------------------
+  /// Exécute [effect]. [before] : la chaîne du tracé d'avant la transition,
+  /// pour ce qui oublie ce qu'il gardait.
+  void _run(PlanEffect effect, Object before) => switch (effect) {
+    KeepDraft(:final draft) => _keep(draft),
+    ForgetDraft(:final at) => () {
+      history.forget();
+      // Le seul moment où l'on peut encore oublier ce qui était gardé :
+      // après, plus personne ne sait où il était. Une écriture encore en
+      // route peut l'apprendre entre-temps : la chaîne le retrouvera.
+      _forget(at, before);
+    }(),
+    RecordWrite(:final write, :final along) => _after(
+      () => _recording(along: along, () => _execute(write)),
+    ),
+    CommitRub(:final rub) => _after(() async {
+      final step = PlanStep.between(rub.before, rub.shown);
+      await _put(step, back: false);
+      history.recordPlans(step);
+      dispatch(PlanSeamsLeft(seamsBetween(rub.before, rub.shown)));
+      plansChanged();
+    }),
+    AfterWrites(:final action) => _after(() async => dispatch(action)),
+    PlansMovedElsewhere() => () {
+      plansRepo.forget(owner);
+      _changedElsewhere();
+    }(),
+  };
 
-  /// Tire une ligne droite, ou une multiligne : un calque neuf, qui part de
-  /// [from] puis passe par les jointures [joints], et s'arrête en [end] s'il
-  /// est donné. Le calque d'où il part ne change pas. Un pas de l'historique.
-  void drawLine({
-    required WorldOffset from,
-    required List<WorldOffset> joints,
-    WorldOffset? end,
-  }) {
-    final mobility = state.mobility;
-    final points = [
-      for (final p in joints) projector.toLatLng(p),
-      if (end != null) projector.toLatLng(end),
-    ];
-    if (points.isEmpty) return;
-    final start = projector.toLatLng(from);
-    _after(
-      () => _recording(() async {
+  /// Fait [write] sur les plans tels que l'appareil les a maintenant.
+  Future<void> _execute(PlanWrite write) async {
+    switch (write) {
+      case WriteDrawnLine(:final start, :final points, :final mobility):
         await plansRepo.save(
           owner,
           StoredSketch.singleEdge(
@@ -285,114 +139,129 @@ mixin PlanEditor<K> implements StateWriter<PlanStore> {
           ),
         );
         plansChanged();
-      }),
-    );
-  }
-
-  // --- L'outil ligne -------------------------------------------------------
-  //
-  // Une ligne posée par ses deux bouts, puis reprise : chaque point déplacé,
-  // ajouté ou retiré est un pas de l'historique. Le calque est désigné par
-  // son id, choisi par l'outil.
-
-  /// Fait de [a] et [b] le calque ligne [id], dans la mobilité du crayon.
-  void startLine(Id<StoredSketch> id, WorldOffset a, WorldOffset b) {
-    final mobility = state.mobility;
-    final points = [projector.toLatLng(a), projector.toLatLng(b)];
-    _after(
-      () => _recording(() async {
+      case WriteLine(:final id, :final points, :final mobility):
         await plansRepo.save(owner, _line(id, points, mobility));
         plansChanged();
-      }),
-    );
+      case WriteLineEdit(:final id, :final edit):
+        await _reshapeLine(id, edit);
+      case WriteJoin(:final id, :final index, :final onto, :final ontoIndex):
+        await _joinLines(id, index, onto, ontoIndex);
+      case WriteSplice(
+        :final planId,
+        :final edgeId,
+        :final from,
+        :final to,
+        :final points,
+        :final sources,
+      ):
+        await _splicing(
+          planId,
+          edgeId,
+          from: from,
+          to: to,
+          points: points,
+          sources: sources,
+        );
+      case WriteRemoval(:final planIds):
+        for (final id in planIds) {
+          await plansRepo.remove(owner, id);
+        }
+        plansChanged();
+      case WriteMergeAll(:final planIds):
+        final merged = mergedAll(
+          _plansIn(await plansRepo.load(owner), planIds),
+        );
+        if (merged == null) return;
+        await plansRepo.save(owner, merged);
+        for (final id in planIds.skip(1)) {
+          await plansRepo.remove(owner, id);
+        }
+        plansChanged();
+      case WriteMergeInto(:final source, :final target):
+        final now = {for (final p in await plansRepo.load(owner)) p.id: p};
+        final merged = switch ((now[target], now[source])) {
+          (final t?, final s?) => mergedInto(t, s),
+          _ => null,
+        };
+        if (merged == null) return;
+        await plansRepo.save(owner, merged);
+        await plansRepo.remove(owner, source);
+        plansChanged();
+      case WriteSeams(:final matched):
+        await _snapSeams(matched);
+      case WriteComputed(:final action, :final mobility):
+        try {
+          action._done.complete(
+            await plansRepo.compute(
+              owner,
+              planId: await _freePlanId(),
+              points: action.points,
+              mobility: mobility,
+            ),
+          );
+          plansChanged();
+        } on Object catch (e, stack) {
+          action._done.completeError(e, stack);
+        }
+    }
   }
 
-  /// Déplace le point [index] de la ligne [id] en [point].
-  void moveLinePoint(Id<StoredSketch> id, int index, WorldOffset point) {
-    final at = projector.toLatLng(point);
-    _reshapeLine(id, (line) => [...line]..[index] = at);
-  }
-
-  /// Ajoute un point en [point] à la ligne [id] : il devient son point
-  /// [index], entre ceux qui l'encadraient.
-  void insertLinePoint(Id<StoredSketch> id, int index, WorldOffset point) {
-    final at = projector.toLatLng(point);
-    _reshapeLine(id, (line) => [...line]..insert(index, at));
-  }
-
-  /// Retire le point [index] de la ligne [id]. Avec moins de deux points,
-  /// ce n'est plus une ligne : le calque disparaît.
-  void removeLinePoint(Id<StoredSketch> id, int index) =>
-      _reshapeLine(id, (line) => [...line]..removeAt(index));
-
-  /// Le bout [index] de la ligne [id] est lâché sur le bout [ontoIndex] de
-  /// la ligne [onto]. De même mobilité, elles n'en font plus qu'une, qui
-  /// garde l'id et le titre de [id] ; sinon le bout se pose seulement sur
-  /// l'autre. Un pas de l'historique.
-  void joinLines(
+  Future<void> _joinLines(
     Id<StoredSketch> id,
     int index,
     Id<StoredSketch> onto,
     int ontoIndex,
-  ) => _after(
-    () => _recording(() async {
-      final plans = await plansRepo.load(owner);
-      final plan = _planOf(plans, id);
-      final other = _planOf(plans, onto);
-      if (plan == null || other == null || id == onto) return;
-      if (plan.edges.length != 1 || other.edges.length != 1) return;
-      final line = plan.line;
-      final otherLine = other.line;
-      if (index != 0 && index != line.length - 1) return;
-      if (ontoIndex != 0 && ontoIndex != otherLine.length - 1) return;
-      final at = otherLine[ontoIndex];
+  ) async {
+    final plans = await plansRepo.load(owner);
+    final plan = _planOf(plans, id);
+    final other = _planOf(plans, onto);
+    if (plan == null || other == null || id == onto) return;
+    if (plan.edges.length != 1 || other.edges.length != 1) return;
+    final line = plan.line;
+    final otherLine = other.line;
+    if (index != 0 && index != line.length - 1) return;
+    if (ontoIndex != 0 && ontoIndex != otherLine.length - 1) return;
+    final at = otherLine[ontoIndex];
 
-      if (plan.mobility != other.mobility) {
-        await plansRepo.save(
-          owner,
-          _line(id, [...line]..[index] = at, plan.mobility, title: plan.title),
-        );
-        plansChanged();
-        return;
-      }
-      // Le bout lâché finit la ligne, et l'autre ligne part du bout touché.
-      final head = index == 0 ? line.reversed.toList() : line;
-      final tail = ontoIndex == 0 ? otherLine : otherLine.reversed.toList();
-      final joined = [...head.sublist(0, head.length - 1), ...tail];
+    if (plan.mobility != other.mobility) {
       await plansRepo.save(
         owner,
-        _line(id, joined, plan.mobility, title: plan.title),
+        _line(id, [...line]..[index] = at, plan.mobility, title: plan.title),
       );
-      await plansRepo.remove(owner, onto);
       plansChanged();
-    }),
-  );
+      return;
+    }
+    // Le bout lâché finit la ligne, et l'autre ligne part du bout touché.
+    final head = index == 0 ? line.reversed.toList() : line;
+    final tail = ontoIndex == 0 ? otherLine : otherLine.reversed.toList();
+    final joined = [...head.sublist(0, head.length - 1), ...tail];
+    await plansRepo.save(
+      owner,
+      _line(id, joined, plan.mobility, title: plan.title),
+    );
+    await plansRepo.remove(owner, onto);
+    plansChanged();
+  }
 
-  void _reshapeLine(
-    Id<StoredSketch> id,
-    List<LatLng> Function(List<LatLng> line) change,
-  ) => _after(
-    () => _recording(() async {
-      final plan = _planOf(await plansRepo.load(owner), id);
-      if (plan == null || plan.edges.length != 1) return;
-      final line = plan.line;
-      final List<LatLng> changed;
-      try {
-        changed = change(line);
-      } on RangeError {
-        return;
-      }
-      if (changed.length < 2) {
-        await plansRepo.remove(owner, id);
-      } else {
-        await plansRepo.save(
-          owner,
-          _line(id, changed, plan.mobility, title: plan.title),
-        );
-      }
-      plansChanged();
-    }),
-  );
+  Future<void> _reshapeLine(Id<StoredSketch> id, LineEdit edit) async {
+    final plan = _planOf(await plansRepo.load(owner), id);
+    if (plan == null || plan.edges.length != 1) return;
+    final List<LatLng> changed;
+    try {
+      changed = edit.applyTo(plan.line);
+    } on RangeError {
+      return;
+    }
+    if (changed.length < 2) {
+      await plansRepo.remove(owner, id);
+    } else {
+      await plansRepo.save(
+        owner,
+        _line(id, changed, plan.mobility, title: plan.title),
+      );
+    }
+    plansChanged();
+  }
 
   StoredSketch _line(
     Id<StoredSketch> id,
@@ -409,258 +278,29 @@ mixin PlanEditor<K> implements StateWriter<PlanStore> {
     title: title,
   );
 
-  /// Calcule l'itinéraire qui passe par [points], dans la mobilité du crayon,
-  /// et en fait un calque neuf. Un pas de l'historique, comme [drawLine].
-  ///
-  /// Rend la raison si le routeur a échoué (le calque garde alors [points]
-  /// tels quels), ou l'erreur de l'écriture.
-  Future<RoutingFailure?> computeLine(List<LatLng> points) {
-    final mobility = state.mobility;
-    final computed = Completer<RoutingFailure?>();
-    _after(
-      () => _recording(() async {
-        try {
-          computed.complete(
-            await plansRepo.compute(
-              owner,
-              planId: await _freePlanId(),
-              points: points,
-              mobility: mobility,
-            ),
-          );
-          plansChanged();
-        } on Object catch (e, stack) {
-          computed.completeError(e, stack);
-        }
-      }),
-    );
-    return computed.future;
-  }
-
-  /// Remplace la portion en cours par le tracé recalé sur les voies.
-  void snap(List<SketchSection> sections) =>
-      _apply(state.snapped(sections), keeps: true);
-
-  /// Dit où le tracé est désormais gardé. Vient de l'écriture elle-même.
-  void targetedAt(SketchTarget at) => _apply(state.targetedAt(at));
-
-  /// Retient l'échec d'une demande sur ce tracé, pour le panneau.
-  void fail(Failure failure) => _apply(state.failing(failure));
-
-  /// Choisit la mobilité des gestes à venir.
-  ///
-  /// Un calque n'a qu'une mobilité : changer de mobilité au milieu d'un
-  /// tracé déjà gardé le ferme, et la suite part dans un calque neuf,
-  /// accroché à son bout. On reprend le dessin là où on l'avait laissé.
-  void chooseMobility(MobilityType type) {
-    final draft = state.draft;
-    if (draft == null || !draft.hasSegment || draft.lastRun.mobility == type) {
-      _apply(state.choosing(type));
-      return;
-    }
-    // Après les écritures en cours : la cible du tracé en vient.
-    _after(() async {
-      final at = state.draft?.target;
-      final end = at == null
-          ? null
-          : planAnchorAt(planId: at.planId, edgeId: at.edgeId, position: 1e9);
-      _apply(
-        end == null
-            ? state.choosing(type)
-            : state.cleared().startedAt(end).choosing(type),
+  Future<void> _snapSeams(List<(RubSeam, List<LatLng>)> todo) async {
+    final plans = {for (final p in await plansRepo.load(owner)) p.id: p};
+    final touched = <Id<StoredSketch>>{};
+    for (final (seam, points) in todo) {
+      final plan = plans[seam.planId];
+      final edge = plan?.edges.where((e) => e.id == seam.edgeId).firstOrNull;
+      if (plan == null || edge == null) continue;
+      if (seam.vertex + 1 > edge.pointCount - 1) continue;
+      plans[plan.id] = plan.withSplicedEdge(
+        edge,
+        from: seam.vertex,
+        to: seam.vertex + 1,
+        points: points,
+        sources: const [StoredSpan(0, GeometrySource.matched)],
+        mobilities: [StoredSpan(0, seam.mobility)],
       );
-    });
-  }
-
-  /// Sème [type] comme mobilité du crayon, à défaut de choix déjà fait.
-  void seedMobility(MobilityType? type) => _apply(state.seeded(type));
-
-  /// Laisse le tracé sur l'appareil et le retire de la mémoire : on quitte
-  /// l'outil, la carte le reprendra de là.
-  void forgetInMemory() {
-    if (state.draft != null) state = state.cleared();
-  }
-
-  // --- Les pins et les arêtes désignées -------------------------------------
-
-  /// Supprime le calque [planId] en entier. Un pas de l'historique.
-  void dropPlan(Id<StoredSketch> planId) {
-    if (state.target?.planId == planId) _apply(state.cleared());
-    _after(
-      () => _recording(() async {
-        await plansRepo.remove(owner, planId);
-        plansChanged();
-      }),
-    );
-  }
-
-  /// Supprime les calques [planIds] en entier, en un seul pas de
-  /// l'historique. [along] : ce que la même suppression a changé aux calques
-  /// (`LayerEditor.takeBranches`), rangé dans ce pas.
-  void dropPlans(List<Id<StoredSketch>> planIds, {LayerChange? along}) {
-    if (planIds.isEmpty) return;
-    if (planIds.contains(state.target?.planId)) _apply(state.cleared());
-    _after(
-      () => _recording(along: along, () async {
-        for (final id in planIds) {
-          await plansRepo.remove(owner, id);
-        }
-        plansChanged();
-      }),
-    );
-  }
-
-  /// Fond les calques [planIds] en un seul : le premier les reçoit tous, de
-  /// proche en proche, chacun au bout de ce qui est déjà fondu ; les autres
-  /// disparaissent. Un seul pas de l'historique. Faux si l'un d'eux ne
-  /// touche pas les autres bout à bout, ou n'a pas leur mobilité ; rien n'a
-  /// alors changé.
-  bool mergeAll(List<Id<StoredSketch>> planIds) {
-    if (planIds.length < 2) return false;
-    if (mergedAll(_plansIn(keptPlans, planIds)) == null) return false;
-    if (planIds.skip(1).contains(state.target?.planId)) {
-      _apply(state.cleared());
+      touched.add(plan.id);
     }
-    _after(
-      () => _recording(() async {
-        final merged = mergedAll(
-          _plansIn(await plansRepo.load(owner), planIds),
-        );
-        if (merged == null) return;
-        await plansRepo.save(owner, merged);
-        for (final id in planIds.skip(1)) {
-          await plansRepo.remove(owner, id);
-        }
-        plansChanged();
-      }),
-    );
-    return true;
-  }
-
-  /// Les calques [planIds] de [plans], dans cet ordre ; null s'il en manque.
-  List<StoredSketch>? _plansIn(
-    List<StoredSketch> plans,
-    List<Id<StoredSketch>> planIds,
-  ) {
-    final byId = {for (final p in plans) p.id: p};
-    final found = [for (final id in planIds) ?byId[id]];
-    return found.length == planIds.length ? found : null;
-  }
-
-  /// Fond le calque [source] dans [target] : leurs lignes bout à bout dans
-  /// [target], et [source] disparaît. Un seul pas de l'historique : Annuler
-  /// rend les deux calques. Faux s'ils ne se touchent pas bout à bout ou
-  /// n'ont pas la même mobilité ; rien n'a alors changé.
-  bool mergeInto(Id<StoredSketch> source, Id<StoredSketch> target) {
-    StoredSketch? find(Id<StoredSketch> id) =>
-        keptPlans.where((p) => p.id == id).firstOrNull;
-    final from = find(source);
-    final into = find(target);
-    if (from == null || into == null || source == target) return false;
-    if (mergedInto(into, from) == null) return false;
-    if (state.target?.planId == source) _apply(state.cleared());
-    _after(
-      () => _recording(() async {
-        final plans = await plansRepo.load(owner);
-        final now = {for (final p in plans) p.id: p};
-        final merged = switch ((now[target], now[source])) {
-          (final t?, final s?) => mergedInto(t, s),
-          _ => null,
-        };
-        if (merged == null) return;
-        await plansRepo.save(owner, merged);
-        await plansRepo.remove(owner, source);
-        plansChanged();
-      }),
-    );
-    return true;
-  }
-
-  // --- La gomme ------------------------------------------------------------
-
-  /// Le doigt de la gomme passe par [points], dans l'ordre : ce qui est à
-  /// moins de [radius] de son chemin s'efface, à l'écran seulement.
-  ///
-  /// Le premier point d'un geste le commence, sur les plans tels que la
-  /// carte les montre.
-  void rubThrough(List<WorldOffset> points, {required double radius}) {
-    final current = state.rub;
-    var rub = current != null && current.last != null
-        ? current
-        : PlanRub.over(current?.shown ?? keptPlans, projector.toWorld);
-    for (final p in points) {
-      rub = rub.rubbedTo(p, radius: radius);
+    for (final id in touched) {
+      await plansRepo.save(owner, plans[id]!);
     }
-    _apply(state.rubbing(rub));
+    if (touched.isNotEmpty) plansChanged();
   }
-
-  /// Le doigt de la gomme se lève : ce qu'il a effacé va sur l'appareil, et
-  /// devient un pas de l'historique.
-  void endRub() {
-    final rub = state.rub;
-    if (rub == null || rub.last == null) return;
-    _apply(state.rubbing(rub.lifted()));
-    if (!rub.changed) return;
-    _after(() async {
-      final step = PlanStep.between(rub.before, rub.shown);
-      await _put(step, back: false);
-      history.recordPlans(step);
-      _apply(state.withSeams(seamsBetween(rub.before, rub.shown)));
-      plansChanged();
-    });
-  }
-
-  /// Remplace des segments laissés par la gomme ([PlanStore.seams]) par leur
-  /// recalage sur les voies : [matched] donne, pour chacun, les points à
-  /// poser entre ses deux bouts. Un seul pas de l'historique.
-  ///
-  /// Les segments d'une même arête se recousent du dernier au premier : les
-  /// sommets d'avant ne bougent pas.
-  void snapSeams(List<(RubSeam, List<LatLng>)> matched) {
-    final todo = [
-      for (final (seam, points) in matched)
-        if (points.isNotEmpty) (seam, points),
-    ]..sort((a, b) => b.$1.vertex.compareTo(a.$1.vertex));
-    if (todo.isEmpty) return;
-    _apply(state.withSeams(const []));
-    _after(
-      () => _recording(() async {
-        final plans = {for (final p in await plansRepo.load(owner)) p.id: p};
-        final touched = <Id<StoredSketch>>{};
-        for (final (seam, points) in todo) {
-          final plan = plans[seam.planId];
-          final edge = plan?.edges
-              .where((e) => e.id == seam.edgeId)
-              .firstOrNull;
-          if (plan == null || edge == null) continue;
-          if (seam.vertex + 1 > edge.pointCount - 1) continue;
-          plans[plan.id] = plan.withSplicedEdge(
-            edge,
-            from: seam.vertex,
-            to: seam.vertex + 1,
-            points: points,
-            sources: const [StoredSpan(0, GeometrySource.matched)],
-            mobilities: [StoredSpan(0, seam.mobility)],
-          );
-          touched.add(plan.id);
-        }
-        for (final id in touched) {
-          await plansRepo.save(owner, plans[id]!);
-        }
-        if (touched.isNotEmpty) plansChanged();
-      }),
-    );
-  }
-
-  /// Le système a repris le doigt : rien de ce coup de gomme ne reste.
-  void cancelRub() {
-    final rub = state.rub;
-    if (rub == null || rub.last == null) return;
-    _apply(state.rubbing(PlanRub.over(rub.before, projector.toWorld)));
-  }
-
-  /// On quitte la gomme : la carte montre de nouveau le disque.
-  void forgetRub() => _apply(state.rubbing(null));
 
   // --- Les plans gardés ----------------------------------------------------
 
@@ -681,57 +321,22 @@ mixin PlanEditor<K> implements StateWriter<PlanStore> {
   }
 
   /// Le sommet de l'arête [edgeId] le plus proche de [position] sur sa
-  /// polyligne, prêt à ancrer une branche. Null si l'arête n'est plus là.
-  ///
-  /// Un sommet, et non le point exact du doigt : les deux pistes d'une arête
-  /// sont indexés par sommet, et fourcher entre deux obligerait à les
-  /// ré-interpoler.
-  ///
+  /// polyligne, prêt à ancrer une branche (voir [PlanReadingAnchors.anchorAt]).
   /// Lu dans le tour du geste, donc sur les plans déjà lus ([keptPlans]).
   PlanSketchAnchor? planAnchorAt({
     required Id<StoredSketch> planId,
     required Id<StoredEdge> edgeId,
     required double position,
-  }) {
-    final (plan, edge) = _edgeOf(keptPlans, (planId: planId, edgeId: edgeId));
-    if (plan == null || edge == null) return null;
-
-    final line = plan.lineOf(edge);
-    final vertex = position.round().clamp(0, line.length - 1);
-    return PlanSketchAnchor(
-      planId: planId,
-      spot: PlanVertexSpot(edgeId: edgeId, vertex: vertex),
-      point: projector.toWorld(line[vertex]),
-    );
-  }
-
-  /// La route a avancé sur un plan, ou reculé dans un : le serveur a écrit
-  /// les plans avec elle, ceux d'ici sont à relire.
-  void routeMovedPlans() {
-    plansRepo.forget(owner);
-    _changedElsewhere();
-  }
+  }) => anchorAt(planId: planId, edgeId: edgeId, position: position);
 
   // --- Poser l'état, puis écrire -------------------------------------------
-
-  /// Une intention qui n'a rien changé rend l'état tel quel : il n'y a alors
-  /// ni rendu à refaire, ni rien à écrire.
-  void _apply(PlanStore next, {bool keeps = false}) {
-    if (next == state) return;
-    // Un tracé qui ne part plus de la même ancre est un autre tracé.
-    if (!identical(next.draft?.startAnchor, state.draft?.startAnchor)) {
-      _chain = Object();
-    }
-    state = next;
-    if (keeps) _keep();
-  }
 
   /// Les écritures en cours, dans la file de l'historique. L'édition ne les
   /// attend pas — c'est tout l'intérêt —, mais un test, lui, doit pouvoir.
   Future<void> get writes => history.settled;
 
   /// Les traits d'un même tracé : ceux qui partent de la même ancre, entre
-  /// deux [start] ou [adopt].
+  /// deux [PlanAction.start] ou [PlanAction.adopt].
   ///
   /// Un trait levé avant que l'écriture du précédent ait abouti ne sait pas
   /// encore quelle arête elle a choisie : il la retrouve par sa chaîne, au
@@ -744,8 +349,7 @@ mixin PlanEditor<K> implements StateWriter<PlanStore> {
   /// Garde le tracé tel qu'il est maintenant. L'écriture part après les
   /// autres : si elle relisait l'état à ce moment-là, deux traits rapprochés
   /// n'en feraient qu'un, et Annuler les déferait ensemble.
-  void _keep() {
-    final draft = state.draft;
+  void _keep(SketchDraft? draft) {
     final chain = _chain;
     _after(() => _recording(() => _write(draft, chain)));
   }
@@ -775,7 +379,7 @@ mixin PlanEditor<K> implements StateWriter<PlanStore> {
   /// changé.
   void _record(PlanStep step) {
     history.recordPlans(step);
-    if (state.seams.isNotEmpty) _apply(state.withSeams(const []));
+    dispatch(const PlanSeamsGone());
   }
 
   /// Remet [step] sur l'appareil (ou le défait), puis reprend le tracé en
@@ -784,7 +388,7 @@ mixin PlanEditor<K> implements StateWriter<PlanStore> {
   Future<void> replayPlan(PlanStep step, {required bool back}) async {
     await _put(step, back: back);
     final plans = await plansRepo.load(owner);
-    _apply(state.resumed(_resumedOn(plans)));
+    dispatch(PlanResumed(_resumedOn(plans)));
     plansChanged();
   }
 
@@ -887,7 +491,7 @@ mixin PlanEditor<K> implements StateWriter<PlanStore> {
     // retrouve au lieu d'en créer une autre. Un autre tracé, ouvert depuis,
     // n'a rien à en savoir.
     _chainTargets[chain] = written.at;
-    if (identical(chain, _chain)) _apply(state.targetedAt(written.at));
+    if (identical(chain, _chain)) dispatch(PlanTargetedAt(written.at));
   }
 
   /// Remplace, dans l'arête telle que le disque la garde, la portion qui va
@@ -942,20 +546,6 @@ mixin PlanEditor<K> implements StateWriter<PlanStore> {
           ? '$base-${DateTime.now().microsecondsSinceEpoch}'
           : base,
     );
-  }
-
-  /// Les mêmes plans, au moment de leur écriture près.
-  StoredSketch? _planOf(List<StoredSketch> plans, Id<StoredSketch> planId) =>
-      plans.where((p) => p.id == planId).firstOrNull;
-
-  /// Le plan et l'arête que [at] désigne, s'ils sont toujours là.
-  (StoredSketch?, StoredEdge?) _edgeOf(
-    List<StoredSketch> plans,
-    SketchTarget at,
-  ) {
-    final plan = _planOf(plans, at.planId);
-    final edge = plan?.edges.where((e) => e.id == at.edgeId).firstOrNull;
-    return (plan, edge);
   }
 
   /// Signale un échec d'écriture locale. Sans lui, il serait invisible : rien

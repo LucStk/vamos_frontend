@@ -31,9 +31,9 @@ class PlanStoreNotifier extends _$PlanStoreNotifier with PlanEditor<TripId> {
     // l'appareil, d'où la carte le propose à reprendre. C'est ce que
     // `retainedSlots` disait du temps où il vivait dans un slot.
     ref.listen(mapModeProvider, (_, next) {
-      if (next is! SketchToolMode) forgetInMemory();
+      if (next is! SketchToolMode) dispatch(const .forgetInMemory());
       // Hors de la gomme, la carte montre de nouveau le disque.
-      if (next is! SketchErasing) forgetRub();
+      if (next is! SketchErasing) dispatch(const .forgetRub());
     });
     return PlanStore.idle;
   }

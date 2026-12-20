@@ -23,21 +23,18 @@ final class SketchErasing extends TripMode {
   Set<Slot> get retainedSlots => {tripReturnViewSlot};
 
   @override
-  Transition onDragStart(DragStartGesture g) => _rub([
-    g.pressPosition.world,
-    g.world,
-  ]);
+  Transition onDragStart(DragStartGesture g) =>
+      _rub([g.pressPosition.world, g.world]);
 
   @override
   Transition onDragging(DragUpdateGesture g) => _rub([g.world]);
 
   @override
-  Transition onDragEnd(DragEndGesture g) =>
-      editingPlan(tripId, (s) => s.endRub());
+  Transition onDragEnd(DragEndGesture g) => editingPlan(tripId, .endRub());
 
   @override
   Transition onDragCancel(DragCancelGesture g) =>
-      editingPlan(tripId, (s) => s.cancelRub());
+      editingPlan(tripId, .cancelRub());
 
   /// Un simple appui efface ce qui est sous le doigt.
   @override

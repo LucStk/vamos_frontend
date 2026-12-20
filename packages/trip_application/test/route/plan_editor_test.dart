@@ -148,9 +148,9 @@ WorldOffset _w(double x, double y) => WorldOffset(Offset(x, y));
 /// Un trait complet : le crayon se pose, bouge, se lève.
 void _stroke(_Editor editor, List<WorldOffset> points) {
   for (final p in points) {
-    editor.extend(p);
+    editor.dispatch(.extend(p));
   }
-  editor.release();
+  editor.dispatch(.release());
 }
 
 void main() {
@@ -164,7 +164,7 @@ void main() {
 
   group("garder le tracé", () {
     test('un geste levé écrit un plan', () async {
-      editor.start(_anchor);
+      editor.dispatch(.start(_anchor));
       _stroke(editor, [_w(1, 0), _w(2, 0)]);
       await editor.writes;
 
@@ -176,7 +176,7 @@ void main() {
     });
 
     test('le geste suivant réécrit la même arête', () async {
-      editor.start(_anchor);
+      editor.dispatch(.start(_anchor));
       _stroke(editor, [_w(1, 0)]);
       await editor.writes;
       final first = repo.plans.single.id;
@@ -193,13 +193,13 @@ void main() {
     test(
       "tout effacer oublie le plan, mais pas la mobilité du crayon",
       () async {
-        editor.chooseMobility(MobilityType.train);
-        editor.start(_anchor);
+        editor.dispatch(.chooseMobility(MobilityType.train));
+        editor.dispatch(.start(_anchor));
         _stroke(editor, [_w(1, 0), _w(2, 0)]);
         await editor.writes;
         expect(repo.plans, hasLength(1));
 
-        editor.erase(5);
+        editor.dispatch(.erase(5));
         await editor.writes;
 
         expect(repo.plans, isEmpty);
@@ -208,21 +208,21 @@ void main() {
     );
 
     test("effacer avant que le trait soit gardé l'oublie aussi", () async {
-      editor.start(_anchor);
+      editor.dispatch(.start(_anchor));
       _stroke(editor, [_w(1, 0), _w(2, 0)]);
       // Pas d'attente : l'écriture du trait est encore en route.
-      editor.clear();
+      editor.dispatch(.clear());
       await editor.writes;
 
       expect(repo.plans, isEmpty);
     });
 
     test('effacer le tracé oublie ce qui était gardé', () async {
-      editor.start(_anchor);
+      editor.dispatch(.start(_anchor));
       _stroke(editor, [_w(1, 0), _w(2, 0)]);
       await editor.writes;
 
-      editor.clear();
+      editor.dispatch(.clear());
       await editor.writes;
 
       // Le bug qu'on a corrigé : la cible était perdue avant qu'on puisse
@@ -232,11 +232,11 @@ void main() {
     });
 
     test("quitter l'outil laisse le plan sur l'appareil", () async {
-      editor.start(_anchor);
+      editor.dispatch(.start(_anchor));
       _stroke(editor, [_w(1, 0), _w(2, 0)]);
       await editor.writes;
 
-      editor.forgetInMemory();
+      editor.dispatch(.forgetInMemory());
       await editor.writes;
 
       expect(editor.state.draft, isNull);
@@ -250,16 +250,18 @@ void main() {
     /// Un tracé gardé, puis une branche partie de son premier sommet : un
     /// calque neuf, qui tient à lui.
     Future<(StoredSketch, Id<StoredEdge>)> branched() async {
-      editor.start(_anchor);
+      editor.dispatch(.start(_anchor));
       _stroke(editor, [_w(1, 0), _w(2, 0)]);
       await editor.writes;
       host = repo.plans.single;
 
-      editor.start(
-        PlanSketchAnchor(
-          planId: host.id,
-          spot: PlanVertexSpot(edgeId: host.edges.single.id, vertex: 1),
-          point: _w(1, 0),
+      editor.dispatch(
+        .start(
+          PlanSketchAnchor(
+            planId: host.id,
+            spot: PlanVertexSpot(edgeId: host.edges.single.id, vertex: 1),
+            point: _w(1, 0),
+          ),
         ),
       );
       _stroke(editor, [_w(1, 1), _w(1, 2)]);
@@ -294,7 +296,7 @@ void main() {
       final (plan, branch) = await branched();
       final draft = await editor.loadSketch(plan.id, branch);
 
-      editor.adopt(draft!);
+      editor.dispatch(.adopt(draft!));
       _stroke(editor, [_w(1, 3)]);
       await editor.writes;
 
@@ -306,7 +308,7 @@ void main() {
     test("l'effacer laisse son hôte tel quel", () async {
       await branched();
 
-      editor.clear();
+      editor.dispatch(.clear());
       await editor.writes;
 
       expect(repo.plans, hasLength(1));
@@ -318,10 +320,10 @@ void main() {
   group('repasser sur un tracé gardé', () {
     /// Un tracé gardé de quatre sommets : l'ancre, puis trois points.
     Future<StoredSketch> kept() async {
-      editor.start(_anchor);
+      editor.dispatch(.start(_anchor));
       _stroke(editor, [_w(1, 0), _w(2, 0), _w(3, 0)]);
       await editor.writes;
-      editor.forgetInMemory();
+      editor.dispatch(.forgetInMemory());
       return repo.plans.single;
     }
 
@@ -340,11 +342,13 @@ void main() {
       double to,
     ) {
       final edge = plan.edges.single.id;
-      editor.startOnPlan(planId: plan.id, edgeId: edge, position: from);
+      editor.dispatch(
+        .startOnPlan(planId: plan.id, edgeId: edge, position: from),
+      );
       for (final p in points) {
-        editor.extend(p);
+        editor.dispatch(.extend(p));
       }
-      editor.releaseOn(edge, to);
+      editor.dispatch(.releaseOn(edge, to));
     }
 
     test(
@@ -352,10 +356,12 @@ void main() {
       () async {
         final plan = await kept();
         final edge = plan.edges.single.id;
-        editor.startOnPlan(planId: plan.id, edgeId: edge, position: 1);
-        editor.alongPlan(_w(1.5, 0.1), position: 1.5);
-        editor.alongPlan(_w(2.5, 0.1), position: 2.5);
-        editor.releaseOn(edge, 3);
+        editor.dispatch(
+          .startOnPlan(planId: plan.id, edgeId: edge, position: 1),
+        );
+        editor.dispatch(.alongPlan(_w(1.5, 0.1), position: 1.5));
+        editor.dispatch(.alongPlan(_w(2.5, 0.1), position: 2.5));
+        editor.dispatch(.releaseOn(edge, 3));
         await editor.writes;
 
         expect(repo.plans.single.edges, hasLength(1));
@@ -366,12 +372,12 @@ void main() {
     test("la branche part d'où le doigt a quitté l'arête", () async {
       final plan = await kept();
       final edge = plan.edges.single.id;
-      editor.startOnPlan(planId: plan.id, edgeId: edge, position: 1);
+      editor.dispatch(.startOnPlan(planId: plan.id, edgeId: edge, position: 1));
       // Le doigt suit l'arête jusqu'au sommet 2, puis la quitte.
-      editor.alongPlan(_w(2, 0.1), position: 2);
-      editor.offPlan(_w(2, 3));
-      editor.offPlan(_w(2, 6));
-      editor.release();
+      editor.dispatch(.alongPlan(_w(2, 0.1), position: 2));
+      editor.dispatch(.offPlan(_w(2, 3)));
+      editor.dispatch(.offPlan(_w(2, 6)));
+      editor.dispatch(.release());
       await editor.writes;
 
       // Un calque neuf, qui part du sommet 2 où le doigt a quitté l'arête :
@@ -386,9 +392,9 @@ void main() {
     test("rester sur l'arête et se lever au départ ne fait rien", () async {
       final plan = await kept();
       final edge = plan.edges.single.id;
-      editor.startOnPlan(planId: plan.id, edgeId: edge, position: 1);
-      editor.alongPlan(_w(1.1, 0.1), position: 1.1);
-      editor.releaseOn(edge, 1.2);
+      editor.dispatch(.startOnPlan(planId: plan.id, edgeId: edge, position: 1));
+      editor.dispatch(.alongPlan(_w(1.1, 0.1), position: 1.1));
+      editor.dispatch(.releaseOn(edge, 1.2));
       await editor.writes;
 
       expect(interior(), [1, 2]);
@@ -397,7 +403,9 @@ void main() {
 
     test('un bout de branche se prolonge sans fourcher', () async {
       final plan = await kept();
-      editor.continuePlan(planId: plan.id, edgeId: plan.edges.single.id);
+      editor.dispatch(
+        .continuePlan(planId: plan.id, edgeId: plan.edges.single.id),
+      );
       _stroke(editor, [_w(4, 0)]);
       await editor.writes;
 
@@ -432,7 +440,7 @@ void main() {
     test('se lever ailleurs fait un calque neuf', () async {
       final plan = await kept();
       final edge = plan.edges.single.id;
-      editor.startOnPlan(planId: plan.id, edgeId: edge, position: 2);
+      editor.dispatch(.startOnPlan(planId: plan.id, edgeId: edge, position: 2));
       _stroke(editor, [_w(2, 3), _w(2, 6)]);
       await editor.writes;
 
@@ -454,7 +462,7 @@ void main() {
 
   group('les plans gardés', () {
     test("se reprennent tels qu'ils ont été dessinés", () async {
-      editor.start(_anchor);
+      editor.dispatch(.start(_anchor));
       _stroke(editor, [_w(1, 0), _w(2, 0)]);
       await editor.writes;
       final plan = repo.plans.single;
@@ -469,7 +477,7 @@ void main() {
     });
 
     test('un sommet du tracé ancre une branche', () async {
-      editor.start(_anchor);
+      editor.dispatch(.start(_anchor));
       _stroke(editor, [_w(1, 0), _w(2, 0)]);
       await editor.writes;
       final plan = repo.plans.single;
@@ -499,7 +507,7 @@ void main() {
     }
 
     test('annuler un trait le défait, et le tracé repart de là', () async {
-      editor.start(_anchor);
+      editor.dispatch(.start(_anchor));
       _stroke(editor, [_w(1, 0), _w(2, 0)]);
       _stroke(editor, [_w(3, 0), _w(4, 0)]);
       await editor.writes;
@@ -526,7 +534,7 @@ void main() {
     });
 
     test('annuler le premier trait oublie le plan, rétablir le rend', () async {
-      editor.start(_anchor);
+      editor.dispatch(.start(_anchor));
       _stroke(editor, [_w(1, 0), _w(2, 0)]);
       await editor.writes;
 
@@ -543,18 +551,18 @@ void main() {
     });
 
     test('la gomme efface au lever du doigt, et s\'annule', () async {
-      editor.start(_anchor);
+      editor.dispatch(.start(_anchor));
       _stroke(editor, [_w(1, 0), _w(2, 0), _w(3, 0)]);
       await editor.writes;
-      editor.forgetInMemory();
+      editor.dispatch(.forgetInMemory());
 
-      editor.rubThrough([_w(2, 0)], radius: 0.1);
+      editor.dispatch(.rubThrough([_w(2, 0)], radius: 0.1));
       // À l'écran seulement, tant que le doigt est posé.
       expect(kept(), hasLength(3));
       final shown = editor.state.rub!.shown.single.edges.single.points;
       expect(shown, [const LatLng(0, 1)]);
 
-      editor.endRub();
+      editor.dispatch(.endRub());
       await editor.writes;
       expect(kept(), [const Offset(1, 0), const Offset(3, 0)]);
 
@@ -570,18 +578,18 @@ void main() {
     });
 
     test('un coup de gomme qui ne touche rien ne fait pas de pas', () async {
-      editor.start(_anchor);
+      editor.dispatch(.start(_anchor));
       _stroke(editor, [_w(1, 0), _w(2, 0)]);
       await editor.writes;
-      editor.forgetInMemory();
+      editor.dispatch(.forgetInMemory());
       editor.undo();
       await editor.writes;
       editor.redo();
       await editor.writes;
       expect(editor.history.state.canRedo, isFalse);
 
-      editor.rubThrough([_w(9, 9)], radius: 0.1);
-      editor.endRub();
+      editor.dispatch(.rubThrough([_w(9, 9)], radius: 0.1));
+      editor.dispatch(.endRub());
       await editor.writes;
 
       editor.undo();
@@ -591,12 +599,12 @@ void main() {
     });
 
     test('effacer le tracé oublie l\'historique', () async {
-      editor.start(_anchor);
+      editor.dispatch(.start(_anchor));
       _stroke(editor, [_w(1, 0), _w(2, 0)]);
       await editor.writes;
       expect(editor.history.state.canUndo, isTrue);
 
-      editor.clear();
+      editor.dispatch(.clear());
       await editor.writes;
       expect(editor.history.state.canUndo, isFalse);
     });
@@ -604,13 +612,13 @@ void main() {
 
   group('recaler les coutures de la gomme', () {
     test('la gomme retient le segment droit qu\'elle a tiré', () async {
-      editor.start(_anchor);
+      editor.dispatch(.start(_anchor));
       _stroke(editor, [_w(1, 0), _w(2, 0), _w(3, 0)]);
       await editor.writes;
-      editor.forgetInMemory();
+      editor.dispatch(.forgetInMemory());
 
-      editor.rubThrough([_w(2, 0)], radius: 0.1);
-      editor.endRub();
+      editor.dispatch(.rubThrough([_w(2, 0)], radius: 0.1));
+      editor.dispatch(.endRub());
       await editor.writes;
 
       final seam = editor.state.seams.single;
@@ -619,18 +627,20 @@ void main() {
     });
 
     test('la baguette remplace la couture, et s\'annule', () async {
-      editor.start(_anchor);
+      editor.dispatch(.start(_anchor));
       _stroke(editor, [_w(1, 0), _w(2, 0), _w(3, 0)]);
       await editor.writes;
-      editor.forgetInMemory();
-      editor.rubThrough([_w(2, 0)], radius: 0.1);
-      editor.endRub();
+      editor.dispatch(.forgetInMemory());
+      editor.dispatch(.rubThrough([_w(2, 0)], radius: 0.1));
+      editor.dispatch(.endRub());
       await editor.writes;
 
       final seam = editor.state.seams.single;
-      editor.snapSeams([
-        (seam, const [LatLng(1, 2)]),
-      ]);
+      editor.dispatch(
+        .snapSeams([
+          (seam, const [LatLng(1, 2)]),
+        ]),
+      );
       await editor.writes;
       expect(editor.state.seams, isEmpty);
       final edge = repo.plans.single.edges.single;
@@ -645,16 +655,18 @@ void main() {
 
   group('lignes', () {
     Future<StoredSketch> kept() async {
-      editor.start(_anchor);
+      editor.dispatch(.start(_anchor));
       _stroke(editor, [_w(1, 0), _w(2, 0), _w(3, 0), _w(4, 0)]);
       await editor.writes;
-      editor.forgetInMemory();
+      editor.dispatch(.forgetInMemory());
       return repo.plans.single;
     }
 
     test('une ligne est un calque neuf, libre', () async {
       final host = await kept();
-      editor.drawLine(from: _w(1.5, 0), joints: [_w(1.5, 2), _w(3, 3)]);
+      editor.dispatch(
+        .drawLine(from: _w(1.5, 0), joints: [_w(1.5, 2), _w(3, 3)]),
+      );
       await editor.writes;
 
       expect(repo.plans, hasLength(2));
@@ -676,7 +688,9 @@ void main() {
 
     test("une ligne qui s'arrête sur un sketch finit sur ce point", () async {
       final host = await kept();
-      editor.drawLine(from: _w(1, 0), joints: [_w(2, 2)], end: _w(3.5, 0));
+      editor.dispatch(
+        .drawLine(from: _w(1, 0), joints: [_w(2, 2)], end: _w(3.5, 0)),
+      );
       await editor.writes;
 
       final line = repo.plans.firstWhere((p) => p.id != host.id);
@@ -691,7 +705,7 @@ void main() {
     List<LatLng> line() => repo.plans.single.line;
 
     test('deux points font un calque ligne, qui s\'annule', () async {
-      editor.startLine(id, _w(0, 0), _w(2, 0));
+      editor.dispatch(.startLine(id, _w(0, 0), _w(2, 0)));
       await editor.writes;
       expect(repo.plans.single.id, id);
       expect(line(), const [LatLng(0, 0), LatLng(0, 2)]);
@@ -705,13 +719,13 @@ void main() {
     });
 
     test('poser, déplacer, ajouter et retirer des points', () async {
-      editor.startLine(id, _w(0, 0), _w(4, 0));
-      editor.insertLinePoint(id, 1, _w(2, 0));
+      editor.dispatch(.startLine(id, _w(0, 0), _w(4, 0)));
+      editor.dispatch(.insertLinePoint(id, 1, _w(2, 0)));
       await editor.writes;
       expect(line(), const [LatLng(0, 0), LatLng(0, 2), LatLng(0, 4)]);
 
-      editor.moveLinePoint(id, 0, _w(0, 1));
-      editor.insertLinePoint(id, 2, _w(3, 1));
+      editor.dispatch(.moveLinePoint(id, 0, _w(0, 1)));
+      editor.dispatch(.insertLinePoint(id, 2, _w(3, 1)));
       await editor.writes;
       expect(line(), const [
         LatLng(1, 0),
@@ -720,7 +734,7 @@ void main() {
         LatLng(0, 4),
       ]);
 
-      editor.removeLinePoint(id, 1);
+      editor.dispatch(.removeLinePoint(id, 1));
       await editor.writes;
       expect(line(), const [LatLng(1, 0), LatLng(1, 3), LatLng(0, 4)]);
 
@@ -730,8 +744,8 @@ void main() {
     });
 
     test('une ligne de moins de deux points disparaît', () async {
-      editor.startLine(id, _w(0, 0), _w(2, 0));
-      editor.removeLinePoint(id, 0);
+      editor.dispatch(.startLine(id, _w(0, 0), _w(2, 0)));
+      editor.dispatch(.removeLinePoint(id, 0));
       await editor.writes;
       expect(repo.plans, isEmpty);
     });
@@ -740,12 +754,12 @@ void main() {
 
     test('un bout lâché sur celui d\'une ligne de même mobilité les joint, '
         'et s\'annule', () async {
-      editor.startLine(id, _w(0, 0), _w(2, 0));
-      editor.startLine(other, _w(4, 1), _w(3, 0));
+      editor.dispatch(.startLine(id, _w(0, 0), _w(2, 0)));
+      editor.dispatch(.startLine(other, _w(4, 1), _w(3, 0)));
       await editor.writes;
 
       // Le départ de la première sur le départ de la seconde.
-      editor.joinLines(id, 0, other, 0);
+      editor.dispatch(.joinLines(id, 0, other, 0));
       await editor.writes;
       expect(repo.plans.single.id, id);
       expect(line(), const [LatLng(0, 2), LatLng(1, 4), LatLng(0, 3)]);
@@ -758,13 +772,13 @@ void main() {
     test(
       'de mobilités différentes, le bout se pose seulement sur l\'autre',
       () async {
-        editor.chooseMobility(MobilityType.bike);
-        editor.startLine(id, _w(0, 0), _w(2, 0));
-        editor.chooseMobility(MobilityType.train);
-        editor.startLine(other, _w(3, 0), _w(4, 1));
+        editor.dispatch(.chooseMobility(MobilityType.bike));
+        editor.dispatch(.startLine(id, _w(0, 0), _w(2, 0)));
+        editor.dispatch(.chooseMobility(MobilityType.train));
+        editor.dispatch(.startLine(other, _w(3, 0), _w(4, 1)));
         await editor.writes;
 
-        editor.joinLines(id, 1, other, 0);
+        editor.dispatch(.joinLines(id, 1, other, 0));
         await editor.writes;
         expect(repo.plans, hasLength(2));
         final plan = repo.plans.firstWhere((p) => p.id == id);
@@ -793,16 +807,16 @@ void main() {
 
   group('calques', () {
     Future<StoredSketch> kept() async {
-      editor.start(_anchor);
+      editor.dispatch(.start(_anchor));
       _stroke(editor, [_w(1, 0), _w(2, 0), _w(3, 0), _w(4, 0)]);
       await editor.writes;
-      editor.forgetInMemory();
+      editor.dispatch(.forgetInMemory());
       return repo.plans.single;
     }
 
     test('supprimer un calque le retire en entier, et s\'annule', () async {
       final host = await kept();
-      editor.dropPlan(host.id);
+      editor.dispatch(.dropPlan(host.id));
       await editor.writes;
       expect(repo.plans, isEmpty);
 
@@ -831,13 +845,13 @@ void main() {
     });
 
     test("supprimer un calque désigné s'annule", () async {
-      editor.start(_anchor);
+      editor.dispatch(.start(_anchor));
       _stroke(editor, [_w(1, 0), _w(2, 0)]);
       await editor.writes;
-      editor.forgetInMemory();
+      editor.dispatch(.forgetInMemory());
       final plan = repo.plans.single;
 
-      editor.dropPlan(plan.id);
+      editor.dispatch(.dropPlan(plan.id));
       await editor.writes;
       expect(repo.plans, isEmpty);
 
@@ -851,13 +865,13 @@ void main() {
     test(
       'changer de mobilité en cours de tracé ouvre un calque neuf au bout',
       () async {
-        editor.chooseMobility(MobilityType.bike);
-        editor.start(_anchor);
+        editor.dispatch(.chooseMobility(MobilityType.bike));
+        editor.dispatch(.start(_anchor));
         _stroke(editor, [_w(1, 0), _w(2, 0)]);
         await editor.writes;
         final first = repo.plans.single;
 
-        editor.chooseMobility(MobilityType.train);
+        editor.dispatch(.chooseMobility(MobilityType.train));
         await editor.writes;
         _stroke(editor, [_w(3, 0), _w(4, 0)]);
         await editor.writes;
@@ -876,16 +890,18 @@ void main() {
 
     test('le crayon repris sur le bout du calque fermé garde la nouvelle '
         'mobilité', () async {
-      editor.chooseMobility(MobilityType.walk);
-      editor.start(_anchor);
+      editor.dispatch(.chooseMobility(MobilityType.walk));
+      editor.dispatch(.start(_anchor));
       _stroke(editor, [_w(1, 0), _w(2, 0)]);
       await editor.writes;
       final first = repo.plans.single;
 
-      editor.chooseMobility(MobilityType.bike);
+      editor.dispatch(.chooseMobility(MobilityType.bike));
       await editor.writes;
       // Le bout du calque fermé est sous le crayon : c'est lui qu'on saisit.
-      editor.continuePlan(planId: first.id, edgeId: first.edges.single.id);
+      editor.dispatch(
+        .continuePlan(planId: first.id, edgeId: first.edges.single.id),
+      );
       _stroke(editor, [_w(3, 0), _w(4, 0)]);
       await editor.writes;
 
@@ -902,16 +918,18 @@ void main() {
     test(
       'revenu à la mobilité du calque fermé, son bout le prolonge',
       () async {
-        editor.chooseMobility(MobilityType.walk);
-        editor.start(_anchor);
+        editor.dispatch(.chooseMobility(MobilityType.walk));
+        editor.dispatch(.start(_anchor));
         _stroke(editor, [_w(1, 0), _w(2, 0)]);
         await editor.writes;
         final first = repo.plans.single;
 
-        editor.chooseMobility(MobilityType.bike);
+        editor.dispatch(.chooseMobility(MobilityType.bike));
         await editor.writes;
-        editor.chooseMobility(MobilityType.walk);
-        editor.continuePlan(planId: first.id, edgeId: first.edges.single.id);
+        editor.dispatch(.chooseMobility(MobilityType.walk));
+        editor.dispatch(
+          .continuePlan(planId: first.id, edgeId: first.edges.single.id),
+        );
         _stroke(editor, [_w(3, 0)]);
         await editor.writes;
 
@@ -921,11 +939,11 @@ void main() {
     );
 
     test('choisir la même mobilité ne coupe rien', () async {
-      editor.chooseMobility(MobilityType.bike);
-      editor.start(_anchor);
+      editor.dispatch(.chooseMobility(MobilityType.bike));
+      editor.dispatch(.start(_anchor));
       _stroke(editor, [_w(1, 0)]);
       await editor.writes;
-      editor.chooseMobility(MobilityType.bike);
+      editor.dispatch(.chooseMobility(MobilityType.bike));
       _stroke(editor, [_w(2, 0)]);
       await editor.writes;
       expect(repo.plans, hasLength(1));
@@ -954,7 +972,7 @@ void main() {
     test(
       'trois calques bout à bout se fondent en un, et s\'annulent',
       () async {
-        expect(editor.mergeAll([Id('a'), Id('b'), Id('c')]), isTrue);
+        expect(editor.dispatch(.mergeAll([Id('a'), Id('b'), Id('c')])), isTrue);
         await editor.writes;
         expect(repo.plans.single.id, Id<StoredSketch>('a'));
         expect(repo.plans.single.line.last, const LatLng(45, 6.3));
@@ -967,11 +985,11 @@ void main() {
 
     test('un calque qui ne touche pas les autres : rien ne fond', () {
       repo.plans.add(line('far', 7.0, 7.1));
-      expect(editor.mergeAll([Id('a'), Id('far')]), isFalse);
+      expect(editor.dispatch(.mergeAll([Id('a'), Id('far')])), isFalse);
     });
 
     test('un calque fondu dans un autre : un seul pas', () async {
-      expect(editor.mergeInto(Id('c'), Id('a')), isTrue);
+      expect(editor.dispatch(.mergeInto(Id('c'), Id('a'))), isTrue);
       await editor.writes;
       expect(repo.plans.map((p) => p.id.value), unorderedEquals(['a', 'b']));
 
@@ -981,14 +999,14 @@ void main() {
     });
 
     test('des calques qui ne se touchent pas ne se fondent pas', () async {
-      expect(editor.mergeInto(Id('b'), Id('a')), isFalse);
+      expect(editor.dispatch(.mergeInto(Id('b'), Id('a'))), isFalse);
       await editor.writes;
       expect(repo.plans, hasLength(3));
       expect(editor.history.state.canUndo, isFalse);
     });
 
     test('supprimer plusieurs calques est un seul pas', () async {
-      editor.dropPlans([Id('a'), Id('b')]);
+      editor.dispatch(.dropPlans([Id('a'), Id('b')]));
       await editor.writes;
       expect(repo.plans.single.id, Id<StoredSketch>('c'));
 
@@ -1011,9 +1029,8 @@ void main() {
         compositions: <StoredComposition>[],
         folders: <LayerFolder>[],
       );
-      editor.dropPlans(
-        [Id('a'), Id('b')],
-        along: (before: before, after: after),
+      editor.dispatch(
+        .dropPlans([Id('a'), Id('b')], along: (before: before, after: after)),
       );
       await editor.writes;
       expect(editor.history.state.canUndo, isTrue);
@@ -1033,30 +1050,32 @@ void main() {
 
   group('le reste des intentions', () {
     test('le crayon se sème sans remplacer un choix', () {
-      editor.seedMobility(MobilityType.train);
+      editor.dispatch(.seedMobility(MobilityType.train));
       expect(editor.state.mobility, MobilityType.train);
-      editor.chooseMobility(MobilityType.bike);
-      editor.seedMobility(MobilityType.train);
+      editor.dispatch(.chooseMobility(MobilityType.bike));
+      editor.dispatch(.seedMobility(MobilityType.train));
       expect(editor.state.mobility, MobilityType.bike);
     });
 
     test("un échec reste sur le tracé jusqu'au geste suivant", () {
-      editor.start(_anchor);
-      editor.fail(UnexpectedFailure(message: 'routeur'));
+      editor.dispatch(.start(_anchor));
+      editor.dispatch(.fail(UnexpectedFailure(message: 'routeur')));
       expect(editor.state.draft!.lastFailure, isNotNull);
-      editor.extend(_w(1, 0));
+      editor.dispatch(.extend(_w(1, 0)));
       expect(editor.state.draft!.lastFailure, isNull);
     });
 
     test('un recalage remplace la portion en cours', () async {
-      editor.start(_anchor);
+      editor.dispatch(.start(_anchor));
       _stroke(editor, [_w(1, 0), _w(2, 0)]);
-      editor.snap([
-        SketchSection(
-          points: [_w(1, 1), _w(2, 0)],
-          source: GeometrySource.matched,
-        ),
-      ]);
+      editor.dispatch(
+        .snap([
+          SketchSection(
+            points: [_w(1, 1), _w(2, 0)],
+            source: GeometrySource.matched,
+          ),
+        ]),
+      );
       await editor.writes;
       expect(
         editor.state.draft!.sources.map((s) => s.value),
@@ -1066,29 +1085,29 @@ void main() {
     });
 
     test("la gomme reprise par le système n'efface rien", () async {
-      editor.start(_anchor);
+      editor.dispatch(.start(_anchor));
       _stroke(editor, [_w(1, 0), _w(2, 0), _w(3, 0)]);
       await editor.writes;
-      editor.forgetInMemory();
+      editor.dispatch(.forgetInMemory());
 
-      editor.rubThrough([_w(2, 0)], radius: 0.1);
-      editor.cancelRub();
+      editor.dispatch(.rubThrough([_w(2, 0)], radius: 0.1));
+      editor.dispatch(.cancelRub());
       expect(editor.state.rub!.shown.single.edges.single.points, hasLength(2));
-      editor.endRub();
+      editor.dispatch(.endRub());
       await editor.writes;
       expect(repo.plans.single.edges.single.points, hasLength(2));
 
-      editor.forgetRub();
+      editor.dispatch(.forgetRub());
       expect(editor.state.rub, isNull);
     });
 
     test('la route qui avance sur les plans oublie leur historique', () async {
-      editor.start(_anchor);
+      editor.dispatch(.start(_anchor));
       _stroke(editor, [_w(1, 0), _w(2, 0)]);
       await editor.writes;
       final before = editor.changes;
 
-      editor.routeMovedPlans();
+      editor.dispatch(.routeMovedPlans());
       expect(editor.history.state.canUndo, isFalse);
       expect(editor.changes, before + 1);
     });

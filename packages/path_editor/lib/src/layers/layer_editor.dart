@@ -299,7 +299,7 @@ mixin LayerEditor<K> {
 
   /// Défait les dossiers et les assemblages de [rows] et de ce qui est sous
   /// eux. Rend les calques (esquisses) qu'ils touchent, que
-  /// `PlanEditor.dropPlans` supprime, et ce qui a changé ici, à lui passer
+  /// `PlanAction.dropPlans` supprime, et ce qui a changé ici, à lui passer
   /// pour qu'il range le tout en un seul pas. Sans calque à supprimer, le pas
   /// est rangé ici, et [change] est null.
   ({List<Id<StoredSketch>> sketches, LayerChange? change}) dropBranches(
