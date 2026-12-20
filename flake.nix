@@ -99,19 +99,6 @@
         ];
 
       in {
-        # `nix develop .#tiles` : de quoi fabriquer l'archive de tuiles
-        # (tools/tiles/build.py).
-        devShells.tiles = pkgs.mkShell {
-          name = "tiles-env";
-          nativeBuildInputs = with pkgs; [
-            python3
-            curl
-            osmium-tool
-            tippecanoe
-            pmtiles
-          ];
-        };
-
         devShells.default = pkgs.mkShell.override {
           stdenv = pkgs.clangStdenv;
         } {
