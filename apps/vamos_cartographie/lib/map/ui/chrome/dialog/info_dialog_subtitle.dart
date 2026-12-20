@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:vamos_cartographie/domain_features/trip/presentation/mobility_type_display.dart';
+import 'package:vamos_cartographie/data/trip/trip/presentation/mobility_type_display.dart';
 import 'package:vamos_cartographie/l10n/l10n.dart';
 import 'package:path_editor/path_editor.dart';
 

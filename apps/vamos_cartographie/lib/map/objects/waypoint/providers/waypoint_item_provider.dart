@@ -7,9 +7,9 @@ import 'package:map_canvas/map_canvas.dart';
 import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:trip_application/trip_application.dart';
-import 'package:vamos_cartographie/domain_features/route/injection/route_polyline_provider.dart';
-import 'package:vamos_cartographie/domain_features/waypoint/injection/waypoint_queries.dart';
-import 'package:vamos_cartographie/domain_features/waypoint/presentation/waypoint_kind_display.dart';
+import 'package:vamos_cartographie/data/trip/route/injection/route_polyline_provider.dart';
+import 'package:vamos_cartographie/data/trip/waypoint/injection/waypoint_queries.dart';
+import 'package:vamos_cartographie/data/trip/waypoint/presentation/waypoint_kind_display.dart';
 import 'package:vamos_cartographie/map/objects/waypoint/waypoint_item.dart';
 
 part 'waypoint_item_provider.g.dart';

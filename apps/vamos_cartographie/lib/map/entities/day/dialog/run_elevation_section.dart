@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:vamos_cartographie/domain_features/day/injection/run_note_providers.dart';
+import 'package:vamos_cartographie/data/trip/day/injection/run_note_providers.dart';
 import 'package:vamos_cartographie/map/entities/common/elevation_chart.dart';
 import 'package:vamos_cartographie/map/entities/day/sheet_pages/run_elevation.dart';
 import 'package:vamos_cartographie/l10n/l10n.dart';

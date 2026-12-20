@@ -2,7 +2,7 @@ import 'package:domain_core/domain_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:trip_application/trip_application.dart';
-import 'package:vamos_cartographie/domain_features/route/injection/stored_sketches_store.dart';
+import 'package:vamos_cartographie/data/trip/route/injection/stored_sketches_store.dart';
 import 'package:vamos_cartographie/map/engine/trip_history.dart';
 import 'package:path_editor/path_editor.dart';
 

@@ -4,8 +4,8 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:vamos_cartographie/domain_features/atlas/data/territory_cache.dart';
-import 'package:vamos_cartographie/domain_features/atlas/data/territory_file_datasource.dart';
+import 'package:vamos_cartographie/data/discovery/atlas/data/territory_cache.dart';
+import 'package:vamos_cartographie/data/discovery/atlas/data/territory_file_datasource.dart';
 
 Uint8List _file(String version) => utf8.encode(
   jsonEncode({

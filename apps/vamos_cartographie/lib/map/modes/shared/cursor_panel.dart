@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:trip_map_modes/trip_map_modes.dart';
 
 import 'package:trip_application/trip_application.dart';
-import 'package:vamos_cartographie/domain_features/route/injection/route_store.dart';
+import 'package:vamos_cartographie/data/trip/route/injection/route_store.dart';
 import 'package:vamos_cartographie/map/camera/map_camera_provider.dart';
 
 /// Entrer dans l'outil « Tracer » depuis [anchor] : un calque neuf, qui part

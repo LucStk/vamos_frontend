@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:vamos_cartographie/domain_features/content/domain/content_container.dart';
-import 'package:vamos_cartographie/domain_features/content/presentation/content_blocks_view.dart';
-import 'package:vamos_cartographie/domain_features/content/presentation/content_carousel_picker.dart';
+import 'package:vamos_cartographie/data/trip/content/domain/content_container.dart';
+import 'package:vamos_cartographie/data/trip/content/presentation/content_blocks_view.dart';
+import 'package:vamos_cartographie/data/trip/content/presentation/content_carousel_picker.dart';
 import 'package:trip_application/trip_application.dart';
 
 /// Le contenu d'une étape : ses blocs ordonnés, photos et notes mêlées.

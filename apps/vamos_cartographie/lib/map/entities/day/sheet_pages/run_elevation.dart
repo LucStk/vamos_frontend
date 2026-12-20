@@ -4,10 +4,10 @@ import 'package:tile_analysis/elevation.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/app_services/elevation/elevation_tile_loader.dart';
 import 'package:vamos_cartographie/core/network/elevation_tiles_config.dart';
-import 'package:vamos_cartographie/domain_features/day/injection/run_note_providers.dart';
-import 'package:vamos_cartographie/domain_features/day/providers/day_providers.dart';
-import 'package:vamos_cartographie/domain_features/route/injection/route_store.dart';
-import 'package:vamos_cartographie/domain_features/route/injection/span_queries.dart';
+import 'package:vamos_cartographie/data/trip/day/injection/run_note_providers.dart';
+import 'package:vamos_cartographie/data/trip/day/providers/day_providers.dart';
+import 'package:vamos_cartographie/data/trip/route/injection/route_store.dart';
+import 'package:vamos_cartographie/data/trip/route/injection/span_queries.dart';
 import 'package:vamos_cartographie/map/modes/shared/helpers/section_slice.dart';
 
 /// Le profil d'altitude du morceau [RunKey], calculé côté client depuis les

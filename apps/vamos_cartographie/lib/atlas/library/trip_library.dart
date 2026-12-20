@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vamos_cartographie/atlas/providers/atlas_providers.dart';
-import 'package:vamos_cartographie/domain_features/trip/presentation/trip_grid_card.dart';
+import 'package:vamos_cartographie/data/trip/trip/presentation/trip_grid_card.dart';
 import 'package:vamos_cartographie/routing/trip_navigation.dart';
 import 'package:vamos_cartographie/l10n/l10n.dart';
 import 'package:discovery_application/discovery_application.dart';

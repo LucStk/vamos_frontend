@@ -4,8 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:trip_map_modes/trip_map_modes.dart';
 
 import 'package:riverpod_annotation/experimental/scope.dart';
-import 'package:vamos_cartographie/domain_features/trip/injection/recent_trips_provider.dart';
-import 'package:vamos_cartographie/domain_features/trip/injection/trip_store.dart';
+import 'package:vamos_cartographie/data/trip/trip/injection/recent_trips_provider.dart';
+import 'package:vamos_cartographie/data/trip/trip/injection/trip_store.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/modes/mode_view.dart';
 import 'package:vamos_cartographie/map/modes/toolbox_entrance.dart';

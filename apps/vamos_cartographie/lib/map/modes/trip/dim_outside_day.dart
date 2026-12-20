@@ -2,9 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:map_canvas/map_canvas.dart';
 import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:trip_application/trip_application.dart';
-import 'package:vamos_cartographie/domain_features/day/providers/day_providers.dart';
-import 'package:vamos_cartographie/domain_features/route/injection/route_polyline_provider.dart';
-import 'package:vamos_cartographie/domain_features/waypoint/injection/waypoint_queries.dart';
+import 'package:vamos_cartographie/data/trip/day/providers/day_providers.dart';
+import 'package:vamos_cartographie/data/trip/route/injection/route_polyline_provider.dart';
+import 'package:vamos_cartographie/data/trip/waypoint/injection/waypoint_queries.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/objects/route/segment/providers/segments_layer.dart';
 

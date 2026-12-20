@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:map_canvas/map_canvas.dart';
 import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:trip_application/trip_application.dart';
-import 'package:vamos_cartographie/domain_features/day/providers/day_providers.dart';
+import 'package:vamos_cartographie/data/trip/day/providers/day_providers.dart';
 import 'package:vamos_cartographie/map/objects/route/day_segment/providers/day_segment_item_provider.dart';
 import 'package:vamos_cartographie/map/objects/route/route.dart';
 

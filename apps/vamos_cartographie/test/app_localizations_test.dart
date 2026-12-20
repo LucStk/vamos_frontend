@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:domain_core/domain_core.dart';
 import 'package:vamos_cartographie/core/errors/server_failures.dart';
-import 'package:vamos_cartographie/domain_features/auth/data/sign_in_failures.dart';
+import 'package:vamos_cartographie/data/account/auth/data/sign_in_failures.dart';
 import 'package:vamos_cartographie/l10n/l10n.dart';
 
 void main() {

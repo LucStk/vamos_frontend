@@ -2,10 +2,10 @@ import 'package:domain_core/domain_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:vamos_cartographie/domain_features/content/domain/content_block.dart';
-import 'package:vamos_cartographie/domain_features/content/domain/content_container.dart';
-import 'package:vamos_cartographie/domain_features/content/injection/content_providers.dart';
-import 'package:vamos_cartographie/domain_features/content/presentation/content_carousel_picker.dart';
+import 'package:vamos_cartographie/data/trip/content/domain/content_block.dart';
+import 'package:vamos_cartographie/data/trip/content/domain/content_container.dart';
+import 'package:vamos_cartographie/data/trip/content/injection/content_providers.dart';
+import 'package:vamos_cartographie/data/trip/content/presentation/content_carousel_picker.dart';
 import 'package:vamos_cartographie/l10n/app_localizations.dart';
 import 'package:vamos_cartographie/map/modes/trip/ui/trip_notebook.dart';
 

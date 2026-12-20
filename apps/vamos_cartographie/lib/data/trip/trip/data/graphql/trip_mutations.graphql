@@ -1,0 +1,37 @@
+#import "trip_fields.graphql"
+#import "/data/shared/stored_file/data/graphql/file_storage_fields.graphql"
+#import "/data/trip/route/data/graphql/route_fields.graphql"
+#import "/data/trip/trip/data/graphql/trip_fields.graphql"
+
+mutation UpdateTrip($id: UUID!, $input: TripUpdateInput!) {
+    updateTrip(input: $input, id: $id) {
+        ...TripSummary
+    }
+}
+
+mutation CreateBlankTrip($origin: LatLngInput) {
+    createBlankTrip(origin: $origin) {
+        ...TripSummary
+    }
+}
+
+mutation DeleteTrip($id: UUID!) {
+    deleteTrip(id: $id)
+}
+
+mutation SetTripOrigin($id: UUID!, $origin: LatLngInput!) {
+    setTripOrigin(id: $id, origin: $origin) {
+        ...EditRouteResult
+    }
+}
+
+mutation SaveTrip($tripId: UUID!) {
+    saveTrip(tripId: $tripId) {
+        ...TripSummary
+    }
+}
+mutation UnSaveTrip($tripId: UUID!) {
+    unsaveTrip(tripId: $tripId) {
+        ...TripSummary
+    }
+}

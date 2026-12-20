@@ -5,9 +5,9 @@ import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/core/errors/mapping_failure.dart';
 import 'package:vamos_cartographie/core/errors/server_failures.dart';
 import 'package:vamos_cartographie/core/errors/session_failures.dart';
-import 'package:vamos_cartographie/domain_features/auth/data/sign_in_failures.dart';
-import 'package:vamos_cartographie/domain_features/route/data/route_failures.dart';
-import 'package:vamos_cartographie/domain_features/user_profile/data/user_profile_failures.dart';
+import 'package:vamos_cartographie/data/account/auth/data/sign_in_failures.dart';
+import 'package:vamos_cartographie/data/trip/route/data/route_failures.dart';
+import 'package:vamos_cartographie/data/account/user_profile/data/user_profile_failures.dart';
 import 'package:vamos_cartographie/l10n/app_localizations.dart';
 import 'package:path_editor/path_editor.dart';
 

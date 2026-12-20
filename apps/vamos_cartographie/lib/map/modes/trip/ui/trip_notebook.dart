@@ -2,8 +2,8 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:trip_application/trip_application.dart';
-import 'package:vamos_cartographie/domain_features/content/domain/content_container.dart';
-import 'package:vamos_cartographie/domain_features/content/presentation/content_carousel_picker.dart';
+import 'package:vamos_cartographie/data/trip/content/domain/content_container.dart';
+import 'package:vamos_cartographie/data/trip/content/presentation/content_carousel_picker.dart';
 import 'package:vamos_cartographie/map/ui/chrome/sheets/sheet_metrics.dart';
 import 'package:vamos_cartographie/l10n/l10n.dart';
 

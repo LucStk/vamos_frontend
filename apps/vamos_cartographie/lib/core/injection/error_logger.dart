@@ -1,7 +1,7 @@
 import 'package:domain_core/domain_core.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import '../erreur_handler.dart';
+import 'package:vamos_cartographie/core/erreur_handler.dart';
 
 part 'error_logger.g.dart';
 

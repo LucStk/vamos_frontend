@@ -7,7 +7,7 @@ import 'package:trip_application/trip_application.dart';
 import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:vamos_cartographie/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/layers/hidden_layers.dart';
-import 'package:vamos_cartographie/domain_features/route/injection/stored_sketches_store.dart';
+import 'package:vamos_cartographie/data/trip/route/injection/stored_sketches_store.dart';
 import 'package:path_editor/path_editor.dart';
 
 /// Ce que l'outil Lignes montre ([tool]) : le premier point d'une ligne à

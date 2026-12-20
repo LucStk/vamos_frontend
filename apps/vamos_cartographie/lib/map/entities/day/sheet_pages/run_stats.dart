@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:trip_application/trip_application.dart';
-import 'package:vamos_cartographie/domain_features/day/injection/run_note_providers.dart';
-import 'package:vamos_cartographie/domain_features/day/providers/day_providers.dart';
-import 'package:vamos_cartographie/domain_features/route/injection/route_store.dart';
-import 'package:vamos_cartographie/domain_features/route/injection/span_queries.dart';
+import 'package:vamos_cartographie/data/trip/day/injection/run_note_providers.dart';
+import 'package:vamos_cartographie/data/trip/day/providers/day_providers.dart';
+import 'package:vamos_cartographie/data/trip/route/injection/route_store.dart';
+import 'package:vamos_cartographie/data/trip/route/injection/span_queries.dart';
 import 'package:vamos_cartographie/map/modes/shared/helpers/section_slice.dart';
 import 'package:vamos_cartographie/l10n/l10n.dart';
 import 'package:path_editor/path_editor.dart';

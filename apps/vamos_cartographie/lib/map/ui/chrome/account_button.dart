@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:vamos_cartographie/domain_features/auth/providers/providers.dart';
-import 'package:vamos_cartographie/domain_features/user_profile/providers/user_session_providers.dart';
+import 'package:vamos_cartographie/data/account/auth/providers/providers.dart';
+import 'package:vamos_cartographie/data/account/user_profile/providers/user_session_providers.dart';
 
 class AccountButton extends ConsumerWidget {
   const AccountButton({super.key, required this.onTap});

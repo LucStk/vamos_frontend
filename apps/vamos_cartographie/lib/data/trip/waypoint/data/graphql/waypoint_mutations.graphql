@@ -1,0 +1,21 @@
+#import "waypoint_fields.graphql"
+#import "/data/shared/stored_file/data/graphql/file_storage_fields.graphql"
+
+mutation UpdateWaypoint($id: UUID!, $waypoint: WaypointUpdateInput!) {
+    updateWaypoint(input: $waypoint, id: $id) {
+        ...WaypointDetails
+    }
+}
+
+mutation CreateBlankWaypointFromPosition(
+    $tripId: UUID!
+    $latLng: LatLngInput!
+) {
+    createBlankWaypointFromPosition(tripId: $tripId, latLng: $latLng) {
+        ...WaypointDetails
+    }
+}
+
+mutation DeleteWaypoint($id: UUID!) {
+    deleteWaypoint(id: $id)
+}

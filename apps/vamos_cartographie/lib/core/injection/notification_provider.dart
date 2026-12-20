@@ -3,8 +3,8 @@ import 'dart:collection';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import '../domain/notification_type.dart';
-import '../../app_services/notification/notification.dart';
+import 'package:vamos_cartographie/core/domain/notification_type.dart';
+import 'package:vamos_cartographie/app_services/notification/notification.dart';
 
 part 'notification_provider.g.dart';
 

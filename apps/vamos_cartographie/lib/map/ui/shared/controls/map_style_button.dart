@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:vamos_cartographie/domain_features/trip/presentation/mobility_type_display.dart';
+import 'package:vamos_cartographie/data/trip/trip/presentation/mobility_type_display.dart';
 import 'package:vamos_cartographie/map/layers/base_map.dart';
 import 'package:vamos_cartographie/map/layers/network_highlight.dart';
 import 'package:vamos_cartographie/l10n/l10n.dart';

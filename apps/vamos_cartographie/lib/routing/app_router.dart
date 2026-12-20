@@ -6,7 +6,7 @@ import 'package:vamos_cartographie/discover/discover_screen.dart';
 import 'package:vamos_cartographie/routing/map_shell.dart';
 
 import 'package:vamos_cartographie/routing/routes/auth_routes.dart' as auth;
-import 'package:vamos_cartographie/domain_features/auth/providers/providers.dart';
+import 'package:vamos_cartographie/data/account/auth/providers/providers.dart';
 part 'app_router.g.dart';
 
 /// La route "/" n'affiche rien elle-même : la carte vit dans [MapShell].

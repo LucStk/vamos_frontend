@@ -3,8 +3,8 @@ import 'package:domain_core/domain_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:trip_application/trip_application.dart';
-import 'package:vamos_cartographie/domain_features/pin/injection/pin_store.dart';
-import 'package:vamos_cartographie/domain_features/trip/injection/trip_data_loader.dart';
+import 'package:vamos_cartographie/data/trip/pin/injection/pin_store.dart';
+import 'package:vamos_cartographie/data/trip/trip/injection/trip_data_loader.dart';
 import 'package:vamos_cartographie/l10n/l10n.dart';
 
 /// Le pin [id] devient une étape de la route : même contenu.

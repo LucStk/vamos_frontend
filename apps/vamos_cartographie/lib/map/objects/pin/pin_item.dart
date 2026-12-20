@@ -4,7 +4,7 @@ import 'package:domain_core/domain_core.dart';
 import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:map_canvas/map_canvas.dart';
 import 'package:trip_application/trip_application.dart';
-import 'package:vamos_cartographie/domain_features/waypoint/presentation/waypoint_kind_display.dart';
+import 'package:vamos_cartographie/data/trip/waypoint/presentation/waypoint_kind_display.dart';
 import 'package:vamos_cartographie/map/objects/shared/pin/push_pin_style.dart';
 
 /// Un pin du voyage : une épingle plantée librement sur la carte, non liée à

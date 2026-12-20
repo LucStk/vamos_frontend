@@ -1,6 +1,6 @@
 import 'package:domain_core/domain_core.dart';
 import 'package:test/test.dart';
-import 'package:vamos_cartographie/domain_features/geosearch/domain/poi_area.dart';
+import 'package:vamos_cartographie/data/shared/geosearch/domain/poi_area.dart';
 
 void main() {
   const view = MapLatLngBounds(

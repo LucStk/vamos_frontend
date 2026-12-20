@@ -2,7 +2,7 @@ import 'package:map_canvas/map_canvas.dart';
 import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:trip_application/trip_application.dart';
-import 'package:vamos_cartographie/domain_features/pin/injection/pin_queries.dart';
+import 'package:vamos_cartographie/data/trip/pin/injection/pin_queries.dart';
 import 'package:vamos_cartographie/map/objects/pin/pin_item.dart';
 
 part 'pin_item_provider.g.dart';

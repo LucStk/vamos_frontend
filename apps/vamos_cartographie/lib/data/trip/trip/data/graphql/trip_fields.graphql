@@ -1,0 +1,33 @@
+#import "/data/shared/stored_file/data/graphql/file_storage_fields.graphql"
+#import "/data/account/user_profile/data/graphql/user_profile_fields.graphql"
+#import "/data/trip/route/data/graphql/route_fields.graphql"
+#import "/data/trip/pin/data/graphql/pin_fields.graphql"
+
+fragment TripSummary on TripType {
+    id
+    title
+    date
+    status
+    description
+    coverImage {
+        ...StoredFile
+    }
+    snapshot {
+        ...StoredFile
+    }
+    imageCount
+    owner {
+        ...UserProfileDetails
+    }
+}
+
+fragment TripFull on TripType {
+    ...TripSummary
+    ...TripRouteEditing
+    waypoints {
+        ...WaypointDetails
+    }
+    pins {
+        ...PinDetails
+    }
+}

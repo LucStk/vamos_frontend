@@ -1,0 +1,31 @@
+#import "/core/graphql/geo_fields.graphql"
+#import "/data/trip/trip/data/graphql/trip_fields.graphql"
+
+query TripsInTerritories(
+    $territories: [UUID!]!
+    $filters: TripDiscoveryFilters
+    $offset: Int! = 0
+    $limit: Int! = 20
+) {
+    tripsInTerritories(
+        territories: $territories
+        filters: $filters
+        offset: $offset
+        limit: $limit
+    ) {
+        totalCount
+        hasMore
+        trips {
+            score
+            daysCount
+            lengthM
+            mainMobility
+            preview {
+                ...LatLng
+            }
+            trip {
+                ...TripSummary
+            }
+        }
+    }
+}

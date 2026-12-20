@@ -6,8 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:trip_application/trip_application.dart';
-import 'package:vamos_cartographie/domain_features/route/data/graphql/graphql.dart';
-import 'package:vamos_cartographie/domain_features/route/data/route_sketches_repository_impl.dart';
+import 'package:vamos_cartographie/data/trip/route/data/graphql/graphql.dart';
+import 'package:vamos_cartographie/data/trip/route/data/route_sketches_repository_impl.dart';
 import 'package:path_editor/path_editor.dart';
 
 final _trip = TripId('t');

@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:trip_application/trip_application.dart';
-import 'package:vamos_cartographie/domain_features/trip/injection/trip_store.dart';
-import 'package:vamos_cartographie/domain_features/user_profile/providers/profile_store.dart';
+import 'package:vamos_cartographie/data/trip/trip/injection/trip_store.dart';
+import 'package:vamos_cartographie/data/account/user_profile/providers/profile_store.dart';
 import 'package:vamos_cartographie/routing/routes/auth_routes.dart';
 import 'package:vamos_cartographie/l10n/l10n.dart';
 

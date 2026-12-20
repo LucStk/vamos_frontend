@@ -3,7 +3,7 @@ import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'package:riverpod/riverpod.dart';
-import 'package:vamos_cartographie/domain_features/trip/injection/trip_discovery_provider.dart';
+import 'package:vamos_cartographie/data/discovery/discovery/trip_discovery_provider.dart';
 import 'package:vamos_cartographie/map/objects/trip/style/trip_palette.dart';
 import 'package:vamos_cartographie/map/objects/trip/trip_item.dart';
 part 'trips_layer.g.dart';

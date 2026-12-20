@@ -2,7 +2,7 @@ import 'package:trip_application/trip_application.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:vamos_cartographie/domain_features/route/data/gps_layer_repository.dart';
+import 'package:vamos_cartographie/data/trip/route/data/gps_layer_repository.dart';
 import 'package:vamos_cartographie/map/modes/trip_edit/layers/route_cursor.dart';
 import 'package:vamos_cartographie/l10n/l10n.dart';
 
