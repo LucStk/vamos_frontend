@@ -137,6 +137,7 @@ class _DayInfoDialogState extends ConsumerState<DayInfoDialog> {
 
     return InfoDialog(
       key: kSelectionDialogKey,
+      notebook: true,
       onClose: widget.onClose,
       onPrevious: widget.onPrevious,
       onNext: widget.onNext,

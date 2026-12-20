@@ -69,10 +69,10 @@ void main() {
     'l’éditeur a une barre « + » avant, entre et après les contenus',
     (tester) async {
       // Assez haut pour que toute la page soit construite.
-    tester.view.physicalSize = const Size(400, 1600);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(_app(editable: true));
+      tester.view.physicalSize = const Size(400, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(_app(editable: true));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('notebook_header')));
       await tester.pumpAndSettle();
@@ -134,6 +134,26 @@ void main() {
     expect(
       tester.getTopLeft(find.text('Fado le soir.')).dy,
       lessThan(tester.getTopLeft(find.text('Lisbonne')).dy),
+    );
+  });
+
+  testWidgets('tiré, le carnet reste à la hauteur où on le lâche', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app(editable: false));
+    await tester.pumpAndSettle();
+    final header = find.byKey(const ValueKey('notebook_header'));
+    final closedTop = tester.getTopLeft(header).dy;
+
+    await tester.timedDrag(
+      header,
+      const Offset(0, -150),
+      const Duration(milliseconds: 600),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester.getTopLeft(header).dy,
+      moreOrLessEquals(closedTop - 150, epsilon: 4),
     );
   });
 }
