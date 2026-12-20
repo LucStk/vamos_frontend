@@ -130,6 +130,33 @@
       }
     },
     {
+      "id": "bike-cycle-route",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "transportation_name",
+      "filter": [
+        "all",
+        ["==", ["global-state", "mobility"], "bike"],
+        [
+          "any",
+          ["in", ["get", "route_1_network"], ["literal", ["icn", "ncn"]]],
+          ["in", ["get", "route_2_network"], ["literal", ["icn", "ncn"]]],
+          ["in", ["get", "route_3_network"], ["literal", ["icn", "ncn"]]]
+        ]
+      ],
+      "paint": {
+        "line-color": "#00897B",
+        "line-opacity": 0.45,
+        "line-width": [
+          "interpolate",
+          ["linear"],
+          ["zoom"],
+          8, 2,
+          16, 8
+        ]
+      }
+    },
+    {
       "id": "bike-way",
       "type": "line",
       "source": "openmaptiles",
