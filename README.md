@@ -153,6 +153,10 @@ flutter run --dart-define-from-file=env/dev.env \
 
 Avec le flake, `run-phone` (téléphone USB, avec `adb reverse` des ports 8000
 et 8333) et `run-preview` (aperçu Linux) passent `env/dev.env` d'eux-mêmes.
+`run-preview` vise en plus toujours le backend local
+(`http://localhost:8000/graphql/`, territoires sur le port 8333), quel que
+soit `BACKEND_URL` dans `env/dev.env` ; un `--dart-define` en argument
+l'emporte.
 Les configurations de `.vscode/launch.json` aussi.
 
 ### Build de release

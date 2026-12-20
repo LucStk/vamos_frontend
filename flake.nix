@@ -68,11 +68,17 @@
         # Forcée en X11 (XWayland) : sous Wayland, Flutter 3.50 n'affiche pas
         # la fenêtre de main_preview.dart (« Timed out waiting for subsurface
         # frame »).
+        # Vise toujours le backend local (localhost:8000), quel que soit
+        # BACKEND_URL dans env/dev.env ; TERRITORIES_URL vidé pour qu'il en
+        # soit déduit (localhost:8333). Un --dart-define passé en argument
+        # l'emporte.
         runPreview = pkgs.writeShellScriptBin "run-preview" ''
           set -euo pipefail
           cd "$(${pkgs.git}/bin/git rev-parse --show-toplevel)/apps/vamos_cartographie"
           GDK_BACKEND=x11 exec flutter run -d linux -t lib/main_preview.dart \
-            --dart-define-from-file=env/dev.env "$@"
+            --dart-define-from-file=env/dev.env \
+            --dart-define=BACKEND_URL=http://localhost:8000/graphql/ \
+            --dart-define=TERRITORIES_URL= "$@"
         '';
 
         # `gen [package]` : lance build_runner sur un seul package du workspace
