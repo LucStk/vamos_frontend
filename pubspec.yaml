@@ -9,6 +9,7 @@ workspace:
   - packages/domain_core
   - packages/map_canvas
   - packages/map_engine
+  - packages/path_editor
   - packages/sketch_matching
   - packages/terrain_elevation
   - packages/stored_file_application

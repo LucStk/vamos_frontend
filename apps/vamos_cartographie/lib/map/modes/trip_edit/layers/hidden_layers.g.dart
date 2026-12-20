@@ -308,8 +308,13 @@ final layerEditorProvider = LayerEditorFamily._();
 /// composer.
 
 final class LayerEditorProvider
-    extends $FunctionalProvider<LayerEditor, LayerEditor, LayerEditor>
-    with $Provider<LayerEditor> {
+    extends
+        $FunctionalProvider<
+          LayerEditor<TripId>,
+          LayerEditor<TripId>,
+          LayerEditor<TripId>
+        >
+    with $Provider<LayerEditor<TripId>> {
   /// La gestion des calques du voyage [tripId] : les ranger, les masquer, les
   /// composer.
   LayerEditorProvider._({
@@ -335,20 +340,21 @@ final class LayerEditorProvider
 
   @$internal
   @override
-  $ProviderElement<LayerEditor> $createElement($ProviderPointer pointer) =>
-      $ProviderElement(pointer);
+  $ProviderElement<LayerEditor<TripId>> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
 
   @override
-  LayerEditor create(Ref ref) {
+  LayerEditor<TripId> create(Ref ref) {
     final argument = this.argument as TripId;
     return layerEditor(ref, argument);
   }
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(LayerEditor value) {
+  Override overrideWithValue(LayerEditor<TripId> value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<LayerEditor>(value),
+      providerOverride: $SyncValueProvider<LayerEditor<TripId>>(value),
     );
   }
 
@@ -363,13 +369,13 @@ final class LayerEditorProvider
   }
 }
 
-String _$layerEditorHash() => r'1677670bfe877f51b797eaa610f5752bed811e39';
+String _$layerEditorHash() => r'7080a55a940f74acba86431584a5c820d1d49fba';
 
 /// La gestion des calques du voyage [tripId] : les ranger, les masquer, les
 /// composer.
 
 final class LayerEditorFamily extends $Family
-    with $FunctionalFamilyOverride<LayerEditor, TripId> {
+    with $FunctionalFamilyOverride<LayerEditor<TripId>, TripId> {
   LayerEditorFamily._()
     : super(
         retry: null,

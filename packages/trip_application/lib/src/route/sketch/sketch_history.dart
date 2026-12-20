@@ -1,9 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:domain_core/domain_core.dart';
-import 'package:trip_application/src/route/domain/mobility_types.dart';
-import 'package:trip_application/src/route/domain/spans/edit_span.dart';
 import 'package:trip_application/src/route/sketch/sketch_action.dart';
+import 'package:path_editor/path_editor.dart';
 
 /// Début d'une portion homogène dans une liste de points.
 ///
@@ -38,11 +37,7 @@ final class ResolvedSketch {
     required this.mobilities,
   });
 
-  static const empty = ResolvedSketch(
-    points: [],
-    sources: [],
-    mobilities: [],
-  );
+  static const empty = ResolvedSketch(points: [], sources: [], mobilities: []);
 
   final List<WorldOffset> points;
 
@@ -233,16 +228,4 @@ final class SketchHistory {
 
   @override
   int get hashCode => Object.hash(cursor, Object.hashAll(actions));
-}
-
-/// Deux listes qui disent la même chose, élément par élément.
-///
-/// À la main : `package:collection` n'est pas une dépendance de ce paquet, et
-/// une égalité de liste ne justifie pas de l'ajouter.
-bool sameItems<T>(List<T> a, List<T> b) {
-  if (a.length != b.length) return false;
-  for (var i = 0; i < a.length; i++) {
-    if (a[i] != b[i]) return false;
-  }
-  return true;
 }

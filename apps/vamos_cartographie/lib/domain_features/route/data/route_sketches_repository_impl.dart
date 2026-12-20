@@ -33,7 +33,7 @@ import 'package:vamos_cartographie/domain_features/route/injection/stored_sketch
 /// Le rangement des calques et leurs compositions arrivent avec eux, et
 /// s'écrivent de la même façon.
 final class RouteSketchesRepositoryImpl
-    implements StoredSketchesRepository, LayersRepository {
+    implements StoredSketchesRepository, LayersRepository<TripId> {
   RouteSketchesRepositoryImpl(
     this._client, {
     StoredSketchesStore? device,

@@ -1,9 +1,8 @@
 import 'package:domain_core/domain_core.dart';
-import 'package:trip_application/src/route/sketch/sketch_history.dart';
-import 'package:trip_application/src/route/sketch/stored_composition.dart';
-import 'package:trip_application/src/trip/domain/trip.dart';
+import 'package:path_editor/src/domain/same_items.dart';
+import 'package:path_editor/src/domain/stored_composition.dart';
 
-/// Le rangement des calques d'un voyage : leur ordre, du dessus au dessous,
+/// Le rangement des calques d'un propriétaire : leur ordre, du dessus au dessous,
 /// ceux qui sont masqués, et les dossiers qui les regroupent. Des ids
 /// bruts : esquisses et compositions s'y rangent ensemble.
 typedef LayerArrangement = ({
@@ -61,29 +60,26 @@ final class LayerFolder {
   int get hashCode => Object.hash(id, title, Object.hashAll(layers));
 }
 
-/// Ce que les calques d'un voyage ont en commun, gardé à côté d'eux : leur
-/// rangement et leurs compositions.
+/// Ce que les calques d'un propriétaire [K] (un voyage, pour l'app) ont en
+/// commun, gardé à côté d'eux : leur rangement et leurs compositions.
 ///
 /// Les lectures sont synchrones : elles rendent ce qui a été lu avec les
 /// calques, ou dernièrement écrit. Les écritures changent la mémoire tout de
 /// suite et partent ensuite, dans l'ordre.
-abstract interface class LayersRepository {
-  LayerArrangement arrangementOf(TripId tripId);
+abstract interface class LayersRepository<K> {
+  LayerArrangement arrangementOf(K owner);
 
-  Future<void> arrange(TripId tripId, LayerArrangement arrangement);
+  Future<void> arrange(K owner, LayerArrangement arrangement);
 
-  List<StoredComposition> compositionsOf(TripId tripId);
+  List<StoredComposition> compositionsOf(K owner);
 
   /// Ajoute la composition, ou remplace celle de même id.
-  Future<void> saveComposition(TripId tripId, StoredComposition composition);
+  Future<void> saveComposition(K owner, StoredComposition composition);
 
   /// Fait de [compositionId] l'itinéraire suivi, à la place de l'ancien ;
   /// null : plus d'itinéraire.
-  Future<void> follow(TripId tripId, Id<StoredComposition>? compositionId);
+  Future<void> follow(K owner, Id<StoredComposition>? compositionId);
 
   /// Oublie la composition, pas ses calques.
-  Future<void> removeComposition(
-    TripId tripId,
-    Id<StoredComposition> compositionId,
-  );
+  Future<void> removeComposition(K owner, Id<StoredComposition> compositionId);
 }

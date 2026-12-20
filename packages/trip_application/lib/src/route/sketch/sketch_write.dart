@@ -1,8 +1,6 @@
 import 'package:domain_core/domain_core.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:trip_application/src/route/domain/mobility_types.dart';
-import 'package:trip_application/src/route/domain/spans/edit_span.dart';
-import 'package:trip_application/src/route/sketch/stored_sketch.dart';
+import 'package:path_editor/path_editor.dart';
 
 /// L'arête qu'une session d'édition est en train d'écrire.
 ///
@@ -69,8 +67,7 @@ final class SketchWrite {
   final String? title;
 
   /// La polyligne de l'arête : l'ancre, puis ce qui a été dessiné.
-  List<LatLng> get line =>
-      opensAtAnchor ? points : [origin.point, ...points];
+  List<LatLng> get line => opensAtAnchor ? points : [origin.point, ...points];
 
   List<StoredSpan<GeometrySource>> get edgeSources =>
       spansFromDraft(sources, opensAtAnchor: opensAtAnchor);

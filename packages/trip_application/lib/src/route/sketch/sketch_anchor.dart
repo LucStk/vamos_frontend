@@ -1,6 +1,6 @@
 import 'package:domain_core/domain_core.dart';
 import 'package:trip_application/src/route/domain/spans/mobility_span.dart';
-import 'package:trip_application/src/route/sketch/stored_sketch.dart';
+import 'package:path_editor/path_editor.dart';
 
 /// Ce qu'une ancre de tracé désigne sur la route.
 ///
@@ -143,9 +143,7 @@ final class PlanSketchAnchor extends SketchAnchor {
 
   @override
   bool operator ==(Object other) =>
-      other is PlanSketchAnchor &&
-      other.planId == planId &&
-      other.spot == spot;
+      other is PlanSketchAnchor && other.planId == planId && other.spot == spot;
 
   @override
   int get hashCode => Object.hash(planId, spot);

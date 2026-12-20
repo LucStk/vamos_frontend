@@ -1,5 +1,5 @@
 import 'package:latlong2/latlong.dart';
-import 'package:trip_application/src/route/domain/mobility_types.dart';
+import 'package:path_editor/path_editor.dart';
 
 /// Une catégorie et sa longueur : un type de voie, un revêtement…
 ///

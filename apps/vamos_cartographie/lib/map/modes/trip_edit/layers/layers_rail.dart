@@ -81,7 +81,7 @@ class _LayersRailState extends ConsumerState<LayersRail> {
   GlobalKey _placeKey(String key) => _placeKeys[key] ??= GlobalKey();
 
   /// Relève la place de chaque ligne de [rows], telles qu'elles sont.
-  void _measure(List<_Row> rows) {
+  void _measure(List<LayerRow> rows) {
     _places = [
       for (final r in rows)
         switch (_placeKeys[r.key]?.currentContext?.findRenderObject()) {
@@ -106,7 +106,7 @@ class _LayersRailState extends ConsumerState<LayersRail> {
 
   TripId get _tripId => widget.tripId;
 
-  LayerEditor get _layers => ref.read(layerEditorProvider(_tripId));
+  LayerEditor<TripId> get _layers => ref.read(layerEditorProvider(_tripId));
 
   @override
   void initState() {
@@ -147,150 +147,13 @@ class _LayersRailState extends ConsumerState<LayersRail> {
     context,
   )?.showSnackBar(SnackBar(content: Text(message)));
 
-  /// L'id brut d'un calque de la barre : esquisse ou assemblage.
-  static String _idOf(Object layer) => switch (layer) {
-    StoredSketch p => p.id.value,
-    StoredComposition c => c.id.value,
-    _ => throw ArgumentError(layer),
-  };
-
   // --- L'arbre --------------------------------------------------------------
 
-  /// L'arbre de la barre, tout déplié : les dossiers (à la place de leur
-  /// premier calque ; vides, en tête), les assemblages, les calques. Sous un
-  /// dossier, ses calques ; sous un assemblage, les calques qu'il met à la
-  /// suite, qui ne sont montrés que là.
-  List<_Row> _tree(
-    List<Object> layers,
-    List<LayerFolder> folders,
-    List<StoredComposition> compositions,
-  ) {
-    final byId = {for (final l in layers) _idOf(l): l};
-    final composed = {
-      for (final c in compositions)
-        for (final p in c.pieces) p.layer.value,
-    };
-    bool shownAtTop(Object l) =>
-        !(l is StoredSketch && composed.contains(l.id.value));
-    final folderOf = {
-      for (final f in folders)
-        for (final id in f.layers)
-          if (byId[id] case final l? when shownAtTop(l)) id: f,
-    };
-    final rows = <_Row>[];
-    void add(Object item, int depth, String parent, Object? within) {
-      final key = '$parent/${item is LayerFolder ? item.id : _idOf(item)}';
-      rows.add((item: item, depth: depth, key: key, parent: within));
-      if (item is LayerFolder) {
-        for (final l in layers) {
-          if (folderOf[_idOf(l)]?.id == item.id) {
-            add(l, depth + 1, key, item);
-          }
-        }
-      } else if (item is StoredComposition) {
-        for (final p in item.pieces) {
-          if (byId[p.layer.value] case final l?) add(l, depth + 1, key, item);
-        }
-      }
-    }
-
-    for (final f in folders) {
-      if (!folderOf.values.contains(f)) add(f, 0, '', null);
-    }
-    final shown = <String>{};
-    for (final l in layers) {
-      if (!shownAtTop(l)) continue;
-      if (folderOf[_idOf(l)] case final f?) {
-        if (shown.add(f.id)) add(f, 0, '', null);
-      } else {
-        add(l, 0, '', null);
-      }
-    }
-    return rows;
-  }
-
-  /// Les lignes de [tree] que la barre montre : rien sous ce qui est replié.
-  List<_Row> _shown(List<_Row> tree) {
-    final out = <_Row>[];
-    int? folded;
-    for (final row in tree) {
-      if (folded != null && row.depth > folded) continue;
-      folded = null;
-      out.add(row);
-      if (row.isBranch && !_isOpen(row.key)) folded = row.depth;
-    }
-    return out;
-  }
-
-  /// Ce qui est sous [row] dans [tree], lui compris.
-  static List<_Row> _subtree(List<_Row> tree, _Row row) {
-    final start = tree.indexOf(row);
-    var end = start + 1;
-    while (end < tree.length && tree[end].depth > row.depth) {
-      end++;
-    }
-    return tree.sublist(start, end);
-  }
-
-  /// [moved] peut-il être déposé dans [into], dossier ou assemblage ?
-  static bool _fitsIn(_Row moved, Object into) => switch (into) {
-    LayerFolder f =>
-      moved.item is! LayerFolder &&
-          !f.layers.contains(_idOf(moved.item)) &&
-          moved.parent is! StoredComposition,
-    StoredComposition c => switch (moved.item) {
-      StoredSketch p => !c.uses(p.id),
-      _ => false,
-    },
-    _ => false,
-  };
-
-  /// Dépose [moved] dans [into], dossier ou assemblage, sans changer
-  /// l'ordre. Un assemblage ne le prend que s'il le touche.
-  void _dropInto(_Row moved, Object into) {
-    switch ((into, moved.item)) {
-      case (LayerFolder f, final item):
-        _layers.fileInto(_idOf(item), f.id);
-      case (StoredComposition c, StoredSketch p):
-        if (_layers.addToComposition(c.id, p.id) != null) {
-          _say(context.l10n.layerNotTouchingAssembly);
-        }
-    }
-  }
-
-  /// Dépose [moved] dans l'espace qui précède [before] (null : au bout),
-  /// avec tout ce qui est sous lui. L'espace est dans [into] (un dossier ou
-  /// un assemblage ouvert) ou en haut (null) : un calque d'un dossier en
-  /// sort, un calque du haut entre dans le dossier. Un seul pas de
-  /// l'historique.
-  void _dropBefore(List<_Row> tree, _Row moved, _Row? before, Object? into) {
-    final block = _subtree(tree, moved);
-    // Posé parmi ce qu'il emmène : il ne bouge pas.
-    if (before != null && block.contains(before)) return;
-    if (into is StoredComposition) {
-      if (_fitsIn(moved, into)) _dropInto(moved, into);
-      return;
-    }
-    final others = [...tree]..removeWhere(block.contains);
-    final at = before == null ? others.length : others.indexOf(before);
-    others.insertAll(at < 0 ? others.length : at, block);
-    final ids = <String>{
-      for (final row in others)
-        if (row.item is! LayerFolder) _idOf(row.item),
-    }.toList();
-    final folder = into is LayerFolder ? into.id : null;
-    final current = switch (moved.parent) {
-      LayerFolder f => f.id,
-      _ => null,
-    };
-    final refiles =
-        moved.item is! LayerFolder &&
-        moved.parent is! StoredComposition &&
-        folder != current;
-    if (refiles) {
-      _layers.place(ids, _idOf(moved.item), folder);
-    } else {
-      _layers.reorder(ids);
+  /// Fait ce qu'un glisser a décidé (voir `LayerTree`). Un assemblage ne
+  /// prend un calque que s'il le touche.
+  void _drop(LayerMove move) {
+    if (_layers.apply(move) != null) {
+      _say(context.l10n.layerNotTouchingAssembly);
     }
   }
 
@@ -341,61 +204,31 @@ class _LayersRailState extends ConsumerState<LayersRail> {
   void _endSelection() => setState(() => _selected = null);
 
   /// Les lignes sélectionnées de [tree], dans l'ordre où on les a prises.
-  List<_Row> _selectedRows(List<_Row> tree) => [
-    for (final key in _selected ?? const <String>[])
-      ?tree.where((r) => r.key == key).firstOrNull,
+  List<LayerRow> _selectedRows(LayerTree tree) => [
+    for (final key in _selected ?? const <String>[]) ?tree.byKey(key),
   ];
 
-  /// Les calques (esquisses) que touchent [rows] : eux-mêmes, ceux de leurs
-  /// dossiers et de leurs assemblages.
-  static List<StoredSketch> _sketchesUnder(List<_Row> tree, List<_Row> rows) {
-    final out = <String, StoredSketch>{};
-    for (final row in rows) {
-      for (final r in _subtree(tree, row)) {
-        if (r.item case final StoredSketch p) out[p.id.value] = p;
-      }
-    }
-    return out.values.toList();
-  }
-
   /// Supprime [rows] : les calques, et les dossiers et assemblages avec
-  /// tous leurs calques.
-  void _delete(List<_Row> tree, List<_Row> rows) {
-    final sketches = _sketchesUnder(tree, rows);
-    for (final r in rows) {
-      for (final s in _subtree(tree, r)) {
-        if (s.item case final StoredComposition c) {
-          _layers.dropComposition(c.id);
-        }
-      }
-    }
-    // Les dossiers vidés partent avec ce qu'ils gardaient.
-    for (final r in rows) {
-      if (r.item case final LayerFolder f) _layers.dropFolder(f.id);
-    }
+  /// tous leurs calques. Les dossiers et les assemblages partent en un pas,
+  /// leurs calques en un autre.
+  void _delete(LayerTree tree, List<LayerRow> rows) {
+    final sketches = _layers.dropBranches(tree, rows);
     setState(() {
       _selected = null;
       _open = null;
     });
-    if (sketches.isNotEmpty) {
-      _edit((s) => s.dropPlans([for (final p in sketches) p.id]));
-    }
+    if (sketches.isNotEmpty) _edit((s) => s.dropPlans(sketches));
   }
 
   /// Masque tous les calques de [rows], ou les montre tous s'ils l'étaient.
-  void _toggleHidden(List<_Row> tree, List<_Row> rows) =>
-      _layers.toggleAllHidden([
-        for (final p in _sketchesUnder(tree, rows)) p.id.value,
-      ]);
+  void _toggleHidden(LayerTree tree, List<LayerRow> rows) => _layers
+      .toggleAllHidden([for (final p in tree.sketchesUnder(rows)) p.id.value]);
 
   /// Les calques que la barre désigne sur la carte : ceux de la ligne
   /// ouverte et de la sélection. Dit à la carte après la construction.
-  void _focus(List<_Row> tree) {
-    final rows = [
-      ..._selectedRows(tree),
-      ?tree.where((r) => r.key == _open).firstOrNull,
-    ];
-    final focus = {for (final p in _sketchesUnder(tree, rows)) p.id};
+  void _focus(LayerTree tree) {
+    final rows = [..._selectedRows(tree), ?tree.byKey(_open as String?)];
+    final focus = {for (final p in tree.sketchesUnder(rows)) p.id};
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         ref.read(layersInFocusProvider(_tripId).notifier).show(focus);
@@ -405,7 +238,7 @@ class _LayersRailState extends ConsumerState<LayersRail> {
 
   /// Fond les calques sélectionnés en un seul, le premier pris les
   /// recevant.
-  void _mergeSelected(List<_Row> tree) {
+  void _mergeSelected(LayerTree tree) {
     final sketches = [
       for (final r in _selectedRows(tree))
         if (r.item case final StoredSketch p) p,
@@ -424,7 +257,7 @@ class _LayersRailState extends ConsumerState<LayersRail> {
 
   /// Assemble les calques sélectionnés : un assemblage les met à la suite,
   /// sans les modifier.
-  void _assembleSelected(List<_Row> tree) {
+  void _assembleSelected(LayerTree tree) {
     final sketches = [
       for (final r in _selectedRows(tree))
         if (r.item case final StoredSketch p) p.id,
@@ -442,14 +275,14 @@ class _LayersRailState extends ConsumerState<LayersRail> {
 
   /// Le menu « Ranger dans un dossier » de la sélection, ouvert en [at].
   Future<void> _fileSelected(
-    List<_Row> tree,
+    LayerTree tree,
     RelativeRect at,
     List<LayerFolder> folders,
     String Function(LayerFolder) nameOf,
   ) async {
     final ids = [
       for (final r in _selectedRows(tree))
-        if (r.item is! LayerFolder) _idOf(r.item),
+        if (r.item is! LayerFolder) layerIdOf(r.item),
     ];
     if (ids.isEmpty) {
       _say(context.l10n.layerFolderInFolder);
@@ -557,24 +390,26 @@ class _LayersRailState extends ConsumerState<LayersRail> {
     final layers = orderedLayers<Object>(
       [...plans, ...compositions],
       ref.watch(layerOrderProvider(_tripId)),
-      _idOf,
+      layerIdOf,
     );
     final folders = ref.watch(layerFoldersProvider(_tripId));
-    final tree = _tree(layers, folders, compositions);
-    final rows = _shown(tree);
+    final tree = LayerTree.build(layers, folders, compositions);
+    final rows = tree.shown(_isOpen);
     final selected = _selected;
     String folderName(LayerFolder f) =>
         f.title ?? context.l10n.layerFolderNumbered(folders.indexOf(f) + 1);
-    final composedBorn = [...compositions]
-      ..sort((a, b) => a.id.value.compareTo(b.id.value));
     // Le numéro d'un calque suit sa naissance, pas sa place : il ne change
     // pas quand on le range.
-    final born = [...plans]..sort((a, b) => a.id.value.compareTo(b.id.value));
+    final planIds = [for (final p in plans) p.id.value];
+    final compositionIds = [for (final c in compositions) c.id.value];
     String nameOf(StoredSketch p) =>
-        p.title ?? context.l10n.layerNumbered(born.indexOf(p) + 1);
+        p.title ??
+        context.l10n.layerNumbered(numberByBirth(p.id.value, planIds));
     String compositionName(StoredComposition c) =>
         c.title ??
-        context.l10n.layerAssemblyNumbered(composedBorn.indexOf(c) + 1);
+        context.l10n.layerAssemblyNumbered(
+          numberByBirth(c.id.value, compositionIds),
+        );
     final hidden = ref.watch(hiddenLayersProvider(_tripId));
     bool anyShown(Iterable<String> ids) =>
         ids.any((id) => !hidden.contains(Id<StoredSketch>(id)));
@@ -604,24 +439,18 @@ class _LayersRailState extends ConsumerState<LayersRail> {
 
     // Les groupes ouverts : un fond grisé, d'autant plus soutenu qu'il est
     // profond, va du dossier ou de l'assemblage à son dernier calque.
-    int level(_Row r) => r.depth + (r.isBranch && _isOpen(r.key) ? 1 : 0);
+    int level(LayerRow r) => r.depth + (r.isBranch && _isOpen(r.key) ? 1 : 0);
     final levels = [for (final r in rows) level(r)];
 
     /// Ce qu'on lâche dans l'espace avant la ligne [i] ([i] == rows.length :
     /// au bout). Dans un groupe ouvert : juste après lui, ou entre deux de
     /// ses calques.
-    void dropAt(int i, _Row moved) {
-      final previous = i > 0 ? rows[i - 1] : null;
-      final next = i < rows.length ? rows[i] : null;
-      final Object? into = switch (previous) {
-        final p? when p.isBranch && _isOpen(p.key) => p.item,
-        final p? when p.depth > 0 && next?.parent == p.parent => p.parent,
-        _ => null,
-      };
-      _dropBefore(tree, moved, next, into);
+    void dropAt(int i, LayerRow moved) {
+      final site = dropSiteAt(rows, i, _isOpen);
+      _drop(tree.dropBefore(moved, site.before, site.into));
     }
 
-    Widget entryOf(_Row row, int i) {
+    Widget entryOf(LayerRow row, int i) {
       final layer = row.item;
       final key = row.key;
       final checked = selected?.contains(key);
@@ -640,7 +469,7 @@ class _LayersRailState extends ConsumerState<LayersRail> {
       switch (layer) {
         case LayerFolder():
           final members = [
-            for (final p in _sketchesUnder(tree, [row])) p.id.value,
+            for (final p in tree.sketchesUnder([row])) p.id.value,
           ];
           entry = _LayerEntry(
             name: folderName(layer),
@@ -703,7 +532,7 @@ class _LayersRailState extends ConsumerState<LayersRail> {
             onToggle: () => _layers.toggleHidden(layer.id.value),
             onTap: tap(() => setState(() => _open = _open == key ? null : key)),
             onLongPress: () => _select(key),
-            onConfront: _isTrace(layer)
+            onConfront: isGpsTrace(layer)
                 ? () {
                     setState(() => _open = null);
                     confrontGpsLayer(ref, context, _tripId, layer.id.value);
@@ -732,7 +561,7 @@ class _LayersRailState extends ConsumerState<LayersRail> {
               width: 2,
             ),
           ),
-          child: Draggable<_Row>(
+          child: Draggable<LayerRow>(
             data: row,
             dragAnchorStrategy: pointerDragAnchorStrategy,
             onDragStarted: () {
@@ -782,7 +611,7 @@ class _LayersRailState extends ConsumerState<LayersRail> {
     /// proche. Mesuré sur les places des lignes au début du glisser : un
     /// espace qui s'ouvre décale les lignes à l'écran, pas la décision, et
     /// rien ne bat sous le doigt.
-    void hoverAt(Offset at, _Row moved) {
+    void hoverAt(Offset at, LayerRow moved) {
       final places = _places;
       if (places.isEmpty) return;
       var gap = places.length;
@@ -796,7 +625,7 @@ class _LayersRailState extends ConsumerState<LayersRail> {
           final row = rows[i];
           if (row.isBranch &&
               row != moved &&
-              _fitsIn(moved, row.item) &&
+              canDropInto(moved, row.item) &&
               x > 0.25 &&
               x < 0.75) {
             _hover(over: row.key, gap: null);
@@ -860,7 +689,7 @@ class _LayersRailState extends ConsumerState<LayersRail> {
                             ),
                           ),
                         )
-                      : DragTarget<_Row>(
+                      : DragTarget<LayerRow>(
                           onWillAcceptWithDetails: (_) => true,
                           onMove: (d) => hoverAt(d.offset, d.data),
                           onLeave: (_) => _hover(over: null, gap: null),
@@ -872,7 +701,7 @@ class _LayersRailState extends ConsumerState<LayersRail> {
                                 .where((r) => r.key == over)
                                 .firstOrNull;
                             if (target != null) {
-                              _dropInto(d.data, target.item);
+                              _drop(dropInto(d.data, target.item));
                             } else if (gap != null) {
                               dropAt(gap, d.data);
                             }
@@ -945,25 +774,9 @@ class _LayersRailState extends ConsumerState<LayersRail> {
   }
 }
 
-/// Une ligne de la barre : un dossier, un assemblage ou un calque, à sa
-/// profondeur dans l'arbre. [key] : son chemin depuis le haut, unique même
-/// pour un calque montré sous deux assemblages. [parent] : le dossier ou
-/// l'assemblage où il est directement, null en haut.
-typedef _Row = ({Object item, int depth, String key, Object? parent});
-
 /// Sa place dans un groupe ouvert : la profondeur du fond grisé, et s'il en
 /// est le début ([opens]) ou la fin ([closes]).
 typedef _Group = ({int shade, bool opens, bool closes});
-
-extension on _Row {
-  /// Un dossier ou un assemblage : il se déplie.
-  bool get isBranch => item is LayerFolder || item is StoredComposition;
-}
-
-/// Une trace GPS : un calque d'une ligne, enregistré par la géolocalisation.
-bool _isTrace(StoredSketch plan) =>
-    plan.edges.length == 1 &&
-    plan.edges.single.sources.any((s) => s.value == GeometrySource.gpsRecorded);
 
 /// La barre des options de la sélection, au-dessus de celle des calques.
 class _SelectionBar extends StatelessWidget {
@@ -1503,7 +1316,9 @@ class _LayerCard extends StatelessWidget {
               ),
             if (onToggle != null)
               IconButton(
-                tooltip: visible ? context.l10n.commonHide : context.l10n.commonShow,
+                tooltip: visible
+                    ? context.l10n.commonHide
+                    : context.l10n.commonShow,
                 icon: Icon(visible ? Icons.visibility : Icons.visibility_off),
                 onPressed: onToggle,
               ),

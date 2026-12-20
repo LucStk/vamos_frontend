@@ -5,9 +5,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:domain_core/domain_core.dart';
 import 'package:trip_application/src/route/application/sketch_projector.dart';
 import 'package:trip_application/src/route/application/stored_sketches_repository.dart';
-import 'package:trip_application/src/route/domain/mobility_types.dart';
 import 'package:trip_application/src/route/domain/routing_failure.dart';
-import 'package:trip_application/src/route/domain/spans/edit_span.dart';
 import 'package:trip_application/src/route/sketch/plan_history.dart';
 import 'package:trip_application/src/route/sketch/plan_merge.dart';
 import 'package:trip_application/src/route/sketch/plan_restore.dart';
@@ -17,8 +15,8 @@ import 'package:trip_application/src/route/sketch/sketch_action.dart';
 import 'package:trip_application/src/route/sketch/sketch_anchor.dart';
 import 'package:trip_application/src/route/sketch/sketch_draft.dart';
 import 'package:trip_application/src/route/sketch/sketch_write.dart';
-import 'package:trip_application/src/route/sketch/stored_sketch.dart';
 import 'package:trip_application/src/trip/domain/trip.dart';
+import 'package:path_editor/path_editor.dart';
 
 /// L'édition des plans d'un voyage : le tracé en cours, et ceux qui sont
 /// gardés.

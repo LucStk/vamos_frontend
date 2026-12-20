@@ -46,18 +46,22 @@ List<LayerFolder> layerFolders(Ref ref, TripId tripId) {
 /// La gestion des calques du voyage [tripId] : les ranger, les masquer, les
 /// composer.
 @Riverpod(keepAlive: true)
-LayerEditor layerEditor(Ref ref, TripId tripId) => _AppLayerEditor(ref, tripId);
+LayerEditor<TripId> layerEditor(Ref ref, TripId tripId) =>
+    _AppLayerEditor(ref, tripId);
 
-final class _AppLayerEditor with LayerEditor {
+final class _AppLayerEditor with LayerEditor<TripId> {
   _AppLayerEditor(this._ref, this.tripId);
 
   final Ref _ref;
 
-  @override
   final TripId tripId;
 
   @override
-  LayersRepository get layersRepo => _ref.read(routeSketchesRepositoryProvider);
+  TripId get owner => tripId;
+
+  @override
+  LayersRepository<TripId> get layersRepo =>
+      _ref.read(routeSketchesRepositoryProvider);
 
   @override
   List<StoredSketch> get keptPlans =>
@@ -76,8 +80,9 @@ final class _AppLayerEditor with LayerEditor {
       debugPrint('$what : échec ($error)');
 
   @override
-  void recordLayers(LayerStep step) =>
-      _ref.read(tripHistoryProvider(tripId).notifier).recordAfter(step);
+  void recordLayers(LayerChange change) => _ref
+      .read(tripHistoryProvider(tripId).notifier)
+      .recordAfter(LayerStep.of(change));
 }
 
 /// Les calques que la barre désigne sur la carte : ceux de la ligne dont la

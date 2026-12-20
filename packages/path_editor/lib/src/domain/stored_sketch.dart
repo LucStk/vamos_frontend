@@ -1,7 +1,7 @@
 import 'package:domain_core/domain_core.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:trip_application/src/route/domain/mobility_types.dart';
-import 'package:trip_application/src/route/domain/spans/edit_span.dart';
+import 'package:path_editor/src/domain/geometry_source.dart';
+import 'package:path_editor/src/domain/mobility_type.dart';
 
 /// Début d'une portion homogène dans la polyligne d'une arête.
 ///

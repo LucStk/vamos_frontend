@@ -1,4 +1,6 @@
-export 'domain/mobility_types.dart';
+// Le noyau de l'éditeur, réexporté pour ceux qui lisent les plans par ici.
+export 'package:path_editor/path_editor.dart';
+
 export "domain/route.dart";
 export 'domain/route_insights.dart';
 export "domain/spans/spans.dart";
@@ -15,11 +17,7 @@ export "sketch/sketch_anchor.dart";
 export "sketch/sketch_draft.dart";
 export "sketch/sketch_history.dart";
 export 'sketch/sketch_write.dart';
-export 'sketch/stored_composition.dart';
-export 'sketch/stored_sketch.dart';
 
-export "application/layer_editor.dart";
-export "application/layers_repository.dart";
 export "application/plan_editor.dart";
 export "application/route_editor.dart";
 export "application/route_store.dart";

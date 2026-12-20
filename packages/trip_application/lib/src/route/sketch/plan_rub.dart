@@ -2,9 +2,8 @@ import 'dart:ui';
 
 import 'package:domain_core/domain_core.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:trip_application/src/route/domain/mobility_types.dart';
 import 'package:trip_application/src/route/sketch/sketch_action.dart';
-import 'package:trip_application/src/route/sketch/stored_sketch.dart';
+import 'package:path_editor/path_editor.dart';
 
 /// Un coup de gomme sur les plans gardés : ce qu'ils étaient, et ce qu'en
 /// laisse le doigt jusqu'ici.
@@ -79,9 +78,7 @@ final class PlanRub {
     final rubbed = {..._rubbed, ...hit};
     return PlanRub._(
       before: before,
-      shown: [
-        for (final plan in before) ?plan.rubbedOut(rubbed.contains),
-      ],
+      shown: [for (final plan in before) ?plan.rubbedOut(rubbed.contains)],
       rubbed: rubbed,
       targets: [
         for (final t in _targets)
@@ -157,7 +154,9 @@ List<RubSeam> seamsBetween(
     for (final e in old.edges) {
       final l = line(old, e);
       for (var i = 0; i + 1 < l.length; i++) {
-        known..add((l[i], l[i + 1]))..add((l[i + 1], l[i]));
+        known
+          ..add((l[i], l[i + 1]))
+          ..add((l[i + 1], l[i]));
       }
     }
     for (final e in plan.edges) {
@@ -173,13 +172,13 @@ List<RubSeam> seamsBetween(
             from: a,
             to: b,
             mobility: e.mobilities
-                    .lastWhere(
-                      (s) => s.startIndex <= i,
-                      orElse: () => e.mobilities.isEmpty
-                          ? const StoredSpan(0, kDefaultMobility)
-                          : e.mobilities.first,
-                    )
-                    .value,
+                .lastWhere(
+                  (s) => s.startIndex <= i,
+                  orElse: () => e.mobilities.isEmpty
+                      ? const StoredSpan(0, kDefaultMobility)
+                      : e.mobilities.first,
+                )
+                .value,
           ),
         );
       }

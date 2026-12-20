@@ -1,12 +1,11 @@
 import 'dart:ui';
 
 import 'package:domain_core/domain_core.dart';
-import 'package:trip_application/src/route/domain/mobility_types.dart';
-import 'package:trip_application/src/route/domain/spans/edit_span.dart';
 import 'package:trip_application/src/route/sketch/sketch_action.dart';
 import 'package:trip_application/src/route/sketch/sketch_anchor.dart';
 import 'package:trip_application/src/route/sketch/sketch_history.dart';
 import 'package:trip_application/src/route/sketch/sketch_write.dart';
+import 'package:path_editor/path_editor.dart';
 
 /// Tracé en cours de saisie, destiné à un calque.
 ///
@@ -201,9 +200,7 @@ final class SketchDraft {
     final all = points;
     final at = _lastRunStart;
     return (
-      from: at > 0
-          ? all[at - 1]
-          : (opensAtAnchor ? null : startAnchor.point),
+      from: at > 0 ? all[at - 1] : (opensAtAnchor ? null : startAnchor.point),
       points: at == 0 ? all : all.sublist(at),
       mobility: mobilities.isEmpty ? kDefaultMobility : mobilities.last.value,
     );
@@ -288,9 +285,8 @@ final class SketchDraft {
   ///
   /// Rien à recaler, rien à faire : sans quoi accepter un recalage vide
   /// effacerait la portion.
-  SketchDraft snapped(List<SketchSection> sections) => sections.isEmpty
-      ? this
-      : _replaying(history.push(SnapAction(sections)));
+  SketchDraft snapped(List<SketchSection> sections) =>
+      sections.isEmpty ? this : _replaying(history.push(SnapAction(sections)));
 
   /// Annule la dernière action.
   SketchDraft undo() => canUndo ? _replaying(history.undo()) : this;

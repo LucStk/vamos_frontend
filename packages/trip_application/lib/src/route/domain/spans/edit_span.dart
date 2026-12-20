@@ -1,17 +1,8 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:path_editor/path_editor.dart';
 import 'package:trip_application/src/route/domain/spans/route_span.dart';
 
 part 'edit_span.freezed.dart';
-
-enum GeometrySource {
-  computed,
-  drawn,
-  matched,
-  gpsRecorded,
-
-  /// Posé point par point avec l'outil ligne : des segments droits.
-  lined,
-}
 
 /// Identifiant d'une édition (une action de l'utilisateur). Plusieurs spans
 /// peuvent le partager : un retracé au milieu d'une édition la coupe en deux.

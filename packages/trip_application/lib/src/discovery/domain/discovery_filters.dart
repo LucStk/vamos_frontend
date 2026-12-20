@@ -1,4 +1,4 @@
-import 'package:trip_application/src/route/domain/mobility_types.dart';
+import 'package:path_editor/path_editor.dart';
 
 /// Ce que l'utilisateur veut voir sur la carte. `null` : pas de contrainte.
 ///

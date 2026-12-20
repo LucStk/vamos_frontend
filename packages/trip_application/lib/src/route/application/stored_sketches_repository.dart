@@ -1,9 +1,8 @@
 import 'package:domain_core/domain_core.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:trip_application/src/route/domain/mobility_types.dart';
 import 'package:trip_application/src/route/domain/routing_failure.dart';
-import 'package:trip_application/src/route/sketch/stored_sketch.dart';
 import 'package:trip_application/src/trip/domain/trip.dart';
+import 'package:path_editor/path_editor.dart';
 
 /// Les plans d'un voyage, tels qu'ils sont gardés (au serveur, `RouteSketch`).
 ///

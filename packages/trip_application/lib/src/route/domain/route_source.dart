@@ -1,8 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:latlong2/latlong.dart';
-import 'package:trip_application/src/route/domain/mobility_types.dart';
-import 'package:trip_application/src/route/sketch/stored_sketch.dart';
+import 'package:path_editor/path_editor.dart';
 
 /// Un calque parcouru par la route, dans son sens ou à rebours.
 ///
@@ -399,7 +398,7 @@ List<RoutePiece>? _pathTo(
         final ahead = reversed ? other.reversed.toList() : other;
         List<RoutePiece>? path;
         LatLng? entry;
-        if (_planar(end, ahead.first) <= _joinDistance) {
+        if (_planar(end, ahead.first) <= joinDistance) {
           // Bout à bout.
           path = [...pieces, RoutePiece(id, reversed: reversed)];
         } else if (junctionOn(line, ahead.first) case final b?
@@ -426,27 +425,6 @@ List<RoutePiece>? _pathTo(
   return null;
 }
 
-/// [point] posé sur [line], à un raccord (≈ 30 m près) : sa projection et
-/// sa position (index du sommet, plus la fraction de l'arête suivante).
-/// Null s'il n'y est pas.
-({LatLng point, double position})? junctionOn(List<LatLng> line, LatLng point) {
-  ({double d, int edge, double t})? best;
-  for (var i = 0; i + 1 < line.length; i++) {
-    final (t, d) = _project(point, line[i], line[i + 1]);
-    if (best == null || d < best.d) best = (d: d, edge: i, t: t);
-  }
-  if (best == null || best.d > _joinDistance) return null;
-  final a = line[best.edge];
-  final b = line[best.edge + 1];
-  return (
-    point: LatLng(
-      a.latitude + (b.latitude - a.latitude) * best.t,
-      a.longitude + (b.longitude - a.longitude) * best.t,
-    ),
-    position: best.edge + best.t,
-  );
-}
-
 /// Les fractions de [line] (la ligne entière du morceau, dans son sens)
 /// entre lesquelles la route parcourt [piece].
 ({double lo, double hi}) _bounds(List<LatLng> line, RoutePiece piece) {
@@ -461,7 +439,7 @@ List<RoutePiece>? _pathTo(
 double _distanceTo(List<LatLng> line, LatLng point) {
   var best = double.infinity;
   for (var i = 0; i + 1 < line.length; i++) {
-    best = math.min(best, _project(point, line[i], line[i + 1]).$2);
+    best = math.min(best, projectOnSegment(point, line[i], line[i + 1]).$2);
   }
   return best;
 }
@@ -471,7 +449,7 @@ double _distanceTo(List<LatLng> line, LatLng point) {
 double _position(List<LatLng> line, LatLng point) {
   var best = (double.infinity, 0.0);
   for (var i = 0; i + 1 < line.length; i++) {
-    final (t, d) = _project(point, line[i], line[i + 1]);
+    final (t, d) = projectOnSegment(point, line[i], line[i + 1]);
     if (d < best.$1) best = (d, i + t);
   }
   return best.$2;
@@ -479,9 +457,6 @@ double _position(List<LatLng> line, LatLng point) {
 
 /// ≈ 50 m : un point est posé sur un calque (`ATTACH_DISTANCE` au serveur).
 const _attachDistance = 4.5e-4;
-
-/// ≈ 30 m : deux calques se suivent (`JOIN_DISTANCE` au serveur).
-const _joinDistance = 2.7e-4;
 
 const _eps = 1e-9;
 
@@ -545,7 +520,7 @@ _At? _locateWithin(
   final candidates = <(double, _At)>[];
   var walked = 0.0;
   for (var i = 0; i < lengths.length; i++) {
-    final (t, d) = _project(point, line[i], line[i + 1]);
+    final (t, d) = projectOnSegment(point, line[i], line[i + 1]);
     final a = line[i];
     final b = line[i + 1];
     final p = LatLng(
@@ -627,19 +602,4 @@ double _planar(LatLng a, LatLng b) {
   final dx = (b.longitude - a.longitude) * k;
   final dy = b.latitude - a.latitude;
   return math.sqrt(dx * dx + dy * dy);
-}
-
-/// Position (0 → 1) et distance de [p] projeté sur le segment [a]–[b].
-(double, double) _project(LatLng p, LatLng a, LatLng b) {
-  final k = math.cos((a.latitude + b.latitude) / 2 * math.pi / 180);
-  final dx = (b.longitude - a.longitude) * k;
-  final dy = b.latitude - a.latitude;
-  final px = (p.longitude - a.longitude) * k;
-  final py = p.latitude - a.latitude;
-  final len2 = dx * dx + dy * dy;
-  if (len2 == 0) return (0, math.sqrt(px * px + py * py));
-  final t = ((px * dx + py * dy) / len2).clamp(0.0, 1.0);
-  final ex = px - t * dx;
-  final ey = py - t * dy;
-  return (t, math.sqrt(ex * ex + ey * ey));
 }

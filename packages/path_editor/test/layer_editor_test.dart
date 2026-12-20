@@ -3,12 +3,13 @@ import 'dart:async';
 import 'package:domain_core/domain_core.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:test/test.dart';
-import 'package:trip_application/trip_application.dart';
+import 'package:path_editor/path_editor.dart';
 
-final _trip = TripId('t');
+/// Le propriétaire des calques : pour l'app, un voyage.
+const _owner = 't';
 
 /// Le rangement et les compositions, en mémoire.
-final class _Repo implements LayersRepository {
+final class _Repo implements LayersRepository<String> {
   LayerArrangement arrangement = (
     order: const [],
     hidden: const {},
@@ -19,30 +20,30 @@ final class _Repo implements LayersRepository {
       compositions.where((c) => c.followed).firstOrNull?.id;
 
   @override
-  LayerArrangement arrangementOf(TripId tripId) => arrangement;
+  LayerArrangement arrangementOf(String owner) => arrangement;
 
   /// Ce que le serveur met à répondre : la mémoire change avant.
   Future<void> server = Future.value();
 
   @override
-  Future<void> arrange(TripId tripId, LayerArrangement arrangement) async {
+  Future<void> arrange(String owner, LayerArrangement arrangement) async {
     this.arrangement = arrangement;
     await server;
   }
 
   @override
-  List<StoredComposition> compositionsOf(TripId tripId) => compositions;
+  List<StoredComposition> compositionsOf(String owner) => compositions;
 
   @override
   Future<void> saveComposition(
-    TripId tripId,
+    String owner,
     StoredComposition composition,
   ) async => compositions
     ..removeWhere((c) => c.id == composition.id)
     ..add(composition);
 
   @override
-  Future<void> follow(TripId tripId, Id<StoredComposition>? id) async {
+  Future<void> follow(String owner, Id<StoredComposition>? id) async {
     // Comme le dépôt de l'application : chaque composition est réécrite.
     final followed = [
       for (final c in compositions)
@@ -61,16 +62,16 @@ final class _Repo implements LayersRepository {
 
   @override
   Future<void> removeComposition(
-    TripId tripId,
+    String owner,
     Id<StoredComposition> id,
   ) async => compositions.removeWhere((c) => c.id == id);
 }
 
-final class _Editor with LayerEditor {
+final class _Editor with LayerEditor<String> {
   _Editor(this.layersRepo, this.keptPlans);
 
   @override
-  TripId get tripId => _trip;
+  String get owner => _owner;
 
   @override
   final _Repo layersRepo;
@@ -86,36 +87,21 @@ final class _Editor with LayerEditor {
   void reportFailure(String what, Object error, StackTrace stack) =>
       fail('$what : $error');
 
-  final steps = <LayerStep>[];
+  final steps = <LayerChange>[];
   @override
-  void recordLayers(LayerStep step) => steps.add(step);
+  void recordLayers(LayerChange change) => steps.add(change);
 }
 
-/// L'historique du voyage, qui rejoue les calques par [_Both].
-final class _History with HistoryRunner<EditStep>, TripHistory {
+/// Un historique qui ne connaît que les calques, et les rejoue par [_Both].
+final class _History with HistoryRunner<LayerChange> {
   @override
-  PlanHistory state = const PlanHistory.empty();
+  EditHistory<LayerChange> state = const EditHistory.empty();
 
   late final _Both layers;
 
   @override
-  Future<void> replayPlan(PlanStep step, {required bool back}) =>
-      throw UnimplementedError();
-
-  @override
-  Future<void> movePin(PinId pin, LatLng to) => throw UnimplementedError();
-
-  @override
-  Future<void> restoreLayers(LayerSnapshot snapshot) =>
-      layers.restoreLayers(snapshot);
-
-  @override
-  Future<void> setWaypoint(WaypointFields waypoint) =>
-      throw UnimplementedError();
-
-  @override
-  Future<void> setPinText(PinId pin, PinText text) =>
-      throw UnimplementedError();
+  Future<void> replay(LayerChange step, {required bool back}) =>
+      layers.restoreLayers(back ? step.before : step.after);
 
   @override
   void reportFailure(String what, Object error, StackTrace stack) =>
@@ -124,7 +110,7 @@ final class _History with HistoryRunner<EditStep>, TripHistory {
 
 /// L'éditeur de calques branché sur l'historique, comme l'application le
 /// monte.
-final class _Both with LayerEditor {
+final class _Both with LayerEditor<String> {
   _Both(this.layersRepo, this.keptPlans) {
     history.layers = this;
   }
@@ -136,7 +122,7 @@ final class _Both with LayerEditor {
   Future<void> get writes => history.settled;
 
   @override
-  TripId get tripId => _trip;
+  String get owner => _owner;
 
   @override
   final _Repo layersRepo;
@@ -148,7 +134,7 @@ final class _Both with LayerEditor {
   void layersChanged() {}
 
   @override
-  void recordLayers(LayerStep step) => history.recordAfter(step);
+  void recordLayers(LayerChange change) => history.recordAfter(change);
 
   @override
   void reportFailure(String what, Object error, StackTrace stack) =>
@@ -446,5 +432,39 @@ void main() {
     both.undo();
     await both.writes;
     expect(repo.arrangement.folders, isEmpty);
+  });
+
+  test(
+    'défaire un dossier qui garde un assemblage est un seul pas, qui revient',
+    () async {
+      final both = _Both(repo, [_layer('a', 0, 1), _layer('b', 1, 2)]);
+      expect(both.compose([Id('a'), Id('b')]), isNull);
+      final ab = repo.compositions.single;
+      both.fileAllInto([ab.id.value], both.createFolder(const []));
+      await both.writes;
+
+      final tree = LayerTree.build(
+        [ab, ...both.keptPlans],
+        repo.arrangement.folders,
+        repo.compositions,
+      );
+      final gone = both.dropBranches(tree, [tree.rows.first]);
+      await both.writes;
+      expect(gone, [Id<StoredSketch>('a'), Id<StoredSketch>('b')]);
+      expect(repo.compositions, isEmpty);
+      expect(repo.arrangement.folders, isEmpty);
+
+      both.undo();
+      await both.writes;
+      expect(repo.compositions.single.id, ab.id);
+      expect(repo.arrangement.folders.single.layers, [ab.id.value]);
+    },
+  );
+
+  test('un glisser décidé par l\'arbre se fait par l\'éditeur', () {
+    expect(editor.apply(const Reorder(['b', 'a', 'c'])), isNull);
+    expect(repo.arrangement.order, ['b', 'a', 'c']);
+    expect(editor.apply(const NoMove()), isNull);
+    expect(editor.steps, hasLength(1));
   });
 }

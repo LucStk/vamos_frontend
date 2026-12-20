@@ -2,7 +2,7 @@ import 'dart:math';
 
 import 'package:latlong2/latlong.dart';
 import 'package:trip_application/src/day/domain/route_day.dart';
-import 'package:trip_application/src/route/domain/mobility_types.dart';
+import 'package:path_editor/path_editor.dart';
 import 'package:trip_application/src/route/domain/spans/edit_span.dart';
 import 'package:trip_application/src/route/domain/spans/mobility_span.dart';
 
@@ -107,7 +107,9 @@ TripTravelStats computeTripTravelStats({
     ..sort((a, b) => a.startIndex.compareTo(b.startIndex));
 
   MobilityType mobilityAt(double pos) {
-    var type = mobility.isEmpty ? MobilityType.bike : mobility.first.mobilityType;
+    var type = mobility.isEmpty
+        ? MobilityType.bike
+        : mobility.first.mobilityType;
     for (final s in mobility) {
       if (s.startIndex > pos) break;
       type = s.mobilityType;

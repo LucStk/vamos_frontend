@@ -1,7 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:domain_core/domain_core.dart';
-import 'package:trip_application/src/route/domain/mobility_types.dart';
 import 'package:trip_application/src/route/domain/spans/route_span.dart';
+import 'package:path_editor/path_editor.dart';
 
 part 'mobility_span.freezed.dart';
 

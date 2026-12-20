@@ -1,9 +1,7 @@
 import 'dart:math';
 
 import 'package:latlong2/latlong.dart';
-import 'package:trip_application/src/route/domain/mobility_types.dart';
-import 'package:trip_application/src/route/domain/spans/edit_span.dart';
-import 'package:trip_application/src/route/sketch/stored_sketch.dart';
+import 'package:path_editor/path_editor.dart';
 
 /// [target] après qu'on y a fondu [source] : leurs lignes bout à bout, dans
 /// le sens de [target], avec les portions de chacune. C'est la fusion qui

@@ -1,7 +1,7 @@
 import 'package:domain_core/domain_core.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:trip_application/src/route/domain/route_source.dart';
-import 'package:trip_application/src/route/sketch/stored_sketch.dart';
+import 'package:path_editor/src/domain/junction.dart';
+import 'package:path_editor/src/domain/stored_sketch.dart';
 
 /// Un morceau d'un calque composé : un calque, parcouru dans son sens ou à
 /// rebours, entier ou entre deux raccords au milieu de lui.

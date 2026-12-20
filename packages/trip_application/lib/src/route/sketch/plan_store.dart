@@ -1,10 +1,10 @@
 import 'package:domain_core/domain_core.dart';
-import 'package:trip_application/src/route/domain/mobility_types.dart';
 import 'package:trip_application/src/route/sketch/plan_rub.dart';
 import 'package:trip_application/src/route/sketch/sketch_action.dart';
 import 'package:trip_application/src/route/sketch/sketch_anchor.dart';
 import 'package:trip_application/src/route/sketch/sketch_draft.dart';
 import 'package:trip_application/src/route/sketch/sketch_write.dart';
+import 'package:path_editor/path_editor.dart';
 
 /// L'état de l'édition d'un plan : le tracé en cours et la mobilité dans
 /// laquelle on dessine, avec ce que les gestes veulent dire sur eux.
@@ -24,12 +24,7 @@ import 'package:trip_application/src/route/sketch/sketch_write.dart';
 /// et chaque comparaison parcourrait toute sa liste de points ; l'identité
 /// suffit, puisqu'une intention qui ne change rien rend déjà `this`.
 final class PlanStore {
-  const PlanStore({
-    this.draft,
-    this.chosen,
-    this.rub,
-    this.seams = const [],
-  });
+  const PlanStore({this.draft, this.chosen, this.rub, this.seams = const []});
 
   /// Rien en cours, aucune mobilité choisie.
   static const idle = PlanStore();
@@ -105,9 +100,8 @@ final class PlanStore {
   /// Oublie le tracé. La mobilité choisie reste : elle appartient au crayon,
   /// pas au tracé. L'historique aussi : il raconte les plans gardés, et eux
   /// restent.
-  PlanStore cleared() => draft == null
-      ? this
-      : PlanStore(chosen: chosen, rub: rub, seams: seams);
+  PlanStore cleared() =>
+      draft == null ? this : PlanStore(chosen: chosen, rub: rub, seams: seams);
 
   /// Retient où le pointeur a saisi le crayon, par rapport à sa pointe.
   PlanStore grabbedAt(WorldOffset pointer) =>
@@ -162,12 +156,8 @@ final class PlanStore {
       : PlanStore(draft: draft, chosen: chosen, rub: next, seams: seams);
 
   /// Retient les segments recousus par le dernier coup de gomme.
-  PlanStore withSeams(List<RubSeam> next) => PlanStore(
-    draft: draft,
-    chosen: chosen,
-    rub: rub,
-    seams: next,
-  );
+  PlanStore withSeams(List<RubSeam> next) =>
+      PlanStore(draft: draft, chosen: chosen, rub: rub, seams: next);
 
   // --- Copies --------------------------------------------------------------
 
