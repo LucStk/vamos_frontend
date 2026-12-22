@@ -7,6 +7,8 @@ import 'package:vamos_cartographie/app.dart';
 import 'package:vamos_cartographie/core/config/supabase.dart';
 import 'package:vamos_cartographie/core/config/supabase_config.dart';
 import 'package:vamos_cartographie/core/erreur_handler.dart';
+import 'package:vamos_cartographie/core/network/client_config.dart';
+import 'package:vamos_cartographie/startup_error_app.dart';
 
 // import 'package:vamos_cartographie/core/log/log_observer.dart';
 
@@ -29,8 +31,16 @@ void runVamos({Widget Function(Widget app)? wrap}) {
         ErrorHandler.instance.handle(details.exception, details.stack);
       };
 
-      SupabaseConfig.validate();
-      await SupabaseService.initialize();
+      // Sans runApp, l'app resterait figée sur le logo : l'échec s'affiche.
+      try {
+        SupabaseConfig.validate();
+        ClientConfig.validate();
+        await SupabaseService.initialize();
+      } catch (error, stackTrace) {
+        ErrorHandler.instance.handle(error, stackTrace);
+        runApp(StartupErrorApp(error: error));
+        return;
+      }
 
       runApp(
         UncontrolledProviderScope(
