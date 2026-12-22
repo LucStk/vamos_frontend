@@ -27,7 +27,7 @@ android {
     defaultConfig {
         // Identifiant public de l'app sur le Play Store : définitif dès le
         // premier envoi sur la Play Console.
-        applicationId = "bzh.vamos.app"
+        applicationId = "com.OTRA.app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

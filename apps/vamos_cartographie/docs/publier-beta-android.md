@@ -1,6 +1,6 @@
 # Publier la bêta Android
 
-Ce que le dépôt fait déjà : `applicationId` `bzh.vamos.app`, nom « Vamos »,
+Ce que le dépôt fait déjà : `applicationId` `com.OTRA.app`, nom « Vamos »,
 version `0.1.0+1`, permission `INTERNET` en release, signature lue dans
 `android/key.properties` (non commité), modèle de configuration
 `env/example.env`.
@@ -79,7 +79,7 @@ interne ne compte pas : lance le test fermé dès que tu as tes 12 personnes.
 ## 4. Alternatives sans Play
 
 **Firebase App Distribution** (gratuit) : crée un projet Firebase, ajoute une
-app Android `bzh.vamos.app`, puis Console › App Distribution › glisse
+app Android `com.OTRA.app`, puis Console › App Distribution › glisse
 l'APK ou l'AAB et invite par e-mail. Les testeurs installent l'app « App
 Tester » qui gère les mises à jour. Pratique pour aller vite, sans compte
 Play.
