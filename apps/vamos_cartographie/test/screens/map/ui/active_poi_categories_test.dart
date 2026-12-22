@@ -7,8 +7,12 @@ import 'package:vamos_cartographie/screens/map/layers/poi_layer_provider.dart';
 import 'package:vamos_cartographie/screens/map/ui/shared/controls/active_poi_categories.dart';
 
 class _Layer extends PoiLayer {
+  _Layer([this.initial = const PoiLayerState()]);
+
+  final PoiLayerState initial;
+
   @override
-  PoiLayerState build() => const PoiLayerState();
+  PoiLayerState build() => initial;
 }
 
 class _Categories extends PoiCategories {
@@ -87,5 +91,40 @@ void main() {
     await tester.tap(find.text('Fermer'));
     await tester.pumpAndSettle();
     expect(find.byType(AlertDialog), findsNothing);
+  });
+
+  testWidgets('le message tient à côté du bouton des cartes, même sur un '
+      'petit écran', (tester) async {
+    tester.view.physicalSize = const Size(320, 600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          poiLayerProvider.overrideWith(
+            () => _Layer(const PoiLayerState(someHidden: true)),
+          ),
+          poiCategoriesProvider.overrideWith(
+            () => _Categories({PoiCategory.eau}),
+          ),
+        ],
+        child: const MaterialApp(
+          locale: Locale('fr'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: Row(
+              children: [
+                SizedBox.square(dimension: 60),
+                Flexible(child: PoiStatus()),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    // Moins haut que le bouton (60) : il ne peut pas le déplacer.
+    expect(tester.getSize(find.byType(PoiStatus)).height, lessThan(60));
+    expect(find.textContaining('Zoomez'), findsOneWidget);
   });
 }

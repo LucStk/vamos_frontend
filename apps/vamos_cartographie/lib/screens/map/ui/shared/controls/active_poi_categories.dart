@@ -7,8 +7,7 @@ import 'package:vamos_cartographie/core/l10n/l10n.dart';
 /// Les catégories de points d'intérêt affichées sur la carte, choisies dans
 /// la recherche (`SearchPanel`) : une pastille chacune, à fermer pour la
 /// retirer, sur une ligne qui défile si elle dépasse. À droite de l'écran, un
-/// « i » ouvre le crédit des données. Au-dessus, ce qui empêche de voir les points (zoom,
-/// chargement, erreur). Rien tant qu'aucune catégorie n'est choisie.
+/// « i » ouvre le crédit des données. Rien tant qu'aucune catégorie n'est choisie.
 class ActivePoiCategories extends ConsumerWidget {
   const ActivePoiCategories({super.key});
 
@@ -18,92 +17,54 @@ class ActivePoiCategories extends ConsumerWidget {
     if (categories.isEmpty) return const SizedBox.shrink();
 
     final scheme = Theme.of(context).colorScheme;
-    final layer = ref.watch(poiLayerProvider);
-
-    final status = layer.zoomTooLow
-        ? context.l10n.poiZoomIn
-        : layer.failed
-        ? context.l10n.poiLayerUnavailable
-        : layer.loading
-        ? context.l10n.commonLoading
-        : layer.someHidden
-        ? context.l10n.poiZoomInForOthers
-        : layer.truncated
-        ? context.l10n.poiZoomToSeeAll
-        : null;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
+        // Et non `Expanded` : le vide entre la ligne et le « i » doit
+        // laisser passer les gestes vers la carte.
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          if (status != null)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Material(
-                elevation: 2,
-                color: scheme.surface,
-                borderRadius: BorderRadius.circular(16),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 6,
-                  ),
-                  child: Text(
-                    status,
-                    style: Theme.of(context).textTheme.labelMedium,
-                  ),
+          Flexible(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.only(left: 12, right: 4),
+              child: Row(
+                spacing: 8,
+                children: [
+                  for (final category in categories)
+                    InputChip(
+                      elevation: 3,
+                      backgroundColor: scheme.surface,
+                      avatar: Icon(
+                        category.display.icon,
+                        color: category.display.color,
+                      ),
+                      label: Text(category.label(context.l10n)),
+                      onDeleted: () => ref
+                          .read(poiCategoriesProvider.notifier)
+                          .remove(category),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          // Hors du défilement : la source reste toujours accessible.
+          Padding(
+            padding: const EdgeInsets.only(left: 4, right: 12),
+            child: Material(
+              elevation: 3,
+              shape: const CircleBorder(),
+              color: scheme.surface,
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () => _showCredit(context),
+                child: const SizedBox.square(
+                  dimension: 40,
+                  child: Icon(Icons.info_outline, size: 22),
                 ),
               ),
             ),
-          Row(
-            // Et non `Expanded` : le vide entre la ligne et le « i » doit
-            // laisser passer les gestes vers la carte.
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Flexible(
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.only(left: 12, right: 4),
-                  child: Row(
-                    spacing: 8,
-                    children: [
-                      for (final category in categories)
-                        InputChip(
-                          elevation: 3,
-                          backgroundColor: scheme.surface,
-                          avatar: Icon(
-                            category.display.icon,
-                            color: category.display.color,
-                          ),
-                          label: Text(category.label(context.l10n)),
-                          onDeleted: () => ref
-                              .read(poiCategoriesProvider.notifier)
-                              .remove(category),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-              // Hors du défilement : la source reste toujours accessible.
-              Padding(
-                padding: const EdgeInsets.only(left: 4, right: 12),
-                child: Material(
-                  elevation: 3,
-                  shape: const CircleBorder(),
-                  color: scheme.surface,
-                  clipBehavior: Clip.antiAlias,
-                  child: InkWell(
-                    onTap: () => _showCredit(context),
-                    child: const SizedBox.square(
-                      dimension: 40,
-                      child: Icon(Icons.info_outline, size: 22),
-                    ),
-                  ),
-                ),
-              ),
-            ],
           ),
         ],
       ),
@@ -122,4 +83,46 @@ class ActivePoiCategories extends ConsumerWidget {
       ],
     ),
   );
+}
+
+/// Ce qui empêche de voir les points d'intérêt choisis : zoom, chargement,
+/// erreur. Rien quand tout est montré.
+class PoiStatus extends ConsumerWidget {
+  const PoiStatus({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(poiCategoriesProvider).isEmpty) {
+      return const SizedBox.shrink();
+    }
+    final layer = ref.watch(poiLayerProvider);
+
+    final status = layer.zoomTooLow
+        ? context.l10n.poiZoomIn
+        : layer.failed
+        ? context.l10n.poiLayerUnavailable
+        : layer.loading
+        ? context.l10n.commonLoading
+        : layer.someHidden
+        ? context.l10n.poiZoomInForOthers
+        : layer.truncated
+        ? context.l10n.poiZoomToSeeAll
+        : null;
+    if (status == null) return const SizedBox.shrink();
+
+    return Material(
+      elevation: 2,
+      color: Theme.of(context).colorScheme.surface,
+      borderRadius: BorderRadius.circular(16),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        child: Text(
+          status,
+          style: Theme.of(context).textTheme.labelMedium,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
+    );
+  }
 }

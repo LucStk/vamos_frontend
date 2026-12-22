@@ -27,10 +27,18 @@ class ExploreUi extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Le fond de carte, en bas à gauche, au-dessus de la barre.
+              // Le fond de carte, en bas à gauche, au-dessus de la barre. Le
+              // message des points d'intérêt flotte à côté de lui, moins haut
+              // que lui : il apparaît sans le déplacer.
               const Padding(
                 padding: EdgeInsets.fromLTRB(12, 0, 12, 12),
-                child: MapStyleButton(),
+                child: Row(
+                  spacing: 12,
+                  children: [
+                    MapStyleButton(),
+                    Flexible(child: PoiStatus()),
+                  ],
+                ),
               ),
               // Dessous, les points d'intérêt choisis dans la recherche.
               const ActivePoiCategories(),
