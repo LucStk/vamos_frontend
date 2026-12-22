@@ -7,7 +7,7 @@ import 'package:vamos_cartographie/screens/map/layers/poi_layer_provider.dart';
 import 'package:vamos_cartographie/screens/map/ui/shared/controls/active_poi_categories.dart';
 
 class _Layer extends PoiLayer {
-  _Layer([this.initial = const PoiLayerState()]);
+  _Layer(this.initial);
 
   final PoiLayerState initial;
 
@@ -25,25 +25,27 @@ class _Categories extends PoiCategories {
 }
 
 void main() {
-  Future<void> show(WidgetTester tester, Set<PoiCategory> categories) async {
+  Future<void> show(
+    WidgetTester tester,
+    Set<PoiCategory> categories, {
+    PoiLayerState layer = const PoiLayerState(),
+    Widget child = const ActivePoiCategories(),
+  }) async {
     tester.view.physicalSize = const Size(390, 700);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          poiLayerProvider.overrideWith(_Layer.new),
+          poiLayerProvider.overrideWith(() => _Layer(layer)),
           poiCategoriesProvider.overrideWith(() => _Categories(categories)),
         ],
-        child: const MaterialApp(
-          locale: Locale('fr'),
+        child: MaterialApp(
+          locale: const Locale('fr'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
-            body: Align(
-              alignment: Alignment.bottomLeft,
-              child: ActivePoiCategories(),
-            ),
+            body: Align(alignment: Alignment.bottomLeft, child: child),
           ),
         ),
       ),
@@ -93,38 +95,34 @@ void main() {
     expect(find.byType(AlertDialog), findsNothing);
   });
 
-  testWidgets('le message tient à côté du bouton des cartes, même sur un '
-      'petit écran', (tester) async {
-    tester.view.physicalSize = const Size(320, 600);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          poiLayerProvider.overrideWith(
-            () => _Layer(const PoiLayerState(someHidden: true)),
-          ),
-          poiCategoriesProvider.overrideWith(
-            () => _Categories({PoiCategory.eau}),
-          ),
-        ],
-        child: const MaterialApp(
-          locale: Locale('fr'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: Row(
-              children: [
-                SizedBox.square(dimension: 60),
-                Flexible(child: PoiStatus()),
-              ],
-            ),
-          ),
+  testWidgets('ni la ligne ni le message ne déplacent le bouton des cartes', (
+    tester,
+  ) async {
+    const button = Key('bouton');
+    Future<Rect> place(Set<PoiCategory> categories) async {
+      await tester.pumpWidget(const SizedBox());
+      await show(
+        tester,
+        categories,
+        layer: const PoiLayerState(someHidden: true),
+        child: const Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            SizedBox.square(key: button, dimension: 60),
+            Expanded(child: ActivePoiCategories()),
+          ],
         ),
-      ),
-    );
-    // Moins haut que le bouton (60) : il ne peut pas le déplacer.
-    expect(tester.getSize(find.byType(PoiStatus)).height, lessThan(60));
-    expect(find.textContaining('Zoomez'), findsOneWidget);
+      );
+      return tester.getRect(find.byKey(button));
+    }
+
+    final before = await place({});
+    expect(await place({PoiCategory.camping, PoiCategory.eau}), before);
+
+    final chip = tester.getRect(find.byType(InputChip).first);
+    expect(chip.left, greaterThan(before.right));
+    expect(chip.bottom, closeTo(before.bottom, 4));
+    final message = tester.getRect(find.textContaining('Zoomez'));
+    expect(message.bottom, lessThan(chip.top));
   });
 }
