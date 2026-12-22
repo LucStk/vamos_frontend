@@ -1529,6 +1529,12 @@ abstract class AppLocalizations {
   /// **'Zoomez pour voir les points d\'intérêt'**
   String get poiZoomIn;
 
+  /// No description provided for @poiZoomInForOthers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Zoomez pour voir les autres points d\'intérêt'**
+  String get poiZoomInForOthers;
+
   /// No description provided for @poiLayerUnavailable.
   ///
   /// In fr, this message translates to:

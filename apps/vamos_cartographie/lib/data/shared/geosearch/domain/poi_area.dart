@@ -6,7 +6,7 @@ import 'package:domain_core/domain_core.dart';
 abstract final class PoiArea {
   /// Côté maximal accepté par le serveur, en degrés, moins une marge pour
   /// l'arrondi qu'il applique.
-  static const maxSpanDeg = 0.95;
+  static const maxSpanDeg = 2.95;
 
   /// On demande la vue agrandie de ce facteur : un petit déplacement reste
   /// dans la zone déjà chargée, sans nouvelle requête.
@@ -32,6 +32,12 @@ abstract final class PoiArea {
       west: math.max(view.west - dLng, -180),
     );
   }
+
+  /// La zone [loaded], dont le serveur n'a donné qu'une partie des points,
+  /// suffit-elle encore à [view] ? Non dès qu'on a assez zoomé : une zone
+  /// plus petite montrera des points qui manquaient.
+  static bool isDetailedEnough(MapLatLngBounds loaded, MapLatLngBounds view) =>
+      (loaded.north - loaded.south) <= (view.north - view.south) * growth * 1.5;
 
   /// [outer] contient-elle toute la zone [inner] ?
   static bool covers(MapLatLngBounds outer, MapLatLngBounds inner) =>

@@ -60,6 +60,11 @@ enum PoiCategory {
 
   static final _byKey = {for (final c in values) c.key: c};
 
+  /// Le zoom à partir duquel la catégorie est demandée. En deçà, trop de
+  /// points pour une carte lisible. Les campings, assez rares et utiles pour
+  /// prévoir une étape, se voient de plus haut.
+  double get minZoom => this == camping ? 9 : 12;
+
   /// Null pour une clé que cette version de l'app ne connaît pas.
   static PoiCategory? fromKey(String key) => _byKey[key];
 

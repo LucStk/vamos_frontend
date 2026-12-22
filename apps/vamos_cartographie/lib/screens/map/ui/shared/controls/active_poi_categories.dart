@@ -26,6 +26,8 @@ class ActivePoiCategories extends ConsumerWidget {
         ? context.l10n.poiLayerUnavailable
         : layer.loading
         ? context.l10n.commonLoading
+        : layer.someHidden
+        ? context.l10n.poiZoomInForOthers
         : layer.truncated
         ? context.l10n.poiZoomToSeeAll
         : null;

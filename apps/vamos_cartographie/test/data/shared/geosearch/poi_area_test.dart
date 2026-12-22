@@ -21,9 +21,9 @@ void main() {
 
   test('l\'agrandissement reste sous le côté maximal du serveur', () {
     const wide = MapLatLngBounds(
-      north: 48.6,
+      north: 50.0,
       south: 48.0,
-      east: -1.0,
+      east: 0.7,
       west: -1.8,
     );
     final area = PoiArea.around(wide)!;
@@ -32,8 +32,20 @@ void main() {
   });
 
   test('une vue trop large n\'est pas demandée', () {
-    const huge = MapLatLngBounds(north: 49, south: 47, east: 0, west: -2);
+    const huge = MapLatLngBounds(north: 51, south: 47, east: 2, west: -2);
     expect(PoiArea.around(huge), isNull);
+  });
+
+  test('des points manquants sont redemandés quand on zoome', () {
+    final area = PoiArea.around(view)!;
+    const closer = MapLatLngBounds(
+      north: 48.12,
+      south: 48.08,
+      east: -1.6,
+      west: -1.7,
+    );
+    expect(PoiArea.isDetailedEnough(area, view), isTrue);
+    expect(PoiArea.isDetailedEnough(area, closer), isFalse);
   });
 
   test('une vue qui sort de la zone chargée n\'est pas couverte', () {

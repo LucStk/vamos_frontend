@@ -805,6 +805,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get poiZoomIn => 'Zoom in to see points of interest';
 
   @override
+  String get poiZoomInForOthers =>
+      'Zoom in to see the other points of interest';
+
+  @override
   String get poiLayerUnavailable => 'Points of interest unavailable';
 
   @override

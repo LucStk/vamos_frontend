@@ -372,6 +372,7 @@
   "networkBike": "Pistes cyclables",
   "networkTrain": "Voies ferrées",
   "poiZoomIn": "Zoomez pour voir les points d'intérêt",
+  "poiZoomInForOthers": "Zoomez pour voir les autres points d'intérêt",
   "poiLayerUnavailable": "Points d'intérêt indisponibles",
   "commonLoading": "Chargement…",
   "poiZoomToSeeAll": "Zoomez pour les voir tous",

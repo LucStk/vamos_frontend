@@ -121,7 +121,7 @@ final class PoiLayerProvider
   }
 }
 
-String _$poiLayerHash() => r'baffa5b8e7132186f35e46be8b0985f42638a07b';
+String _$poiLayerHash() => r'25b0bd8322ed4fe10e46d7f107777a1e8d3dda5a';
 
 /// Suit la caméra en exploration : à chaque arrêt du geste, si la vue sort
 /// de la zone déjà chargée, demande au serveur les points d'intérêt d'une

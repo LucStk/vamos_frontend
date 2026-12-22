@@ -33,6 +33,7 @@ final class PoiLayerState {
     this.points = const [],
     this.loading = false,
     this.zoomTooLow = false,
+    this.someHidden = false,
     this.truncated = false,
     this.failed = false,
   });
@@ -42,6 +43,10 @@ final class PoiLayerState {
 
   /// La vue est trop large pour être demandée : il faut zoomer.
   final bool zoomTooLow;
+
+  /// Une partie des catégories choisies demande de zoomer
+  /// ([PoiCategory.minZoom]) ; les autres sont montrées.
+  final bool someHidden;
 
   /// La zone chargée contient d'autres points que ceux montrés.
   final bool truncated;
@@ -60,12 +65,12 @@ final class PoiLayerState {
 class PoiLayer extends _$PoiLayer {
   static const _debounce = Duration(milliseconds: 400);
 
-  /// En deçà, la vue couvre des dizaines de kilomètres : trop de points pour
-  /// une carte lisible, et une requête lourde pour Overpass.
-  static const minZoom = 12.0;
-
   Timer? _timer;
   MapLatLngBounds? _loaded;
+
+  /// Les catégories de la dernière page chargée.
+  Set<PoiCategory> _loadedCategories = const {};
+  bool _someHidden = false;
   PoiPage _page = const PoiPage(points: [], truncated: false);
 
   /// Incrémenté à chaque demande : une réponse plus ancienne que la
@@ -107,14 +112,34 @@ class PoiLayer extends _$PoiLayer {
   ) async {
     if (!ref.mounted) return;
     final view = camera.visibleBounds;
-    final area = camera.pose.zoom < minZoom ? null : PoiArea.around(view);
+    final zoom = camera.pose.zoom;
+    final visible = categories.where((c) => zoom >= c.minZoom).toSet();
+    final area = visible.isEmpty ? null : PoiArea.around(view);
     if (area == null) {
+      _request++; // une réponse en vol ne doit pas revenir s'afficher
       state = const PoiLayerState(zoomTooLow: true);
       return;
     }
 
+    _someHidden = visible.length < categories.length;
+
+    final sameCategories = setEquals(visible, _loadedCategories);
+    if (!sameCategories) {
+      // Ce qui reste montré en attendant : sans les catégories cachées.
+      _loaded = null;
+      _page = PoiPage(
+        points: [
+          for (final p in _page.points)
+            if (visible.contains(p.category)) p,
+        ],
+        truncated: false,
+      );
+    }
+
     final loaded = _loaded;
-    if (loaded != null && PoiArea.covers(loaded, view)) {
+    if (loaded != null &&
+        PoiArea.covers(loaded, view) &&
+        (!_page.truncated || PoiArea.isDetailedEnough(loaded, view))) {
       _emit();
       return;
     }
@@ -124,9 +149,10 @@ class PoiLayer extends _$PoiLayer {
     try {
       final page = await ref
           .read(geosearchRepositoryProvider)
-          .pointsOfInterest(area, categories);
+          .pointsOfInterest(area, visible);
       if (!ref.mounted || request != _request) return;
       _loaded = area;
+      _loadedCategories = visible;
       _page = page;
       _emit();
     } on GeosearchFailure catch (failure) {
@@ -140,6 +166,7 @@ class PoiLayer extends _$PoiLayer {
       state = PoiLayerState(
         points: _page.points,
         truncated: _page.truncated,
+        someHidden: _someHidden,
         loading: loading,
         failed: failed,
       );
