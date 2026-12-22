@@ -47,7 +47,7 @@ final class PoiCategoriesProvider
   }
 }
 
-String _$poiCategoriesHash() => r'52f6c9fdbe05cb9f1520dbc619b13dd746865b44';
+String _$poiCategoriesHash() => r'03216a7859bd3c6649799075b1fcc803c55544a9';
 
 /// Les catégories de points d'intérêt affichées sur la carte. Aucune au
 /// départ : la couche ne demande rien tant qu'on n'en a pas choisi.

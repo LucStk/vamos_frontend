@@ -242,7 +242,7 @@
   "poiLayerUnavailable": "Points of interest unavailable",
   "commonLoading": "Loading…",
   "poiZoomToSeeAll": "Zoom in to see them all",
-  "poiTitle": "Points of interest",
+  "poiShowOnMap": "Show on the map",
   "osmAttribution": "Data © OpenStreetMap contributors",
   "locateMe": "Show my location",
   "zoomIn": "Zoom in",

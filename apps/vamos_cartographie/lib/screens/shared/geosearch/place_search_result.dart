@@ -1,64 +1,63 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:vamos_cartographie/data/shared/geosearch/domain/place_result.dart';
+import 'package:vamos_cartographie/data/shared/geosearch/domain/point_of_interest.dart';
 import 'package:vamos_cartographie/data/shared/geosearch/injection/place_search_notifier.dart';
+import 'package:vamos_cartographie/screens/shared/geosearch/poi_category_display.dart';
 import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 class Results extends StatelessWidget {
-  const Results({super.key, required this.state, required this.onSelected});
+  const Results({
+    super.key,
+    required this.state,
+    required this.onSelected,
+    this.categories = const [],
+    this.onCategorySelected,
+  });
 
   final PlaceSearchState state;
   final ValueChanged<PlaceResult> onSelected;
 
+  /// Les catégories de points d'intérêt proposées, au-dessus des lieux.
+  final List<PoiCategory> categories;
+  final ValueChanged<PoiCategory>? onCategorySelected;
+
   @override
   Widget build(BuildContext context) {
-    if (state.status == PlaceSearchStatus.idle) {
+    if (state.status == PlaceSearchStatus.idle && categories.isEmpty) {
       return const SizedBox.shrink();
     }
 
     final theme = Theme.of(context);
     final response = state.response;
 
-    Widget body;
+    // Une erreur ou une absence de lieux ne cache pas les catégories.
+    final Widget? message;
     if (state.status == PlaceSearchStatus.error) {
-      body = ListTile(
+      message = ListTile(
         leading: Icon(Icons.error_outline, color: theme.colorScheme.error),
         title: Text(state.errorMessage ?? context.l10n.searchUnavailable),
       );
     } else if (state.status == PlaceSearchStatus.data &&
-        response.results.isEmpty) {
-      body = ListTile(title: Text(context.l10n.searchNoResult));
+        response.results.isEmpty &&
+        categories.isEmpty) {
+      message = ListTile(title: Text(context.l10n.searchNoResult));
     } else {
-      body = ListView.separated(
-        shrinkWrap: true,
-        padding: EdgeInsets.zero,
-        itemCount: response.results.length,
-        separatorBuilder: (_, _) => const Divider(height: 1),
-        itemBuilder: (context, index) {
-          final place = response.results[index];
-          return ListTile(
-            leading: Icon(
-              response.isCategory ? Icons.place : Icons.location_on_outlined,
-            ),
-            title: Text(
-              place.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            subtitle: place.subtitle.isEmpty
-                ? null
-                : Text(
-                    place.subtitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-            trailing: place.distanceM == null
-                ? null
-                : Text(_formatDistance(context.l10n, place.distanceM!)),
-            onTap: () => onSelected(place),
-          );
-        },
-      );
+      message = null;
     }
+
+    final rows = [
+      for (final category in categories) _categoryTile(context, category),
+      if (response.isCategory && response.category != null)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+          child: Text(
+            context.l10n.searchCategoryAroundYou(response.category!.label),
+            style: theme.textTheme.labelLarge,
+          ),
+        ),
+      ?message,
+      for (final place in response.results) _placeTile(context, place),
+    ];
 
     return Padding(
       padding: const EdgeInsets.only(top: 8),
@@ -74,19 +73,45 @@ class Results extends StatelessWidget {
             children: [
               if (state.status == PlaceSearchStatus.loading)
                 const LinearProgressIndicator(minHeight: 2),
-              if (response.isCategory && response.category != null)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-                  child: Text(
-                    context.l10n.searchCategoryAroundYou(response.category!.label),
-                    style: theme.textTheme.labelLarge,
-                  ),
+              Flexible(
+                child: ListView.separated(
+                  shrinkWrap: true,
+                  padding: EdgeInsets.zero,
+                  itemCount: rows.length,
+                  separatorBuilder: (_, _) => const Divider(height: 1),
+                  itemBuilder: (_, index) => rows[index],
                 ),
-              Flexible(child: body),
+              ),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  Widget _categoryTile(BuildContext context, PoiCategory category) {
+    final style = category.display;
+    return ListTile(
+      leading: Icon(style.icon, color: style.color),
+      title: Text(category.label(context.l10n)),
+      subtitle: Text(context.l10n.poiShowOnMap),
+      onTap: () => onCategorySelected?.call(category),
+    );
+  }
+
+  Widget _placeTile(BuildContext context, PlaceResult place) {
+    return ListTile(
+      leading: Icon(
+        state.response.isCategory ? Icons.place : Icons.location_on_outlined,
+      ),
+      title: Text(place.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+      subtitle: place.subtitle.isEmpty
+          ? null
+          : Text(place.subtitle, maxLines: 1, overflow: TextOverflow.ellipsis),
+      trailing: place.distanceM == null
+          ? null
+          : Text(_formatDistance(context.l10n, place.distanceM!)),
+      onTap: () => onSelected(place),
     );
   }
 }

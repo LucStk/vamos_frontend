@@ -22,9 +22,9 @@ class PoiCategories extends _$PoiCategories {
   @override
   Set<PoiCategory> build() => const {};
 
-  void toggle(PoiCategory category) => state = state.contains(category)
-      ? (Set.of(state)..remove(category))
-      : {...state, category};
+  void add(PoiCategory category) => state = {...state, category};
+
+  void remove(PoiCategory category) => state = Set.of(state)..remove(category);
 }
 
 /// Ce que la couche montre.

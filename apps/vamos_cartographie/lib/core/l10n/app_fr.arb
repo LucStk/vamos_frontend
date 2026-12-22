@@ -375,7 +375,7 @@
   "poiLayerUnavailable": "Points d'intérêt indisponibles",
   "commonLoading": "Chargement…",
   "poiZoomToSeeAll": "Zoomez pour les voir tous",
-  "poiTitle": "Points d'intérêt",
+  "poiShowOnMap": "Afficher sur la carte",
   "osmAttribution": "Données © les contributeurs d'OpenStreetMap",
   "locateMe": "Me localiser",
   "zoomIn": "Zoom avant",

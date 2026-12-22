@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:user_profile_application/domain/domain.dart';
 import 'package:vamos_cartographie/data/shared/geosearch/domain/place_result.dart';
+import 'package:vamos_cartographie/data/shared/geosearch/domain/point_of_interest.dart';
 import 'package:vamos_cartographie/data/shared/geosearch/injection/place_search_notifier.dart';
 import 'package:vamos_cartographie/screens/shared/geosearch/place_search_result.dart';
 import 'package:vamos_cartographie/screens/account/user_profile/user_tile.dart';
@@ -22,6 +23,9 @@ enum _SearchKind { places, people }
 /// choisit un lieu (c'est là que la carte doit être recadrée) ; [onClose]
 /// referme la surcouche. Choisir une personne ouvre son profil.
 ///
+/// Avec [onCategorySelected], la saisie propose aussi les catégories de
+/// points d'intérêt qu'elle commence à nommer (eau, camping...).
+///
 /// Le retour (Android, Échap) referme la recherche avant de faire autre chose.
 class SearchPanel extends ConsumerStatefulWidget {
   const SearchPanel({
@@ -29,11 +33,13 @@ class SearchPanel extends ConsumerStatefulWidget {
     required this.origin,
     required this.onPlaceSelected,
     required this.onClose,
+    this.onCategorySelected,
   });
 
   final SearchOrigin origin;
   final ValueChanged<PlaceResult> onPlaceSelected;
   final VoidCallback onClose;
+  final ValueChanged<PoiCategory>? onCategorySelected;
 
   @override
   ConsumerState<SearchPanel> createState() => _SearchPanelState();
@@ -172,9 +178,17 @@ class _SearchPanelState extends ConsumerState<SearchPanel> {
         // déborder.
         Flexible(
           child: switch (_kind) {
-            _SearchKind.places => Results(
-              state: places,
-              onSelected: widget.onPlaceSelected,
+            // Proposées sans attendre le serveur : à chaque lettre tapée.
+            _SearchKind.places => ValueListenableBuilder(
+              valueListenable: _text,
+              builder: (_, value, _) => Results(
+                state: places,
+                onSelected: widget.onPlaceSelected,
+                categories: widget.onCategorySelected == null
+                    ? const []
+                    : PoiCategory.matching(value.text),
+                onCategorySelected: widget.onCategorySelected,
+              ),
             ),
             _SearchKind.people => _PeopleResults(
               state: people,

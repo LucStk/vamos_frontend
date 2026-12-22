@@ -2,9 +2,11 @@ import 'package:domain_core/domain_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:vamos_cartographie/data/shared/geosearch/domain/place_result.dart';
+import 'package:vamos_cartographie/data/shared/geosearch/domain/point_of_interest.dart';
 import 'package:vamos_cartographie/screens/map/camera/camera_director_provider.dart';
 import 'package:vamos_cartographie/screens/map/camera/map_camera_provider.dart';
 import 'package:vamos_cartographie/screens/map/engine/mode_machine.dart';
+import 'package:vamos_cartographie/screens/map/layers/poi_layer_provider.dart';
 import 'package:vamos_cartographie/screens/map/modes/shared/search_panel.dart';
 import 'package:vamos_cartographie/data/account/auth/auth.dart';
 import 'package:vamos_cartographie/data/trip/trip/injection/recent_trips_provider.dart';
@@ -139,8 +141,17 @@ class _SearchLocationGroupState extends ConsumerState<SearchLocationGroup> {
         );
   }
 
+  void _onCategorySelected(PoiCategory category) {
+    _search.hide();
+    ref.read(poiCategoriesProvider.notifier).add(category);
+  }
+
   @override
   Widget build(BuildContext context) {
+    // Les points d'intérêt ne s'affichent qu'en exploration (`PoiLayer`).
+    final exploring = ref.watch(
+      mapModeProvider.select((m) => m is ExploreMode),
+    );
     // Le panneau s'ouvre dans la surcouche de l'écran, par-dessus le reste
     // de l'interface, tout en restant dans cet arbre de widgets (les
     // providers du mode restent accessibles).
@@ -150,6 +161,7 @@ class _SearchLocationGroupState extends ConsumerState<SearchLocationGroup> {
         origin: () => ref.read(mapCameraProvider).center,
         onPlaceSelected: _onPlaceSelected,
         onClose: _search.hide,
+        onCategorySelected: exploring ? _onCategorySelected : null,
       ),
       child: _SearchGroup(onSearch: _search.show),
     );

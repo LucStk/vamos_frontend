@@ -1547,11 +1547,11 @@ abstract class AppLocalizations {
   /// **'Zoomez pour les voir tous'**
   String get poiZoomToSeeAll;
 
-  /// No description provided for @poiTitle.
+  /// No description provided for @poiShowOnMap.
   ///
   /// In fr, this message translates to:
-  /// **'Points d\'intérêt'**
-  String get poiTitle;
+  /// **'Afficher sur la carte'**
+  String get poiShowOnMap;
 
   /// No description provided for @osmAttribution.
   ///

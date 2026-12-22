@@ -814,7 +814,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get poiZoomToSeeAll => 'Zoom in to see them all';
 
   @override
-  String get poiTitle => 'Points of interest';
+  String get poiShowOnMap => 'Show on the map';
 
   @override
   String get osmAttribution => 'Data © OpenStreetMap contributors';
