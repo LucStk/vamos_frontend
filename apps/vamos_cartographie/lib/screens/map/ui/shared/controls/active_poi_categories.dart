@@ -6,8 +6,8 @@ import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 /// Les catégories de points d'intérêt affichées sur la carte, choisies dans
 /// la recherche (`SearchPanel`) : une pastille chacune, à fermer pour la
-/// retirer, sur une ligne qui défile si elle dépasse. Au bout, un « i » donne
-/// la source des données. Au-dessus, ce qui empêche de voir les points (zoom,
+/// retirer, sur une ligne qui défile si elle dépasse. À droite de l'écran, un
+/// « i » ouvre le crédit des données. Au-dessus, ce qui empêche de voir les points (zoom,
 /// chargement, erreur). Rien tant qu'aucune catégorie n'est choisie.
 class ActivePoiCategories extends ConsumerWidget {
   const ActivePoiCategories({super.key});
@@ -58,7 +58,9 @@ class ActivePoiCategories extends ConsumerWidget {
               ),
             ),
           Row(
-            mainAxisSize: MainAxisSize.min,
+            // Et non `Expanded` : le vide entre la ligne et le « i » doit
+            // laisser passer les gestes vers la carte.
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Flexible(
                 child: SingleChildScrollView(
@@ -87,17 +89,16 @@ class ActivePoiCategories extends ConsumerWidget {
               // Hors du défilement : la source reste toujours accessible.
               Padding(
                 padding: const EdgeInsets.only(left: 4, right: 12),
-                child: Tooltip(
-                  message: context.l10n.osmAttribution,
-                  triggerMode: TooltipTriggerMode.tap,
-                  showDuration: const Duration(seconds: 4),
-                  child: Material(
-                    elevation: 3,
-                    shape: const CircleBorder(),
-                    color: scheme.surface,
+                child: Material(
+                  elevation: 3,
+                  shape: const CircleBorder(),
+                  color: scheme.surface,
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: () => _showCredit(context),
                     child: const SizedBox.square(
-                      dimension: 32,
-                      child: Icon(Icons.info_outline, size: 20),
+                      dimension: 40,
+                      child: Icon(Icons.info_outline, size: 22),
                     ),
                   ),
                 ),
@@ -108,4 +109,17 @@ class ActivePoiCategories extends ConsumerWidget {
       ),
     );
   }
+
+  void _showCredit(BuildContext context) => showDialog<void>(
+    context: context,
+    builder: (context) => AlertDialog(
+      content: Text(context.l10n.osmAttribution),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(context.l10n.commonClose),
+        ),
+      ],
+    ),
+  );
 }

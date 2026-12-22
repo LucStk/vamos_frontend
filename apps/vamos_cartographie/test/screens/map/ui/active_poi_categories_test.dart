@@ -65,18 +65,27 @@ void main() {
     expect(tester.getTopRight(last).dx, lessThan(390));
   });
 
-  testWidgets('le « i » au bout de la ligne donne la source', (tester) async {
-    await show(tester, {PoiCategory.eau});
-
+  testWidgets('le « i » reste à droite de l\'écran', (tester) async {
     final info = find.byIcon(Icons.info_outline);
-    expect(
-      tester.getTopLeft(info).dx,
-      greaterThan(tester.getTopRight(find.byType(InputChip)).dx),
-    );
+    await show(tester, {PoiCategory.eau});
+    final alone = tester.getCenter(info).dx;
+    expect(alone, greaterThan(340));
+
+    await tester.pumpWidget(const SizedBox());
+    await show(tester, PoiCategory.values.toSet());
+    expect(tester.getCenter(info).dx, alone);
+  });
+
+  testWidgets('le « i » ouvre le crédit, qui se referme', (tester) async {
+    await show(tester, {PoiCategory.eau});
     expect(find.textContaining('OpenStreetMap'), findsNothing);
-    await tester.tap(info);
-    await tester.pump(const Duration(milliseconds: 500));
+
+    await tester.tap(find.byIcon(Icons.info_outline));
+    await tester.pumpAndSettle();
     expect(find.textContaining('OpenStreetMap'), findsOneWidget);
-    await tester.pumpAndSettle(const Duration(seconds: 5));
+
+    await tester.tap(find.text('Fermer'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
   });
 }
