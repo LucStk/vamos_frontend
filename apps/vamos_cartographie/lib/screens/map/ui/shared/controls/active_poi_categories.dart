@@ -6,8 +6,9 @@ import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 /// Les catégories de points d'intérêt affichées sur la carte, choisies dans
 /// la recherche (`SearchPanel`) : une pastille chacune, à fermer pour la
-/// retirer. Dessous, ce qui empêche de les voir (zoom, chargement, erreur).
-/// Rien tant qu'aucune n'est choisie.
+/// retirer, sur une ligne qui défile si elle dépasse. Au bout, un « i » donne
+/// la source des données. Au-dessus, ce qui empêche de voir les points (zoom,
+/// chargement, erreur). Rien tant qu'aucune catégorie n'est choisie.
 class ActivePoiCategories extends ConsumerWidget {
   const ActivePoiCategories({super.key});
 
@@ -17,7 +18,6 @@ class ActivePoiCategories extends ConsumerWidget {
     if (categories.isEmpty) return const SizedBox.shrink();
 
     final scheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
     final layer = ref.watch(poiLayerProvider);
 
     final status = layer.zoomTooLow
@@ -33,42 +33,76 @@ class ActivePoiCategories extends ConsumerWidget {
         : null;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+      padding: const EdgeInsets.only(bottom: 4),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 8,
         children: [
-          Wrap(
-            spacing: 8,
-            children: [
-              for (final category in categories)
-                InputChip(
-                  elevation: 3,
-                  backgroundColor: scheme.surface,
-                  avatar: Icon(
-                    category.display.icon,
-                    color: category.display.color,
+          if (status != null)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Material(
+                elevation: 2,
+                color: scheme.surface,
+                borderRadius: BorderRadius.circular(16),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
                   ),
-                  label: Text(category.label(context.l10n)),
-                  onDeleted: () =>
-                      ref.read(poiCategoriesProvider.notifier).remove(category),
+                  child: Text(
+                    status,
+                    style: Theme.of(context).textTheme.labelMedium,
+                  ),
                 ),
-            ],
-          ),
-          Material(
-            elevation: 2,
-            color: scheme.surface,
-            borderRadius: BorderRadius.circular(16),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              child: Text(
-                status ?? context.l10n.osmAttribution,
-                style: status == null
-                    ? textTheme.labelSmall
-                    : textTheme.labelMedium,
               ),
             ),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.only(left: 12, right: 4),
+                  child: Row(
+                    spacing: 8,
+                    children: [
+                      for (final category in categories)
+                        InputChip(
+                          elevation: 3,
+                          backgroundColor: scheme.surface,
+                          avatar: Icon(
+                            category.display.icon,
+                            color: category.display.color,
+                          ),
+                          label: Text(category.label(context.l10n)),
+                          onDeleted: () => ref
+                              .read(poiCategoriesProvider.notifier)
+                              .remove(category),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              // Hors du défilement : la source reste toujours accessible.
+              Padding(
+                padding: const EdgeInsets.only(left: 4, right: 12),
+                child: Tooltip(
+                  message: context.l10n.osmAttribution,
+                  triggerMode: TooltipTriggerMode.tap,
+                  showDuration: const Duration(seconds: 4),
+                  child: Material(
+                    elevation: 3,
+                    shape: const CircleBorder(),
+                    color: scheme.surface,
+                    child: const SizedBox.square(
+                      dimension: 32,
+                      child: Icon(Icons.info_outline, size: 20),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),
