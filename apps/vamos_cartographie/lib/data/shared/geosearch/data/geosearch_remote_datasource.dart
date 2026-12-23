@@ -77,6 +77,14 @@ class GeosearchRemoteDatasource {
     return _send(request, timeout: const Duration(seconds: 35));
   }
 
+  Future<GRouteTraceData> routeTrace(String id) => _send(
+    GRouteTraceReq(
+      vars: GRouteTraceVars(id: id),
+      // Un long tracé n'a rien à faire dans le cache normalisé.
+      fetchPolicy: FetchPolicy.NoCache,
+    ),
+  );
+
   Future<TData> _send<TData, TVars>(
     OperationRequest<TData, TVars> request, {
     Duration timeout = const Duration(seconds: 10),

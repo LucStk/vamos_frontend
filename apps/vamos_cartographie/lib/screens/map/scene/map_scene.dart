@@ -7,6 +7,7 @@ import 'package:vamos_cartographie/screens/map/modes/mode_view.dart';
 
 // Adapte le chemin au fichier qui déclare `selectSpanScene`.
 import 'package:vamos_cartographie/screens/map/objects/annotations/providers/localization_item_provider.dart';
+import 'package:vamos_cartographie/screens/map/objects/route_trace/providers/route_trace_item_provider.dart';
 import 'package:vamos_cartographie/screens/map/scene/map_layer.dart';
 import 'package:vamos_cartographie/screens/map/scene/scene_spec.dart';
 part 'map_scene.g.dart';
@@ -22,11 +23,20 @@ final baseLayers = <Layer>[
   (ref, cam) => [?ref.watch(localizationItemProvider(cam))],
 ];
 
+/// Sous tout le reste, dans tous les modes.
+final bottomLayers = <Layer>[
+  (ref, cam) => [?ref.watch(routeTraceItemProvider(cam))],
+];
+
 @Riverpod(keepAlive: true)
 List<SceneItem> sceneItems(Ref ref, MapCameraController camera) {
   final mode = ref.watch(mapModeProvider);
   final items = [
-    for (final layer in [...baseLayers, ...viewFor(mode).scene.layers])
+    for (final layer in [
+      ...baseLayers,
+      ...viewFor(mode).scene.layers,
+      ...bottomLayers,
+    ])
       ...layer(ref, camera),
   ];
 

@@ -29,8 +29,12 @@ class PlaceResult {
   final String subtitle;
   final LatLng position;
 
-  /// Tag OSM, par exemple "tourism:camp_site".
+  /// Tag OSM, par exemple "tourism:camp_site". Un itinéraire :
+  /// "route:hiking" ou "route:bicycle".
   final String category;
+
+  /// Un GR ou une véloroute, dont la carte peut montrer le tracé.
+  bool get isRoute => category.startsWith('route:');
 
   /// Présent uniquement pour une recherche par catégorie.
   final int? distanceM;

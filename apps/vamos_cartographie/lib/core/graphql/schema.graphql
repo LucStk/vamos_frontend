@@ -371,6 +371,12 @@ type Query {
   existe, le nom local sinon.
   """
   pointsOfInterest(bounds: BoundsInput!, categories: [String!]!, limit: Int! = 300, language: String = null): PointsOfInterestResponse!
+
+  """
+  Le tracé d'un itinéraire trouvé par `searchPlaces` (catégorie `route:...`),
+  par son `id` : des lignes au format « encoded polyline », 5 décimales.
+  """
+  routeTrace(id: String!): [String!]!
   finalDayNote(tripId: UUID!): DayNoteType
   runNotes(tripId: UUID!): [RunNoteType!]!
   routeInsights(tripId: UUID!): RouteInsightsType

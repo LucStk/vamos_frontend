@@ -1,3 +1,4 @@
+import 'package:latlong2/latlong.dart';
 import 'package:vamos_cartographie/core/graphql/graphql.dart'
     show GResultMode, GSearchMode;
 import 'package:vamos_cartographie/core/mappers/geometry_mappers/bounds_mapper.dart';
@@ -55,4 +56,28 @@ PoiPage poiPageFromData(GPointsOfInterestData data) {
           ),
     ],
   );
+}
+
+/// Une ligne au format « encoded polyline », 5 décimales : l'écart à chaque
+/// sommet, latitude puis longitude, par paquets de 5 bits.
+List<LatLng> decodePolyline(String encoded) {
+  final points = <LatLng>[];
+  var index = 0, lat = 0, lng = 0;
+
+  int next() {
+    var result = 0, shift = 0, byte = 0;
+    do {
+      byte = encoded.codeUnitAt(index++) - 63;
+      result |= (byte & 0x1f) << shift;
+      shift += 5;
+    } while (byte >= 0x20);
+    return result.isOdd ? -(result >> 1) - 1 : result >> 1;
+  }
+
+  while (index < encoded.length) {
+    lat += next();
+    lng += next();
+    points.add(LatLng(lat / 1e5, lng / 1e5));
+  }
+  return points;
 }

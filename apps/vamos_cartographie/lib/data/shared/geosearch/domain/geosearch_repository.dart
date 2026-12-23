@@ -18,6 +18,10 @@ abstract interface class GeosearchRepository {
     SearchMode mode = SearchMode.auto,
   });
 
+  /// Les lignes du tracé d'un itinéraire trouvé par [search]
+  /// ([PlaceResult.isRoute]). Lève une GeosearchFailure en cas d'erreur.
+  Future<List<List<LatLng>>> routeTrace(String id);
+
   /// Les points d'intérêt de [categories] dans [bounds] (au plus 3° de côté).
   /// Lève une GeosearchFailure en cas d'erreur.
   Future<PoiPage> pointsOfInterest(

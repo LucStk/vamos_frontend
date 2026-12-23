@@ -7,6 +7,7 @@ import 'package:vamos_cartographie/screens/map/camera/camera_director_provider.d
 import 'package:vamos_cartographie/screens/map/camera/map_camera_provider.dart';
 import 'package:vamos_cartographie/screens/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/screens/map/layers/poi_layer_provider.dart';
+import 'package:vamos_cartographie/screens/map/layers/shown_route_provider.dart';
 import 'package:vamos_cartographie/screens/map/modes/shared/search_panel.dart';
 import 'package:vamos_cartographie/data/account/auth/auth.dart';
 import 'package:vamos_cartographie/data/trip/trip/injection/recent_trips_provider.dart';
@@ -15,6 +16,7 @@ import 'package:vamos_cartographie/data/account/user_profile/providers/follow_pr
 import 'package:vamos_cartographie/screens/map/ui/chrome/account_button.dart';
 import 'package:vamos_cartographie/screens/map/ui/chrome/account_panel.dart';
 import 'package:vamos_cartographie/screens/map/ui/chrome/panel_sections_provider.dart';
+import 'package:vamos_cartographie/screens/map/ui/shared/controls/shown_route_chip.dart';
 import 'package:vamos_cartographie/screens/map/ui/shared/location/user_location_button.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vamos_cartographie/core/l10n/l10n.dart';
@@ -58,25 +60,36 @@ class _SearchTopSheetState extends ConsumerState<SearchTopSheet> {
           children: [
             Align(
               alignment: Alignment.topLeft,
-              child: Row(
+              child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const _AccountPanelWarmup(),
-                  // Les deux panneaux s'ouvrent dans la surcouche de l'écran,
-                  // donc par-dessus le reste de l'interface, tout en restant
-                  // dans cet arbre de widgets (les providers du mode restent
-                  // accessibles).
-                  OverlayPortal(
-                    controller: _account,
-                    overlayChildBuilder: (_) =>
-                        AccountPanel(onClosed: _account.hide),
-                    child: AccountButton(onTap: _account.show),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const _AccountPanelWarmup(),
+                      // Les deux panneaux s'ouvrent dans la surcouche de l'écran,
+                      // donc par-dessus le reste de l'interface, tout en restant
+                      // dans cet arbre de widgets (les providers du mode restent
+                      // accessibles).
+                      OverlayPortal(
+                        controller: _account,
+                        overlayChildBuilder: (_) =>
+                            AccountPanel(onClosed: _account.hide),
+                        child: AccountButton(onTap: _account.show),
+                      ),
+                      if (widget.besideAccount case final beside?) ...[
+                        const SizedBox(width: 12),
+                        Flexible(child: beside),
+                      ],
+                    ],
                   ),
-                  if (widget.besideAccount case final beside?) ...[
-                    const SizedBox(width: 12),
-                    Flexible(child: beside),
-                  ],
+                  // À gauche des boutons de droite, larges de 48.
+                  const Padding(
+                    padding: EdgeInsets.only(top: 8, right: 60),
+                    child: ShownRouteChip(),
+                  ),
                 ],
               ),
             ),
@@ -119,6 +132,13 @@ class _SearchLocationGroupState extends ConsumerState<SearchLocationGroup> {
 
   void _onPlaceSelected(PlaceResult r) {
     _search.hide();
+    final bounds = r.bbox;
+    // Un itinéraire : son tracé, sans curseur, qui tomberait en plein milieu.
+    if (r.isRoute && bounds != null) {
+      ref.read(shownRouteProvider.notifier).show(r);
+      ref.read(cameraDirectorProvider).submit(CameraRequest(FitBounds(bounds)));
+      return;
+    }
     final point = ref.read(mapCameraProvider).latLngToWorldOffset(r.position);
     ref.applyTransition(
       widget.onPicked?.call(point) ??
@@ -129,7 +149,6 @@ class _SearchLocationGroupState extends ConsumerState<SearchLocationGroup> {
     );
     // Un lieu sans emprise (adresse, commerce) : on centre
     // sur lui, sans dézoomer.
-    final bounds = r.bbox;
     ref
         .read(cameraDirectorProvider)
         .submit(

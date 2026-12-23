@@ -374,6 +374,7 @@
   "poiZoomIn": "Zoomez pour voir les points d'intérêt",
   "poiZoomInForOthers": "Zoomez pour voir les autres points d'intérêt",
   "poiLayerUnavailable": "Points d'intérêt indisponibles",
+  "routeTraceUnavailable": "Tracé indisponible",
   "commonLoading": "Chargement…",
   "poiZoomToSeeAll": "Zoomez pour les voir tous",
   "poiShowOnMap": "Afficher sur la carte",

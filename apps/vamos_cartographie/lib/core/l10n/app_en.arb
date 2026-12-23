@@ -241,6 +241,7 @@
   "poiZoomIn": "Zoom in to see points of interest",
   "poiZoomInForOthers": "Zoom in to see the other points of interest",
   "poiLayerUnavailable": "Points of interest unavailable",
+  "routeTraceUnavailable": "Route line unavailable",
   "commonLoading": "Loading…",
   "poiZoomToSeeAll": "Zoom in to see them all",
   "poiShowOnMap": "Show on the map",

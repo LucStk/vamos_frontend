@@ -1541,6 +1541,12 @@ abstract class AppLocalizations {
   /// **'Points d\'intérêt indisponibles'**
   String get poiLayerUnavailable;
 
+  /// No description provided for @routeTraceUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tracé indisponible'**
+  String get routeTraceUnavailable;
+
   /// No description provided for @commonLoading.
   ///
   /// In fr, this message translates to:

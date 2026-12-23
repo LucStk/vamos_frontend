@@ -823,6 +823,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get poiLayerUnavailable => 'Points d\'intérêt indisponibles';
 
   @override
+  String get routeTraceUnavailable => 'Tracé indisponible';
+
+  @override
   String get commonLoading => 'Chargement…';
 
   @override

@@ -1,0 +1,3 @@
+query RouteTrace($id: String!) {
+    routeTrace(id: $id)
+}

@@ -67,7 +67,7 @@ final class SceneItemsProvider
   }
 }
 
-String _$sceneItemsHash() => r'f96bdc72346f7610e9151d1b494024faf30eaa88';
+String _$sceneItemsHash() => r'5d70539831442f02e42a55870786b28991aa4d71';
 
 final class SceneItemsFamily extends $Family
     with $FunctionalFamilyOverride<List<SceneItem>, MapCameraController> {
