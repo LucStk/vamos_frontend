@@ -5,7 +5,8 @@
     "openmaptiles": {
       "type": "vector",
       "url": "https://tiles.openfreemap.org/planet"
-    }
+    },
+    "reseaux": {"type": "vector"}
   },
   "layers": [
     {
@@ -287,6 +288,19 @@
       }
     },
     {
+      "id": "bike-network",
+      "type": "line",
+      "source": "reseaux",
+      "source-layer": "velo",
+      "filter": ["==", ["global-state", "mobility"], "bike"],
+      "layout": {"line-cap": "round", "line-join": "round"},
+      "paint": {
+        "line-color": "#4DB6AC",
+        "line-opacity": 0.5,
+        "line-width": ["interpolate", ["linear"], ["zoom"], 4, 1, 8, 2, 16, 8]
+      }
+    },
+    {
       "id": "bike-cycle-route",
       "type": "line",
       "source": "openmaptiles",
@@ -294,6 +308,7 @@
       "filter": [
         "all",
         ["==", ["global-state", "mobility"], "bike"],
+        ["!=", ["global-state", "reseaux"], true],
         [
           "any",
           ["in", ["get", "route_1_network"], ["literal", ["icn", "ncn"]]],

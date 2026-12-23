@@ -3,7 +3,9 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_vector_tiles/flutter_map_vector_tiles.dart' as vt;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:trip_map_modes/trip_map_modes.dart' show ExploreMode, SketchToolMode;
+import 'package:path_editor/path_editor.dart' show MobilityType;
+import 'package:trip_map_modes/trip_map_modes.dart'
+    show ExploreMode, SketchToolMode;
 
 import 'package:vamos_cartographie/screens/map/camera/flutter_map_camera.dart';
 import 'package:vamos_cartographie/screens/map/camera/map_camera_provider.dart';
@@ -11,6 +13,7 @@ import 'package:vamos_cartographie/screens/map/engine/map_gesture_handler.dart';
 import 'package:vamos_cartographie/screens/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/screens/map/layers/map_style_provider.dart';
 import 'package:vamos_cartographie/screens/map/layers/network_highlight.dart';
+import 'package:vamos_cartographie/screens/map/layers/network_tiles_provider.dart';
 import 'package:vamos_cartographie/screens/map/modes/trip_edit/sketch/providers/sketch_mobility_type_provider.dart';
 import 'package:vamos_cartographie/screens/map/rendering/map_scene_paint.dart';
 import 'package:vamos_cartographie/core/l10n/l10n.dart';
@@ -80,6 +83,13 @@ class _MapCanvasState extends ConsumerState<MapCanvas> {
       _Highlighting.none => null,
     };
 
+    // Demandée seulement au premier vélo mis en avant, puis gardée : la
+    // retirer ferait recharger toute la carte.
+    final withNetworks =
+        mobility == MobilityType.bike || ref.read(networkTilesProvider.exist)
+        ? ref.watch(tileProvidersWithNetworksProvider)
+        : null;
+
     return Stack(
       children: [
         FlutterMap(
@@ -91,8 +101,10 @@ class _MapCanvasState extends ConsumerState<MapCanvas> {
                 key: ValueKey(value),
                 theme: value.theme.withGlobalState({
                   'mobility': mobility?.name,
+                  // Ses véloroutes remplacent celles d'OpenFreeMap.
+                  'reseaux': withNetworks != null,
                 }),
-                tileProviders: value.providers,
+                tileProviders: withNetworks ?? value.providers,
                 rasterSources: value.rasterSources,
                 sprites: value.sprites,
                 glyphs: value.glyphs,
@@ -105,9 +117,7 @@ class _MapCanvasState extends ConsumerState<MapCanvas> {
         if (styleAsync.isLoading)
           const Center(child: CupertinoActivityIndicator()),
         if (styleAsync.hasError)
-          Center(
-            child: Text(context.l10n.loadError('${styleAsync.error}')),
-          ),
+          Center(child: Text(context.l10n.loadError('${styleAsync.error}'))),
       ],
     );
   }
