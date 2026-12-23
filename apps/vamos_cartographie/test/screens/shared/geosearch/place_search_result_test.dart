@@ -63,6 +63,37 @@ void main() {
     );
   });
 
+  testWidgets('un GR et une véloroute ont leur icône', (tester) async {
+    await show(
+      tester,
+      const PlaceSearchState(
+        status: PlaceSearchStatus.data,
+        response: SearchResponse(
+          isCategory: false,
+          results: [
+            PlaceResult(
+              id: 'R1',
+              name: 'GR 10',
+              subtitle: 'France',
+              position: LatLng(42.8, 0.6),
+              category: 'route:hiking',
+            ),
+            PlaceResult(
+              id: 'R2',
+              name: 'EV1 – La Vélodyssée',
+              subtitle: 'France',
+              position: LatLng(46, -2),
+              category: 'route:bicycle',
+            ),
+          ],
+        ),
+      ),
+      categories: const [],
+    );
+    expect(find.byIcon(Icons.hiking), findsOneWidget);
+    expect(find.byIcon(Icons.directions_bike), findsOneWidget);
+  });
+
   testWidgets('sans lieu, « Aucun résultat » seulement sans catégorie', (
     tester,
   ) async {

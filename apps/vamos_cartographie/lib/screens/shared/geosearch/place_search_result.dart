@@ -101,9 +101,12 @@ class Results extends StatelessWidget {
 
   Widget _placeTile(BuildContext context, PlaceResult place) {
     return ListTile(
-      leading: Icon(
-        state.response.isCategory ? Icons.place : Icons.location_on_outlined,
-      ),
+      leading: Icon(switch (place.category) {
+        'route:hiking' => Icons.hiking,
+        'route:bicycle' => Icons.directions_bike,
+        _ =>
+          state.response.isCategory ? Icons.place : Icons.location_on_outlined,
+      }),
       title: Text(place.name, maxLines: 1, overflow: TextOverflow.ellipsis),
       subtitle: place.subtitle.isEmpty
           ? null
