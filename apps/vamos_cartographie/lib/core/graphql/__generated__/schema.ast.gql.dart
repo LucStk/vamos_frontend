@@ -5,6 +5,24 @@
 
 import 'package:gql/ast.dart' as _i1;
 
+const BikesOnBoard = _i1.EnumTypeDefinitionNode(
+  name: _i1.NameNode(value: 'BikesOnBoard'),
+  directives: [],
+  values: [
+    _i1.EnumValueDefinitionNode(
+      name: _i1.NameNode(value: 'YES'),
+      directives: [],
+    ),
+    _i1.EnumValueDefinitionNode(
+      name: _i1.NameNode(value: 'SOME'),
+      directives: [],
+    ),
+    _i1.EnumValueDefinitionNode(
+      name: _i1.NameNode(value: 'NO'),
+      directives: [],
+    ),
+  ],
+);
 const specifiedBy = _i1.DirectiveDefinitionNode(
   name: _i1.NameNode(value: 'specifiedBy'),
   args: [
@@ -2788,6 +2806,15 @@ const PlaceResult = _i1.ObjectTypeDefinitionNode(
         isNonNull: false,
       ),
     ),
+    _i1.FieldDefinitionNode(
+      name: _i1.NameNode(value: 'bikes'),
+      directives: [],
+      args: [],
+      type: _i1.NamedTypeNode(
+        name: _i1.NameNode(value: 'BikesOnBoard'),
+        isNonNull: false,
+      ),
+    ),
   ],
 );
 const PointOfInterest = _i1.ObjectTypeDefinitionNode(
@@ -5238,6 +5265,7 @@ const WaySpanType = _i1.ObjectTypeDefinitionNode(
   ],
 );
 const document = _i1.DocumentNode(definitions: [
+  BikesOnBoard,
   specifiedBy,
   oneOf,
   AddContentImageInput,

@@ -833,6 +833,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get osmAttribution => 'Data © OpenStreetMap contributors';
 
   @override
+  String get bikesYes => 'Bikes allowed';
+
+  @override
+  String get bikesSome =>
+      'Bikes allowed under conditions: check with the operator';
+
+  @override
+  String get bikesNo => 'No bikes';
+
+  @override
+  String get bikesUnknown => 'Bikes: unknown';
+
+  @override
   String get coachAttribution =>
       'Coaches: FlixBus and BlaBlaCar Bus (ODbL), Entur (NLOD), National Transport Authority (CC BY 4.0)';
 

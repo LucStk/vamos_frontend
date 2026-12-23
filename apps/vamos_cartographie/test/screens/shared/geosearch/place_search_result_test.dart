@@ -104,6 +104,43 @@ void main() {
     expect(find.byIcon(Icons.directions_boat), findsOneWidget);
   });
 
+  testWidgets('chaque ligne dit si elle prend les vélos', (tester) async {
+    PlaceResult line(String category, BikesOnBoard? bikes) => PlaceResult(
+      id: '$category $bikes',
+      name: '$bikes',
+      subtitle: '',
+      position: const LatLng(48, 2),
+      category: category,
+      bikes: bikes,
+    );
+    await show(
+      tester,
+      PlaceSearchState(
+        status: PlaceSearchStatus.data,
+        response: SearchResponse(
+          isCategory: false,
+          results: [
+            line('route:train', BikesOnBoard.yes),
+            line('route:bus', BikesOnBoard.some),
+            line('route:bus', BikesOnBoard.no),
+            line('route:ferry', null),
+            line('route:hiking', null),
+          ],
+        ),
+      ),
+      categories: const [],
+    );
+    expect(find.byIcon(Icons.pedal_bike), findsNWidgets(4));
+    for (final label in [
+      'Vélos acceptés',
+      'Vélos sous conditions : à vérifier auprès de la compagnie',
+      'Vélos refusés',
+      'Vélos : on ne sait pas',
+    ]) {
+      expect(find.byTooltip(label), findsOneWidget);
+    }
+  });
+
   testWidgets('sans lieu, « Aucun résultat » seulement sans catégorie', (
     tester,
   ) async {

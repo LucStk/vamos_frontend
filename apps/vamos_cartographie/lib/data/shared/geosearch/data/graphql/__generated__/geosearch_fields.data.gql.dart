@@ -5,6 +5,8 @@
 
 import 'package:vamos_cartographie/core/graphql/__generated__/geo_fields.data.gql.dart'
     as _i1;
+import 'package:vamos_cartographie/core/graphql/__generated__/schema.schema.gql.dart'
+    as _i2;
 
 abstract class GPlaceResultFields {
   String get id;
@@ -14,6 +16,7 @@ abstract class GPlaceResultFields {
   String get category;
   int? get distanceM;
   _i1.GBounds? get bounds;
+  _i2.GBikesOnBoard? get bikes;
   String get G__typename;
 }
 
@@ -26,6 +29,7 @@ class GPlaceResultFieldsData implements GPlaceResultFields {
     required this.category,
     this.distanceM,
     this.bounds,
+    this.bikes,
     this.G__typename = 'PlaceResult',
   });
 
@@ -41,6 +45,9 @@ class GPlaceResultFieldsData implements GPlaceResultFields {
       bounds: json['bounds'] == null
           ? null
           : _i1.GBoundsData.fromJson((json['bounds'] as Map<String, dynamic>)),
+      bikes: json['bikes'] == null
+          ? null
+          : _i2.GBikesOnBoard.fromJson((json['bikes'] as String)),
       G__typename: (json['__typename'] as String),
     );
   }
@@ -59,6 +66,8 @@ class GPlaceResultFieldsData implements GPlaceResultFields {
 
   final _i1.GBoundsData? bounds;
 
+  final _i2.GBikesOnBoard? bikes;
+
   final String G__typename;
 
   Map<String, dynamic> toJson() {
@@ -72,6 +81,8 @@ class GPlaceResultFieldsData implements GPlaceResultFields {
     _$result['distanceM'] = _$distanceMValue == null ? null : _$distanceMValue;
     final _$boundsValue = this.bounds;
     _$result['bounds'] = _$boundsValue == null ? null : _$boundsValue.toJson();
+    final _$bikesValue = this.bikes;
+    _$result['bikes'] = _$bikesValue == null ? null : _$bikesValue.toJson();
     _$result['__typename'] = this.G__typename;
     return _$result;
   }
@@ -86,6 +97,8 @@ class GPlaceResultFieldsData implements GPlaceResultFields {
     bool distanceMIsSet = false,
     _i1.GBoundsData? bounds,
     bool boundsIsSet = false,
+    _i2.GBikesOnBoard? bikes,
+    bool bikesIsSet = false,
     String? G__typename,
   }) {
     return GPlaceResultFieldsData(
@@ -97,6 +110,7 @@ class GPlaceResultFieldsData implements GPlaceResultFields {
       distanceM:
           distanceM != null || distanceMIsSet ? distanceM : this.distanceM,
       bounds: bounds != null || boundsIsSet ? bounds : this.bounds,
+      bikes: bikes != null || bikesIsSet ? bikes : this.bikes,
       G__typename: G__typename ?? this.G__typename,
     );
   }
@@ -112,17 +126,18 @@ class GPlaceResultFieldsData implements GPlaceResultFields {
             category == other.category &&
             distanceM == other.distanceM &&
             bounds == other.bounds &&
+            bikes == other.bikes &&
             G__typename == other.G__typename);
   }
 
   @override
   int get hashCode {
     return Object.hash(runtimeType, id, name, subtitle, position, category,
-        distanceM, bounds, G__typename);
+        distanceM, bounds, bikes, G__typename);
   }
 
   @override
   String toString() {
-    return 'GPlaceResultFieldsData(id: $id, name: $name, subtitle: $subtitle, position: $position, category: $category, distanceM: $distanceM, bounds: $bounds, G__typename: $G__typename)';
+    return 'GPlaceResultFieldsData(id: $id, name: $name, subtitle: $subtitle, position: $position, category: $category, distanceM: $distanceM, bounds: $bounds, bikes: $bikes, G__typename: $G__typename)';
   }
 }

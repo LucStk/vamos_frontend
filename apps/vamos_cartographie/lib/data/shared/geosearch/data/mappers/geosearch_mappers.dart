@@ -1,6 +1,6 @@
 import 'package:latlong2/latlong.dart';
 import 'package:vamos_cartographie/core/graphql/graphql.dart'
-    show GResultMode, GSearchMode;
+    show GBikesOnBoard, GResultMode, GSearchMode;
 import 'package:vamos_cartographie/core/mappers/geometry_mappers/bounds_mapper.dart';
 import 'package:vamos_cartographie/core/mappers/geometry_mappers/position_mapper.dart';
 import 'package:vamos_cartographie/data/shared/geosearch/data/graphql/__generated__/geosearch_fields.data.gql.dart';
@@ -25,6 +25,12 @@ PlaceResult placeFromFields(GPlaceResultFieldsData f) => PlaceResult(
   category: f.category,
   distanceM: f.distanceM,
   bbox: f.bounds?.toMapBounds(),
+  bikes: switch (f.bikes) {
+    GBikesOnBoard.YES => BikesOnBoard.yes,
+    GBikesOnBoard.SOME => BikesOnBoard.some,
+    GBikesOnBoard.NO => BikesOnBoard.no,
+    GBikesOnBoard.gUnknownEnumValue || null => null,
+  },
 );
 
 SearchResponse searchResponseFromData(GSearchPlacesData data) {

@@ -1,3 +1,13 @@
+enum BikesOnBoard {
+  YES
+
+  """
+  Sous conditions : certains départs, vélo démonté, selon la place...
+  """
+  SOME
+  NO
+}
+
 """Exposes a URL that specifies the behavior of this scalar."""
 directive @specifiedBy(
   """The URL that specifies the behavior of this scalar."""
@@ -327,6 +337,7 @@ type PlaceResult {
   category: String!
   distanceM: Int
   bounds: BoundsType
+  bikes: BikesOnBoard
 }
 
 type PointOfInterest {

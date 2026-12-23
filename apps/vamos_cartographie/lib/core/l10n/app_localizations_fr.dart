@@ -844,6 +844,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get osmAttribution => 'Données © les contributeurs d\'OpenStreetMap';
 
   @override
+  String get bikesYes => 'Vélos acceptés';
+
+  @override
+  String get bikesSome =>
+      'Vélos sous conditions : à vérifier auprès de la compagnie';
+
+  @override
+  String get bikesNo => 'Vélos refusés';
+
+  @override
+  String get bikesUnknown => 'Vélos : on ne sait pas';
+
+  @override
   String get coachAttribution =>
       'Autocars : FlixBus et BlaBlaCar Bus (ODbL), Entur (NLOD), National Transport Authority (CC BY 4.0)';
 

@@ -113,6 +113,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('OpenStreetMap'), findsOneWidget);
     expect(find.textContaining('FlixBus'), findsOneWidget);
+    expect(find.textContaining('Vélos'), findsNothing);
     await tester.tap(find.text('Fermer'));
     await tester.pumpAndSettle();
 
@@ -131,6 +132,11 @@ void main() {
     await tester.pump();
 
     expect(find.byIcon(Icons.directions_bus), findsOneWidget);
+    await tester.tap(find.text(_bus.name));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Vélos : on ne sait pas'), findsOneWidget);
+    await tester.tap(find.text('Fermer'));
+    await tester.pumpAndSettle();
     expect(container.read(items), hasLength(3));
 
     container.read(shownRouteProvider.notifier).show(_gr);

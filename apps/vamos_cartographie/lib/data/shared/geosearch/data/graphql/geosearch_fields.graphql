@@ -11,4 +11,5 @@ fragment PlaceResultFields on PlaceResult {
     bounds {
         ...Bounds
     }
+    bikes
 }

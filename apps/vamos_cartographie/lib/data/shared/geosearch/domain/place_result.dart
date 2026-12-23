@@ -13,6 +13,15 @@ class SearchCategory {
   final String label;
 }
 
+/// Les vélos à bord d'une ligne de transport.
+enum BikesOnBoard {
+  yes,
+
+  /// Sous conditions : certains départs, vélo démonté, selon la place...
+  some,
+  no,
+}
+
 class PlaceResult {
   const PlaceResult({
     required this.id,
@@ -22,6 +31,7 @@ class PlaceResult {
     required this.category,
     this.distanceM,
     this.bbox,
+    this.bikes,
   });
 
   final String id;
@@ -36,6 +46,13 @@ class PlaceResult {
 
   /// Un GR, une véloroute ou une ligne de transport, dont la carte peut montrer le tracé.
   bool get isRoute => category.startsWith('route:');
+
+  /// Une ligne de train, de ferry ou de bus.
+  bool get isTransitLine =>
+      const {'route:train', 'route:ferry', 'route:bus'}.contains(category);
+
+  /// `null` pour une ligne dont on ne sait pas si elle prend les vélos.
+  final BikesOnBoard? bikes;
 
   /// Présent uniquement pour une recherche par catégorie.
   final int? distanceM;

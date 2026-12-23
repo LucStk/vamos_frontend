@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vamos_cartographie/data/shared/geosearch/domain/place_result.dart';
 import 'package:vamos_cartographie/data/shared/geosearch/domain/point_of_interest.dart';
 import 'package:vamos_cartographie/data/shared/geosearch/injection/place_search_notifier.dart';
+import 'package:vamos_cartographie/screens/shared/geosearch/bikes_on_board_icon.dart';
 import 'package:vamos_cartographie/screens/shared/geosearch/poi_category_display.dart';
 import 'package:vamos_cartographie/screens/shared/geosearch/route_display.dart';
 import 'package:vamos_cartographie/core/l10n/l10n.dart';
@@ -113,7 +114,9 @@ class Results extends StatelessWidget {
       subtitle: place.subtitle.isEmpty
           ? null
           : Text(place.subtitle, maxLines: 1, overflow: TextOverflow.ellipsis),
-      trailing: place.distanceM == null
+      trailing: place.isTransitLine
+          ? BikesOnBoardIcon(place.bikes)
+          : place.distanceM == null
           ? null
           : Text(_formatDistance(context.l10n, place.distanceM!)),
       onTap: () => onSelected(place),

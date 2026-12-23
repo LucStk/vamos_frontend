@@ -7,6 +7,39 @@ import 'package:gql_tristate_value/gql_tristate_value.dart';
 import 'package:vamos_cartographie/core/graphql/__generated__/schema.utils.gql.dart'
     as _gqlUtils;
 
+enum GBikesOnBoard {
+  YES,
+  SOME,
+  NO,
+  gUnknownEnumValue;
+
+  static GBikesOnBoard fromJson(String value) {
+    switch (value) {
+      case r'YES':
+        return GBikesOnBoard.YES;
+      case r'SOME':
+        return GBikesOnBoard.SOME;
+      case r'NO':
+        return GBikesOnBoard.NO;
+      default:
+        return GBikesOnBoard.gUnknownEnumValue;
+    }
+  }
+
+  String toJson() {
+    switch (this) {
+      case GBikesOnBoard.YES:
+        return r'YES';
+      case GBikesOnBoard.SOME:
+        return r'SOME';
+      case GBikesOnBoard.NO:
+        return r'NO';
+      case GBikesOnBoard.gUnknownEnumValue:
+        return r'gUnknownEnumValue';
+    }
+  }
+}
+
 class GAddContentImageInput {
   const GAddContentImageInput({
     required this.container,

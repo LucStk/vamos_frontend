@@ -1583,6 +1583,30 @@ abstract class AppLocalizations {
   /// **'Données © les contributeurs d\'OpenStreetMap'**
   String get osmAttribution;
 
+  /// No description provided for @bikesYes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vélos acceptés'**
+  String get bikesYes;
+
+  /// No description provided for @bikesSome.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vélos sous conditions : à vérifier auprès de la compagnie'**
+  String get bikesSome;
+
+  /// No description provided for @bikesNo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vélos refusés'**
+  String get bikesNo;
+
+  /// No description provided for @bikesUnknown.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vélos : on ne sait pas'**
+  String get bikesUnknown;
+
   /// No description provided for @coachAttribution.
   ///
   /// In fr, this message translates to:
