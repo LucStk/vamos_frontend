@@ -15,6 +15,7 @@ import 'package:vamos_cartographie/screens/map/layers/network_highlight.dart';
 import 'package:vamos_cartographie/screens/map/layers/network_tiles_provider.dart';
 import 'package:vamos_cartographie/screens/map/modes/trip_edit/sketch/providers/sketch_mobility_type_provider.dart';
 import 'package:vamos_cartographie/screens/map/rendering/map_scene_paint.dart';
+import 'package:vamos_cartographie/screens/map/rendering/route_stop_names.dart';
 import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 class MapCanvas extends ConsumerStatefulWidget {
@@ -31,7 +32,7 @@ class _MapCanvasState extends ConsumerState<MapCanvas> {
 
   final _vectorController = vt.VectorTileLayerController();
 
-  /// L'archive des réseaux est demandée au premier vélo mis en avant, puis
+  /// L'archive des réseaux est demandée au premier réseau qu'elle porte, puis
   /// gardée : la retirer ferait recharger toute la carte.
   bool _networksWanted = false;
 
@@ -86,7 +87,13 @@ class _MapCanvasState extends ConsumerState<MapCanvas> {
       _Highlighting.none => null,
     };
 
-    _networksWanted |= mobility == MobilityType.bike;
+    _networksWanted |= switch (mobility) {
+      MobilityType.bike ||
+      MobilityType.train ||
+      MobilityType.boat ||
+      MobilityType.bus => true,
+      _ => false,
+    };
     final withNetworks = _networksWanted
         ? ref.watch(tileProvidersWithNetworksProvider)
         : null;
@@ -112,6 +119,7 @@ class _MapCanvasState extends ConsumerState<MapCanvas> {
                 controller: _vectorController,
                 logger: const vt.Logger.console(),
               ),
+            const RouteStopNames(),
             MapScenePaint(),
           ],
         ),

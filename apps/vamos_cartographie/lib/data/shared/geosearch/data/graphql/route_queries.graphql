@@ -1,3 +1,14 @@
+#import "/core/graphql/geo_fields.graphql"
+
 query RouteTrace($id: String!) {
     routeTrace(id: $id)
+}
+
+query RouteStops($id: String!) {
+    routeStops(id: $id) {
+        name
+        position {
+            ...LatLng
+        }
+    }
 }

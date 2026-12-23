@@ -63,7 +63,9 @@ void main() {
     );
   });
 
-  testWidgets('un GR et une véloroute ont leur icône', (tester) async {
+  testWidgets('un GR, une véloroute et un ferry ont leur icône', (
+    tester,
+  ) async {
     await show(
       tester,
       const PlaceSearchState(
@@ -85,6 +87,13 @@ void main() {
               position: LatLng(46, -2),
               category: 'route:bicycle',
             ),
+            PlaceResult(
+              id: 'R-26',
+              name: 'Cherbourg – Poole',
+              subtitle: 'France',
+              position: LatLng(50, -1.8),
+              category: 'route:ferry',
+            ),
           ],
         ),
       ),
@@ -92,6 +101,7 @@ void main() {
     );
     expect(find.byIcon(Icons.hiking), findsOneWidget);
     expect(find.byIcon(Icons.directions_bike), findsOneWidget);
+    expect(find.byIcon(Icons.directions_boat), findsOneWidget);
   });
 
   testWidgets('sans lieu, « Aucun résultat » seulement sans catégorie', (

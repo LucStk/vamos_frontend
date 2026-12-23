@@ -802,6 +802,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get networkTrain => 'Railways';
 
   @override
+  String get networkFerry => 'Ferry lines';
+
+  @override
+  String get networkBus => 'Bus lines';
+
+  @override
   String get poiZoomIn => 'Zoom in to see points of interest';
 
   @override

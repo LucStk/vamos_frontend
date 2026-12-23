@@ -813,6 +813,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get networkTrain => 'Voies ferrées';
 
   @override
+  String get networkFerry => 'Lignes de ferry';
+
+  @override
+  String get networkBus => 'Lignes de bus';
+
+  @override
   String get poiZoomIn => 'Zoomez pour voir les points d\'intérêt';
 
   @override

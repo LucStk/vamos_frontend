@@ -30,10 +30,11 @@ class PlaceResult {
   final LatLng position;
 
   /// Tag OSM, par exemple "tourism:camp_site". Un itinéraire :
-  /// "route:hiking" ou "route:bicycle".
+  /// "route:hiking" ou "route:bicycle". Une ligne : "route:train",
+  /// "route:ferry" ou "route:bus".
   final String category;
 
-  /// Un GR ou une véloroute, dont la carte peut montrer le tracé.
+  /// Un GR, une véloroute ou une ligne de transport, dont la carte peut montrer le tracé.
   bool get isRoute => category.startsWith('route:');
 
   /// Présent uniquement pour une recherche par catégorie.
@@ -41,6 +42,14 @@ class PlaceResult {
 
   /// [minLon, minLat, maxLon, maxLat], pour cadrer la carte (villes, zones).
   final MapLatLngBounds? bbox;
+}
+
+/// Un arrêt de bus, une gare ou un port, sur une ligne de transport.
+class RouteStop {
+  const RouteStop({required this.position, this.name});
+
+  final String? name;
+  final LatLng position;
 }
 
 class SearchResponse {

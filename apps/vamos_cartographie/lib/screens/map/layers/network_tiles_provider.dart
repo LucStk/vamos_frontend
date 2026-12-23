@@ -9,9 +9,9 @@ import 'package:vamos_cartographie/screens/map/layers/map_style_provider.dart';
 
 part 'network_tiles_provider.g.dart';
 
-/// L'archive des réseaux (source `reseaux` des styles) : toutes les véloroutes
-/// d'Europe, dès le zoom 4. `null` si elle n'est pas publiée ou injoignable :
-/// la carte se contente alors des véloroutes d'OpenFreeMap.
+/// L'archive des réseaux (source `reseaux` des styles) : les véloroutes, rails,
+/// ferries et bus d'Europe. `null` si elle n'est pas publiée ou injoignable : la
+/// carte se contente alors des véloroutes et des rails d'OpenFreeMap.
 @Riverpod(keepAlive: true)
 Future<vt.VectorTileProvider?> networkTiles(Ref ref) async {
   final manifest = NetworkTilesConfig.url;

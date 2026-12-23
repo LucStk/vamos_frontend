@@ -3,6 +3,7 @@ import 'package:vamos_cartographie/data/shared/geosearch/domain/place_result.dar
 import 'package:vamos_cartographie/data/shared/geosearch/domain/point_of_interest.dart';
 import 'package:vamos_cartographie/data/shared/geosearch/injection/place_search_notifier.dart';
 import 'package:vamos_cartographie/screens/shared/geosearch/poi_category_display.dart';
+import 'package:vamos_cartographie/screens/shared/geosearch/route_display.dart';
 import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 class Results extends StatelessWidget {
@@ -101,12 +102,13 @@ class Results extends StatelessWidget {
 
   Widget _placeTile(BuildContext context, PlaceResult place) {
     return ListTile(
-      leading: Icon(switch (place.category) {
-        'route:hiking' => Icons.hiking,
-        'route:bicycle' => Icons.directions_bike,
-        _ =>
-          state.response.isCategory ? Icons.place : Icons.location_on_outlined,
-      }),
+      leading: Icon(
+        place.isRoute
+            ? place.routeDisplay.icon
+            : state.response.isCategory
+            ? Icons.place
+            : Icons.location_on_outlined,
+      ),
       title: Text(place.name, maxLines: 1, overflow: TextOverflow.ellipsis),
       subtitle: place.subtitle.isEmpty
           ? null

@@ -255,11 +255,10 @@ class _TileRow extends StatelessWidget {
   final List<Widget> tiles;
 
   @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.start,
-    spacing: 8,
-    children: tiles,
+  Widget build(BuildContext context) => ConstrainedBox(
+    // Trois vignettes par ligne : la largeur d'un téléphone.
+    constraints: const BoxConstraints(maxWidth: 3 * _Tile._width + 2 * 8),
+    child: Wrap(spacing: 8, runSpacing: 8, children: tiles),
   );
 }
 
@@ -315,12 +314,7 @@ class _Tile extends StatelessWidget {
               child: child,
             ),
             const SizedBox(height: 4),
-            Text(
-              label,
-              style: text,
-              textAlign: TextAlign.center,
-              maxLines: 2,
-            ),
+            Text(label, style: text, textAlign: TextAlign.center, maxLines: 2),
           ],
         ),
       ),

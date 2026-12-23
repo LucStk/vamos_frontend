@@ -377,6 +377,12 @@ type Query {
   par son `id` : des lignes au format « encoded polyline », 5 décimales.
   """
   routeTrace(id: String!): [String!]!
+
+  """
+  Les arrêts de bus, gares ou ports d'une ligne trouvée par `searchPlaces`, par
+  son `id`. Aucun pour un sentier ou une véloroute.
+  """
+  routeStops(id: String!, language: String = null): [RouteStop!]!
   finalDayNote(tripId: UUID!): DayNoteType
   runNotes(tripId: UUID!): [RunNoteType!]!
   routeInsights(tripId: UUID!): RouteInsightsType
@@ -437,6 +443,11 @@ enum RouteEditErrorCode {
   INVALID_ANCHOR
   INVALID_EDIT
   TRIP_NOT_FOUND
+}
+
+type RouteStop {
+  name: String
+  position: LatLngType!
 }
 
 type RouteInsightsType {

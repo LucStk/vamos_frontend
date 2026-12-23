@@ -11,7 +11,9 @@ part 'network_highlight.g.dart';
 enum NetworkHighlight {
   walk(MobilityType.walk),
   bike(MobilityType.bike),
-  train(MobilityType.train);
+  train(MobilityType.train),
+  ferry(MobilityType.boat),
+  bus(MobilityType.bus);
 
   const NetworkHighlight(this.mobility);
 
@@ -21,6 +23,8 @@ enum NetworkHighlight {
     walk => l10n.networkWalk,
     bike => l10n.networkBike,
     train => l10n.networkTrain,
+    ferry => l10n.networkFerry,
+    bus => l10n.networkBus,
   };
 }
 

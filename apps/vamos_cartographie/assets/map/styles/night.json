@@ -515,6 +515,88 @@
       }
     },
     {
+      "id": "train-network",
+      "type": "line",
+      "source": "reseaux",
+      "source-layer": "rail",
+      "maxzoom": 8,
+      "filter": ["==", ["global-state", "mobility"], "train"],
+      "paint": {
+        "line-color": "#C8C3BD",
+        "line-width": ["interpolate", ["linear"], ["zoom"], 4, 0.6, 8, 1]
+      }
+    },
+    {
+      "id": "ferry-network",
+      "type": "line",
+      "source": "reseaux",
+      "source-layer": "ferry",
+      "filter": ["==", ["global-state", "mobility"], "boat"],
+      "paint": {
+        "line-color": "#9FA8DA",
+        "line-dasharray": [3, 2],
+        "line-width": ["interpolate", ["linear"], ["zoom"], 4, 0.8, 8, 1.5, 16, 3]
+      }
+    },
+    {
+      "id": "bus-network",
+      "type": "line",
+      "source": "reseaux",
+      "source-layer": "bus",
+      "filter": ["==", ["global-state", "mobility"], "bus"],
+      "paint": {
+        "line-color": "#FFB74D",
+        "line-width": ["interpolate", ["linear"], ["zoom"], 8, 1, 12, 2, 16, 5],
+        "line-opacity": 0.6
+      }
+    },
+    {
+      "id": "train-station",
+      "type": "circle",
+      "source": "reseaux",
+      "source-layer": "gares",
+      "minzoom": 8,
+      "filter": ["==", ["global-state", "mobility"], "train"],
+      "paint": {
+        "circle-radius": ["interpolate", ["linear"], ["zoom"], 8, 2, 12, 4.5],
+        "circle-color": "#1B1F27",
+        "circle-stroke-color": "#EF9A9A",
+        "circle-stroke-width": 1.5
+      }
+    },
+    {
+      "id": "ferry-port",
+      "type": "circle",
+      "source": "reseaux",
+      "source-layer": "ports",
+      "minzoom": 6,
+      "filter": ["==", ["global-state", "mobility"], "boat"],
+      "paint": {
+        "circle-radius": ["interpolate", ["linear"], ["zoom"], 6, 2, 10, 4.5],
+        "circle-color": "#1B1F27",
+        "circle-stroke-color": "#9FA8DA",
+        "circle-stroke-width": 1.5
+      }
+    },
+    {
+      "id": "bus-stop",
+      "type": "circle",
+      "source": "openmaptiles",
+      "source-layer": "poi",
+      "minzoom": 14,
+      "filter": [
+        "all",
+        ["==", ["global-state", "mobility"], "bus"],
+        ["==", ["get", "class"], "bus"]
+      ],
+      "paint": {
+        "circle-radius": ["interpolate", ["linear"], ["zoom"], 14, 2, 18, 4.5],
+        "circle-color": "#1B1F27",
+        "circle-stroke-color": "#FFB74D",
+        "circle-stroke-width": 1.5
+      }
+    },
+    {
       "id": "place-label",
       "type": "symbol",
       "source": "openmaptiles",
@@ -581,6 +663,70 @@
         "text-color": "#8C93A0",
         "text-halo-color": "#1B1F27",
         "text-halo-width": 1
+      }
+    },
+    {
+      "id": "train-station-label",
+      "type": "symbol",
+      "source": "reseaux",
+      "source-layer": "gares",
+      "minzoom": 10,
+      "filter": ["==", ["global-state", "mobility"], "train"],
+      "layout": {
+        "text-field": ["get", "name"],
+        "text-font": ["Noto Sans Regular"],
+        "text-size": 11,
+        "text-anchor": "top",
+        "text-offset": [0, 0.6]
+      },
+      "paint": {
+        "text-color": "#C9CDD6",
+        "text-halo-color": "#1B1F27",
+        "text-halo-width": 1.5
+      }
+    },
+    {
+      "id": "ferry-port-label",
+      "type": "symbol",
+      "source": "reseaux",
+      "source-layer": "ports",
+      "minzoom": 9,
+      "filter": ["==", ["global-state", "mobility"], "boat"],
+      "layout": {
+        "text-field": ["get", "name"],
+        "text-font": ["Noto Sans Regular"],
+        "text-size": 11,
+        "text-anchor": "top",
+        "text-offset": [0, 0.6]
+      },
+      "paint": {
+        "text-color": "#C9CDD6",
+        "text-halo-color": "#1B1F27",
+        "text-halo-width": 1.5
+      }
+    },
+    {
+      "id": "bus-stop-label",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "poi",
+      "minzoom": 16,
+      "filter": [
+        "all",
+        ["==", ["global-state", "mobility"], "bus"],
+        ["==", ["get", "class"], "bus"]
+      ],
+      "layout": {
+        "text-field": ["get", "name"],
+        "text-font": ["Noto Sans Regular"],
+        "text-size": 11,
+        "text-anchor": "top",
+        "text-offset": [0, 0.6]
+      },
+      "paint": {
+        "text-color": "#C9CDD6",
+        "text-halo-color": "#1B1F27",
+        "text-halo-width": 1.5
       }
     }
   ]

@@ -3,6 +3,8 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
+import 'package:vamos_cartographie/core/graphql/__generated__/geo_fields.data.gql.dart'
+    as _i1;
 import 'package:vamos_cartographie/core/graphql/__generated__/schema.utils.gql.dart'
     as _gqlUtils;
 
@@ -57,5 +59,127 @@ class GRouteTraceData {
   @override
   String toString() {
     return 'GRouteTraceData(routeTrace: $routeTrace, G__typename: $G__typename)';
+  }
+}
+
+class GRouteStopsData {
+  const GRouteStopsData({
+    required this.routeStops,
+    this.G__typename = 'Query',
+  });
+
+  factory GRouteStopsData.fromJson(Map<String, dynamic> json) {
+    return GRouteStopsData(
+      routeStops: (json['routeStops'] as List<dynamic>)
+          .map((_$e) => GRouteStopsData_routeStops.fromJson(
+              (_$e as Map<String, dynamic>)))
+          .toList(),
+      G__typename: (json['__typename'] as String),
+    );
+  }
+
+  final List<GRouteStopsData_routeStops> routeStops;
+
+  final String G__typename;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    _$result['routeStops'] =
+        this.routeStops.map((_$e) => _$e.toJson()).toList();
+    _$result['__typename'] = this.G__typename;
+    return _$result;
+  }
+
+  GRouteStopsData copyWith({
+    List<GRouteStopsData_routeStops>? routeStops,
+    String? G__typename,
+  }) {
+    return GRouteStopsData(
+      routeStops: routeStops ?? this.routeStops,
+      G__typename: G__typename ?? this.G__typename,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GRouteStopsData &&
+            _gqlUtils.listEquals(routeStops, other.routeStops) &&
+            G__typename == other.G__typename);
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(
+        runtimeType, _gqlUtils.listHash(routeStops), G__typename);
+  }
+
+  @override
+  String toString() {
+    return 'GRouteStopsData(routeStops: $routeStops, G__typename: $G__typename)';
+  }
+}
+
+class GRouteStopsData_routeStops {
+  const GRouteStopsData_routeStops({
+    this.name,
+    required this.position,
+    this.G__typename = 'RouteStop',
+  });
+
+  factory GRouteStopsData_routeStops.fromJson(Map<String, dynamic> json) {
+    return GRouteStopsData_routeStops(
+      name: json['name'] == null ? null : (json['name'] as String),
+      position:
+          _i1.GLatLngData.fromJson((json['position'] as Map<String, dynamic>)),
+      G__typename: (json['__typename'] as String),
+    );
+  }
+
+  final String? name;
+
+  final _i1.GLatLngData position;
+
+  final String G__typename;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    final _$nameValue = this.name;
+    _$result['name'] = _$nameValue == null ? null : _$nameValue;
+    _$result['position'] = this.position.toJson();
+    _$result['__typename'] = this.G__typename;
+    return _$result;
+  }
+
+  GRouteStopsData_routeStops copyWith({
+    String? name,
+    bool nameIsSet = false,
+    _i1.GLatLngData? position,
+    String? G__typename,
+  }) {
+    return GRouteStopsData_routeStops(
+      name: name != null || nameIsSet ? name : this.name,
+      position: position ?? this.position,
+      G__typename: G__typename ?? this.G__typename,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GRouteStopsData_routeStops &&
+            name == other.name &&
+            position == other.position &&
+            G__typename == other.G__typename);
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(runtimeType, name, position, G__typename);
+  }
+
+  @override
+  String toString() {
+    return 'GRouteStopsData_routeStops(name: $name, position: $position, G__typename: $G__typename)';
   }
 }

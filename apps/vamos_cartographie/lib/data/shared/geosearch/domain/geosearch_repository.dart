@@ -22,6 +22,10 @@ abstract interface class GeosearchRepository {
   /// ([PlaceResult.isRoute]). Lève une GeosearchFailure en cas d'erreur.
   Future<List<List<LatLng>>> routeTrace(String id);
 
+  /// Les arrêts d'une ligne de transport trouvée par [search]. Aucun pour un
+  /// sentier ou une véloroute. Lève une GeosearchFailure en cas d'erreur.
+  Future<List<RouteStop>> routeStops(String id);
+
   /// Les points d'intérêt de [categories] dans [bounds] (au plus 3° de côté).
   /// Lève une GeosearchFailure en cas d'erreur.
   Future<PoiPage> pointsOfInterest(

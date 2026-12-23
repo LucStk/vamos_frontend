@@ -8,16 +8,16 @@ part of 'network_tiles_provider.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// L'archive des réseaux (source `reseaux` des styles) : toutes les véloroutes
-/// d'Europe, dès le zoom 4. `null` si elle n'est pas publiée ou injoignable :
-/// la carte se contente alors des véloroutes d'OpenFreeMap.
+/// L'archive des réseaux (source `reseaux` des styles) : les véloroutes, rails,
+/// ferries et bus d'Europe. `null` si elle n'est pas publiée ou injoignable : la
+/// carte se contente alors des véloroutes et des rails d'OpenFreeMap.
 
 @ProviderFor(networkTiles)
 final networkTilesProvider = NetworkTilesProvider._();
 
-/// L'archive des réseaux (source `reseaux` des styles) : toutes les véloroutes
-/// d'Europe, dès le zoom 4. `null` si elle n'est pas publiée ou injoignable :
-/// la carte se contente alors des véloroutes d'OpenFreeMap.
+/// L'archive des réseaux (source `reseaux` des styles) : les véloroutes, rails,
+/// ferries et bus d'Europe. `null` si elle n'est pas publiée ou injoignable : la
+/// carte se contente alors des véloroutes et des rails d'OpenFreeMap.
 
 final class NetworkTilesProvider
     extends
@@ -29,9 +29,9 @@ final class NetworkTilesProvider
     with
         $FutureModifier<vt.VectorTileProvider?>,
         $FutureProvider<vt.VectorTileProvider?> {
-  /// L'archive des réseaux (source `reseaux` des styles) : toutes les véloroutes
-  /// d'Europe, dès le zoom 4. `null` si elle n'est pas publiée ou injoignable :
-  /// la carte se contente alors des véloroutes d'OpenFreeMap.
+  /// L'archive des réseaux (source `reseaux` des styles) : les véloroutes, rails,
+  /// ferries et bus d'Europe. `null` si elle n'est pas publiée ou injoignable : la
+  /// carte se contente alors des véloroutes et des rails d'OpenFreeMap.
   NetworkTilesProvider._()
     : super(
         from: null,

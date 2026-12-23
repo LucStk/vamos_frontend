@@ -72,6 +72,17 @@ class GeosearchRepositoryImpl implements GeosearchRepository {
     }
   }
 
+  @override
+  Future<List<RouteStop>> routeStops(String id) async {
+    try {
+      return routeStopsFromData(await _datasource.routeStops(id));
+    } on GeosearchRequestException catch (e) {
+      throw e.toFailure();
+    } on TimeoutException {
+      throw const SearchUnavailableFailure();
+    }
+  }
+
   /// Au-delà, la carte serait illisible ; le serveur accepte jusqu'à 500.
   static const _poiLimit = 300;
 }

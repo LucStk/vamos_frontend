@@ -5,7 +5,7 @@ import 'package:map_canvas/map_canvas.dart';
 import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:vamos_cartographie/screens/map/objects/trip/style/trip_style.dart';
 
-/// Le tracé d'un GR ou d'une véloroute, à regarder seulement : le doigt passe
+/// Le tracé d'un GR, d'une véloroute ou d'une ligne de transport, à regarder seulement : le doigt passe
 /// au travers.
 final class MapRouteTrace extends MapObject {
   const MapRouteTrace(this.id);

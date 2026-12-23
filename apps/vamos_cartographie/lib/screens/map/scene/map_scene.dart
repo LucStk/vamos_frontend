@@ -25,6 +25,7 @@ final baseLayers = <Layer>[
 
 /// Sous tout le reste, dans tous les modes.
 final bottomLayers = <Layer>[
+  (ref, cam) => ref.watch(routeStopItemsProvider(cam)),
   (ref, cam) => [?ref.watch(routeTraceItemProvider(cam))],
 ];
 

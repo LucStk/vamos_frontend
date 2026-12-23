@@ -1523,6 +1523,18 @@ abstract class AppLocalizations {
   /// **'Voies ferrées'**
   String get networkTrain;
 
+  /// No description provided for @networkFerry.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lignes de ferry'**
+  String get networkFerry;
+
+  /// No description provided for @networkBus.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lignes de bus'**
+  String get networkBus;
+
   /// No description provided for @poiZoomIn.
   ///
   /// In fr, this message translates to:

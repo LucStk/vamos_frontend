@@ -371,6 +371,8 @@
   "networkWalk": "GR et sentiers",
   "networkBike": "Pistes cyclables",
   "networkTrain": "Voies ferrées",
+  "networkFerry": "Lignes de ferry",
+  "networkBus": "Lignes de bus",
   "poiZoomIn": "Zoomez pour voir les points d'intérêt",
   "poiZoomInForOthers": "Zoomez pour voir les autres points d'intérêt",
   "poiLayerUnavailable": "Points d'intérêt indisponibles",

@@ -43,3 +43,41 @@ class GRouteTraceVars {
     return 'GRouteTraceVars(id: $id)';
   }
 }
+
+class GRouteStopsVars {
+  const GRouteStopsVars({required this.id});
+
+  factory GRouteStopsVars.fromJson(Map<String, dynamic> json) {
+    return GRouteStopsVars(id: (json['id'] as String));
+  }
+
+  final String id;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    final _$idValue = this.id;
+    _$result['id'] = _$idValue;
+    return _$result;
+  }
+
+  GRouteStopsVars copyWith({String? id}) {
+    return GRouteStopsVars(id: id ?? this.id);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GRouteStopsVars &&
+            _gqlUtils.deepEquals(toJson(), other.toJson()));
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(runtimeType, _gqlUtils.deepHash(toJson()));
+  }
+
+  @override
+  String toString() {
+    return 'GRouteStopsVars(id: $id)';
+  }
+}

@@ -6,6 +6,7 @@ import 'package:vamos_cartographie/core/mappers/geometry_mappers/position_mapper
 import 'package:vamos_cartographie/data/shared/geosearch/data/graphql/__generated__/geosearch_fields.data.gql.dart';
 import 'package:vamos_cartographie/data/shared/geosearch/data/graphql/__generated__/geosearch_queries.data.gql.dart';
 import 'package:vamos_cartographie/data/shared/geosearch/data/graphql/__generated__/poi_queries.data.gql.dart';
+import 'package:vamos_cartographie/data/shared/geosearch/data/graphql/__generated__/route_queries.data.gql.dart';
 import 'package:vamos_cartographie/data/shared/geosearch/domain/geosearch_repository.dart';
 import 'package:vamos_cartographie/data/shared/geosearch/domain/place_result.dart';
 import 'package:vamos_cartographie/data/shared/geosearch/domain/point_of_interest.dart';
@@ -81,3 +82,8 @@ List<LatLng> decodePolyline(String encoded) {
   }
   return points;
 }
+
+List<RouteStop> routeStopsFromData(GRouteStopsData data) => [
+  for (final stop in data.routeStops)
+    RouteStop(name: stop.name, position: stop.position.toLatLng()),
+];

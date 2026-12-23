@@ -85,6 +85,13 @@ class GeosearchRemoteDatasource {
     ),
   );
 
+  Future<GRouteStopsData> routeStops(String id) => _send(
+    GRouteStopsReq(
+      vars: GRouteStopsVars(id: id),
+      fetchPolicy: FetchPolicy.NoCache,
+    ),
+  );
+
   Future<TData> _send<TData, TVars>(
     OperationRequest<TData, TVars> request, {
     Duration timeout = const Duration(seconds: 10),

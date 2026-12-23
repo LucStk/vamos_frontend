@@ -8,19 +8,19 @@ part of 'shown_route_provider.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// L'itinéraire (GR, véloroute) choisi dans la recherche, dont la carte montre
+/// L'itinéraire (GR, véloroute, ligne de transport) choisi dans la recherche, dont la carte montre
 /// le tracé. Un seul à la fois ; il reste d'un mode à l'autre, pour servir de
 /// guide quand on trace son voyage, jusqu'à ce qu'on ferme sa pastille.
 
 @ProviderFor(ShownRoute)
 final shownRouteProvider = ShownRouteProvider._();
 
-/// L'itinéraire (GR, véloroute) choisi dans la recherche, dont la carte montre
+/// L'itinéraire (GR, véloroute, ligne de transport) choisi dans la recherche, dont la carte montre
 /// le tracé. Un seul à la fois ; il reste d'un mode à l'autre, pour servir de
 /// guide quand on trace son voyage, jusqu'à ce qu'on ferme sa pastille.
 final class ShownRouteProvider
     extends $NotifierProvider<ShownRoute, PlaceResult?> {
-  /// L'itinéraire (GR, véloroute) choisi dans la recherche, dont la carte montre
+  /// L'itinéraire (GR, véloroute, ligne de transport) choisi dans la recherche, dont la carte montre
   /// le tracé. Un seul à la fois ; il reste d'un mode à l'autre, pour servir de
   /// guide quand on trace son voyage, jusqu'à ce qu'on ferme sa pastille.
   ShownRouteProvider._()
@@ -52,7 +52,7 @@ final class ShownRouteProvider
 
 String _$shownRouteHash() => r'eac9d0a05be8c1b326c78d6a466bf1568e9e2344';
 
-/// L'itinéraire (GR, véloroute) choisi dans la recherche, dont la carte montre
+/// L'itinéraire (GR, véloroute, ligne de transport) choisi dans la recherche, dont la carte montre
 /// le tracé. Un seul à la fois ; il reste d'un mode à l'autre, pour servir de
 /// guide quand on trace son voyage, jusqu'à ce qu'on ferme sa pastille.
 
@@ -158,4 +158,88 @@ final class RouteTraceFamily extends $Family
 
   @override
   String toString() => r'routeTraceProvider';
+}
+
+/// Les arrêts de la ligne [id] : arrêts de bus, gares ou ports.
+
+@ProviderFor(routeStops)
+final routeStopsProvider = RouteStopsFamily._();
+
+/// Les arrêts de la ligne [id] : arrêts de bus, gares ou ports.
+
+final class RouteStopsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<RouteStop>>,
+          List<RouteStop>,
+          FutureOr<List<RouteStop>>
+        >
+    with $FutureModifier<List<RouteStop>>, $FutureProvider<List<RouteStop>> {
+  /// Les arrêts de la ligne [id] : arrêts de bus, gares ou ports.
+  RouteStopsProvider._({
+    required RouteStopsFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'routeStopsProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$routeStopsHash();
+
+  @override
+  String toString() {
+    return r'routeStopsProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<List<RouteStop>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<List<RouteStop>> create(Ref ref) {
+    final argument = this.argument as String;
+    return routeStops(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is RouteStopsProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$routeStopsHash() => r'27a93c94e142e5664b6402ffd2cc244cb85f9519';
+
+/// Les arrêts de la ligne [id] : arrêts de bus, gares ou ports.
+
+final class RouteStopsFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<List<RouteStop>>, String> {
+  RouteStopsFamily._()
+    : super(
+        retry: null,
+        name: r'routeStopsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Les arrêts de la ligne [id] : arrêts de bus, gares ou ports.
+
+  RouteStopsProvider call(String id) =>
+      RouteStopsProvider._(argument: id, from: this);
+
+  @override
+  String toString() => r'routeStopsProvider';
 }
