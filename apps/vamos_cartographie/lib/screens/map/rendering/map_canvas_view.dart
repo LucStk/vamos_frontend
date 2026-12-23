@@ -4,8 +4,7 @@ import 'package:flutter_map_vector_tiles/flutter_map_vector_tiles.dart' as vt;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:path_editor/path_editor.dart' show MobilityType;
-import 'package:trip_map_modes/trip_map_modes.dart'
-    show ExploreMode, SketchToolMode;
+import 'package:trip_map_modes/trip_map_modes.dart' show ExploreMode, SketchToolMode;
 
 import 'package:vamos_cartographie/screens/map/camera/flutter_map_camera.dart';
 import 'package:vamos_cartographie/screens/map/camera/map_camera_provider.dart';
@@ -31,6 +30,10 @@ class _MapCanvasState extends ConsumerState<MapCanvas> {
   bool? _optionsPanAllowed;
 
   final _vectorController = vt.VectorTileLayerController();
+
+  /// L'archive des réseaux est demandée au premier vélo mis en avant, puis
+  /// gardée : la retirer ferait recharger toute la carte.
+  bool _networksWanted = false;
 
   MapOptions _optionsFor(FlutterMapCamera camera, bool panAllowed) {
     if (_options == null ||
@@ -83,10 +86,8 @@ class _MapCanvasState extends ConsumerState<MapCanvas> {
       _Highlighting.none => null,
     };
 
-    // Demandée seulement au premier vélo mis en avant, puis gardée : la
-    // retirer ferait recharger toute la carte.
-    final withNetworks =
-        mobility == MobilityType.bike || ref.read(networkTilesProvider.exist)
+    _networksWanted |= mobility == MobilityType.bike;
+    final withNetworks = _networksWanted
         ? ref.watch(tileProvidersWithNetworksProvider)
         : null;
 
@@ -117,7 +118,9 @@ class _MapCanvasState extends ConsumerState<MapCanvas> {
         if (styleAsync.isLoading)
           const Center(child: CupertinoActivityIndicator()),
         if (styleAsync.hasError)
-          Center(child: Text(context.l10n.loadError('${styleAsync.error}'))),
+          Center(
+            child: Text(context.l10n.loadError('${styleAsync.error}')),
+          ),
       ],
     );
   }
