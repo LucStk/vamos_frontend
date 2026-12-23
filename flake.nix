@@ -116,6 +116,9 @@
 
             nodejs
 
+            # CLI `firebase`, requise par `flutterfire configure`.
+            firebase-tools
+
             # Android development
             jdk21
             runPhone
