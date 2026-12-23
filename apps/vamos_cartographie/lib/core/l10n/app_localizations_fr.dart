@@ -844,6 +844,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get osmAttribution => 'Données © les contributeurs d\'OpenStreetMap';
 
   @override
+  String get coachAttribution =>
+      'Autocars : FlixBus et BlaBlaCar Bus (ODbL), Entur (NLOD), National Transport Authority (CC BY 4.0)';
+
+  @override
   String get locateMe => 'Me localiser';
 
   @override

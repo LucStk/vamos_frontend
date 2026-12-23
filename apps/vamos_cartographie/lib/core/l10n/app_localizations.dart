@@ -1583,6 +1583,12 @@ abstract class AppLocalizations {
   /// **'Données © les contributeurs d\'OpenStreetMap'**
   String get osmAttribution;
 
+  /// No description provided for @coachAttribution.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autocars : FlixBus et BlaBlaCar Bus (ODbL), Entur (NLOD), National Transport Authority (CC BY 4.0)'**
+  String get coachAttribution;
+
   /// No description provided for @locateMe.
   ///
   /// In fr, this message translates to:

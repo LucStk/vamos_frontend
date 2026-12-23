@@ -109,6 +109,13 @@ void main() {
     // Trois segments : rien ne relie les deux lignes.
     expect(container.read(item)!.worldSegments, hasLength(3));
 
+    await tester.tap(find.text(_gr.name));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('OpenStreetMap'), findsOneWidget);
+    expect(find.textContaining('FlixBus'), findsOneWidget);
+    await tester.tap(find.text('Fermer'));
+    await tester.pumpAndSettle();
+
     await tester.tap(find.byIcon(Icons.clear));
     await tester.pump();
     expect(find.byType(InputChip), findsNothing);

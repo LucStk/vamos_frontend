@@ -361,6 +361,18 @@
       }
     },
     {
+      "id": "coach-network",
+      "type": "line",
+      "source": "reseaux",
+      "source-layer": "coach",
+      "filter": ["==", ["global-state", "mobility"], "bus"],
+      "paint": {
+        "line-color": "#FB8C00",
+        "line-width": ["interpolate", ["linear"], ["zoom"], 4, 0.8, 8, 1.5, 12, 2.5, 16, 5],
+        "line-opacity": 0.6
+      }
+    },
+    {
       "id": "train-station",
       "type": "circle",
       "source": "reseaux",

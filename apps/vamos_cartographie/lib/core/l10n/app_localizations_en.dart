@@ -833,6 +833,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get osmAttribution => 'Data © OpenStreetMap contributors';
 
   @override
+  String get coachAttribution =>
+      'Coaches: FlixBus and BlaBlaCar Bus (ODbL), Entur (NLOD), National Transport Authority (CC BY 4.0)';
+
+  @override
   String get locateMe => 'Show my location';
 
   @override

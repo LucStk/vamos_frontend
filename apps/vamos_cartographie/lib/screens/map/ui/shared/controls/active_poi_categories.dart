@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vamos_cartographie/data/shared/geosearch/domain/point_of_interest.dart';
 import 'package:vamos_cartographie/screens/map/layers/poi_layer_provider.dart';
+import 'package:vamos_cartographie/screens/map/ui/shared/controls/data_credit.dart';
 import 'package:vamos_cartographie/screens/shared/geosearch/poi_category_display.dart';
 import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
@@ -87,7 +88,7 @@ class ActivePoiCategories extends ConsumerWidget {
               color: scheme.surface,
               clipBehavior: Clip.antiAlias,
               child: InkWell(
-                onTap: () => _showCredit(context),
+                onTap: () => showDataCredit(context),
                 child: const SizedBox.square(
                   dimension: _height,
                   child: Icon(Icons.info_outline, size: 22),
@@ -99,19 +100,6 @@ class ActivePoiCategories extends ConsumerWidget {
       ),
     );
   }
-
-  void _showCredit(BuildContext context) => showDialog<void>(
-    context: context,
-    builder: (context) => AlertDialog(
-      content: Text(context.l10n.osmAttribution),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(context.l10n.commonClose),
-        ),
-      ],
-    ),
-  );
 }
 
 /// Ce qui empêche de voir les points d'intérêt choisis : zoom, chargement,
