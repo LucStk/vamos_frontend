@@ -153,6 +153,10 @@ Le reste est facultatif et décrit dans `env/example.env` : `TERRITORIES_URL`
 `ELEVATION_TILES_*` (tuiles d'élévation, AWS Terrain Tiles par défaut). Les
 fonds de carte viennent d'OpenFreeMap, sans clé.
 
+La configuration Firebase (`lib/firebase_options.dart`,
+`android/app/google-services.json`) n'est pas commitée non plus. L'app se
+compile sans ; pour la générer : `flutterfire configure --project=otra-cf5c0`.
+
 Il n'y a **pas** de mode mock : l'application a besoin du backend et de
 Supabase. Sans `--dart-define-from-file`, elle ne démarre pas et signale
 « SUPABASE_URL is not configured ».

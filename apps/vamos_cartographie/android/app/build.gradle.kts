@@ -2,11 +2,14 @@ import java.util.Properties
 
 plugins {
     id("com.android.application")
-    // START: FlutterFire Configuration
-    id("com.google.gms.google-services")
-    // END: FlutterFire Configuration
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+// Configuration Firebase, générée par `flutterfire configure` et jamais
+// commitée : le plugin échoue sans elle, donc il ne s'applique que si elle est là.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
 }
 
 // Clé de signature release : `android/key.properties`, jamais commité
