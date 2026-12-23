@@ -119,6 +119,10 @@
             # CLI `firebase`, requise par `flutterfire configure`.
             firebase-tools
 
+            # Publication Android (voir le justfile).
+            just
+            fastlane
+
             # Android development
             jdk21
             runPhone

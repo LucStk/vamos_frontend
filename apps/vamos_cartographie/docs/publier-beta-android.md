@@ -76,6 +76,36 @@ faire tourner un **test fermé** avec au moins 12 testeurs inscrits pendant
 14 jours d'affilée avant de pouvoir demander l'accès à la production. Le test
 interne ne compte pas : lance le test fermé dès que tu as tes 12 personnes.
 
+### Publier en une commande
+
+À faire une fois :
+
+1. Envoie le tout premier AAB à la main (étapes ci-dessus) : l'API de Play
+   refuse une app qui n'a encore jamais rien reçu.
+2. Dans Google Cloud, active « Google Play Android Developer API », crée un
+   compte de service et télécharge sa clé JSON dans
+   `android/play-service-account.json` (ignoré par Git).
+3. Play Console › Utilisateurs et autorisations : invite l'adresse du compte
+   de service, avec le droit de publier sur les pistes de test.
+4. `RELEASE_URL` est rempli dans `env/release.env`, et `vamos_backend` est
+   cloné à côté de ce dépôt (sinon `VAMOS_BACKEND=<chemin>`), avec un `.env`
+   dont les `S3_*` visent le bucket de prod.
+
+Puis, à chaque version, augmente `version:` dans `pubspec.yaml` et lance, à la
+racine du dépôt :
+
+```bash
+just android-publish          # piste internal ; sinon : just android-publish beta
+```
+
+La recette construit l'AAB et l'APK, envoie l'AAB sur Play, puis l'APK dans le
+bucket, et vérifie que `RELEASE_URL` annonce bien le nouveau build. Si une
+étape échoue, reprends à celle-ci : `just android-play`, `just android-announce`.
+
+Tant que l'app est en brouillon sur Play, il faut
+`SUPPLY_RELEASE_STATUS=draft just android-publish`, puis valider la release
+dans la console.
+
 ## 4. Alternatives sans Play
 
 **Firebase App Distribution** (gratuit) : crée un projet Firebase, ajoute une
