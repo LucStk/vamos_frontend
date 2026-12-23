@@ -1,6 +1,6 @@
 # Publier la bêta Android
 
-Ce que le dépôt fait déjà : `applicationId` `com.OTRA.app`, nom « Vamos »,
+Ce que le dépôt fait déjà : `applicationId` `com.OTRA.app`, nom « OTRA »,
 version `0.1.0+1`, permission `INTERNET` en release, signature lue dans
 `android/key.properties` (non commité), modèle de configuration
 `env/example.env`.
@@ -58,7 +58,7 @@ Avant chaque nouvel envoi, augmente le nombre après le `+` dans
 
 1. Crée un compte sur <https://play.google.com/console> (25 $ une fois,
    vérification d'identité de quelques jours).
-2. « Créer une application » : nom Vamos, application, gratuite.
+2. « Créer une application » : nom OTRA, application, gratuite.
 3. Tester › Tests internes › Testeurs : une liste d'adresses Gmail (jusqu'à
    100).
 4. Créer une release › envoyer `app-release.aab` › publier. Pas d'examen

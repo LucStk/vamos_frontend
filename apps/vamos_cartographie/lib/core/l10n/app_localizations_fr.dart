@@ -9,7 +9,7 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
-  String get appTitle => 'Vamos Cartographie';
+  String get appTitle => 'OTRA';
 
   @override
   String get loginTitle => 'Connexion';
