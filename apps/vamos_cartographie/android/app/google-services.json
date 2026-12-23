@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "739090102720",
+    "project_id": "otra-cf5c0",
+    "storage_bucket": "otra-cf5c0.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:739090102720:android:21b90cd8ecf5e22f0af025",
+        "android_client_info": {
+          "package_name": "com.OTRA.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDpti_JB9yEAnlzau48KGjCP07NQHpoY5g"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
