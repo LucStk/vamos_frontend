@@ -190,8 +190,28 @@ Les configurations de `.vscode/launch.json` aussi.
 ```sh
 cd apps/vamos_cartographie
 cp env/example.env env/release.env   # une fois, avec les adresses de prod
-flutter build apk --split-per-abi --dart-define-from-file=env/release.env
+flutter build apk --release --target-platform android-arm64 --dart-define-from-file=env/release.env
 ```
+
+Pas de `--split-per-abi` : il gonfle le numéro de build (2005 au lieu de 5),
+et le bandeau de mise à jour ne s'affiche plus.
+
+### Envoyer une version sur Firebase App Distribution
+
+Augmente d'abord `version:` dans `pubspec.yaml` (le nombre après le `+`),
+construis l'APK (ci-dessus), puis, toujours dans `apps/vamos_cartographie` :
+
+```sh
+firebase login   # une fois
+firebase appdistribution:distribute build/app/outputs/flutter-apk/app-release.apk \
+  --app 1:739090102720:android:21b90cd8ecf5e22f0af025 \
+  --release-notes "Ce qui change" \
+  --groups <alias-du-groupe>
+```
+
+L'alias du groupe se lit dans la console Firebase › App Distribution ›
+Testeurs et groupes. Pour viser des personnes : `--testers a@ex.fr,b@ex.fr`.
+`firebase` est fourni par le flake.
 
 Publication de la bêta Android (signature, Play Console) :
 `apps/vamos_cartographie/docs/publier-beta-android.md`.
