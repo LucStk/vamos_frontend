@@ -81,6 +81,13 @@ class UserProfileDatasource {
     return data.updateProfile;
   }
 
+  /// Le serveur efface aussi les photos une à une : c'est plus long qu'une
+  /// requête ordinaire.
+  Future<void> deleteAccount() => ferryClient.execute(
+    GDeleteAccountReq(),
+    timeout: const Duration(seconds: 60),
+  );
+
   Future<GUserProfileDetailsData> followUser(UserId userId) async {
     final data = await ferryClient.execute(
       GFollowUserReq(vars: GFollowUserVars(userId: userId.value)),

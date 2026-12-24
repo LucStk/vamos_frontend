@@ -677,6 +677,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signOutFailed => 'Could not sign out.';
 
   @override
+  String get deleteAccount => 'Delete my account';
+
+  @override
+  String get deleteAccountTitle => 'Delete your account?';
+
+  @override
+  String get deleteAccountMessage =>
+      'Your profile, trips, notes and photos will be erased immediately and permanently.';
+
+  @override
+  String get deleteAccountConfirm => 'Delete';
+
+  @override
+  String get deleteAccountDone => 'Your account has been deleted.';
+
+  @override
+  String get privacyPolicy => 'Privacy policy';
+
+  @override
   String get backendReconnecting => 'Reconnecting…';
 
   @override

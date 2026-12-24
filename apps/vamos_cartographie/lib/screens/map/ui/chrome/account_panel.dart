@@ -4,9 +4,11 @@ import 'dart:math' as math;
 // painting que quelques fournisseurs d'images, sans ResizeImage.
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:user_profile_application/domain/domain.dart';
 import 'package:vamos_cartographie/core/domain/domain.dart';
 import 'package:vamos_cartographie/core/injection/notification_provider.dart';
+import 'package:vamos_cartographie/core/network/client_config.dart';
 import 'package:vamos_cartographie/data/account/auth/auth.dart';
 import 'package:vamos_cartographie/data/trip/trip/injection/recent_trips_provider.dart';
 import 'package:vamos_cartographie/data/account/user_profile/providers/favorite_trips_providers.dart';
@@ -181,6 +183,7 @@ class _AccountPanelState extends ConsumerState<AccountPanel>
                                     ),
                                   ),
                                   const _LanguageRow(),
+                                  const _PrivacyRow(),
                                 ],
                               ),
                             ),
@@ -326,6 +329,26 @@ class _LanguageRow extends ConsumerWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+/// La politique de confidentialité, sur le site du backend. Google Play demande
+/// qu'elle s'ouvre depuis l'app, avec ou sans compte.
+class _PrivacyRow extends StatelessWidget {
+  const _PrivacyRow();
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      dense: true,
+      visualDensity: VisualDensity.compact,
+      leading: const Icon(Icons.privacy_tip_outlined, size: 20),
+      title: Text(context.l10n.privacyPolicy),
+      onTap: () => launchUrl(
+        Uri.parse(ClientConfig.url).replace(path: '/privacy/'),
+        mode: LaunchMode.externalApplication,
+      ).ignore(),
     );
   }
 }

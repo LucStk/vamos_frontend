@@ -107,6 +107,28 @@ const UpdateProfile = _i1.OperationDefinitionNode(
     ),
   ]),
 );
+const DeleteAccount = _i1.OperationDefinitionNode(
+  type: _i1.OperationType.mutation,
+  name: _i1.NameNode(value: 'DeleteAccount'),
+  variableDefinitions: [],
+  directives: [],
+  selectionSet: _i1.SelectionSetNode(selections: [
+    _i1.FieldNode(
+      name: _i1.NameNode(value: 'deleteAccount'),
+      alias: null,
+      arguments: [],
+      directives: [],
+      selectionSet: null,
+    ),
+    _i1.FieldNode(
+      name: _i1.NameNode(value: '__typename'),
+      alias: null,
+      arguments: [],
+      directives: [],
+      selectionSet: null,
+    ),
+  ]),
+);
 const FollowUser = _i1.OperationDefinitionNode(
   type: _i1.OperationType.mutation,
   name: _i1.NameNode(value: 'FollowUser'),
@@ -208,6 +230,7 @@ const UnFollowUser = _i1.OperationDefinitionNode(
 const document = _i1.DocumentNode(definitions: [
   CreateProfile,
   UpdateProfile,
+  DeleteAccount,
   FollowUser,
   UnFollowUser,
   _i2.UserProfileDetails,

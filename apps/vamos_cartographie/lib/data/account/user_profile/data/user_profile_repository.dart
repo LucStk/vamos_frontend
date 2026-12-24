@@ -68,6 +68,8 @@ class UserProfileRepository {
     // });
   }
 
+  Future<Either<Failure, void>> deleteAccount() => guard(remote.deleteAccount);
+
   Future<Either<Failure, List<UserProfile>>> getFollowers(UserId userId) async {
     return await guard(() async {
       final d = await remote.getFollowers(userId);

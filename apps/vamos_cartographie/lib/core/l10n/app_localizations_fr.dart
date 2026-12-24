@@ -685,6 +685,25 @@ class AppLocalizationsFr extends AppLocalizations {
   String get signOutFailed => 'Impossible de se déconnecter.';
 
   @override
+  String get deleteAccount => 'Supprimer mon compte';
+
+  @override
+  String get deleteAccountTitle => 'Supprimer votre compte ?';
+
+  @override
+  String get deleteAccountMessage =>
+      'Votre profil, vos voyages, vos notes et vos photos seront effacés tout de suite et pour de bon.';
+
+  @override
+  String get deleteAccountConfirm => 'Supprimer';
+
+  @override
+  String get deleteAccountDone => 'Votre compte a été supprimé.';
+
+  @override
+  String get privacyPolicy => 'Politique de confidentialité';
+
+  @override
   String get backendReconnecting => 'Reconnexion…';
 
   @override

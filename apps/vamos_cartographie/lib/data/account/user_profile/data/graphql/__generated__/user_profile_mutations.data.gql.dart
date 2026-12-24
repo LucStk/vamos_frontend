@@ -114,6 +114,59 @@ class GUpdateProfileData {
   }
 }
 
+class GDeleteAccountData {
+  const GDeleteAccountData({
+    required this.deleteAccount,
+    this.G__typename = 'Mutation',
+  });
+
+  factory GDeleteAccountData.fromJson(Map<String, dynamic> json) {
+    return GDeleteAccountData(
+      deleteAccount: (json['deleteAccount'] as bool),
+      G__typename: (json['__typename'] as String),
+    );
+  }
+
+  final bool deleteAccount;
+
+  final String G__typename;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    _$result['deleteAccount'] = this.deleteAccount;
+    _$result['__typename'] = this.G__typename;
+    return _$result;
+  }
+
+  GDeleteAccountData copyWith({
+    bool? deleteAccount,
+    String? G__typename,
+  }) {
+    return GDeleteAccountData(
+      deleteAccount: deleteAccount ?? this.deleteAccount,
+      G__typename: G__typename ?? this.G__typename,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GDeleteAccountData &&
+            deleteAccount == other.deleteAccount &&
+            G__typename == other.G__typename);
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(runtimeType, deleteAccount, G__typename);
+  }
+
+  @override
+  String toString() {
+    return 'GDeleteAccountData(deleteAccount: $deleteAccount, G__typename: $G__typename)';
+  }
+}
+
 class GFollowUserData {
   const GFollowUserData({
     required this.followUser,

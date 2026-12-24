@@ -279,6 +279,12 @@ type Mutation {
   unfollowUser(userId: UUID!): UserProfileType!
   createProfile(profileName: String!): CreateProfileResult!
   updateProfile(input: UpdateUserProfileInput!): UserProfileType!
+
+  """
+  Efface le compte de l'appelant et tout ce qui lui appartient, pour
+  de bon. Marche aussi pour un compte resté sans profil.
+  """
+  deleteAccount: Boolean!
   updateTrip(id: UUID!, input: TripUpdateInput!): TripType!
   deleteTrip(id: UUID!): Boolean!
   createBlankTrip(origin: LatLngInput = null, language: String = null): TripType!

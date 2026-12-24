@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:user_profile_application/domain/user_profile_model.dart';
 import 'package:vamos_cartographie/screens/account/user_profile/follow_button.dart';
 
+import 'package:vamos_cartographie/screens/account/user_profile/account/delete_account_button.dart';
 import 'package:vamos_cartographie/screens/account/user_profile/account/profile_actions_section.dart';
 import 'profile_header_view.dart';
 import 'package:vamos_cartographie/core/l10n/l10n.dart';
@@ -67,7 +68,13 @@ class ProfileCard extends StatelessWidget {
                     Align(
                       alignment: Alignment.center,
                       child: _isEditable
-                          ? const ProfileActionsSection()
+                          ? const Column(
+                              children: [
+                                ProfileActionsSection(),
+                                SizedBox(height: 4),
+                                DeleteAccountButton(),
+                              ],
+                            )
                           : FollowButton(profile: profile),
                     ),
                   ],
