@@ -838,6 +838,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get networkBus => 'Lignes de bus';
 
   @override
+  String get familyAll => 'Tous';
+
+  @override
+  String get familyGrPays => 'GR de pays';
+
+  @override
+  String get familyCompostelle => 'Saint-Jacques-de-Compostelle';
+
+  @override
+  String get familyEuropeanPaths => 'Sentiers européens (E)';
+
+  @override
   String get poiZoomIn => 'Zoomez pour voir les points d\'intérêt';
 
   @override

@@ -241,7 +241,52 @@ class _StylePanel extends ConsumerWidget {
                     child: _MobilityIcon(network.mobility.display),
                   ),
               ]),
+              if (ItineraryFamily.of(highlight) case final families
+                  when families.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                _FamilyChips(families),
+              ],
             ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Les familles du réseau mis en avant : toutes, ou une seule. Elles défilent
+/// si elles sont nombreuses, pour que le panneau tienne à l'écran.
+class _FamilyChips extends ConsumerWidget {
+  const _FamilyChips(this.families);
+
+  final List<ItineraryFamily> families;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final current = ref.watch(highlightedFamilyProvider);
+
+    return ConstrainedBox(
+      constraints: const BoxConstraints(
+        maxWidth: _TileRow._maxWidth,
+        maxHeight: 136,
+      ),
+      child: SingleChildScrollView(
+        child: Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: [
+            for (final family in [null, ...families])
+              ChoiceChip(
+                label: Text(
+                  family?.label(context.l10n) ?? context.l10n.familyAll,
+                ),
+                selected: family == current,
+                showCheckmark: false,
+                visualDensity: VisualDensity.compact,
+                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                onSelected: (_) =>
+                    ref.read(highlightedFamilyProvider.notifier).select(family),
+              ),
           ],
         ),
       ),
@@ -252,12 +297,14 @@ class _StylePanel extends ConsumerWidget {
 class _TileRow extends StatelessWidget {
   const _TileRow(this.tiles);
 
+  // Trois vignettes par ligne : la largeur d'un téléphone.
+  static const _maxWidth = 3 * _Tile._width + 2 * 8;
+
   final List<Widget> tiles;
 
   @override
   Widget build(BuildContext context) => ConstrainedBox(
-    // Trois vignettes par ligne : la largeur d'un téléphone.
-    constraints: const BoxConstraints(maxWidth: 3 * _Tile._width + 2 * 8),
+    constraints: const BoxConstraints(maxWidth: _maxWidth),
     child: Wrap(spacing: 8, runSpacing: 8, children: tiles),
   );
 }

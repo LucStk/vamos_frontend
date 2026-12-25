@@ -49,3 +49,65 @@ class HighlightedNetwork extends _$HighlightedNetwork {
     }
   }
 }
+
+/// Les familles d'itinéraires qu'on peut montrer seules dans leur réseau.
+/// [id] est le nom de la famille dans l'archive des réseaux (`[families]` de
+/// `tiles/layers.toml`, dans le backend). En ajouter une, c'est l'ajouter
+/// là-bas puis ici.
+enum ItineraryFamily {
+  gr(NetworkHighlight.walk, 'gr'),
+  grPays(NetworkHighlight.walk, 'pays'),
+  compostelle(NetworkHighlight.walk, 'compostelle'),
+  viaFrancigena(NetworkHighlight.walk, 'francigena'),
+  europeanPaths(NetworkHighlight.walk, 'europe'),
+  euroVelo(NetworkHighlight.bike, 'eurovelo'),
+  velodyssee(NetworkHighlight.bike, 'velodyssee'),
+  velomaritime(NetworkHighlight.bike, 'velomaritime'),
+  loireAVelo(NetworkHighlight.bike, 'loire'),
+  viaRhona(NetworkHighlight.bike, 'viarhona'),
+  scandiberique(NetworkHighlight.bike, 'scandiberique'),
+  veloscenie(NetworkHighlight.bike, 'veloscenie'),
+  veloFrancette(NetworkHighlight.bike, 'francette'),
+  canalDesDeuxMers(NetworkHighlight.bike, 'deuxmers');
+
+  const ItineraryFamily(this.network, this.id);
+
+  final NetworkHighlight network;
+  final String id;
+
+  static List<ItineraryFamily> of(NetworkHighlight? network) => [
+    for (final family in values)
+      if (family.network == network) family,
+  ];
+
+  /// Un nom propre reste tel quel dans toutes les langues.
+  String label(AppLocalizations l10n) => switch (this) {
+    gr => 'GR',
+    grPays => l10n.familyGrPays,
+    compostelle => l10n.familyCompostelle,
+    viaFrancigena => 'Via Francigena',
+    europeanPaths => l10n.familyEuropeanPaths,
+    euroVelo => 'EuroVelo',
+    velodyssee => 'La Vélodyssée',
+    velomaritime => 'La Vélomaritime',
+    loireAVelo => 'La Loire à Vélo',
+    viaRhona => 'ViaRhôna',
+    scandiberique => 'La Scandibérique',
+    veloscenie => 'La Véloscénie',
+    veloFrancette => 'La Vélo Francette',
+    canalDesDeuxMers => 'Canal des 2 Mers',
+  };
+}
+
+/// La famille montrée seule dans le réseau mis en avant. `null` : toutes.
+/// Changer de réseau, ou l'éteindre, y revient.
+@Riverpod(keepAlive: true)
+class HighlightedFamily extends _$HighlightedFamily {
+  @override
+  ItineraryFamily? build() {
+    ref.watch(highlightedNetworkProvider);
+    return null;
+  }
+
+  void select(ItineraryFamily? family) => state = family;
+}

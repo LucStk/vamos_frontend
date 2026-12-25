@@ -1571,6 +1571,30 @@ abstract class AppLocalizations {
   /// **'Lignes de bus'**
   String get networkBus;
 
+  /// No description provided for @familyAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous'**
+  String get familyAll;
+
+  /// No description provided for @familyGrPays.
+  ///
+  /// In fr, this message translates to:
+  /// **'GR de pays'**
+  String get familyGrPays;
+
+  /// No description provided for @familyCompostelle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saint-Jacques-de-Compostelle'**
+  String get familyCompostelle;
+
+  /// No description provided for @familyEuropeanPaths.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sentiers européens (E)'**
+  String get familyEuropeanPaths;
+
   /// No description provided for @poiZoomIn.
   ///
   /// In fr, this message translates to:
