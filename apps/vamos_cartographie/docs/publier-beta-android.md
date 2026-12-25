@@ -91,16 +91,18 @@ interne ne compte pas : lance le test fermé dès que tu as tes 12 personnes.
    cloné à côté de ce dépôt (sinon `VAMOS_BACKEND=<chemin>`), avec un `.env`
    dont les `S3_*` visent le bucket de prod.
 
-Puis, à chaque version, augmente `version:` dans `pubspec.yaml` et lance, à la
-racine du dépôt :
+Puis, à chaque version, augmente `version:` dans `pubspec.yaml`, commite et
+lance, à la racine du dépôt :
 
 ```bash
 just android-publish          # piste internal ; sinon : just android-publish beta
 ```
 
-La recette construit l'AAB et l'APK, envoie l'AAB sur Play, puis l'APK dans le
-bucket, et vérifie que `RELEASE_URL` annonce bien le nouveau build. Si une
-étape échoue, reprends à celle-ci : `just android-play`, `just android-announce`.
+La recette construit l'AAB et l'APK, envoie l'AAB sur Play, marque le commit
+publié d'un tag Git (`v0.1.2+7`) poussé sur GitHub, puis envoie l'APK dans le
+bucket et vérifie que `RELEASE_URL` annonce bien le nouveau build. Si une étape
+échoue, reprends à celle-ci : `just android-play`, `just android-tag`,
+`just android-announce`.
 
 Tant que l'app est en brouillon sur Play, il faut
 `SUPPLY_RELEASE_STATUS=draft just android-publish`, puis valider la release

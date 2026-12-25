@@ -16,14 +16,49 @@ version := `sed -n 's/^version: *//p' apps/vamos_cartographie/pubspec.yaml`
 version_name := replace_regex(version, '\+.*', '')
 version_build := replace_regex(version, '.*\+', '')
 
+# Le tag Git qui marque le commit publié, ex. v0.2.0+3.
+tag := "v" + version
+
 _default:
     @just --list
 
-# Construit, envoie sur Play Console, puis annonce la version à l'app.
-android-publish track="internal": android-build (android-play track) android-announce
+# Construit, envoie sur Play Console, pose le tag, puis annonce la version à l'app.
+android-publish track="internal": _android-check android-build (android-play track) android-tag android-announce
+
+# Construit l'APK, l'envoie aux groupes de testeurs Firebase, puis pose le tag.
+android-firebase groups $notes="": _android-check android-apk && android-tag
+    firebase appdistribution:distribute "{{apk}}" \
+        --app 1:739090102720:android:21b90cd8ecf5e22f0af025 \
+        --groups "{{groups}}" --release-notes "$notes"
+
+# Avant d'envoyer : le tag doit désigner exactement le code publié.
+_android-check:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    git diff --quiet HEAD || {
+        echo "Modifications non commitées : commite-les, sinon {{tag}} ne désignerait pas le code publié." >&2
+        exit 1
+    }
+    tagged="$(git rev-parse -q --verify "refs/tags/{{tag}}^{commit}" || true)"
+    [[ -z "$tagged" || "$tagged" == "$(git rev-parse HEAD)" ]] || {
+        echo "{{tag}} marque déjà un autre commit : augmente version: dans pubspec.yaml." >&2
+        exit 1
+    }
+
+# Marque le commit courant du tag de sa version et l'envoie sur GitHub.
+android-tag: _android-check
+    #!/usr/bin/env bash
+    set -euo pipefail
+    git rev-parse -q --verify "refs/tags/{{tag}}" >/dev/null || git tag -a "{{tag}}" -m "Android {{version}}"
+    remote="$(git config "branch.$(git branch --show-current).remote" || echo origin)"
+    git push "$remote" "refs/tags/{{tag}}"
 
 # Construit l'AAB (Play) et l'APK arm64 (téléchargement direct).
-android-build:
+android-build: android-apk
+    cd "{{app}}" && flutter build appbundle --dart-define-from-file=env/release.env
+
+# Construit l'APK arm64 seul.
+android-apk:
     #!/usr/bin/env bash
     set -euo pipefail
     cd "{{app}}"
@@ -32,7 +67,6 @@ android-build:
         [[ -f "$file" ]] || { echo "Manquant : {{app}}/$file" >&2; exit 1; }
     done
     echo "→ Version {{version}}"
-    flutter build appbundle --dart-define-from-file=env/release.env
     # Pas de --split-per-abi : il ajoute 2000 au numéro de build arm64, et
     # l'app ne verrait plus jamais de version plus récente que la sienne.
     flutter build apk --target-platform android-arm64 --dart-define-from-file=env/release.env
