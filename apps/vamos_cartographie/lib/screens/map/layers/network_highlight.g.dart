@@ -54,7 +54,7 @@ final class HighlightedNetworkProvider
 }
 
 String _$highlightedNetworkHash() =>
-    r'4581a0168cc54e8df9c02723552b50ba283edb7c';
+    r'af4980d1b9e6bcd5f6ffaa8b71499c728f118f39';
 
 /// Le réseau mis en avant en exploration. `null` : aucun.
 ///

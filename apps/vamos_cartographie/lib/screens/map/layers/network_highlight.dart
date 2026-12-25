@@ -1,6 +1,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vamos_cartographie/core/l10n/l10n.dart';
 import 'package:path_editor/path_editor.dart';
+import 'package:vamos_cartographie/screens/map/layers/network_tiles_provider.dart';
 
 part 'network_highlight.g.dart';
 
@@ -38,6 +39,13 @@ class HighlightedNetwork extends _$HighlightedNetwork {
   NetworkHighlight? build() => null;
 
   /// Le réseau déjà mis en avant s'éteint ; un autre prend sa place.
-  void toggle(NetworkHighlight network) =>
-      state = state == network ? null : network;
+  void toggle(NetworkHighlight network) {
+    state = state == network ? null : network;
+    if (state == null) return;
+    // L'archive n'a pas pu être lue (hors ligne...) : on la redemande, sinon
+    // elle manquerait jusqu'au redémarrage de l'app.
+    if (ref.read(networkTilesProvider) case AsyncData(value: null)) {
+      ref.invalidate(networkTilesProvider);
+    }
+  }
 }
