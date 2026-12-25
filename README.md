@@ -198,20 +198,20 @@ et le bandeau de mise à jour ne s'affiche plus.
 
 ### Envoyer une version sur Firebase App Distribution
 
-Augmente d'abord `version:` dans `pubspec.yaml` (le nombre après le `+`),
-construis l'APK (ci-dessus), puis, toujours dans `apps/vamos_cartographie` :
+Augmente `version:` dans `pubspec.yaml` (le nombre après le `+`), commite, puis :
 
 ```sh
 firebase login   # une fois
-firebase appdistribution:distribute build/app/outputs/flutter-apk/app-release.apk \
-  --app 1:739090102720:android:21b90cd8ecf5e22f0af025 \
-  --release-notes "Ce qui change" \
-  --groups <alias-du-groupe>
+just android-firebase <alias-du-groupe> "Ce qui change"
 ```
 
+La recette construit l'APK, l'envoie aux testeurs, puis pose sur le commit
+publié un tag Git `v<version>` (ex. `v0.1.2+7`) et le pousse sur GitHub.
+`git tag` liste les versions publiées, `git checkout v0.1.2+7` revient au code
+de l'une d'elles. Après un envoi fait à la main : `just android-tag`.
+
 L'alias du groupe se lit dans la console Firebase › App Distribution ›
-Testeurs et groupes. Pour viser des personnes : `--testers a@ex.fr,b@ex.fr`.
-`firebase` est fourni par le flake.
+Testeurs et groupes. `firebase` et `just` sont fournis par le flake.
 
 Publication de la bêta Android (signature, Play Console) :
 `apps/vamos_cartographie/docs/publier-beta-android.md`.

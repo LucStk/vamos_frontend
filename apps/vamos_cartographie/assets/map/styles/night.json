@@ -188,12 +188,47 @@
       }
     },
     {
+      "id": "walk-local-network",
+      "type": "line",
+      "source": "reseaux",
+      "source-layer": "rando",
+      "filter": [
+        "all",
+        ["==", ["global-state", "mobility"], "walk"],
+        ["in", ["global-state", "famille"], ["coalesce", ["get", "familles"], ""]]
+      ],
+      "layout": {"line-cap": "round", "line-join": "round"},
+      "paint": {
+        "line-color": "#E57373",
+        "line-opacity": 0.5,
+        "line-width": ["interpolate", ["linear"], ["zoom"], 8, 0.6, 12, 1.5, 16, 4]
+      }
+    },
+    {
+      "id": "walk-network",
+      "type": "line",
+      "source": "reseaux",
+      "source-layer": "gr",
+      "filter": [
+        "all",
+        ["==", ["global-state", "mobility"], "walk"],
+        ["in", ["global-state", "famille"], ["coalesce", ["get", "familles"], ""]]
+      ],
+      "layout": {"line-cap": "round", "line-join": "round"},
+      "paint": {
+        "line-color": "#E57373",
+        "line-opacity": 0.5,
+        "line-width": ["interpolate", ["linear"], ["zoom"], 4, 1, 8, 2, 16, 7]
+      }
+    },
+    {
       "id": "walk-hiking-route",
       "type": "line",
       "source": "openmaptiles",
       "source-layer": "transportation_name",
       "filter": [
         "all",
+        ["!=", ["global-state", "reseaux"], true],
         [
           "==",
           [
@@ -244,6 +279,7 @@
       "source-layer": "transportation",
       "filter": [
         "all",
+        ["==", ["global-state", "famille"], ""],
         [
           "==",
           [
@@ -292,7 +328,11 @@
       "type": "line",
       "source": "reseaux",
       "source-layer": "velo",
-      "filter": ["==", ["global-state", "mobility"], "bike"],
+      "filter": [
+        "all",
+        ["==", ["global-state", "mobility"], "bike"],
+        ["in", ["global-state", "famille"], ["coalesce", ["get", "familles"], ""]]
+      ],
       "layout": {"line-cap": "round", "line-join": "round"},
       "paint": {
         "line-color": "#4DB6AC",
@@ -335,6 +375,7 @@
       "source-layer": "transportation",
       "filter": [
         "all",
+        ["==", ["global-state", "famille"], ""],
         [
           "==",
           [

@@ -160,12 +160,47 @@
       }
     },
     {
+      "id": "walk-local-network",
+      "type": "line",
+      "source": "reseaux",
+      "source-layer": "rando",
+      "filter": [
+        "all",
+        ["==", ["global-state", "mobility"], "walk"],
+        ["in", ["global-state", "famille"], ["coalesce", ["get", "familles"], ""]]
+      ],
+      "layout": {"line-cap": "round", "line-join": "round"},
+      "paint": {
+        "line-color": "#D9534F",
+        "line-opacity": 0.45,
+        "line-width": ["interpolate", ["linear"], ["zoom"], 8, 0.6, 12, 1.5, 16, 4]
+      }
+    },
+    {
+      "id": "walk-network",
+      "type": "line",
+      "source": "reseaux",
+      "source-layer": "gr",
+      "filter": [
+        "all",
+        ["==", ["global-state", "mobility"], "walk"],
+        ["in", ["global-state", "famille"], ["coalesce", ["get", "familles"], ""]]
+      ],
+      "layout": {"line-cap": "round", "line-join": "round"},
+      "paint": {
+        "line-color": "#D9534F",
+        "line-opacity": 0.45,
+        "line-width": ["interpolate", ["linear"], ["zoom"], 4, 1, 8, 2, 16, 7]
+      }
+    },
+    {
       "id": "walk-hiking-route",
       "type": "line",
       "source": "openmaptiles",
       "source-layer": "transportation_name",
       "filter": [
         "all",
+        ["!=", ["global-state", "reseaux"], true],
         ["==", ["global-state", "mobility"], "walk"],
         [
           "in",
@@ -192,6 +227,7 @@
       "source-layer": "transportation",
       "filter": [
         "all",
+        ["==", ["global-state", "famille"], ""],
         ["==", ["global-state", "mobility"], "walk"],
         ["match", ["get", "class"], ["path", "track"], true, false]
       ],
@@ -212,7 +248,11 @@
       "type": "line",
       "source": "reseaux",
       "source-layer": "velo",
-      "filter": ["==", ["global-state", "mobility"], "bike"],
+      "filter": [
+        "all",
+        ["==", ["global-state", "mobility"], "bike"],
+        ["in", ["global-state", "famille"], ["coalesce", ["get", "familles"], ""]]
+      ],
       "layout": {"line-cap": "round", "line-join": "round"},
       "paint": {
         "line-color": "#00897B",
@@ -255,6 +295,7 @@
       "source-layer": "transportation",
       "filter": [
         "all",
+        ["==", ["global-state", "famille"], ""],
         ["==", ["global-state", "mobility"], "bike"],
         [
           "any",

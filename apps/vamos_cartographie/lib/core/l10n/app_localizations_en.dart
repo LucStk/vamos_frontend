@@ -827,6 +827,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get networkBus => 'Bus lines';
 
   @override
+  String get familyAll => 'All';
+
+  @override
+  String get familyGrPays => 'Regional GR';
+
+  @override
+  String get familyCompostelle => 'Camino de Santiago';
+
+  @override
+  String get familyEuropeanPaths => 'European paths (E)';
+
+  @override
   String get poiZoomIn => 'Zoom in to see points of interest';
 
   @override

@@ -87,7 +87,14 @@ class _MapCanvasState extends ConsumerState<MapCanvas> {
       _Highlighting.none => null,
     };
 
+    // Une seule famille d'itinéraires (GR, Vélodyssée...), choisie avec le
+    // réseau : pas pendant le tracé.
+    final family = mode == _Highlighting.explore
+        ? ref.watch(highlightedFamilyProvider)
+        : null;
+
     _networksWanted |= switch (mobility) {
+      MobilityType.walk ||
       MobilityType.bike ||
       MobilityType.train ||
       MobilityType.boat ||
@@ -109,7 +116,8 @@ class _MapCanvasState extends ConsumerState<MapCanvas> {
                 key: ValueKey(value),
                 theme: value.theme.withGlobalState({
                   'mobility': mobility?.name,
-                  // Ses véloroutes remplacent celles d'OpenFreeMap.
+                  'famille': family?.id ?? '',
+                  // Ses GR et ses véloroutes remplacent ceux d'OpenFreeMap.
                   'reseaux': withNetworks != null,
                 }),
                 tileProviders: withNetworks ?? value.providers,

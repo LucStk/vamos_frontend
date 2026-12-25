@@ -27,6 +27,12 @@
           '';
         });
 
+        # Sur Node 24 : le module natif re2 ne compile pas avec Node 26, le Node
+        # par défaut de nixpkgs. À retirer quand `pkgs.firebase-tools` repasse.
+        firebaseTools = pkgs.firebase-tools.override {
+          buildNpmPackage = pkgs.buildNpmPackage.override { nodejs = pkgs.nodejs_24; };
+        };
+
         # Android SDK
         androidSdk = pkgs.androidenv.composeAndroidPackages {
           platformVersions = [ "34" "35" "36" ];
@@ -117,7 +123,7 @@
             nodejs
 
             # CLI `firebase`, requise par `flutterfire configure`.
-            firebase-tools
+            firebaseTools
 
             # Publication Android (voir le justfile).
             just
