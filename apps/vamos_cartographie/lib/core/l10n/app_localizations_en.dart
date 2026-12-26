@@ -827,6 +827,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get networkBus => 'Bus lines';
 
   @override
+  String get pathUnnamed => 'No known name for this line';
+
+  @override
+  String get pathUnavailable => 'Name unavailable, try again later.';
+
+  @override
+  String get pathCycleway => 'Cycle path, not on a major cycle route';
+
+  @override
+  String get pathTrail => 'Path, not on a waymarked trail';
+
+  @override
   String get familyAll => 'All';
 
   @override

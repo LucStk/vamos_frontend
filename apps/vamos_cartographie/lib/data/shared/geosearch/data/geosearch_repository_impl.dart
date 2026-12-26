@@ -83,6 +83,26 @@ class GeosearchRepositoryImpl implements GeosearchRepository {
     }
   }
 
+  @override
+  Future<List<PlaceResult>> routesAt(
+    LatLng position,
+    RouteKind kind, {
+    required double radiusM,
+  }) async {
+    try {
+      final data = await _datasource.routesAt(
+        position: position,
+        kind: routeKindToGql(kind),
+        radiusM: radiusM,
+      );
+      return data.routesAt.map(placeFromFields).toList();
+    } on GeosearchRequestException catch (e) {
+      throw e.toFailure();
+    } on TimeoutException {
+      throw const SearchUnavailableFailure();
+    }
+  }
+
   /// Au-delà, la carte serait illisible ; le serveur accepte jusqu'à 500.
   static const _poiLimit = 300;
 }

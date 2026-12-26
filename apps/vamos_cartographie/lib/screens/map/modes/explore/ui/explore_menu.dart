@@ -5,8 +5,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:vamos_cartographie/screens/account/auth/sign_in_required_dialog.dart';
 import 'package:vamos_cartographie/data/account/auth/providers/auth_providers.dart';
+import 'package:vamos_cartographie/screens/map/layers/network_highlight.dart';
 import 'package:vamos_cartographie/screens/map/layers/poi_layer_provider.dart';
 import 'package:vamos_cartographie/screens/map/engine/mode_machine.dart';
+import 'package:vamos_cartographie/screens/map/modes/explore/ui/network_path_popup.dart';
 import 'package:vamos_cartographie/screens/map/modes/place_origin/ui/trip_title_dialog.dart';
 import 'package:vamos_cartographie/screens/map/ui/shared/menus/map_point_menu.dart';
 import 'package:vamos_cartographie/screens/shared/geosearch/poi_category_display.dart';
@@ -23,6 +25,9 @@ enum ExploreMenuKind {
 
   /// Un point d'intérêt OpenStreetMap, touché ([ExploreMode.onTap]).
   poi,
+
+  /// Un chemin du réseau mis en avant, touché ([ExploreMode.onTap]).
+  path,
 }
 
 /// Le menu de l'explorateur ouvert dans l'overlay du moteur : ce sur quoi il
@@ -33,6 +38,7 @@ enum ExploreMenuKind {
     null => ExploreMenuKind.point,
     MapLocalization() => ExploreMenuKind.location,
     MapPoi() => ExploreMenuKind.poi,
+    MapNetworkPath() => ExploreMenuKind.path,
     _ => null,
   };
   return kind == null ? null : (kind: kind, at: overlay.position);
@@ -49,9 +55,24 @@ class ExploreMenu extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final menu = exploreMenuOf(ref.watch(modeOverlayProvider));
+    // Le chemin touché n'est plus dessiné : son nom se referme.
+    void closePath() {
+      final menu = exploreMenuOf(ref.read(modeOverlayProvider));
+      if (menu?.kind == ExploreMenuKind.path) {
+        ref.read(appModeMachineProvider.notifier).dismissOverlay();
+      }
+    }
+
+    ref.listen(highlightedNetworkProvider, (_, _) => closePath());
+    ref.listen(highlightedFamilyProvider, (_, _) => closePath());
+
+    final overlay = ref.watch(modeOverlayProvider);
+    final menu = exploreMenuOf(overlay);
     if (menu == null) return const SizedBox.shrink();
     final at = menu.at;
+    if (overlay case TapMenu(object: final MapNetworkPath path)) {
+      return NetworkPathPopup(key: ValueKey(at), path: path, at: at);
+    }
 
     final actions = switch (menu.kind) {
       ExploreMenuKind.point => [
@@ -68,11 +89,11 @@ class ExploreMenu extends ConsumerWidget {
           onTap: () => _startTrip(context, ref, at),
         ),
       ],
+      ExploreMenuKind.path => const <MapMenuAction>[],
     };
 
     // Un point d'intérêt : son nom, et sa catégorie dessous ; sans nom, la
     // catégorie seule.
-    final overlay = ref.watch(modeOverlayProvider);
     final poiId = switch (overlay) {
       TapMenu(object: MapPoi(:final id)) => id,
       _ => null,
@@ -86,7 +107,7 @@ class ExploreMenu extends ConsumerWidget {
           );
 
     final title = switch (menu.kind) {
-      ExploreMenuKind.point => null,
+      ExploreMenuKind.point || ExploreMenuKind.path => null,
       ExploreMenuKind.location => context.l10n.yourLocation,
       ExploreMenuKind.poi => poi?.name ?? poi?.category.label(context.l10n),
     };

@@ -7,6 +7,9 @@ import 'point_of_interest.dart';
 
 enum SearchMode { auto, place, category }
 
+/// Un réseau d'itinéraires ou de lignes de transport ; [bus], autocars compris.
+enum RouteKind { hiking, bicycle, train, ferry, bus }
+
 abstract interface class GeosearchRepository {
   /// Cherche un lieu (nom/adresse) ou une catégorie ("camping") autour de
   /// [lat]/[lon]. Lève une GeosearchFailure en cas d'erreur.
@@ -25,6 +28,15 @@ abstract interface class GeosearchRepository {
   /// Les arrêts d'une ligne de transport trouvée par [search]. Aucun pour un
   /// sentier ou une véloroute. Lève une GeosearchFailure en cas d'erreur.
   Future<List<RouteStop>> routeStops(String id);
+
+  /// Les itinéraires ou lignes qui suivent la voie la plus proche de
+  /// [position], à moins de [radiusM] mètres (au plus 50 km), du plus précis au
+  /// plus vaste. Lève une GeosearchFailure en cas d'erreur.
+  Future<List<PlaceResult>> routesAt(
+    LatLng position,
+    RouteKind kind, {
+    required double radiusM,
+  });
 
   /// Les points d'intérêt de [categories] dans [bounds] (au plus 3° de côté).
   /// Lève une GeosearchFailure en cas d'erreur.

@@ -1107,6 +1107,49 @@ enum GRouteEditErrorCode {
   }
 }
 
+enum GRouteKind {
+  HIKING,
+  BICYCLE,
+  TRAIN,
+  FERRY,
+  BUS,
+  gUnknownEnumValue;
+
+  static GRouteKind fromJson(String value) {
+    switch (value) {
+      case r'HIKING':
+        return GRouteKind.HIKING;
+      case r'BICYCLE':
+        return GRouteKind.BICYCLE;
+      case r'TRAIN':
+        return GRouteKind.TRAIN;
+      case r'FERRY':
+        return GRouteKind.FERRY;
+      case r'BUS':
+        return GRouteKind.BUS;
+      default:
+        return GRouteKind.gUnknownEnumValue;
+    }
+  }
+
+  String toJson() {
+    switch (this) {
+      case GRouteKind.HIKING:
+        return r'HIKING';
+      case GRouteKind.BICYCLE:
+        return r'BICYCLE';
+      case GRouteKind.TRAIN:
+        return r'TRAIN';
+      case GRouteKind.FERRY:
+        return r'FERRY';
+      case GRouteKind.BUS:
+        return r'BUS';
+      case GRouteKind.gUnknownEnumValue:
+        return r'gUnknownEnumValue';
+    }
+  }
+}
+
 class GRouteLayerInput {
   const GRouteLayerInput({
     this.sketchId = const Value.absent(),

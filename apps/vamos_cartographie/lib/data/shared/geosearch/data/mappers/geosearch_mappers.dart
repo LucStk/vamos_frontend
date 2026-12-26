@@ -1,6 +1,6 @@
 import 'package:latlong2/latlong.dart';
 import 'package:vamos_cartographie/core/graphql/graphql.dart'
-    show GBikesOnBoard, GResultMode, GSearchMode;
+    show GBikesOnBoard, GResultMode, GRouteKind, GSearchMode;
 import 'package:vamos_cartographie/core/mappers/geometry_mappers/bounds_mapper.dart';
 import 'package:vamos_cartographie/core/mappers/geometry_mappers/position_mapper.dart';
 import 'package:vamos_cartographie/data/shared/geosearch/data/graphql/__generated__/geosearch_fields.data.gql.dart';
@@ -15,6 +15,14 @@ GSearchMode searchModeToGql(SearchMode mode) => switch (mode) {
   SearchMode.auto => GSearchMode.AUTO,
   SearchMode.place => GSearchMode.PLACE,
   SearchMode.category => GSearchMode.CATEGORY,
+};
+
+GRouteKind routeKindToGql(RouteKind kind) => switch (kind) {
+  RouteKind.hiking => GRouteKind.HIKING,
+  RouteKind.bicycle => GRouteKind.BICYCLE,
+  RouteKind.train => GRouteKind.TRAIN,
+  RouteKind.ferry => GRouteKind.FERRY,
+  RouteKind.bus => GRouteKind.BUS,
 };
 
 PlaceResult placeFromFields(GPlaceResultFieldsData f) => PlaceResult(

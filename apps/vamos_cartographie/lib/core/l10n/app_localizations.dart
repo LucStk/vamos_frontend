@@ -1571,6 +1571,30 @@ abstract class AppLocalizations {
   /// **'Lignes de bus'**
   String get networkBus;
 
+  /// No description provided for @pathUnnamed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun nom connu pour ce tracé'**
+  String get pathUnnamed;
+
+  /// No description provided for @pathUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom du tracé indisponible, réessayez plus tard.'**
+  String get pathUnavailable;
+
+  /// No description provided for @pathCycleway.
+  ///
+  /// In fr, this message translates to:
+  /// **'Piste cyclable, hors des grandes véloroutes'**
+  String get pathCycleway;
+
+  /// No description provided for @pathTrail.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chemin, hors des sentiers balisés'**
+  String get pathTrail;
+
   /// No description provided for @familyAll.
   ///
   /// In fr, this message translates to:

@@ -3,7 +3,7 @@ import 'package:ferry/ferry.dart';
 import 'package:gql_tristate_value/gql_tristate_value.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:vamos_cartographie/core/graphql/graphql.dart'
-    show GBoundsInput, GSearchMode;
+    show GBoundsInput, GRouteKind, GSearchMode;
 import 'package:vamos_cartographie/core/mappers/geometry_mappers/position_mapper.dart';
 
 import 'graphql/graphql.dart';
@@ -88,6 +88,22 @@ class GeosearchRemoteDatasource {
   Future<GRouteStopsData> routeStops(String id) => _send(
     GRouteStopsReq(
       vars: GRouteStopsVars(id: id),
+      fetchPolicy: FetchPolicy.NoCache,
+    ),
+  );
+
+  Future<GRoutesAtData> routesAt({
+    required LatLng position,
+    required GRouteKind kind,
+    required double radiusM,
+  }) => _send(
+    GRoutesAtReq(
+      vars: GRoutesAtVars(
+        position: position.toGQLInput(),
+        kind: kind,
+        radiusM: radiusM,
+      ),
+      // Comme la recherche : le provider garde la réponse le temps du popup.
       fetchPolicy: FetchPolicy.NoCache,
     ),
   );

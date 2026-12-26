@@ -838,6 +838,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get networkBus => 'Lignes de bus';
 
   @override
+  String get pathUnnamed => 'Aucun nom connu pour ce tracé';
+
+  @override
+  String get pathUnavailable =>
+      'Nom du tracé indisponible, réessayez plus tard.';
+
+  @override
+  String get pathCycleway => 'Piste cyclable, hors des grandes véloroutes';
+
+  @override
+  String get pathTrail => 'Chemin, hors des sentiers balisés';
+
+  @override
   String get familyAll => 'Tous';
 
   @override

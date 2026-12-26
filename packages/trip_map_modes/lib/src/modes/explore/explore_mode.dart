@@ -26,6 +26,9 @@ class ExploreMode extends AppMode {
     MapPoi e => Transition.overlay(
       TapMenu(HitObject(object: e, point: e.position)),
     ),
+    // Un chemin du réseau mis en avant : son nom s'ouvre au-dessus du point
+    // touché.
+    MapNetworkPath() => Transition.overlay(g.tapMenu),
     // À côté des tracés : rien à faire.
     _ => Transition.stay(),
   };

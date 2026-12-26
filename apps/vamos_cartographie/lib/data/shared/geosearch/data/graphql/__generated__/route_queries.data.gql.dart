@@ -7,6 +7,8 @@ import 'package:vamos_cartographie/core/graphql/__generated__/geo_fields.data.gq
     as _i1;
 import 'package:vamos_cartographie/core/graphql/__generated__/schema.utils.gql.dart'
     as _gqlUtils;
+import 'package:vamos_cartographie/data/shared/geosearch/data/graphql/__generated__/geosearch_fields.data.gql.dart'
+    as _i2;
 
 class GRouteTraceData {
   const GRouteTraceData({
@@ -181,5 +183,61 @@ class GRouteStopsData_routeStops {
   @override
   String toString() {
     return 'GRouteStopsData_routeStops(name: $name, position: $position, G__typename: $G__typename)';
+  }
+}
+
+class GRoutesAtData {
+  const GRoutesAtData({
+    required this.routesAt,
+    this.G__typename = 'Query',
+  });
+
+  factory GRoutesAtData.fromJson(Map<String, dynamic> json) {
+    return GRoutesAtData(
+      routesAt: (json['routesAt'] as List<dynamic>)
+          .map((_$e) => _i2.GPlaceResultFieldsData.fromJson(
+              (_$e as Map<String, dynamic>)))
+          .toList(),
+      G__typename: (json['__typename'] as String),
+    );
+  }
+
+  final List<_i2.GPlaceResultFieldsData> routesAt;
+
+  final String G__typename;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    _$result['routesAt'] = this.routesAt.map((_$e) => _$e.toJson()).toList();
+    _$result['__typename'] = this.G__typename;
+    return _$result;
+  }
+
+  GRoutesAtData copyWith({
+    List<_i2.GPlaceResultFieldsData>? routesAt,
+    String? G__typename,
+  }) {
+    return GRoutesAtData(
+      routesAt: routesAt ?? this.routesAt,
+      G__typename: G__typename ?? this.G__typename,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GRoutesAtData &&
+            _gqlUtils.listEquals(routesAt, other.routesAt) &&
+            G__typename == other.G__typename);
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(runtimeType, _gqlUtils.listHash(routesAt), G__typename);
+  }
+
+  @override
+  String toString() {
+    return 'GRoutesAtData(routesAt: $routesAt, G__typename: $G__typename)';
   }
 }

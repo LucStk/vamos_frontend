@@ -5,6 +5,8 @@ import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vamos_cartographie/screens/map/camera/map_camera_provider.dart';
 import 'package:vamos_cartographie/screens/map/engine/mode_machine.dart';
+import 'package:vamos_cartographie/screens/map/layers/network_highlight.dart';
+import 'package:vamos_cartographie/screens/map/layers/network_paths.dart';
 import 'package:vamos_cartographie/screens/map/scene/map_scene.dart';
 
 part 'hit_test_engine.g.dart';
@@ -51,7 +53,29 @@ class _SceneHitTester implements HitTester {
         when !dropTargetsOnly && _ref.read(mapModeProvider) is! SketchEdition) {
       return HitObject(object: edge.held, point: point, detail: detail);
     }
-    return hit;
+    return hit ?? _networkPathAt(offset);
+  }
+
+  /// Le chemin du réseau mis en avant sous le doigt. Un itinéraire d'abord,
+  /// même un peu plus loin : lui a un nom.
+  HitObject? _networkPathAt(ScreenOffset offset) {
+    if (_ref.read(mapModeProvider) is! ExploreMode ||
+        _ref.read(highlightedNetworkProvider) == null) {
+      return null;
+    }
+    final tiles = _ref.read(mapTilesControllerProvider);
+    for (final (layers, isItinerary) in const [
+      (itineraryLayerIds, true),
+      (plainPathLayerIds, false),
+    ]) {
+      if (drawnPathNear(tiles, offset.value, layers) case final at?) {
+        return HitObject(
+          object: MapNetworkPath(isItinerary: isItinerary),
+          point: _ref.read(mapCameraProvider).screenToWorld(ScreenOffset(at)),
+        );
+      }
+    }
+    return null;
   }
 
   @override

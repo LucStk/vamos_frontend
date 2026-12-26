@@ -400,6 +400,13 @@ type Query {
   son `id`. Aucun pour un sentier ou une véloroute.
   """
   routeStops(id: String!, language: String = null): [RouteStop!]!
+
+  """
+  Les itinéraires ou lignes de transport du réseau `kind` qui suivent la voie la
+  plus proche de `position`, à moins de `radiusM` mètres (au plus 50 km) : ce que
+  l'on touche sur la carte. Du plus précis au plus vaste.
+  """
+  routesAt(position: LatLngInput!, kind: RouteKind!, radiusM: Float!, language: String = null): [PlaceResult!]!
   finalDayNote(tripId: UUID!): DayNoteType
   runNotes(tripId: UUID!): [RunNoteType!]!
   routeInsights(tripId: UUID!): RouteInsightsType
@@ -460,6 +467,16 @@ enum RouteEditErrorCode {
   INVALID_ANCHOR
   INVALID_EDIT
   TRIP_NOT_FOUND
+}
+
+enum RouteKind {
+  HIKING
+  BICYCLE
+  TRAIN
+  FERRY
+
+  """Autocars compris."""
+  BUS
 }
 
 type RouteStop {

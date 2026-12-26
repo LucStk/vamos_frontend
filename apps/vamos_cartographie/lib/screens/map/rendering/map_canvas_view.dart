@@ -12,6 +12,7 @@ import 'package:vamos_cartographie/screens/map/engine/map_gesture_handler.dart';
 import 'package:vamos_cartographie/screens/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/screens/map/layers/map_style_provider.dart';
 import 'package:vamos_cartographie/screens/map/layers/network_highlight.dart';
+import 'package:vamos_cartographie/screens/map/layers/network_paths.dart';
 import 'package:vamos_cartographie/screens/map/layers/network_tiles_provider.dart';
 import 'package:vamos_cartographie/screens/map/modes/trip_edit/sketch/providers/sketch_mobility_type_provider.dart';
 import 'package:vamos_cartographie/screens/map/rendering/map_scene_paint.dart';
@@ -29,8 +30,6 @@ class _MapCanvasState extends ConsumerState<MapCanvas> {
   MapOptions? _options;
   FlutterMapCamera? _optionsCamera;
   bool? _optionsPanAllowed;
-
-  final _vectorController = vt.VectorTileLayerController();
 
   /// L'archive des réseaux est demandée au premier réseau qu'elle porte, puis
   /// gardée : la retirer ferait recharger toute la carte.
@@ -124,7 +123,7 @@ class _MapCanvasState extends ConsumerState<MapCanvas> {
                 rasterSources: value.rasterSources,
                 sprites: value.sprites,
                 glyphs: value.glyphs,
-                controller: _vectorController,
+                controller: ref.watch(mapTilesControllerProvider),
                 logger: const vt.Logger.console(),
               ),
             const RouteStopNames(),
