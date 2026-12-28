@@ -100,7 +100,14 @@ dev_dependencies:
   freezed: ^4.0.1
   json_serializable: ^6.13.0
   go_router_builder: ^4.5.0
+  flutter_launcher_icons: ^0.14.0
 
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/icon/icon_OTRA.png"
+  adaptive_icon_background: "assets/icon/icon_OTRA_background.png"
+  adaptive_icon_foreground: "assets/icon/icon_OTRA_foreground.png"
 # The following section is specific to Flutter packages.
 flutter:
   uses-material-design: true
