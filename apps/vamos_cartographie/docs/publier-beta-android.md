@@ -50,9 +50,9 @@ Avant chaque nouvel envoi, augmente le nombre après le `+` dans
 - Supabase › Authentication › URL Configuration : le « Site URL » n'est pas
   `localhost`, sinon le lien de confirmation d'e-mail des testeurs mène nulle
   part. Ou désactive la confirmation d'e-mail le temps de la bêta.
-- L'icône est encore celle de Flutter. Pour la tienne : ajoute
-  `flutter_launcher_icons` en dev_dependency avec une image 1024×1024, puis
-  `dart run flutter_launcher_icons`.
+- L'icône vient de `assets/icon/`. Après avoir changé une image, lance
+  `dart run flutter_launcher_icons` et commite les fichiers générés dans
+  `android/app/src/main/res/` : `flutter build` ne le fait pas.
 
 ## 3. Voie recommandée : Play Console, test interne
 
