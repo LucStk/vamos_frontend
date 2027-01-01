@@ -24,15 +24,26 @@ class TripDiscoveryFiltersNotifier extends _$TripDiscoveryFiltersNotifier {
   void set(TripDiscoveryFilters filters) => state = filters;
 }
 
+/// Les voyages des utilisateurs sont-ils montrés en exploration ? Non au
+/// départ : c'est la recherche qui les demande.
+@Riverpod(keepAlive: true)
+class TripsShown extends _$TripsShown {
+  @override
+  bool build() => false;
+
+  void set(bool shown) => state = shown;
+}
+
 /// La découverte des voyages sur la carte, montée.
 ///
 /// Tout ce qu'elle fait est dans `MapDiscovery` (`discovery_application`) :
 /// ici, elle suit la caméra et lui dit, à chaque arrêt du geste, ce que la
 /// carte montre.
 ///
-/// Seulement en exploration, la seule vue qui dessine ces voyages : ailleurs
-/// (un voyage ouvert, en lecture ou en édition), suivre la caméra ferait une
-/// requête au serveur à chaque pan ou zoom, pour rien.
+/// Seulement si on les a demandés ([TripsShown]), et en exploration, la seule
+/// vue qui dessine ces voyages : ailleurs (un voyage ouvert, en lecture ou en
+/// édition), suivre la caméra ferait une requête au serveur à chaque pan ou
+/// zoom, pour rien.
 @Riverpod(keepAlive: true)
 class TripDiscovery extends _$TripDiscovery with MapDiscovery {
   static const _debounce = Duration(milliseconds: 250);
@@ -46,7 +57,10 @@ class TripDiscovery extends _$TripDiscovery with MapDiscovery {
     final exploring = ref.watch(
       mapModeProvider.select((m) => m is ExploreMode),
     );
-    if (camera == null || !exploring) return const TripDiscoveryState();
+    final shown = ref.watch(tripsShownProvider);
+    if (camera == null || !exploring || !shown) {
+      return const TripDiscoveryState();
+    }
 
     final sub = camera.events.listen((_) {
       _timer?.cancel();
@@ -63,7 +77,8 @@ class TripDiscovery extends _$TripDiscovery with MapDiscovery {
   }
 
   @override
-  DiscoveryRepository get discoveryRepo => ref.read(discoveryRepositoryProvider);
+  DiscoveryRepository get discoveryRepo =>
+      ref.read(discoveryRepositoryProvider);
 
   @override
   DiscoveryView? get view {

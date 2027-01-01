@@ -416,8 +416,13 @@
       }
     }
   },
-  "placeSearchHint": "Lieu, adresse ou « camping »…",
-  "searchPlaces": "Lieux",
+  "placeSearchHint": "Lieu, camping, personne…",
+  "searchRecent": "Recherches récentes",
+  "searchHere": "Dans cette zone",
+  "searchTripsHere": "Voyages des utilisateurs",
+  "tripsLayer": "Voyages",
+  "tripsLayerEmpty": "Aucun voyage dans cette zone",
+  "tripsLayerUnavailable": "Voyages indisponibles",
   "search": "Rechercher",
   "authorProfile": "Profil de l’auteur",
   "profileOf": "Profil de {name}",

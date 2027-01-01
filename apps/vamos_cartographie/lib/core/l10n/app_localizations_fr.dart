@@ -934,10 +934,25 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get placeSearchHint => 'Lieu, adresse ou « camping »…';
+  String get placeSearchHint => 'Lieu, camping, personne…';
 
   @override
-  String get searchPlaces => 'Lieux';
+  String get searchRecent => 'Recherches récentes';
+
+  @override
+  String get searchHere => 'Dans cette zone';
+
+  @override
+  String get searchTripsHere => 'Voyages des utilisateurs';
+
+  @override
+  String get tripsLayer => 'Voyages';
+
+  @override
+  String get tripsLayerEmpty => 'Aucun voyage dans cette zone';
+
+  @override
+  String get tripsLayerUnavailable => 'Voyages indisponibles';
 
   @override
   String get search => 'Rechercher';

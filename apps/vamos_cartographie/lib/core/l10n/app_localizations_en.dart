@@ -922,10 +922,25 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get placeSearchHint => 'Place, address or “campsite”…';
+  String get placeSearchHint => 'Place, campsite, person…';
 
   @override
-  String get searchPlaces => 'Places';
+  String get searchRecent => 'Recent searches';
+
+  @override
+  String get searchHere => 'In this area';
+
+  @override
+  String get searchTripsHere => 'Trips by other users';
+
+  @override
+  String get tripsLayer => 'Trips';
+
+  @override
+  String get tripsLayerEmpty => 'No trips in this area';
+
+  @override
+  String get tripsLayerUnavailable => 'Trips unavailable';
 
   @override
   String get search => 'Search';

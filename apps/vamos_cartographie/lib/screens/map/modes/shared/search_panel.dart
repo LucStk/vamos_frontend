@@ -7,17 +7,16 @@ import 'package:vamos_cartographie/data/shared/geosearch/domain/place_result.dar
 import 'package:vamos_cartographie/data/shared/geosearch/domain/point_of_interest.dart';
 import 'package:vamos_cartographie/data/shared/geosearch/injection/place_search_notifier.dart';
 import 'package:vamos_cartographie/screens/shared/geosearch/place_search_result.dart';
-import 'package:vamos_cartographie/screens/account/user_profile/user_tile.dart';
+import 'package:vamos_cartographie/screens/map/modes/shared/search_suggestions.dart';
 import 'package:vamos_cartographie/data/account/user_profile/providers/user_search_providers.dart';
 import 'package:vamos_cartographie/screens/map/ui/chrome/back/back_scope.dart';
 import 'package:vamos_cartographie/routing/routes/auth_routes.dart';
 import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
-enum _SearchKind { places, people }
-
-/// Recherche en surcouche, en haut de l'écran : un champ, deux boutons
-/// (lieux / personnes) et les résultats du type choisi. Sur téléphone, elle
-/// prend presque toute la largeur ; une marge reste de chaque côté.
+/// La recherche en surcouche, en haut de l'écran : un champ et, dessous, un
+/// panneau déroulant. Tant que rien n'est tapé, il propose les dernières
+/// recherches et ce que la carte peut montrer ([SearchSuggestions]) ; ensuite,
+/// les lieux et les personnes trouvés, sans avoir à choisir entre les deux.
 ///
 /// À afficher dans un `OverlayPortal`. [onPlaceSelected] est appelé quand on
 /// choisit un lieu (c'est là que la carte doit être recadrée) ; [onClose]
@@ -34,24 +33,32 @@ class SearchPanel extends ConsumerStatefulWidget {
     required this.onPlaceSelected,
     required this.onClose,
     this.onCategorySelected,
+    this.onTripsSelected,
   });
+
+  /// Plafond pour les grands écrans : sur téléphone, c'est la largeur
+  /// disponible (écran moins les marges) qui gagne.
+  static const maxWidth = 480.0;
+
+  /// Marges et hauteur du champ, partagées avec la barre d'Explorer qu'il
+  /// recouvre.
+  static const margin = EdgeInsets.fromLTRB(16, 8, 16, 0);
+  static const fieldHeight = 48.0;
 
   final SearchOrigin origin;
   final ValueChanged<PlaceResult> onPlaceSelected;
   final VoidCallback onClose;
   final ValueChanged<PoiCategory>? onCategorySelected;
 
+  /// Montrer les voyages des utilisateurs sur la carte.
+  final VoidCallback? onTripsSelected;
+
   @override
   ConsumerState<SearchPanel> createState() => _SearchPanelState();
 }
 
 class _SearchPanelState extends ConsumerState<SearchPanel> {
-  /// Plafond pour les grands écrans : sur téléphone, c'est la largeur
-  /// disponible (écran moins les marges) qui gagne.
-  static const _maxWidth = 480.0;
-
   final _text = TextEditingController();
-  _SearchKind _kind = _SearchKind.places;
   BackInterceptors? _back;
 
   @override
@@ -77,30 +84,19 @@ class _SearchPanelState extends ConsumerState<SearchPanel> {
   }
 
   void _search() {
-    switch (_kind) {
-      case _SearchKind.places:
-        ref
-            .read(placeSearchProvider.notifier)
-            .onQueryChanged(_text.text, origin: widget.origin);
-      case _SearchKind.people:
-        ref.read(userSearchProvider.notifier).onQueryChanged(_text.text);
-    }
-  }
-
-  void _clearResults() {
-    ref.read(placeSearchProvider.notifier).clear();
-    ref.read(userSearchProvider.notifier).clear();
+    ref
+        .read(placeSearchProvider.notifier)
+        .onQueryChanged(_text.text, origin: widget.origin);
+    // Une seule lettre commence le nom de trop de gens, et ne cherche encore
+    // aucun lieu.
+    final name = _text.text.trim();
+    ref
+        .read(userSearchProvider.notifier)
+        .onQueryChanged(name.length < 2 ? '' : name);
   }
 
   void _reset() {
     _text.clear();
-    _clearResults();
-  }
-
-  /// Le texte tapé est gardé : on le cherche dans l'autre type.
-  void _setKind(_SearchKind kind) {
-    setState(() => _kind = kind);
-    _clearResults();
     _search();
   }
 
@@ -120,11 +116,8 @@ class _SearchPanelState extends ConsumerState<SearchPanel> {
           SafeArea(
             child: Padding(
               // Le clavier ne doit pas cacher la liste.
-              padding: EdgeInsets.fromLTRB(
-                16,
-                8,
-                16,
-                MediaQuery.viewInsetsOf(context).bottom,
+              padding: SearchPanel.margin.copyWith(
+                bottom: MediaQuery.viewInsetsOf(context).bottom,
               ),
               child: Align(
                 // En haut, centrée : le champ est près de la loupe qui l'a
@@ -132,7 +125,7 @@ class _SearchPanelState extends ConsumerState<SearchPanel> {
                 alignment: Alignment.topCenter,
                 child: LayoutBuilder(
                   builder: (context, constraints) => SizedBox(
-                    width: math.min(_maxWidth, constraints.maxWidth),
+                    width: math.min(SearchPanel.maxWidth, constraints.maxWidth),
                     child: _unfold(_content()),
                   ),
                 ),
@@ -163,9 +156,6 @@ class _SearchPanelState extends ConsumerState<SearchPanel> {
   }
 
   Widget _content() {
-    // Les deux sont observés pour rester en vie pendant que la surcouche est
-    // ouverte : passer d'un type à l'autre relance la recherche sans les
-    // recréer à la volée.
     final places = ref.watch(placeSearchProvider);
     final people = ref.watch(userSearchProvider);
 
@@ -173,146 +163,73 @@ class _SearchPanelState extends ConsumerState<SearchPanel> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _searchCard(),
+        _field(),
         // Flexible : sur un écran bas, la liste se réduit plutôt que de
         // déborder.
         Flexible(
-          child: switch (_kind) {
-            // Proposées sans attendre le serveur : à chaque lettre tapée.
-            _SearchKind.places => ValueListenableBuilder(
-              valueListenable: _text,
-              builder: (_, value, _) => Results(
-                state: places,
-                onSelected: widget.onPlaceSelected,
-                categories: widget.onCategorySelected == null
-                    ? const []
-                    : PoiCategory.matching(value.text),
-                onCategorySelected: widget.onCategorySelected,
-              ),
-            ),
-            _SearchKind.people => _PeopleResults(
-              state: people,
-              onOpen: _openUser,
-            ),
-          },
+          child: ValueListenableBuilder(
+            valueListenable: _text,
+            builder: (_, value, _) => value.text.trim().isEmpty
+                ? SearchSuggestions(
+                    onPlaceSelected: widget.onPlaceSelected,
+                    onTripsSelected: widget.onTripsSelected,
+                    onCategorySelected: widget.onCategorySelected,
+                  )
+                : Results(
+                    state: places,
+                    onSelected: widget.onPlaceSelected,
+                    // Proposées sans attendre le serveur : à chaque lettre.
+                    categories: widget.onCategorySelected == null
+                        ? const []
+                        : PoiCategory.matching(value.text),
+                    onCategorySelected: widget.onCategorySelected,
+                    people: people,
+                    onPersonSelected: _openUser,
+                  ),
+          ),
         ),
       ],
     );
   }
 
-  Widget _searchCard() {
+  Widget _field() {
     return Material(
-      elevation: 3,
-      borderRadius: BorderRadius.circular(16),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+      elevation: 4,
+      color: Theme.of(context).colorScheme.surface,
+      borderRadius: BorderRadius.circular(24),
+      clipBehavior: Clip.antiAlias,
+      child: SizedBox(
+        height: SearchPanel.fieldHeight,
+        child: Row(
           children: [
-            TextField(
-              controller: _text,
-              autofocus: true,
-              textInputAction: TextInputAction.search,
-              onChanged: (_) => _search(),
-              decoration: InputDecoration(
-                hintText: switch (_kind) {
-                  _SearchKind.places => context.l10n.placeSearchHint,
-                  _SearchKind.people => context.l10n.userSearchHint,
-                },
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: ValueListenableBuilder<TextEditingValue>(
-                  valueListenable: _text,
-                  builder: (context, value, _) => value.text.isEmpty
-                      ? const SizedBox.shrink()
-                      : IconButton(
-                          tooltip: context.l10n.commonClear,
-                          icon: const Icon(Icons.close),
-                          onPressed: _reset,
-                        ),
+            IconButton(
+              tooltip: context.l10n.commonBack,
+              icon: const Icon(Icons.arrow_back),
+              onPressed: widget.onClose,
+            ),
+            Expanded(
+              child: TextField(
+                controller: _text,
+                autofocus: true,
+                textInputAction: TextInputAction.search,
+                onChanged: (_) => _search(),
+                // Le cadre est celui de la barre.
+                decoration: InputDecoration.collapsed(
+                  hintText: context.l10n.placeSearchHint,
                 ),
               ),
             ),
-            const SizedBox(height: 8),
-            SegmentedButton<_SearchKind>(
-              showSelectedIcon: false,
-              expandedInsets: EdgeInsets.zero,
-              segments: [
-                ButtonSegment(
-                  value: _SearchKind.places,
-                  icon: const Icon(Icons.place_outlined),
-                  label: Text(context.l10n.searchPlaces),
-                ),
-                ButtonSegment(
-                  value: _SearchKind.people,
-                  icon: const Icon(Icons.person_outline),
-                  label: Text(context.l10n.navPeople),
-                ),
-              ],
-              selected: {_kind},
-              onSelectionChanged: (s) => _setKind(s.first),
+            ValueListenableBuilder(
+              valueListenable: _text,
+              builder: (context, value, _) => value.text.isEmpty
+                  ? const SizedBox(width: 12)
+                  : IconButton(
+                      tooltip: context.l10n.commonClear,
+                      icon: const Icon(Icons.close),
+                      onPressed: _reset,
+                    ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Pendant de `Results` (lieux) pour les personnes : même carte, mêmes états.
-class _PeopleResults extends StatelessWidget {
-  const _PeopleResults({required this.state, required this.onOpen});
-
-  final UserSearchState state;
-  final ValueChanged<UserProfile> onOpen;
-
-  @override
-  Widget build(BuildContext context) {
-    if (state.status == UserSearchStatus.idle) {
-      return const SizedBox.shrink();
-    }
-
-    final Widget body;
-    if (state.status == UserSearchStatus.error) {
-      body = ListTile(
-        leading: Icon(
-          Icons.error_outline,
-          color: Theme.of(context).colorScheme.error,
-        ),
-        title: Text(state.errorMessage ?? context.l10n.searchUnavailable),
-      );
-    } else if (state.status == UserSearchStatus.data && state.users.isEmpty) {
-      body = ListTile(title: Text(context.l10n.searchNoResult));
-    } else {
-      body = ListView.separated(
-        shrinkWrap: true,
-        padding: EdgeInsets.zero,
-        itemCount: state.users.length,
-        separatorBuilder: (_, _) => const Divider(height: 1),
-        itemBuilder: (context, index) {
-          final user = state.users[index];
-          return UserTile(user: user, onTap: () => onOpen(user));
-        },
-      );
-    }
-
-    return Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: Material(
-        elevation: 3,
-        borderRadius: BorderRadius.circular(16),
-        clipBehavior: Clip.antiAlias,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxHeight: 320),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (state.status == UserSearchStatus.loading)
-                const LinearProgressIndicator(minHeight: 2),
-              Flexible(child: body),
-            ],
-          ),
         ),
       ),
     );

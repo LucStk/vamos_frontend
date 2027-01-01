@@ -11,7 +11,7 @@ import 'package:vamos_cartographie/core/l10n/l10n.dart';
 /// localisation.
 ///
 /// Sans fond propre : il se pose dans le groupe de la recherche
-/// (`SearchTopSheet`), sous la loupe.
+/// (`SearchTopSheet`), sous la loupe, ou en bas à droite d'Explorer.
 class UserLocationButton extends ConsumerWidget {
   const UserLocationButton({super.key});
 

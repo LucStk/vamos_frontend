@@ -1754,14 +1754,44 @@ abstract class AppLocalizations {
   /// No description provided for @placeSearchHint.
   ///
   /// In fr, this message translates to:
-  /// **'Lieu, adresse ou « camping »…'**
+  /// **'Lieu, camping, personne…'**
   String get placeSearchHint;
 
-  /// No description provided for @searchPlaces.
+  /// No description provided for @searchRecent.
   ///
   /// In fr, this message translates to:
-  /// **'Lieux'**
-  String get searchPlaces;
+  /// **'Recherches récentes'**
+  String get searchRecent;
+
+  /// No description provided for @searchHere.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dans cette zone'**
+  String get searchHere;
+
+  /// No description provided for @searchTripsHere.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voyages des utilisateurs'**
+  String get searchTripsHere;
+
+  /// No description provided for @tripsLayer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voyages'**
+  String get tripsLayer;
+
+  /// No description provided for @tripsLayerEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun voyage dans cette zone'**
+  String get tripsLayerEmpty;
+
+  /// No description provided for @tripsLayerUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voyages indisponibles'**
+  String get tripsLayerUnavailable;
 
   /// No description provided for @search.
   ///

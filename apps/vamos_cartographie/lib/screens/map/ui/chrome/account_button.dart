@@ -5,17 +5,20 @@ import 'package:vamos_cartographie/data/account/auth/providers/providers.dart';
 import 'package:vamos_cartographie/data/account/user_profile/providers/user_session_providers.dart';
 
 class AccountButton extends ConsumerWidget {
-  const AccountButton({super.key, required this.onTap});
+  const AccountButton({super.key, required this.onTap, this.elevation = 4});
 
   /// Ce que fait le bouton : ouvrir le panneau de compte (`AccountPanel`).
   final VoidCallback onTap;
+
+  /// 0 quand il est posé dans une barre, qui a déjà son ombre.
+  final double elevation;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final authState = ref.watch(authStateProvider);
 
     return Material(
-      elevation: 4,
+      elevation: elevation,
       color: Theme.of(context).colorScheme.surface,
       shape: const CircleBorder(),
       clipBehavior: Clip.antiAlias,

@@ -20,6 +20,7 @@ final class TripDiscoveryState {
     this.trips = const [],
     this.loading = false,
     this.canShowMore = true,
+    this.failed = false,
   });
 
   final List<VisibleTrip> trips;
@@ -29,15 +30,20 @@ final class TripDiscoveryState {
   /// la dernière carte du carrousel ne propose plus rien.
   final bool canShowMore;
 
+  /// La dernière demande a échoué : il manque peut-être des voyages.
+  final bool failed;
+
   @override
   bool operator ==(Object other) =>
       other is TripDiscoveryState &&
       other.loading == loading &&
       other.canShowMore == canShowMore &&
+      other.failed == failed &&
       sameItems(other.trips, trips);
 
   @override
-  int get hashCode => Object.hash(loading, canShowMore, Object.hashAll(trips));
+  int get hashCode =>
+      Object.hash(loading, canShowMore, failed, Object.hashAll(trips));
 }
 
 /// La découverte des voyages sur la carte : à chaque [refresh], calcule les
@@ -129,7 +135,9 @@ mixin MapDiscovery implements StateWriter<TripDiscoveryState> {
     // La vue a pu bouger pendant la requête : on recalcule sur la vue
     // actuelle (si les filtres ont changé entre-temps, ce lot est en cache
     // sous les anciens filtres et ne s'affiche pas).
-    if (view case final now?) _emit(now, filters);
+    if (view case final now?) {
+      _emit(now, filters, failed: result.isLeft());
+    }
   }
 
   /// Monte d'un palier de densité et redemande la vue : le bouton « plus de
@@ -148,6 +156,7 @@ mixin MapDiscovery implements StateWriter<TripDiscoveryState> {
     DiscoveryView view,
     TripDiscoveryFilters filters, {
     bool? loading,
+    bool failed = false,
   }) {
     final level = _level;
     if (level == null) return;
@@ -160,6 +169,7 @@ mixin MapDiscovery implements StateWriter<TripDiscoveryState> {
       ),
       loading: loading ?? _inFlight.isNotEmpty,
       canShowMore: _step < steps.length - 1,
+      failed: failed,
     );
   }
 }

@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:user_profile_application/domain/domain.dart';
+import 'package:vamos_cartographie/data/account/user_profile/providers/user_search_providers.dart';
 import 'package:vamos_cartographie/data/shared/geosearch/domain/place_result.dart';
 import 'package:vamos_cartographie/data/shared/geosearch/domain/point_of_interest.dart';
 import 'package:vamos_cartographie/data/shared/geosearch/injection/place_search_notifier.dart';
@@ -14,6 +16,8 @@ class Results extends StatelessWidget {
     required this.onSelected,
     this.categories = const [],
     this.onCategorySelected,
+    this.people = const UserSearchState(),
+    this.onPersonSelected,
   });
 
   final PlaceSearchState state;
@@ -23,9 +27,16 @@ class Results extends StatelessWidget {
   final List<PoiCategory> categories;
   final ValueChanged<PoiCategory>? onCategorySelected;
 
+  /// Les personnes trouvées : une ligne qui défile de côté, sous la liste,
+  /// toujours visible.
+  final UserSearchState people;
+  final ValueChanged<UserProfile>? onPersonSelected;
+
   @override
   Widget build(BuildContext context) {
-    if (state.status == PlaceSearchStatus.idle && categories.isEmpty) {
+    if (state.status == PlaceSearchStatus.idle &&
+        categories.isEmpty &&
+        people.status == UserSearchStatus.idle) {
       return const SizedBox.shrink();
     }
 
@@ -41,8 +52,17 @@ class Results extends StatelessWidget {
       );
     } else if (state.status == PlaceSearchStatus.data &&
         response.results.isEmpty &&
-        categories.isEmpty) {
-      message = ListTile(title: Text(context.l10n.searchNoResult));
+        categories.isEmpty &&
+        people.users.isEmpty &&
+        people.status != UserSearchStatus.loading) {
+      // Une recherche de personnes en échec : on ne sait pas s'il y en a.
+      message = ListTile(
+        title: Text(
+          people.status == UserSearchStatus.error
+              ? context.l10n.searchUnavailable
+              : context.l10n.searchNoResult,
+        ),
+      );
     } else {
       message = null;
     }
@@ -84,9 +104,43 @@ class Results extends StatelessWidget {
                   itemBuilder: (_, index) => rows[index],
                 ),
               ),
+              if (people.users.isNotEmpty) ...[
+                if (rows.isNotEmpty) const Divider(height: 1),
+                _peopleRow(context),
+              ],
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _peopleRow(BuildContext context) {
+    return SizedBox(
+      height: 56,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        itemCount: people.users.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
+        itemBuilder: (context, index) {
+          final user = people.users[index];
+          final imageUrl = user.profilePictureUrl;
+          return Center(
+            child: ActionChip(
+              avatar: CircleAvatar(
+                backgroundImage: imageUrl == null
+                    ? null
+                    : NetworkImage(imageUrl),
+                child: imageUrl == null
+                    ? const Icon(Icons.person_outline, size: 16)
+                    : null,
+              ),
+              label: Text(user.profileName),
+              onPressed: () => onPersonSelected?.call(user),
+            ),
+          );
+        },
       ),
     );
   }
