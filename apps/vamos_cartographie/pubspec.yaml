@@ -134,6 +134,13 @@ flutter:
     - family: Staatliches
       fonts:
         - asset: assets/fonts/Staatliches-Regular.ttf
+    # Icônes (voir lib/ui_kit/icons/phosphor_icons.dart), sous licence MIT.
+    - family: Phosphor
+      fonts:
+        - asset: assets/fonts/Phosphor.ttf
+    - family: PhosphorFill
+      fonts:
+        - asset: assets/fonts/Phosphor-Fill.ttf
   assets:
     - assets/intro/
     - assets/map/styles/

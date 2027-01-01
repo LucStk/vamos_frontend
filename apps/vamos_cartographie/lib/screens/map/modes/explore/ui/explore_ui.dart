@@ -15,9 +15,7 @@ class ExploreUi extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Le compte en haut à gauche, la recherche et la position en haut à droite
-    // (`SearchTopSheet`) ; en bas, la bascule Explorer | Atlas.
-    final bar = Theme.of(context).colorScheme.surfaceContainer;
-
+    // (`SearchTopSheet`) ; en bas, la bascule Explorer | Atlas | Découverte.
     return Stack(
       children: [
         SearchTopSheet(),
@@ -39,22 +37,7 @@ class ExploreUi extends StatelessWidget {
                   ],
                 ),
               ),
-              // Translucide : la carte continue sous la barre, jusqu'au bas de
-              // l'écran, au lieu de s'arrêter net au-dessus d'elle.
-              // Sans le haut de la zone sûre : la `NavigationBar` a son propre
-              // `SafeArea`, qui ajouterait au-dessus d'elle la hauteur de la
-              // barre d'état (une bande grise sur la carte). Le `Scaffold` de
-              // l'Atlas fait de même pour son `bottomNavigationBar`.
-              MediaQuery.removePadding(
-                context: context,
-                removeTop: true,
-                child: NavigationBarTheme(
-                  data: NavigationBarTheme.of(
-                    context,
-                  ).copyWith(backgroundColor: bar.withValues(alpha: 0.88)),
-                  child: const MapSwitchBar(current: MapView.explore),
-                ),
-              ),
+              const MapSwitchBar(current: MapView.explore),
             ],
           ),
         ),
