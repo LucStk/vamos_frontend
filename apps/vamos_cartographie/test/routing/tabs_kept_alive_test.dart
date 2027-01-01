@@ -1,0 +1,136 @@
+import 'package:dartz/dartz.dart' show Either, Right;
+import 'package:discovery_application/discovery_application.dart';
+import 'package:domain_core/domain_core.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:trip_application/trip_application.dart';
+import 'package:user_profile_application/domain/user_profile_model.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
+import 'package:vamos_cartographie/data/account/auth/data/auth_repository.dart';
+import 'package:vamos_cartographie/data/account/auth/providers/providers.dart';
+import 'package:vamos_cartographie/data/discovery/atlas/providers/atlas_repository_provider.dart';
+import 'package:vamos_cartographie/data/discovery/feed/providers/trip_feed_repository_provider.dart';
+import 'package:vamos_cartographie/routing/app_router.dart';
+import 'package:vamos_cartographie/screens/atlas/atlas_screen.dart';
+import 'package:vamos_cartographie/screens/discover/discover_screen.dart';
+
+class _Auth extends Mock implements AuthRepository {}
+
+const _owner = UserProfile(id: Id('u'), profileName: 'Ana', bio: '');
+
+final _trips = [
+  for (var i = 0; i < 20; i++)
+    DiscoveredTrip(
+      summary: TripSummary(
+        trip: Trip(id: Id('t$i'), title: 'Voyage $i', ownerId: _owner.id),
+        storedFiles: const [],
+      ),
+      owner: _owner,
+      score: 1,
+      preview: const [
+        [LatLng(45, 1), LatLng(46, 2)],
+      ],
+      daysCount: 2,
+      lengthM: 12000,
+      mainMobility: null,
+    ),
+];
+
+class _Atlas implements AtlasRepository {
+  @override
+  Stream<Either<Failure, TerritoryAtlas>> territoryAtlas() => Stream.value(
+    Right(
+      TerritoryAtlas.of('1', const [
+        StoredTerritory(
+          id: Id('fr'),
+          parentId: null,
+          name: 'France',
+          level: TerritoryLevel.country,
+          bounds: MapLatLngBounds(south: 42, west: -4, north: 51, east: 8),
+          colorIndex: 0,
+          parts: [],
+        ),
+      ]),
+    ),
+  );
+
+  @override
+  Future<Either<Failure, AtlasTripPage>> tripsInTerritories(
+    Iterable<TerritoryId> territories,
+    TripDiscoveryFilters filters, {
+    int offset = 0,
+    int limit = 20,
+  }) async => Right(
+    AtlasTripPage(trips: _trips, totalCount: _trips.length, hasMore: false),
+  );
+}
+
+class _Feed implements TripFeedRepository {
+  @override
+  Future<Either<Failure, TripFeedPage>> tripFeed(
+    TripFeedTab tab, {
+    int offset = 0,
+    int limit = 20,
+  }) async => Right(TripFeedPage(trips: _trips, hasMore: false));
+}
+
+void main() {
+  testWidgets('un onglet quitté reste monté, sans garder le clavier', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final auth = _Auth();
+    when(() => auth.currentUser).thenReturn(null);
+
+    late GoRouter router;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(auth),
+          currentUserIdProvider.overrideWithValue(null),
+          atlasRepositoryProvider.overrideWithValue(_Atlas()),
+          tripFeedRepositoryProvider.overrideWithValue(_Feed()),
+        ],
+        child: Consumer(
+          builder: (context, ref, _) => MaterialApp.router(
+            locale: const Locale('fr'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            routerConfig: router = ref.watch(routerProvider),
+          ),
+        ),
+      ),
+    );
+
+    Future<void> open(String path) async {
+      router.go(path);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+
+    await open('/atlas');
+    final atlas = tester.state(find.byType(AtlasScreen));
+    await tester.tap(find.byType(TextField).hitTestable());
+    await tester.pump();
+    expect(tester.testTextInput.isVisible, isTrue);
+
+    await open('/decouverte');
+    expect(find.byType(DiscoverScreen), findsOneWidget);
+    expect(find.byType(AtlasScreen), findsNothing);
+    expect(tester.testTextInput.isVisible, isFalse);
+
+    await open('/atlas');
+    expect(tester.state(find.byType(AtlasScreen)), same(atlas));
+    expect(tester.testTextInput.isVisible, isFalse);
+  });
+}

@@ -24,8 +24,10 @@ const _world = CameraVision(
 /// sans rien reconstruire.
 /// La dernière pose de la planche, retenue entre deux visites.
 ///
-/// La caméra survit au départ vers l'Explorer, mais pas le `FlutterMap` : au
-/// retour, un nouveau se monte et repart de `MapOptions`, donc du monde.
+/// D'un onglet à l'autre, la planche reste montée. Mais quand une autre page
+/// remplace les onglets (le profil après une connexion), la caméra survit et
+/// pas le `FlutterMap` : au retour, un nouveau se monte et repart de
+/// `MapOptions`, donc du monde.
 /// `initialCameraFit` est figé à la création de la caméra et ne peut pas
 /// servir à ça.
 ///

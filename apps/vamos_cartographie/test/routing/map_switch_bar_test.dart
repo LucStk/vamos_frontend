@@ -21,18 +21,30 @@ void main() {
             ],
           ),
           routes: [
-            for (final view in MapView.values)
-              GoRoute(
-                path: view.path,
-                pageBuilder: (_, state) => NoTransitionPage(
-                  key: state.pageKey,
-                  child: view == MapView.explore
-                      ? const SizedBox.shrink()
-                      : Scaffold(
-                          bottomNavigationBar: MapSwitchBar(current: view),
+            StatefulShellRoute.indexedStack(
+              pageBuilder: (_, state, shell) =>
+                  NoTransitionPage(key: state.pageKey, child: shell),
+              branches: [
+                for (final view in MapView.values)
+                  StatefulShellBranch(
+                    routes: [
+                      GoRoute(
+                        path: view.path,
+                        pageBuilder: (_, state) => NoTransitionPage(
+                          key: state.pageKey,
+                          child: view == MapView.explore
+                              ? const SizedBox.shrink()
+                              : Scaffold(
+                                  bottomNavigationBar: MapSwitchBar(
+                                    current: view,
+                                  ),
+                                ),
                         ),
-                ),
-              ),
+                      ),
+                    ],
+                  ),
+              ],
+            ),
           ],
         ),
       ],
@@ -73,5 +85,6 @@ void main() {
     await rises('Atlas', from: 'Découverte');
     await rises('Explorer', from: 'Atlas');
     await rises('Atlas', from: 'Explorer');
+    await rises('Découverte', from: 'Atlas');
   });
 }

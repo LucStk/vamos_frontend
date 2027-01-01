@@ -67,7 +67,20 @@ GoRouter router(Ref ref) {
         builder: (context, state, child) {
           return MapShell(onMap: state.uri.path == '/', overlay: child);
         },
-        routes: [...$appRoutes, ...auth.$appRoutes],
+        routes: [
+          // Les trois onglets restent montés une fois ouverts : en changer
+          // montre une page déjà construite, à l'endroit où on l'a laissée,
+          // au lieu d'en reconstruire une.
+          StatefulShellRoute.indexedStack(
+            pageBuilder: (context, state, shell) =>
+                NoTransitionPage(key: state.pageKey, child: shell),
+            branches: [
+              for (final route in $appRoutes)
+                StatefulShellBranch(routes: [route]),
+            ],
+          ),
+          ...auth.$appRoutes,
+        ],
       ),
     ],
   );

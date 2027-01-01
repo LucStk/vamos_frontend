@@ -48,35 +48,38 @@ class MapSwitchBar extends StatefulWidget {
 }
 
 /// Chaque vue a sa propre barre, et l'une remplace l'autre d'un coup : pour que
-/// le marque-page semble se lever, la nouvelle barre part de l'état de
-/// l'ancienne.
+/// le marque-page semble se lever, la barre qui apparaît part de l'état de
+/// celle qu'elle remplace.
 class _MapSwitchBarState extends State<MapSwitchBar> {
   /// La vue quittée par un appui, d'où part la barre de la suivante.
   static MapView? _left;
 
-  late MapView _raised;
+  late MapView _from;
+
+  /// Change à chaque arrivée sur la vue, pour rejouer l'animation.
+  int _arrivals = 0;
+
   late final _routes = GoRouter.of(context).routerDelegate;
 
   @override
   void initState() {
     super.initState();
-    _raised = _left ?? widget.current;
+    _from = _left ?? widget.current;
     _left = null;
     _routes.addListener(_onRoute);
-    if (_raised == widget.current) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) setState(() => _raised = widget.current);
-    });
   }
 
-  /// La barre de l'Explorer reste montée sous les autres pages : elle suit la
-  /// route, pour repartir de la bonne vue quand la carte réapparaît.
+  /// Une barre reste montée sous les autres pages : c'est la route qui dit
+  /// que sa vue réapparaît.
   void _onRoute() {
-    final path = _routes.currentConfiguration.uri.path;
-    final view = MapView.values.where((v) => v.path == path).firstOrNull;
-    if (view == null) return;
-    if (view == widget.current) _left = null;
-    if (view != _raised) setState(() => _raised = view);
+    final left = _left;
+    if (left == null) return;
+    if (_routes.currentConfiguration.uri.path != widget.current.path) return;
+    _left = null;
+    setState(() {
+      _from = left;
+      _arrivals++;
+    });
   }
 
   @override
@@ -102,7 +105,9 @@ class _MapSwitchBarState extends State<MapSwitchBar> {
       required IconData selectedIcon,
       required String label,
     }) => _Bookmark(
-      raised: view == _raised,
+      key: ValueKey((view, _arrivals)),
+      raised: view == widget.current,
+      wasRaised: view == _from,
       onTap: () => _open(view),
       color: color,
       icon: icon,
@@ -145,7 +150,9 @@ class _MapSwitchBarState extends State<MapSwitchBar> {
 
 class _Bookmark extends StatelessWidget {
   const _Bookmark({
+    super.key,
     required this.raised,
+    required this.wasRaised,
     required this.onTap,
     required this.color,
     required this.icon,
@@ -154,6 +161,9 @@ class _Bookmark extends StatelessWidget {
   });
 
   final bool raised;
+
+  /// L'état d'où part l'animation, à l'arrivée sur la vue.
+  final bool wasRaised;
   final VoidCallback onTap;
   final Color color;
   final IconData icon;
@@ -186,7 +196,10 @@ class _Bookmark extends StatelessWidget {
             child: InkWell(
               onTap: onTap,
               child: TweenAnimationBuilder(
-                tween: Tween<double>(end: raised ? 1 : 0),
+                tween: Tween<double>(
+                  begin: wasRaised ? 1 : 0,
+                  end: raised ? 1 : 0,
+                ),
                 duration: const Duration(milliseconds: 250),
                 curve: Curves.easeOutCubic,
                 builder: (_, t, _) => Container(
