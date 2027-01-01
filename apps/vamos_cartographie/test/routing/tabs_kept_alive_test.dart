@@ -80,9 +80,7 @@ class _Feed implements TripFeedRepository {
 }
 
 void main() {
-  testWidgets('un onglet quitté reste monté, sans garder le clavier', (
-    tester,
-  ) async {
+  Future<GoRouter> pumpTabs(WidgetTester tester) async {
     SharedPreferences.setMockInitialValues({});
     tester.view.physicalSize = const Size(400, 800);
     tester.view.devicePixelRatio = 1;
@@ -110,6 +108,45 @@ void main() {
         ),
       ),
     );
+
+    return router;
+  }
+
+  testWidgets('les onglets sont prêts avant d’être ouverts', (tester) async {
+    final router = await pumpTabs(tester);
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.byType(AtlasScreen), findsNothing);
+    for (final tab in [AtlasScreen, DiscoverScreen]) {
+      expect(
+        find.descendant(
+          of: find.byType(tab, skipOffstage: false),
+          matching: find.text('Voyage 0', skipOffstage: false),
+          skipOffstage: false,
+        ),
+        findsOneWidget,
+      );
+    }
+
+    // Passé la préparation, un onglet caché se met en pause.
+    bool awake(Type tab) => TickerMode.getValuesNotifier(
+      tester.element(find.byType(tab, skipOffstage: false)),
+    ).value.enabled;
+    expect(awake(AtlasScreen), isTrue);
+    await tester.pump(const Duration(seconds: 10));
+    expect(awake(AtlasScreen), isFalse);
+
+    router.go('/atlas');
+    await tester.pump();
+    expect(awake(AtlasScreen), isTrue);
+    expect(awake(DiscoverScreen), isFalse);
+  });
+
+  testWidgets('un onglet quitté reste monté, sans garder le clavier', (
+    tester,
+  ) async {
+    final router = await pumpTabs(tester);
 
     Future<void> open(String path) async {
       router.go(path);

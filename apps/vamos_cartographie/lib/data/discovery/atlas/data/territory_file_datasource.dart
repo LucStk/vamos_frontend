@@ -34,7 +34,7 @@ class TerritoryFileDatasource {
     var cached = await _cache.read();
     if (cached != null) {
       try {
-        yield _decode(cached.bytes);
+        yield await compute(_decode, cached.bytes);
       } catch (e) {
         debugPrint('territoires : cache illisible, ignoré ($e)');
         cached = null;
@@ -66,7 +66,7 @@ class TerritoryFileDatasource {
       if (cached != null && listEquals(response.bodyBytes, cached.bytes)) {
         return;
       }
-      fresh = _decode(response.bodyBytes);
+      fresh = await compute(_decode, response.bodyBytes);
     } catch (e) {
       if (cached == null) rethrow;
       debugPrint('territoires : serveur injoignable ou fichier refusé, cache gardé ($e)');
@@ -89,6 +89,8 @@ class TerritoryFileDatasource {
     yield fresh;
   }
 
+  /// À passer à `compute` : l'arbre se charge pendant que la carte s'affiche,
+  /// et décoder quelques mégaoctets la figerait.
   static TerritoryAtlas _decode(Uint8List bytes) {
     // Encore en gzip (1f 8b) : servi compressé sans `Content-Encoding`.
     if (bytes.length > 2 && bytes[0] == 0x1f && bytes[1] == 0x8b) {

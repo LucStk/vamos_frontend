@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vamos_cartographie/screens/atlas/atlas_screen.dart';
 import 'package:vamos_cartographie/screens/discover/discover_screen.dart';
 import 'package:vamos_cartographie/routing/map_shell.dart';
+import 'package:vamos_cartographie/routing/tabs_container.dart';
 
 import 'package:vamos_cartographie/routing/routes/auth_routes.dart' as auth;
 import 'package:vamos_cartographie/data/account/auth/providers/providers.dart';
@@ -68,15 +69,20 @@ GoRouter router(Ref ref) {
           return MapShell(onMap: state.uri.path == '/', overlay: child);
         },
         routes: [
-          // Les trois onglets restent montés une fois ouverts : en changer
+          // Les trois onglets se montent ensemble et le restent : en changer
           // montre une page déjà construite, à l'endroit où on l'a laissée,
           // au lieu d'en reconstruire une.
-          StatefulShellRoute.indexedStack(
+          StatefulShellRoute(
             pageBuilder: (context, state, shell) =>
                 NoTransitionPage(key: state.pageKey, child: shell),
+            navigatorContainerBuilder: (context, shell, children) =>
+                TabsContainer(
+                  currentIndex: shell.currentIndex,
+                  children: children,
+                ),
             branches: [
               for (final route in $appRoutes)
-                StatefulShellBranch(routes: [route]),
+                StatefulShellBranch(preload: true, routes: [route]),
             ],
           ),
           ...auth.$appRoutes,
