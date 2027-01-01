@@ -177,7 +177,7 @@ class _SearchLauncherState extends ConsumerState<SearchLauncher> {
       widget.onPicked?.call(point) ??
           Transition.set(
             searchResultMarkerSlot,
-            SearchResultMarker(point: point),
+            SearchResultMarker(point: point, name: r.name),
           ),
     );
     // Un lieu sans emprise (adresse, commerce) : on centre

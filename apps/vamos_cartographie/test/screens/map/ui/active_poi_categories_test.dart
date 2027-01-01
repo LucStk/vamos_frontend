@@ -29,7 +29,6 @@ void main() {
     WidgetTester tester,
     Set<PoiCategory> categories, {
     PoiLayerState layer = const PoiLayerState(),
-    Widget child = const ActivePoiCategories(),
   }) async {
     tester.view.physicalSize = const Size(390, 700);
     tester.view.devicePixelRatio = 1;
@@ -45,7 +44,10 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
-            body: Align(alignment: Alignment.bottomLeft, child: child),
+            body: const Align(
+              alignment: Alignment.topLeft,
+              child: ActivePoiCategories(),
+            ),
           ),
         ),
       ),
@@ -95,34 +97,13 @@ void main() {
     expect(find.byType(AlertDialog), findsNothing);
   });
 
-  testWidgets('ni la ligne ni le message ne déplacent le bouton des cartes', (
-    tester,
-  ) async {
-    const button = Key('bouton');
-    Future<Rect> place(Set<PoiCategory> categories) async {
-      await tester.pumpWidget(const SizedBox());
-      await show(
-        tester,
-        categories,
-        layer: const PoiLayerState(someHidden: true),
-        child: const Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            SizedBox.square(key: button, dimension: 60),
-            Expanded(child: ActivePoiCategories()),
-          ],
-        ),
-      );
-      return tester.getRect(find.byKey(button));
-    }
-
-    final before = await place({});
-    expect(await place({PoiCategory.camping, PoiCategory.eau}), before);
-
+  testWidgets('le message vient sous la ligne', (tester) async {
+    await show(tester, {
+      PoiCategory.camping,
+      PoiCategory.eau,
+    }, layer: const PoiLayerState(someHidden: true));
     final chip = tester.getRect(find.byType(InputChip).first);
-    expect(chip.left, greaterThan(before.right));
-    expect(chip.bottom, closeTo(before.bottom, 4));
     final message = tester.getRect(find.textContaining('Zoomez'));
-    expect(message.bottom, lessThan(chip.top));
+    expect(message.top, greaterThanOrEqualTo(chip.bottom));
   });
 }

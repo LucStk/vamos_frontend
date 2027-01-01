@@ -2,11 +2,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vamos_cartographie/core/l10n/l10n.dart';
 import 'package:vamos_cartographie/screens/map/modes/shared/search_panel.dart';
 import 'package:vamos_cartographie/screens/map/modes/shared/search_top_sheet.dart';
-import 'package:vamos_cartographie/screens/map/ui/shared/controls/shown_route_chip.dart';
+import 'package:vamos_cartographie/screens/map/ui/shared/controls/active_poi_categories.dart';
 
 /// Le haut d'Explorer : une seule barre, du compte (à gauche, qui déplie
 /// `AccountPanel`) au bord droit. La toucher ouvre [SearchPanel], dont le
-/// champ prend exactement sa place.
+/// champ prend exactement sa place. Dessous, ce que la carte montre à la
+/// demande de la recherche.
 class ExploreSearchBar extends StatelessWidget {
   const ExploreSearchBar({super.key});
 
@@ -68,11 +69,15 @@ class ExploreSearchBar extends StatelessWidget {
                 ),
               ),
             ),
-            const Align(
-              alignment: Alignment.topLeft,
-              child: Padding(
-                padding: EdgeInsets.only(top: 8),
-                child: ShownRouteChip(),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: SearchPanel.maxWidth),
+              child: const Align(
+                alignment: Alignment.topLeft,
+                heightFactor: 1,
+                child: Padding(
+                  padding: EdgeInsets.only(top: 8),
+                  child: ActivePoiCategories(),
+                ),
               ),
             ),
           ],

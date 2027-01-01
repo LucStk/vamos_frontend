@@ -16,6 +16,7 @@ import 'package:vamos_cartographie/data/account/auth/providers/providers.dart';
 import 'package:vamos_cartographie/data/discovery/atlas/providers/atlas_repository_provider.dart';
 import 'package:vamos_cartographie/data/discovery/feed/providers/trip_feed_repository_provider.dart';
 import 'package:vamos_cartographie/routing/app_router.dart';
+import 'package:vamos_cartographie/routing/presentation/map_switch_bar.dart';
 import 'package:vamos_cartographie/screens/atlas/atlas_screen.dart';
 import 'package:vamos_cartographie/screens/discover/discover_screen.dart';
 
@@ -169,5 +170,32 @@ void main() {
     await open('/atlas');
     expect(tester.state(find.byType(AtlasScreen)), same(atlas));
     expect(tester.testTextInput.isVisible, isFalse);
+  });
+
+  testWidgets('changer d’onglet fond l’un dans l’autre, la barre immobile', (
+    tester,
+  ) async {
+    final router = await pumpTabs(tester);
+    await tester.pump(const Duration(seconds: 1));
+    router.go('/atlas');
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    router.go('/decouverte');
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(find.byType(AtlasScreen), findsOneWidget);
+    expect(find.byType(DiscoverScreen), findsOneWidget);
+    expect(tester.getTopLeft(find.byType(TabBar)).dx, greaterThan(0));
+    final bar = find.descendant(
+      of: find.byType(DiscoverScreen),
+      matching: find.byType(MapSwitchBar),
+    );
+    expect(tester.getTopLeft(bar).dx, 0);
+
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump();
+    expect(find.byType(AtlasScreen), findsNothing);
+    expect(tester.getTopLeft(find.byType(TabBar)).dx, 0);
   });
 }

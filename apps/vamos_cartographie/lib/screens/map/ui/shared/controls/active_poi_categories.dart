@@ -2,20 +2,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vamos_cartographie/data/shared/geosearch/domain/point_of_interest.dart';
 import 'package:vamos_cartographie/screens/map/layers/poi_layer_provider.dart';
+import 'package:vamos_cartographie/screens/map/layers/shown_route_provider.dart';
 import 'package:vamos_cartographie/screens/map/layers/trip_discovery_provider.dart';
 import 'package:vamos_cartographie/screens/map/ui/shared/controls/data_credit.dart';
+import 'package:vamos_cartographie/screens/map/ui/shared/controls/shown_route_chip.dart';
 import 'package:vamos_cartographie/screens/shared/geosearch/poi_category_display.dart';
 import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
-/// Ce que la carte montre à la demande de la recherche (`SearchPanel`) : les
-/// voyages des utilisateurs et les catégories de points d'intérêt. Une
-/// pastille chacun, à fermer pour le retirer, sur une ligne qui défile si elle
+/// Ce que la carte montre à la demande de la recherche (`SearchPanel`) :
+/// l'itinéraire choisi, les voyages des utilisateurs et les catégories de
+/// points d'intérêt. Une pastille chacun, à fermer pour le retirer, sur une ligne qui défile si elle
 /// dépasse. Au bout, un « i » ouvre le crédit des points d'intérêt. Rien tant
 /// que rien n'est choisi.
 ///
-/// À poser à droite du bouton du fond de carte : la ligne est moins haute que
-/// lui, et [_PoiStatus] flotte au-dessus d'elle, hors de la mise en page. Rien
-/// de tout cela ne déplace donc le bouton.
+/// À poser sous la barre de recherche ; [_PoiStatus] vient sous la ligne.
 class ActivePoiCategories extends ConsumerWidget {
   const ActivePoiCategories({super.key});
 
@@ -25,18 +25,16 @@ class ActivePoiCategories extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final categories = ref.watch(poiCategoriesProvider);
     final trips = ref.watch(tripsShownProvider);
-    if (categories.isEmpty && !trips) return const SizedBox.shrink();
+    final route = ref.watch(shownRouteProvider) != null;
+    if (categories.isEmpty && !trips && !route) return const SizedBox.shrink();
 
-    return Stack(
-      clipBehavior: Clip.none,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 8,
       children: [
-        _bar(context, ref, categories, trips),
-        const Positioned(
-          left: 12,
-          right: 12,
-          bottom: _height + 8,
-          child: Align(alignment: Alignment.bottomLeft, child: _PoiStatus()),
-        ),
+        _bar(context, ref, categories, trips: trips, route: route),
+        const _PoiStatus(),
       ],
     );
   }
@@ -44,9 +42,10 @@ class ActivePoiCategories extends ConsumerWidget {
   Widget _bar(
     BuildContext context,
     WidgetRef ref,
-    Set<PoiCategory> categories,
-    bool trips,
-  ) {
+    Set<PoiCategory> categories, {
+    required bool trips,
+    required bool route,
+  }) {
     final scheme = Theme.of(context).colorScheme;
 
     return SizedBox(
@@ -59,10 +58,15 @@ class ActivePoiCategories extends ConsumerWidget {
           Flexible(
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.only(left: 12, right: 4),
+              padding: const EdgeInsets.only(right: 4),
               child: Row(
                 spacing: 8,
                 children: [
+                  if (route)
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 220),
+                      child: const ShownRouteChip(),
+                    ),
                   if (trips)
                     InputChip(
                       elevation: 3,
@@ -95,7 +99,7 @@ class ActivePoiCategories extends ConsumerWidget {
           // Hors du défilement : la source reste toujours accessible.
           if (categories.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.only(left: 4, right: 12),
+              padding: const EdgeInsets.only(left: 4),
               child: Material(
                 elevation: 3,
                 shape: const CircleBorder(),

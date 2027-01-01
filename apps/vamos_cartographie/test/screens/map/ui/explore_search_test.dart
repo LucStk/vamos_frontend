@@ -22,6 +22,9 @@ import 'package:vamos_cartographie/data/shared/geosearch/domain/point_of_interes
 import 'package:vamos_cartographie/data/shared/geosearch/injection/geosearch_providers.dart';
 import 'package:go_router/go_router.dart';
 import 'package:vamos_cartographie/routing/map_shell.dart';
+import 'package:trip_map_modes/trip_map_modes.dart' show searchResultMarkerSlot;
+import 'package:vamos_cartographie/screens/map/camera/map_camera_provider.dart';
+import 'package:vamos_cartographie/screens/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/screens/map/layers/poi_layer_provider.dart';
 import 'package:vamos_cartographie/screens/map/layers/trip_discovery_provider.dart';
 import 'package:vamos_cartographie/screens/map/modes/explore/ui/explore_search_bar.dart';
@@ -221,7 +224,9 @@ void main() {
 
     container.read(poiCategoriesProvider.notifier).remove(PoiCategory.camping);
     await settle(tester);
-    expect(find.text('Aucun voyage dans cette zone'), findsOneWidget);
+    final status = find.text('Aucun voyage dans cette zone');
+    expect(status, findsOneWidget);
+    expect(tester.getRect(status).bottom, lessThan(200));
 
     await tester.tap(find.byTooltip('Supprimer'));
     await settle(tester);
@@ -251,6 +256,29 @@ void main() {
     await settle(tester);
     expect(find.textContaining('Paris'), findsNothing);
     await closeSearch(tester);
+  });
+
+  testWidgets('le pin d’un lieu cherché ouvre un menu', (tester) async {
+    await pumpApp(tester);
+    await openSearch(tester);
+    await tester.enterText(find.byType(TextField).hitTestable(), 'par');
+    await settle(tester);
+    await tester.tap(find.text('Paris'));
+    await settle(tester);
+    await settle(tester);
+
+    final marker = container.read(modeSlotProvider(searchResultMarkerSlot))!;
+    final at = container.read(mapCameraProvider).worldToScreen(marker.point);
+    // Sur la tête de la punaise, au-dessus de sa pointe.
+    await tester.tapAt(at.value - const Offset(0, 14));
+    await settle(tester);
+    expect(find.text('Paris'), findsOneWidget);
+    expect(find.text('Commencer un voyage ici'), findsOneWidget);
+
+    await tester.tap(find.text('Retirer'));
+    await settle(tester);
+    expect(find.text('Commencer un voyage ici'), findsNothing);
+    expect(container.read(modeSlotProvider(searchResultMarkerSlot)), isNull);
   });
 
   testWidgets('les recherches retenues reviennent au lancement', (

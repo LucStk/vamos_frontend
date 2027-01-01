@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-/// Le repère d'appui : sous le doigt, un anneau qui se referme le temps que
+/// Le repère d'appui : autour du doigt, un anneau qui se referme le temps que
 /// l'appui long se décide, et qui est plein juste quand la commande part.
 ///
 /// Il est là pour dire que tenir est une commande, et non un tap qui aurait
@@ -39,7 +39,8 @@ class _PressPainter extends CustomPainter {
   final double t;
   final Color color;
 
-  static const _radius = 20.0;
+  /// Plus large que le doigt, qui cacherait l'anneau.
+  static const _radius = 52.0;
 
   /// Part de l'attente laissée passer avant de se montrer. Le doigt qui part
   /// en panoramique a franchi son seuil bien avant, le repère ne s'affiche
@@ -69,7 +70,7 @@ class _PressPainter extends CustomPainter {
       Paint()
         ..color = color.withValues(alpha: fade)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.5
+        ..strokeWidth = 5
         ..strokeCap = StrokeCap.round,
     );
   }

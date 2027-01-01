@@ -3,6 +3,7 @@ import 'package:vamos_cartographie/screens/atlas/library/trip_library.dart';
 import 'package:vamos_cartographie/screens/atlas/search/territory_search.dart';
 import 'package:vamos_cartographie/screens/atlas/territory_map/plate_view.dart';
 import 'package:vamos_cartographie/routing/presentation/map_switch_bar.dart';
+import 'package:vamos_cartographie/routing/tabs_container.dart';
 
 /// Part de hauteur prise par la planche au premier affichage — trois
 /// cinquièmes — et les deux bornes entre lesquelles la poignée la laisse
@@ -56,38 +57,40 @@ class _AtlasScreenState extends State<AtlasScreen> {
       // Pas de `SafeArea` ici : la planche monte jusqu'au bord de l'écran, et
       // c'est la barre de recherche qui porte la sienne. En bas, la barre de
       // navigation du `Scaffold` tient déjà la zone sûre.
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          final available = constraints.maxHeight - _PlateHandle.height;
-          return Column(
-            children: [
-              SizedBox(
-                height: available * _share,
-                child: const Stack(
-                  children: [
-                    PlateView(),
-                    Positioned(
-                      top: 0,
-                      left: 0,
-                      right: 0,
-                      child: SafeArea(
-                        bottom: false,
-                        child: Column(
-                          children: [
-                            TerritorySearchField(),
-                            TerritorySearchResults(),
-                          ],
+      body: TabBody(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final available = constraints.maxHeight - _PlateHandle.height;
+            return Column(
+              children: [
+                SizedBox(
+                  height: available * _share,
+                  child: const Stack(
+                    children: [
+                      PlateView(),
+                      Positioned(
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        child: SafeArea(
+                          bottom: false,
+                          child: Column(
+                            children: [
+                              TerritorySearchField(),
+                              TerritorySearchResults(),
+                            ],
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              _PlateHandle(onDrag: (dy) => _resizeBy(dy, available)),
-              const Expanded(child: TripLibrary()),
-            ],
-          );
-        },
+                _PlateHandle(onDrag: (dy) => _resizeBy(dy, available)),
+                const Expanded(child: TripLibrary()),
+              ],
+            );
+          },
+        ),
       ),
       bottomNavigationBar: const MapSwitchBar(current: MapView.atlas),
     );

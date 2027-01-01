@@ -9,10 +9,13 @@ import 'package:trip_map_modes/src/objects/objects.dart';
 /// tronçon, ou l'une des deux extrémités. Il change son style et ce que le
 /// panneau propose (tracer à partir de là).
 final class SearchResultMarker {
-  const SearchResultMarker({required this.point, this.anchor});
+  const SearchResultMarker({required this.point, this.anchor, this.name});
 
   final WorldOffset point;
   final HitObject<RouteElements>? anchor;
+
+  /// Le nom du lieu cherché ; null pour un point posé au doigt.
+  final String? name;
 
   /// Le curseur recouvre le départ ou l'arrivée de la route.
   bool get onExtremity => switch (anchor?.object) {
@@ -24,12 +27,13 @@ final class SearchResultMarker {
   bool operator ==(Object other) =>
       other is SearchResultMarker &&
       other.point.value == point.value &&
+      other.name == name &&
       other.anchor?.object == anchor?.object &&
       other.anchor?.point.value == anchor?.point.value;
 
   @override
   int get hashCode =>
-      Object.hash(point.value, anchor?.object, anchor?.point.value);
+      Object.hash(point.value, name, anchor?.object, anchor?.point.value);
 }
 
 const searchResultMarkerSlot = Slot<SearchResultMarker>('searchResultMarker');

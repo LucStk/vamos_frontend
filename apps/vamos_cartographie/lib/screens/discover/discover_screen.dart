@@ -4,6 +4,7 @@ import 'package:vamos_cartographie/screens/discover/providers/discover_feed_prov
 import 'package:vamos_cartographie/data/account/auth/providers/providers.dart';
 import 'package:vamos_cartographie/screens/shared/trip/trip_grid_card.dart';
 import 'package:vamos_cartographie/routing/presentation/map_switch_bar.dart';
+import 'package:vamos_cartographie/routing/tabs_container.dart';
 import 'package:vamos_cartographie/routing/routes/auth_routes.dart';
 import 'package:vamos_cartographie/routing/trip_navigation.dart';
 import 'package:vamos_cartographie/core/l10n/l10n.dart';
@@ -40,24 +41,26 @@ class DiscoverScreen extends StatelessWidget {
     return DefaultTabController(
       length: _tabs.length,
       child: Scaffold(
-        body: SafeArea(
-          bottom: false,
-          child: Column(
-            children: [
-              TabBar(
-                isScrollable: true,
-                tabAlignment: TabAlignment.start,
-                tabs: [
-                  for (final tab in _tabs)
-                    Tab(text: _tabLabel(context.l10n, tab)),
-                ],
-              ),
-              Expanded(
-                child: TabBarView(
-                  children: [for (final tab in _tabs) _FeedGrid(tab: tab)],
+        body: TabBody(
+          child: SafeArea(
+            bottom: false,
+            child: Column(
+              children: [
+                TabBar(
+                  isScrollable: true,
+                  tabAlignment: TabAlignment.start,
+                  tabs: [
+                    for (final tab in _tabs)
+                      Tab(text: _tabLabel(context.l10n, tab)),
+                  ],
                 ),
-              ),
-            ],
+                Expanded(
+                  child: TabBarView(
+                    children: [for (final tab in _tabs) _FeedGrid(tab: tab)],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
         bottomNavigationBar: const MapSwitchBar(current: MapView.discover),

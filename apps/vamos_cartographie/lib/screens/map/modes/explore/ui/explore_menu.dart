@@ -26,6 +26,9 @@ enum ExploreMenuKind {
   /// Un point d'intérêt OpenStreetMap, touché ([ExploreMode.onTap]).
   poi,
 
+  /// Le pin d'un lieu cherché, touché ([ExploreMode.onTap]).
+  searchResult,
+
   /// Un chemin du réseau mis en avant, touché ([ExploreMode.onTap]).
   path,
 }
@@ -38,6 +41,7 @@ enum ExploreMenuKind {
     null => ExploreMenuKind.point,
     MapLocalization() => ExploreMenuKind.location,
     MapPoi() => ExploreMenuKind.poi,
+    MapSearchResult() => ExploreMenuKind.searchResult,
     MapNetworkPath() => ExploreMenuKind.path,
     _ => null,
   };
@@ -89,6 +93,21 @@ class ExploreMenu extends ConsumerWidget {
           onTap: () => _startTrip(context, ref, at),
         ),
       ],
+      ExploreMenuKind.searchResult => [
+        MapMenuAction(
+          icon: Icons.flag_outlined,
+          label: context.l10n.startTripHere,
+          onTap: () => _startTrip(context, ref, at),
+        ),
+        MapMenuAction(
+          icon: Icons.close,
+          label: context.l10n.commonRemove,
+          onTap: () {
+            ref.read(appModeMachineProvider.notifier).dismissOverlay();
+            ref.applyTransition(CursorActions.clear());
+          },
+        ),
+      ],
       ExploreMenuKind.path => const <MapMenuAction>[],
     };
 
@@ -109,6 +128,8 @@ class ExploreMenu extends ConsumerWidget {
     final title = switch (menu.kind) {
       ExploreMenuKind.point || ExploreMenuKind.path => null,
       ExploreMenuKind.location => context.l10n.yourLocation,
+      ExploreMenuKind.searchResult =>
+        ref.watch(modeSlotProvider(searchResultMarkerSlot))?.name,
       ExploreMenuKind.poi => poi?.name ?? poi?.category.label(context.l10n),
     };
     final description = poi?.name != null ? poi!.category.label(context.l10n) : null;

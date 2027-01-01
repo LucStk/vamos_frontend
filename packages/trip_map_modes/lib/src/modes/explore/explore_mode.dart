@@ -4,6 +4,7 @@ import 'package:trip_map_modes/src/modes/app_mode.dart';
 
 import 'package:trip_map_modes/src/objects/objects.dart';
 import 'package:trip_map_modes/src/modes/place_origin/place_origin_mode.dart';
+import 'package:trip_map_modes/src/modes/shared/slots/search_result_marker_slot.dart';
 import 'package:trip_map_modes/src/modes/shared/trip_mode.dart';
 
 class ExploreMode extends AppMode {
@@ -26,6 +27,15 @@ class ExploreMode extends AppMode {
     MapPoi e => Transition.overlay(
       TapMenu(HitObject(object: e, point: e.position)),
     ),
+    // Le pin d'un lieu cherché : son menu, sur le lieu et non sur le point
+    // touché.
+    MapSearchResult e => Transition.withState((st) {
+      final marker = st.slots.get(searchResultMarkerSlot);
+      if (marker == null) return Transition.stay();
+      return Transition.overlay(
+        TapMenu(HitObject(object: e, point: marker.point)),
+      );
+    }),
     // Un chemin du réseau mis en avant : son nom s'ouvre au-dessus du point
     // touché.
     MapNetworkPath() => Transition.overlay(g.tapMenu),
