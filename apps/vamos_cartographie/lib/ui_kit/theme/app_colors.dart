@@ -23,10 +23,10 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color onWarning;
 
   static const light = AppColors(
-    success: Color(0xFF2E7D32),
+    success: Color(0xFF3F6F5A),
     onSuccess: Color(0xFFFFFFFF),
-    successContainer: Color(0xFFE8F5E9),
-    onSuccessContainer: Color(0xFF1B5E20),
+    successContainer: Color(0xFFCDE2C7),
+    onSuccessContainer: Color(0xFF1C303D),
     warning: Color(0xFFB26A00),
     onWarning: Color(0xFFFFFFFF),
   );

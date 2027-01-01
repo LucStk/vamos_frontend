@@ -21,40 +21,25 @@ abstract final class AppTheme {
   static ThemeData light() => _build(Brightness.light);
   static ThemeData dark() => _build(Brightness.dark);
 
-  /// Palette complète : `primary` vient de [AppTokens.seed] ; `secondary` et
-  /// `tertiary` viennent de leur propre graine si elle est définie, sinon
-  /// de la même palette. Erreur, surfaces et contours restent ceux de Material.
+  /// En clair, les teintes exactes de l'affiche : textes et boutons nuit sur
+  /// fond crème, conteneurs ciel, prairie et pêche, accent corail. Le corail
+  /// est en `tertiary` et non en `primary` : trop proche du rouge d'erreur
+  /// pour porter les boutons courants.
   ///
-  /// Pour imposer une teinte exacte (charte graphique) plutôt qu'une graine,
-  /// ajouter un `.copyWith(primary: …, onPrimary: …)` sur le résultat, en
-  /// pensant à la variante sombre.
+  /// En sombre, des palettes dérivées des mêmes couleurs.
   static ColorScheme _colorScheme(Brightness brightness) {
-    var scheme = ColorScheme.fromSeed(
-      seedColor: AppTokens.seed,
-      brightness: brightness,
-    );
+    ColorScheme seeded(Color seed) =>
+        ColorScheme.fromSeed(seedColor: seed, brightness: brightness);
 
-    final secondarySeed = AppTokens.secondarySeed;
-    if (secondarySeed != null) {
-      final s = ColorScheme.fromSeed(
-        seedColor: secondarySeed,
-        brightness: brightness,
-      );
-      scheme = scheme.copyWith(
+    final base = seeded(AppTokens.night);
+    if (brightness == Brightness.dark) {
+      final s = seeded(AppTokens.sage);
+      final t = seeded(AppTokens.coral);
+      return base.copyWith(
         secondary: s.primary,
         onSecondary: s.onPrimary,
         secondaryContainer: s.primaryContainer,
         onSecondaryContainer: s.onPrimaryContainer,
-      );
-    }
-
-    final tertiarySeed = AppTokens.tertiarySeed;
-    if (tertiarySeed != null) {
-      final t = ColorScheme.fromSeed(
-        seedColor: tertiarySeed,
-        brightness: brightness,
-      );
-      scheme = scheme.copyWith(
         tertiary: t.primary,
         onTertiary: t.onPrimary,
         tertiaryContainer: t.primaryContainer,
@@ -62,22 +47,71 @@ abstract final class AppTheme {
       );
     }
 
-    return scheme;
+    return base.copyWith(
+      primary: AppTokens.night,
+      onPrimary: Colors.white,
+      primaryContainer: AppTokens.sky,
+      onPrimaryContainer: AppTokens.night,
+      // Le vert des forêts, assombri pour rester lisible sur le crème.
+      secondary: const Color(0xFF3F6F5A),
+      onSecondary: Colors.white,
+      secondaryContainer: AppTokens.meadow,
+      onSecondaryContainer: AppTokens.night,
+      tertiary: AppTokens.coral,
+      onTertiary: AppTokens.night,
+      tertiaryContainer: AppTokens.peach,
+      onTertiaryContainer: AppTokens.night,
+      // Les fonds : du presque blanc au crème de la plaine.
+      surface: const Color(0xFFFFFBF3),
+      surfaceContainerLowest: Colors.white,
+      surfaceContainerLow: const Color(0xFFFFF7E9),
+      surfaceContainer: const Color(0xFFFEF2DF),
+      surfaceContainerHigh: AppTokens.cream,
+      surfaceContainerHighest: const Color(0xFFF6E3C3),
+      onSurface: AppTokens.night,
+      onSurfaceVariant: AppTokens.rock,
+      outline: const Color(0xFF6F8488),
+      outlineVariant: const Color(0xFFD9D3BF),
+      inverseSurface: AppTokens.night,
+      onInverseSurface: AppTokens.cream,
+      inversePrimary: AppTokens.sky,
+    );
+  }
+
+  /// Les grands titres dans la police de l'affiche. Montserrat prend le relais
+  /// pour les caractères que Staatliches n'a pas (cyrillique…).
+  static TextTheme _withDisplayFont(TextTheme text) {
+    TextStyle? display(TextStyle? style) => style?.copyWith(
+      fontFamily: AppTokens.displayFontFamily,
+      fontFamilyFallback: const [AppTokens.fontFamily],
+      fontWeight: FontWeight.bold,
+      letterSpacing: 0.5,
+    );
+    return text.copyWith(
+      displayLarge: display(text.displayLarge),
+      displayMedium: display(text.displayMedium),
+      displaySmall: display(text.displaySmall),
+      headlineLarge: display(text.headlineLarge),
+      headlineMedium: display(text.headlineMedium),
+      headlineSmall: display(text.headlineSmall),
+      titleLarge: display(text.titleLarge),
+    );
   }
 
   static ThemeData _build(Brightness brightness) {
     final scheme = _colorScheme(brightness);
 
     // Thème de départ : applique la police à toute l'échelle typographique
-    // (titres, corps, libellés). Les `TextStyle(fontSize: …)` écrits en dur
+    // (corps, libellés, petits titres). Les `TextStyle(fontSize: …)` écrits en dur
     // dans les widgets en héritent aussi.
     final base = ThemeData(
       colorScheme: scheme,
       fontFamily: AppTokens.fontFamily,
     );
-    final text = base.textTheme;
+    final text = _withDisplayFont(base.textTheme);
 
     return base.copyWith(
+      textTheme: text,
       extensions: [
         brightness == Brightness.dark ? AppColors.dark : AppColors.light,
       ],
@@ -133,6 +167,15 @@ abstract final class AppTheme {
           );
         }),
       ),
+
+      // Le corail de la route : l'action principale d'un écran et le repère
+      // de l'onglet courant.
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: scheme.tertiary,
+        foregroundColor: scheme.onTertiary,
+      ),
+
+      tabBarTheme: TabBarThemeData(indicatorColor: scheme.tertiary),
 
       snackBarTheme: const SnackBarThemeData(
         behavior: SnackBarBehavior.floating,

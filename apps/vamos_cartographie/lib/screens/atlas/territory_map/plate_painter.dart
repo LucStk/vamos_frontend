@@ -314,17 +314,18 @@ final class PlateColors {
   ///
   /// Les trois premières sont les conteneurs du thème — déjà désaturés, déjà
   /// accordés entre eux, et ils suivent le mode sombre. Material n'en offre
-  /// pas de quatrième : celle-ci est la primaire tournée d'un demi-tour de
-  /// roue, ce qui garde sa clarté et sa saturation et donne une teinte à part
-  /// entière plutôt qu'un gris qui passerait pour un territoire sans couleur.
+  /// pas de quatrième : celle-ci est la primaire tournée d'un sixième de tour
+  /// de roue, ce qui garde sa clarté et sa saturation et donne une teinte à
+  /// part entière plutôt qu'un gris qui passerait pour un territoire sans
+  /// couleur. Un demi-tour tomberait sur la tertiaire (ciel contre pêche).
   static List<Color> _regions(ColorScheme scheme) {
     final primary = HSLColor.fromColor(scheme.primaryContainer);
-    final opposite = primary.withHue((primary.hue + 180) % 360).toColor();
+    final fourth = primary.withHue((primary.hue + 60) % 360).toColor();
     return [
       scheme.primaryContainer.withValues(alpha: 0.80),
       scheme.secondaryContainer.withValues(alpha: 0.80),
       scheme.tertiaryContainer.withValues(alpha: 0.80),
-      opposite.withValues(alpha: 0.80),
+      fourth.withValues(alpha: 0.80),
     ];
   }
 

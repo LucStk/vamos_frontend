@@ -113,20 +113,22 @@ flutter:
   uses-material-design: true
   # Génère AppLocalizations à partir de lib/core/l10n/*.arb (voir l10n.yaml).
   generate: true
-  # Police Poppins (voir lib/ui_kit/theme/app_tokens.dart). À décommenter
-  # après avoir copié les .ttf dans assets/fonts/ : déclarer des fichiers
-  # absents fait échouer le build.
-  # fonts:
-  #   - family: Poppins
-  #     fonts:
-  #       - asset: assets/fonts/Poppins-Regular.ttf
-  #       - asset: assets/fonts/Poppins-Italic.ttf
-  #         style: italic
-  #       - asset: assets/fonts/Poppins-Medium.ttf
-  #         weight: 500
-  #       - asset: assets/fonts/Poppins-SemiBold.ttf
-  #         weight: 600
-  #       - asset: assets/fonts/Poppins-Bold.ttf
-  #         weight: 700
+  # Polices de l'affiche (voir lib/ui_kit/theme/app_tokens.dart), sous licence
+  # OFL : Montserrat pour les textes, Staatliches pour les grands titres.
+  fonts:
+    - family: Montserrat
+      fonts:
+        - asset: assets/fonts/Montserrat-Regular.ttf
+        - asset: assets/fonts/Montserrat-Italic.ttf
+          style: italic
+        - asset: assets/fonts/Montserrat-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Montserrat-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Montserrat-Bold.ttf
+          weight: 700
+    - family: Staatliches
+      fonts:
+        - asset: assets/fonts/Staatliches-Regular.ttf
   assets:
     - assets/map/styles/
