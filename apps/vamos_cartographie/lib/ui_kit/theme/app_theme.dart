@@ -78,15 +78,20 @@ abstract final class AppTheme {
     );
   }
 
-  /// Les grands titres dans la police de l'affiche. Montserrat prend le relais
-  /// pour les caractères que Staatliches n'a pas (cyrillique…).
-  static TextTheme _withDisplayFont(TextTheme text) {
+  /// Les grands titres dans la police de l'affiche ; Montserrat prend le
+  /// relais pour les caractères que Staatliches n'a pas (cyrillique…).
+  ///
+  /// Le reste en Montserrat, sans l'espacement de Material : il est réglé pour
+  /// Roboto, plus étroite, et tronquerait les libellés de boutons.
+  static TextTheme _typography(TextTheme text) {
     TextStyle? display(TextStyle? style) => style?.copyWith(
       fontFamily: AppTokens.displayFontFamily,
       fontFamilyFallback: const [AppTokens.fontFamily],
       fontWeight: FontWeight.bold,
       letterSpacing: 0.5,
     );
+    TextStyle? plain(TextStyle? style) => style?.copyWith(letterSpacing: 0);
+
     return text.copyWith(
       displayLarge: display(text.displayLarge),
       displayMedium: display(text.displayMedium),
@@ -95,6 +100,14 @@ abstract final class AppTheme {
       headlineMedium: display(text.headlineMedium),
       headlineSmall: display(text.headlineSmall),
       titleLarge: display(text.titleLarge),
+      titleMedium: plain(text.titleMedium),
+      titleSmall: plain(text.titleSmall),
+      bodyLarge: plain(text.bodyLarge),
+      bodyMedium: plain(text.bodyMedium),
+      bodySmall: plain(text.bodySmall),
+      labelLarge: plain(text.labelLarge),
+      labelMedium: plain(text.labelMedium),
+      labelSmall: plain(text.labelSmall),
     );
   }
 
@@ -108,7 +121,7 @@ abstract final class AppTheme {
       colorScheme: scheme,
       fontFamily: AppTokens.fontFamily,
     );
-    final text = _withDisplayFont(base.textTheme);
+    final text = _typography(base.textTheme);
 
     return base.copyWith(
       textTheme: text,
@@ -122,7 +135,9 @@ abstract final class AppTheme {
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 1,
         centerTitle: false,
-        titleTextStyle: text.titleLarge,
+        // La taille est écrite ici : `base.textTheme` n'en porte pas encore,
+        // Material l'ajoute au moment d'afficher.
+        titleTextStyle: text.titleLarge?.copyWith(fontSize: 22),
       ),
 
       // Tous les TextField / TextFormField : contour arrondi, couleurs
@@ -162,6 +177,7 @@ abstract final class AppTheme {
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return text.labelMedium?.copyWith(
+            fontSize: 12,
             fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
             color: selected ? scheme.onSurface : scheme.onSurfaceVariant,
           );
