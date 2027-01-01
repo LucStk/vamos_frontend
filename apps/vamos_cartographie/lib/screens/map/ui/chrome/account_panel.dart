@@ -51,6 +51,9 @@ class _AccountPanelState extends ConsumerState<AccountPanel>
   /// laisse voir la carte, et rappelle que le panneau se referme.
   static const _widthFraction = 0.72;
 
+  /// Opacité du fond : assez pour lire les lignes sur une carte chargée.
+  static const _opacity = 0.75;
+
   static const _duration = Duration(milliseconds: 220);
 
   /// 0 : replié hors de l'écran, 1 : ouvert. Pris tel quel par le glissement,
@@ -164,7 +167,11 @@ class _AccountPanelState extends ConsumerState<AccountPanel>
                   // son contenu à chaque frame.
                   child: RepaintBoundary(
                     child: Material(
-                      elevation: 8,
+                      // La carte se devine derrière. Sans ombre portée : elle
+                      // se verrait au travers.
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.surface.withValues(alpha: _opacity),
                       child: Row(
                         children: [
                           Expanded(
@@ -240,7 +247,9 @@ class _AccountBox extends ConsumerWidget {
     return ColoredBox(
       // Une autre couleur que le reste du panneau : l'en-tête se distingue
       // des onglets.
-      color: Theme.of(context).colorScheme.surfaceContainerHighest,
+      color: Theme.of(
+        context,
+      ).colorScheme.surfaceContainerHighest.withValues(alpha: 0.6),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
         child: Column(
@@ -297,6 +306,9 @@ class _AccountBox extends ConsumerWidget {
 
 /// Le choix de la langue, en bas du panneau : celle du téléphone par défaut.
 /// Le choix est gardé sur l'appareil ([appLocaleProvider]).
+///
+/// La ligne n'a que l'icône et les initiales de la langue affichée : le panneau
+/// est trop étroit pour un libellé. Les noms complets sont dans le menu.
 class _LanguageRow extends ConsumerWidget {
   const _LanguageRow();
 
@@ -304,30 +316,33 @@ class _LanguageRow extends ConsumerWidget {
   /// reconnaître quelle que soit celle de l'app.
   static const _names = {'fr': 'Français', 'en': 'English'};
 
+  /// La langue du téléphone. Pas `null` : un menu fermé sans choix rend `null`.
+  static const _system = '';
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final chosen = ref.watch(appLocaleProvider)?.languageCode;
+    final chosen = ref.watch(appLocaleProvider)?.languageCode ?? _system;
 
-    return ListTile(
-      dense: true,
-      visualDensity: VisualDensity.compact,
-      leading: const Icon(Icons.translate, size: 20),
-      title: Text(l10n.languageLabel),
-      trailing: DropdownButton<String?>(
-        value: chosen,
-        underline: const SizedBox.shrink(),
-        onChanged: (code) => ref
-            .read(appLocaleProvider.notifier)
-            .set(code == null ? null : Locale(code)),
-        items: [
-          DropdownMenuItem(value: null, child: Text(l10n.languageSystem)),
-          for (final locale in AppLocalizations.supportedLocales)
-            DropdownMenuItem(
-              value: locale.languageCode,
-              child: Text(_names[locale.languageCode] ?? locale.languageCode),
-            ),
-        ],
+    return PopupMenuButton<String>(
+      tooltip: l10n.languageLabel,
+      initialValue: chosen,
+      onSelected: (code) => ref
+          .read(appLocaleProvider.notifier)
+          .set(code == _system ? null : Locale(code)),
+      itemBuilder: (_) => [
+        PopupMenuItem(value: _system, child: Text(l10n.languageSystem)),
+        for (final locale in AppLocalizations.supportedLocales)
+          PopupMenuItem(
+            value: locale.languageCode,
+            child: Text(_names[locale.languageCode] ?? locale.languageCode),
+          ),
+      ],
+      child: ListTile(
+        dense: true,
+        visualDensity: VisualDensity.compact,
+        leading: const Icon(Icons.translate, size: 20),
+        title: Text(Localizations.localeOf(context).languageCode.toUpperCase()),
       ),
     );
   }
@@ -697,7 +712,7 @@ class _SectionState extends ConsumerState<_Section> {
         // peignent leur fond et leurs ondes sur le Material le plus proche,
         // qu'un DecoratedBox intercalé masquerait.
         Material(
-          color: theme.colorScheme.surfaceContainerHigh,
+          color: theme.colorScheme.surfaceContainerHigh.withValues(alpha: 0.6),
           borderRadius: BorderRadius.circular(12),
           clipBehavior: Clip.antiAlias,
           child: SizedBox(
