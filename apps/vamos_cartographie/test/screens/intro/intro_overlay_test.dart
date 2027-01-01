@@ -17,11 +17,12 @@ void main() {
       ),
     );
     // Le décodage de l'image est réel : il sort de l'horloge simulée.
+    final context = tester.element(find.byType(IntroOverlay));
     await tester.runAsync(
-      () => precacheImage(
-        const AssetImage('assets/intro/landscape.webp'),
-        tester.element(find.byType(IntroOverlay)),
-      ),
+      () => Future.wait([
+        for (final layer in ['landscape', 'silhouette'])
+          precacheImage(AssetImage('assets/intro/$layer.webp'), context),
+      ]),
     );
     await tester.pump();
   }
@@ -32,7 +33,7 @@ void main() {
     expect(find.byType(IntroTitle), findsOneWidget);
     expect(find.byKey(app), findsNothing);
 
-    await tester.pump(const Duration(milliseconds: 1000));
+    await tester.pump(const Duration(milliseconds: 1400));
     expect(find.byType(IntroTitle), findsOneWidget);
     expect(find.byKey(app), findsOneWidget);
 
@@ -53,9 +54,16 @@ void main() {
     expect(find.byKey(app), findsOneWidget);
   });
 
-  testWidgets('sans animations, le titre est posé d’emblée', (tester) async {
+  testWidgets('sans animations, tout est posé d’emblée', (tester) async {
     await pumpIntro(tester, still: true);
     final title = tester.widget<IntroTitle>(find.byType(IntroTitle));
     expect(title.progress.value, 1);
+    final slide = tester.widget<SlideTransition>(
+      find.descendant(
+        of: find.byType(IntroOverlay),
+        matching: find.byType(SlideTransition),
+      ),
+    );
+    expect(slide.position.value, Offset.zero);
   });
 }
