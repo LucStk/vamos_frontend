@@ -128,5 +128,16 @@ flutter:
   #         weight: 600
   #       - asset: assets/fonts/Poppins-Bold.ttf
   #         weight: 700
+  # Polices du titre de l'écran d'accueil (lib/screens/intro/).
+  fonts:
+    - family: Staatliches
+      fonts:
+        - asset: assets/fonts/Staatliches-Regular.ttf
+    - family: Montserrat
+      fonts:
+        - asset: assets/fonts/Montserrat-BlackItalic.ttf
+          weight: 900
+          style: italic
   assets:
+    - assets/intro/
     - assets/map/styles/
