@@ -1,7 +1,9 @@
 // .vscode/launch.json
 {
   "version": "0.2.0",
+"env": { "GDK_BACKEND": "x11" },
   "configurations": [
+    
     {
       "name": "Preview (Linux, X11)",
       "type": "dart",
