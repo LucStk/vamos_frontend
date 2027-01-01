@@ -34,73 +34,139 @@ enum MapView {
 /// La vue courante est **passée** et non lue du routeur : cette barre est
 /// construite au fond de l'arbre de la carte, où l'état du routeur n'est pas
 /// forcément à portée.
-class MapSwitchBar extends StatelessWidget {
+class MapSwitchBar extends StatefulWidget {
   const MapSwitchBar({super.key, required this.current});
 
   final MapView current;
+
+  /// Hauteur, hors barre de gestes, tenue fixe pendant l'animation : sinon
+  /// la page au-dessus changerait de taille à chaque image.
+  static const height = _Bookmark.height + _Bookmark.raise;
+
+  @override
+  State<MapSwitchBar> createState() => _MapSwitchBarState();
+}
+
+/// Chaque vue a sa propre barre, et l'une remplace l'autre d'un coup : pour que
+/// le marque-page semble se lever, la nouvelle barre part de l'état de
+/// l'ancienne.
+class _MapSwitchBarState extends State<MapSwitchBar> {
+  /// La vue quittée par un appui, d'où part la barre de la suivante.
+  static MapView? _left;
+
+  late MapView _raised;
+  late final _routes = GoRouter.of(context).routerDelegate;
+
+  @override
+  void initState() {
+    super.initState();
+    _raised = _left ?? widget.current;
+    _left = null;
+    _routes.addListener(_onRoute);
+    if (_raised == widget.current) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() => _raised = widget.current);
+    });
+  }
+
+  /// La barre de l'Explorer reste montée sous les autres pages : elle suit la
+  /// route, pour repartir de la bonne vue quand la carte réapparaît.
+  void _onRoute() {
+    final path = _routes.currentConfiguration.uri.path;
+    final view = MapView.values.where((v) => v.path == path).firstOrNull;
+    if (view == null) return;
+    if (view == widget.current) _left = null;
+    if (view != _raised) setState(() => _raised = view);
+  }
+
+  @override
+  void dispose() {
+    _routes.removeListener(_onRoute);
+    super.dispose();
+  }
+
+  void _open(MapView view) {
+    if (view == widget.current) return;
+    _left = widget.current;
+    context.go(view.path);
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      spacing: 3,
-      children: [
-        _Bookmark(
-          view: MapView.explore,
-          current: current,
-          color: AppTokens.sage,
-          icon: PhosphorIcons.mapTrifold,
-          selectedIcon: PhosphorIconsFill.mapTrifold,
-          label: l10n.commonExplore,
-        ),
-        _Bookmark(
-          view: MapView.atlas,
-          current: current,
-          color: AppTokens.sky,
-          icon: PhosphorIcons.globeStand,
-          selectedIcon: PhosphorIconsFill.globeStand,
-          label: l10n.navAtlas,
-        ),
-        _Bookmark(
-          view: MapView.discover,
-          current: current,
-          color: AppTokens.coral,
-          icon: PhosphorIcons.binoculars,
-          selectedIcon: PhosphorIconsFill.binoculars,
-          label: l10n.navDiscover,
-        ),
-      ],
+    Widget bookmark(
+      MapView view, {
+      required Color color,
+      required IconData icon,
+      required IconData selectedIcon,
+      required String label,
+    }) => _Bookmark(
+      raised: view == _raised,
+      onTap: () => _open(view),
+      color: color,
+      icon: icon,
+      selectedIcon: selectedIcon,
+      label: label,
+    );
+
+    return SizedBox(
+      height: MapSwitchBar.height + MediaQuery.paddingOf(context).bottom,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        spacing: 3,
+        children: [
+          bookmark(
+            MapView.explore,
+            color: AppTokens.sage,
+            icon: PhosphorIcons.mapTrifold,
+            selectedIcon: PhosphorIconsFill.mapTrifold,
+            label: l10n.commonExplore,
+          ),
+          bookmark(
+            MapView.atlas,
+            color: AppTokens.sky,
+            icon: PhosphorIcons.globeStand,
+            selectedIcon: PhosphorIconsFill.globeStand,
+            label: l10n.navAtlas,
+          ),
+          bookmark(
+            MapView.discover,
+            color: AppTokens.coral,
+            icon: PhosphorIcons.binoculars,
+            selectedIcon: PhosphorIconsFill.binoculars,
+            label: l10n.navDiscover,
+          ),
+        ],
+      ),
     );
   }
 }
 
 class _Bookmark extends StatelessWidget {
   const _Bookmark({
-    required this.view,
-    required this.current,
+    required this.raised,
+    required this.onTap,
     required this.color,
     required this.icon,
     required this.selectedIcon,
     required this.label,
   });
 
-  final MapView view;
-  final MapView current;
+  final bool raised;
+  final VoidCallback onTap;
   final Color color;
   final IconData icon;
   final IconData selectedIcon;
   final String label;
 
-  static const _height = 48.0;
+  static const height = 36.0;
 
   /// Ce dont le marque-page de la vue courante dépasse des autres.
-  static const _raise = 12.0;
+  static const raise = 8.0;
 
   @override
   Widget build(BuildContext context) {
-    final selected = view == current;
     // La couleur descend jusqu'au bord de l'écran, sous la barre de gestes ;
     // l'icône reste au-dessus.
     final inset = MediaQuery.paddingOf(context).bottom;
@@ -108,7 +174,7 @@ class _Bookmark extends StatelessWidget {
     return Expanded(
       child: Semantics(
         button: true,
-        selected: selected,
+        selected: raised,
         child: Tooltip(
           message: label,
           child: Material(
@@ -118,15 +184,20 @@ class _Bookmark extends StatelessWidget {
             ),
             clipBehavior: Clip.antiAlias,
             child: InkWell(
-              onTap: selected ? null : () => context.go(view.path),
-              child: Container(
-                height: _height + (selected ? _raise : 0) + inset,
-                padding: EdgeInsets.only(bottom: inset),
-                alignment: Alignment.center,
-                child: Icon(
-                  selected ? selectedIcon : icon,
-                  size: selected ? 30 : 26,
-                  color: AppTokens.night,
+              onTap: onTap,
+              child: TweenAnimationBuilder(
+                tween: Tween<double>(end: raised ? 1 : 0),
+                duration: const Duration(milliseconds: 250),
+                curve: Curves.easeOutCubic,
+                builder: (_, t, _) => Container(
+                  height: height + raise * t + inset,
+                  padding: EdgeInsets.only(bottom: inset),
+                  alignment: Alignment.center,
+                  child: Icon(
+                    raised ? selectedIcon : icon,
+                    size: 22 + 4 * t,
+                    color: AppTokens.night,
+                  ),
                 ),
               ),
             ),
