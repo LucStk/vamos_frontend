@@ -31,7 +31,7 @@ class RecentTrips extends _$RecentTrips {
   static const _key = 'recent_trips';
 
   /// Au-delà, ce n'est plus « récent ».
-  static const _max = 20;
+  static const _max = 5;
 
   @override
   List<RecentTrip> build() {
@@ -58,7 +58,8 @@ class RecentTrips extends _$RecentTrips {
             id: TripId(entry['id'] as String),
             title: entry['title'] as String,
           ),
-      ];
+        // Une version précédente en gardait davantage.
+      ].take(_max).toList();
     } catch (_) {
       // Illisible (écriture interrompue, format d'une version précédente) :
       // on repart de zéro plutôt que de laisser l'onglet en panne.

@@ -52,7 +52,7 @@ class _AccountPanelState extends ConsumerState<AccountPanel>
   static const _widthFraction = 0.72;
 
   /// Opacité du fond : assez pour lire les lignes sur une carte chargée.
-  static const _opacity = 0.75;
+  static const _opacity = 0.92;
 
   static const _duration = Duration(milliseconds: 220);
 
