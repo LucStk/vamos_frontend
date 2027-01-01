@@ -115,6 +115,7 @@ flutter:
   generate: true
   # Polices de l'affiche (voir lib/ui_kit/theme/app_tokens.dart), sous licence
   # OFL : Montserrat pour les textes, Staatliches pour les grands titres.
+  # L'italique 900 ne sert qu'au titre de l'écran d'accueil (lib/screens/intro/).
   fonts:
     - family: Montserrat
       fonts:
@@ -127,8 +128,12 @@ flutter:
           weight: 600
         - asset: assets/fonts/Montserrat-Bold.ttf
           weight: 700
+        - asset: assets/fonts/Montserrat-BlackItalic.ttf
+          weight: 900
+          style: italic
     - family: Staatliches
       fonts:
         - asset: assets/fonts/Staatliches-Regular.ttf
   assets:
+    - assets/intro/
     - assets/map/styles/

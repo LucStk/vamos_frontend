@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Le ciel de l'écran d'accueil (introSky, lib/screens/intro/intro_overlay.dart). -->
+    <color name="splash_sky">#B7DCEC</color>
+</resources>

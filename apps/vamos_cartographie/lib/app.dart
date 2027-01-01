@@ -8,6 +8,7 @@ import 'package:vamos_cartographie/core/services/notification/presentation/notif
 import 'package:vamos_cartographie/core/l10n/app_locale_provider.dart';
 import 'package:vamos_cartographie/core/l10n/app_localizations.dart';
 import 'package:vamos_cartographie/routing/app_router.dart';
+import 'package:vamos_cartographie/screens/intro/intro_overlay.dart';
 import 'package:vamos_cartographie/ui_kit/theme/theme.dart';
 
 class CartographieApp extends ConsumerWidget {
@@ -38,7 +39,9 @@ class CartographieApp extends ConsumerWidget {
       locale: ref.watch(appLocaleProvider),
       builder: (context, child) {
         return NotificationListenerWidget(
-          child: BackendHealthBanner(child: UpdateBanner(child: child!)),
+          child: IntroOverlay(
+            child: BackendHealthBanner(child: UpdateBanner(child: child!)),
+          ),
         );
       },
     );
