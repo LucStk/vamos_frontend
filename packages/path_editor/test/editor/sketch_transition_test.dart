@@ -85,8 +85,10 @@ void main() {
       .extend(_w(2, 0)),
     ]);
     final t = sketchTransition(drawing, const .release(), read)!;
-    final keep = t.effects.single as KeepDraft;
+    final keep = t.effects.first as KeepDraft;
     expect(keep.draft, same(t.next.draft));
+    // Puis annonce le trait, pour qui veut le recaler.
+    expect((t.effects.last as StrokeDrawn).stroke.points, hasLength(2));
   });
 
   test('lever le doigt sans rien tracer ne garde rien', () {

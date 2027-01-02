@@ -3,15 +3,12 @@ import 'package:riverpod/riverpod.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/screens/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/screens/map/engine/sketch_editor.dart';
-import 'package:vamos_cartographie/screens/map/modes/trip_edit/layers/hidden_layers.dart';
-import 'package:vamos_cartographie/screens/map/modes/trip_edit/sketch/local_match/local_match_item.dart';
-import 'package:vamos_cartographie/screens/map/modes/trip_edit/sketch/local_match/local_sketch_match.dart';
+import 'package:vamos_cartographie/screens/map/modes/trip_edit/sketch/magnet/magnet_item.dart';
 import 'package:vamos_cartographie/screens/map/objects/annotations/providers/localization_item_provider.dart';
 import 'package:vamos_cartographie/screens/map/objects/annotations/providers/search_result_item_provider.dart';
 import 'package:vamos_cartographie/screens/map/objects/pencil/eraser_item.dart';
 import 'package:vamos_cartographie/screens/map/objects/sketch/line_draft_items.dart';
 import 'package:vamos_cartographie/screens/map/objects/pencil/providers/pencil_item_provider.dart';
-import 'package:vamos_cartographie/screens/map/objects/route/segment/appearance/mobility_appearance.dart';
 import 'package:vamos_cartographie/screens/map/objects/sketch_trace/sketch_trace.dart';
 import 'package:vamos_cartographie/screens/map/objects/pin/providers/pin_item_provider.dart';
 import 'package:vamos_cartographie/screens/map/objects/sketch/stored_sketch_items.dart';
@@ -27,21 +24,8 @@ SceneSpec sketchScene(TripId tripId) => SceneSpec(
     (ref, cam) => [?ref.watch(sketchEndItemProvider(tripId, cam))],
     (ref, cam) => [?ref.watch(pencilItemProvider(cam))],
     (ref, cam) => ref.watch(allPinItemProvider(tripId, cam)),
-    // Prototype : le tracé recalé localement, par-dessus le trait.
-    // Masqué depuis la barre des calques : rien à montrer.
-    (ref, cam) => ref.watch(matchPreviewHiddenProvider)
-        ? const []
-        : localMatchItems(
-            ref.watch(localSketchMatchProvider(cam)).value,
-            cam,
-            // La mobilité de la portion recalée, et non celle du crayon : on
-            // peut en changer sans avoir encore dessiné.
-            tint: MobilityAppearances.of(
-              ref.watch(
-                currentSketchEditorProvider.select((e) => e.matchMobility),
-              ),
-            ).color,
-          ),
+    // Ce que l'aimant est en train de recaler, par-dessus le trait.
+    (ref, cam) => magnetItems(ref, tripId),
     // Hachuré pendant un calcul : ce qui est dessiné n'est pas encore acquis.
     (ref, cam) => _drawsLive(ref)
         ? ref.watch(sketchTraceItemsProvider(ref.watch(modeBusyProvider), cam))

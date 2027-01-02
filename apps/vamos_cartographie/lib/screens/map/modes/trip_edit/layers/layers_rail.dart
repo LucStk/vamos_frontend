@@ -14,7 +14,6 @@ import 'package:vamos_cartographie/screens/map/engine/sketch_editor.dart';
 import 'package:vamos_cartographie/screens/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/screens/map/modes/trip_edit/gps/gps_confrontation_dialog.dart';
 import 'package:vamos_cartographie/screens/map/modes/trip_edit/layers/hidden_layers.dart';
-import 'package:vamos_cartographie/screens/map/modes/trip_edit/sketch/local_match/local_sketch_match.dart';
 import 'package:vamos_cartographie/screens/map/objects/route/segment/appearance/mobility_appearance.dart';
 import 'package:vamos_cartographie/core/l10n/l10n.dart';
 import 'package:vamos_cartographie/ui_kit/views/anchored_popup.dart';
@@ -42,8 +41,7 @@ class LayersRail extends ConsumerStatefulWidget {
 
   final TripId tripId;
 
-  /// Le mode d'édition : le crayon en main, le recalage de son tracé
-  /// s'affiche en calque temporaire.
+  /// Le mode d'édition : le crayon en main, le calque qu'il redessine se voit.
   final TripMode mode;
 
   @override
@@ -51,12 +49,8 @@ class LayersRail extends ConsumerStatefulWidget {
 }
 
 class _LayersRailState extends ConsumerState<LayersRail> {
-  /// La ligne dont la fiche est ouverte : la clé d'une ligne de la barre,
-  /// ou [_match].
+  /// La ligne dont la fiche est ouverte : la clé d'une ligne de la barre.
   Object? _open;
-
-  /// Le recalage en cours, calque temporaire, en clé de [_open].
-  static const _match = '#match';
 
   /// Les dossiers et les assemblages dépliés, par clé de ligne. Repliés
   /// d'abord.
@@ -420,27 +414,16 @@ class _LayersRailState extends ConsumerState<LayersRail> {
     bool anyShown(Iterable<String> ids) =>
         ids.any((id) => !hidden.contains(Id<StoredSketch>(id)));
 
-    // Le recalage du tracé en cours, tant que le crayon est en main : un
-    // calque temporaire, qu'on fusionne dans le tracé depuis sa fiche.
-    final pencil = widget.mode is SketchEdition
-        ? widget.mode as SketchEdition
-        : null;
-    final camera = ref.watch(mapCameraProvider);
-    final match = pencil == null
-        ? null
-        : ref.watch(localSketchMatchProvider(camera)).value;
-    final matched = match != null && match.stats.matchedLength > 0;
+    final pencil = widget.mode is SketchEdition;
     final sourceId = ref.watch(
       currentSketchEditorProvider.select((s) => s.target?.sketchId),
     );
-    final source = sketches.where((p) => p.id == sourceId).firstOrNull;
-    final matchHidden = ref.watch(matchPreviewHiddenProvider);
 
     // Le calque désigné sur la carte, ou celui que le crayon redessine : la
     // barre le montre comme tel.
     final selectedSketch = switch (ref.watch(modeSelectionProvider)) {
       MapSketchEdge(:final sketchId) => sketchId,
-      _ => pencil == null ? null : sourceId,
+      _ => pencil ? sourceId : null,
     };
 
     // Les groupes ouverts : un fond grisé, d'autant plus soutenu qu'il est
@@ -659,31 +642,6 @@ class _LayersRailState extends ConsumerState<LayersRail> {
             child: Row(
               children: [
                 const SizedBox(width: 16),
-                if (matched)
-                  _LayerEntry(
-                    name: source == null
-                        ? context.l10n.layerMatchNew
-                        : context.l10n.layerMatchOf(nameOf(source)),
-                    attachment: context.l10n.layerMatchTemporary,
-                    mobility: source?.edges.firstOrNull?.mobilities.first.value,
-                    source: GeometrySource.matched,
-                    temporary: true,
-                    open: _open == _match,
-                    visible: !matchHidden,
-                    onTap: () =>
-                        setState(() => _open = _open == _match ? null : _match),
-                    onClose: () => _close(_match),
-                    onToggle: () =>
-                        ref.read(matchPreviewHiddenProvider.notifier).toggle(),
-                    onApply: () {
-                      setState(() => _open = null);
-                      ref.applyTransition(
-                        pencil!.snap(sketchSectionsOf(match, camera)),
-                      );
-                    },
-                  ),
-                if (matched)
-                  const VerticalDivider(width: 9, indent: 10, endIndent: 10),
                 Expanded(
                   child: rows.isEmpty
                       ? Padding(
@@ -867,7 +825,6 @@ class _LayerEntry extends StatefulWidget {
     required this.attachment,
     required this.mobility,
     this.source,
-    this.temporary = false,
     this.composite = false,
     this.followed = false,
     this.onFollow,
@@ -885,7 +842,6 @@ class _LayerEntry extends StatefulWidget {
     required this.onClose,
     this.onToggle,
     this.onDelete,
-    this.onApply,
     this.group,
   });
 
@@ -895,9 +851,6 @@ class _LayerEntry extends StatefulWidget {
 
   /// Comment sa ligne a été faite : à la main, recalée, calculée, au GPS.
   final GeometrySource? source;
-
-  /// Un calque qui n'existe pas encore : le recalage proposé du tracé.
-  final bool temporary;
 
   /// Un assemblage de plusieurs calques.
   final bool composite;
@@ -945,9 +898,6 @@ class _LayerEntry extends StatefulWidget {
 
   /// Sa place dans un groupe ouvert ; null hors de tout groupe.
   final _Group? group;
-
-  /// Pose le calque temporaire pour de bon.
-  final VoidCallback? onApply;
 
   @override
   State<_LayerEntry> createState() => _LayerEntryState();
@@ -1009,7 +959,6 @@ class _LayerEntryState extends State<_LayerEntry>
     highlighted: widget.highlighted,
     mobility: widget.mobility,
     source: widget.source,
-    temporary: widget.temporary,
     composite: widget.composite,
     folder: widget.folder,
     expanded: widget.expanded,
@@ -1061,7 +1010,6 @@ class _LayerEntryState extends State<_LayerEntry>
                   attachment: widget.attachment,
                   visible: widget.visible,
                   onToggle: widget.onToggle,
-                  onApply: widget.onApply,
                   onConfront: widget.onConfront,
                   onFollow: widget.onFollow,
                   followed: widget.followed,
@@ -1224,7 +1172,6 @@ class _LayerIcon extends StatelessWidget {
     this.highlighted = false,
     this.mobility,
     this.source,
-    this.temporary = false,
     this.composite = false,
     this.folder = false,
     this.expanded = false,
@@ -1260,9 +1207,6 @@ class _LayerIcon extends StatelessWidget {
   /// la pastille. Null hors sélection.
   final bool? checked;
 
-  /// Le recalage : l'icône de son calque, pâlie, avec la baguette.
-  final bool temporary;
-
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -1295,7 +1239,7 @@ class _LayerIcon extends StatelessWidget {
                   : _sourceIcon(source) ??
                         (_mobilityIcon(mobility) ?? Icons.layers_outlined),
               size: 30,
-              color: temporary ? color.withValues(alpha: 0.45) : color,
+              color: color,
             ),
           ),
           if (checked case final on?)
@@ -1340,16 +1284,6 @@ class _LayerIcon extends StatelessWidget {
                 color: followed ? scheme.primary : color,
               ),
             ),
-          if (temporary)
-            Positioned(
-              left: 0,
-              top: 0,
-              child: Icon(
-                Icons.auto_fix_high,
-                size: 18,
-                color: Colors.deepPurple.shade400,
-              ),
-            ),
         ],
       ),
     );
@@ -1381,7 +1315,6 @@ class _LayerCard extends StatelessWidget {
     required this.attachment,
     required this.visible,
     this.onToggle,
-    this.onApply,
     this.onConfront,
     this.onFollow,
     this.followed = false,
@@ -1394,7 +1327,6 @@ class _LayerCard extends StatelessWidget {
   final String attachment;
   final bool visible;
   final VoidCallback? onToggle;
-  final VoidCallback? onApply;
   final VoidCallback? onConfront;
   final VoidCallback? onFollow;
   final bool followed;
@@ -1450,12 +1382,6 @@ class _LayerCard extends StatelessWidget {
                 tooltip: context.l10n.layerConfront,
                 icon: const Icon(Icons.gps_fixed),
                 onPressed: onConfront,
-              ),
-            if (onApply != null)
-              IconButton(
-                tooltip: context.l10n.layerApply,
-                icon: const Icon(Icons.auto_fix_high),
-                onPressed: onApply,
               ),
             if (onToggle != null)
               IconButton(

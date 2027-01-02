@@ -1103,6 +1103,25 @@ class AppLocalizationsFr extends AppLocalizations {
   String get toolEraser => 'Gomme';
 
   @override
+  String get magnetOn => 'Aimant allumé : les traits se posent sur les voies';
+
+  @override
+  String get magnetOff => 'Aimant éteint : tracé libre';
+
+  @override
+  String get magnetNoNetwork =>
+      'Aimant : aucune voie à suivre pour cette mobilité';
+
+  @override
+  String get magnetNoWay => 'Aucune voie à suivre ici, trait non recalé';
+
+  @override
+  String get magnetOffline => 'Réseau indisponible, trait non recalé';
+
+  @override
+  String get magnetFailed => 'Le recalage a échoué, trait non recalé';
+
+  @override
   String get undo => 'Annuler';
 
   @override
@@ -1336,17 +1355,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get layerFreeLine => 'Ligne libre';
 
   @override
-  String get layerMatchNew => 'Recalage du nouveau tracé';
-
-  @override
-  String layerMatchOf(String name) {
-    return 'Recalage de $name';
-  }
-
-  @override
-  String get layerMatchTemporary => 'Temporaire : à fusionner dans le tracé';
-
-  @override
   String get layersEmpty => 'Aucun calque : tracez au crayon pour en créer un.';
 
   @override
@@ -1382,9 +1390,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get layerConfront => 'Confronter à l\'itinéraire suivi';
-
-  @override
-  String get layerApply => 'Fusionner avec le tracé';
 
   @override
   String get commonHide => 'Masquer';

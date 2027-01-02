@@ -23,12 +23,15 @@ class MatchTileLoader {
   /// Tuiles gardées en mémoire (~50 à 300 Ko chacune).
   final int capacity;
 
+  /// Un réseau muet est un réseau absent : on le dit plutôt que d'attendre.
+  static const _timeout = Duration(seconds: 15);
+
   final _cache = <TileId, Uint8List>{};
   final _pending = <TileId, Future<Uint8List?>>{};
   Future<String>? _template;
 
   /// Les tuiles [tiles] : celles qu'on a pu obtenir. Une tuile manquante
-  /// (réseau, erreur) laisse un trou ; le recalage s'en accommode.
+  /// (réseau, erreur) n'y est pas : à l'appelant de dire ce qu'il en fait.
   Future<Map<TileId, Uint8List>> load(
     Set<TileId> tiles, {
     int concurrency = 8,
@@ -63,9 +66,11 @@ class MatchTileLoader {
           .replaceAll('{z}', '${t.z}')
           .replaceAll('{x}', '${t.x}')
           .replaceAll('{y}', '${t.y}');
-      final response = await _client.get(Uri.parse(url));
-      // 204 : tuile vide (mer, désert).
-      if (response.statusCode == 204) return _remember(t, Uint8List(0));
+      final response = await _client.get(Uri.parse(url)).timeout(_timeout);
+      // 204, 404 : tuile vide (mer, désert).
+      if (response.statusCode case 204 || 404) {
+        return _remember(t, Uint8List(0));
+      }
       if (response.statusCode != 200) return null;
       var bytes = response.bodyBytes;
       // Encore en gzip (1f 8b) : servie compressée sans le dire.
@@ -89,7 +94,9 @@ class MatchTileLoader {
 
   Future<String> _resolveTemplate() async {
     try {
-      final response = await _client.get(Uri.parse(kMatchTileJsonUrl));
+      final response = await _client
+          .get(Uri.parse(kMatchTileJsonUrl))
+          .timeout(_timeout);
       final json = jsonDecode(response.body) as Map<String, dynamic>;
       final tiles = json['tiles'] as List<dynamic>;
       return tiles.first as String;

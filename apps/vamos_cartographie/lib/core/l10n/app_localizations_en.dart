@@ -1090,6 +1090,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get toolEraser => 'Eraser';
 
   @override
+  String get magnetOn => 'Magnet on: lines snap to the roads';
+
+  @override
+  String get magnetOff => 'Magnet off: free drawing';
+
+  @override
+  String get magnetNoNetwork =>
+      'Magnet: nothing to follow for this mode of travel';
+
+  @override
+  String get magnetNoWay => 'Nothing to follow here, line not snapped';
+
+  @override
+  String get magnetOffline => 'Network unavailable, line not snapped';
+
+  @override
+  String get magnetFailed => 'Snapping failed, line not snapped';
+
+  @override
   String get undo => 'Undo';
 
   @override
@@ -1321,17 +1340,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get layerFreeLine => 'Free line';
 
   @override
-  String get layerMatchNew => 'Snapping the new line';
-
-  @override
-  String layerMatchOf(String name) {
-    return 'Snapping $name';
-  }
-
-  @override
-  String get layerMatchTemporary => 'Temporary: to be merged into the line';
-
-  @override
   String get layersEmpty => 'No layers: draw with the pencil to create one.';
 
   @override
@@ -1367,9 +1375,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get layerConfront => 'Compare with the followed itinerary';
-
-  @override
-  String get layerApply => 'Merge with the line';
 
   @override
   String get commonHide => 'Hide';

@@ -506,6 +506,12 @@
   "toolPencil": "Crayon",
   "toolLines": "Lignes",
   "toolEraser": "Gomme",
+  "magnetOn": "Aimant allumé : les traits se posent sur les voies",
+  "magnetOff": "Aimant éteint : tracé libre",
+  "magnetNoNetwork": "Aimant : aucune voie à suivre pour cette mobilité",
+  "magnetNoWay": "Aucune voie à suivre ici, trait non recalé",
+  "magnetOffline": "Réseau indisponible, trait non recalé",
+  "magnetFailed": "Le recalage a échoué, trait non recalé",
   "undo": "Annuler",
   "redo": "Rétablir",
   "pinPlace": "Placer un pin",
@@ -661,16 +667,6 @@
     }
   },
   "layerFreeLine": "Ligne libre",
-  "layerMatchNew": "Recalage du nouveau tracé",
-  "layerMatchOf": "Recalage de {name}",
-  "@layerMatchOf": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "layerMatchTemporary": "Temporaire : à fusionner dans le tracé",
   "layersEmpty": "Aucun calque : tracez au crayon pour en créer un.",
   "layersTitle": "Calques",
   "layerDeleteSelection": "Supprimer (dossiers et assemblages avec leurs calques)",
@@ -683,7 +679,6 @@
   "itineraryFollow": "Suivre cet itinéraire",
   "layerDisassemble": "Désassembler (les calques restent)",
   "layerConfront": "Confronter à l'itinéraire suivi",
-  "layerApply": "Fusionner avec le tracé",
   "commonHide": "Masquer",
   "commonShow": "Afficher",
   "pinUntitled": "Pin sans titre",

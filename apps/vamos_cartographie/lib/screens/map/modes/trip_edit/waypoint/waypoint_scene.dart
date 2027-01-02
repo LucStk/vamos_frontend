@@ -1,6 +1,7 @@
 import 'package:riverpod/riverpod.dart';
 import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:trip_application/trip_application.dart';
+import 'package:vamos_cartographie/screens/map/modes/trip_edit/sketch/magnet/magnet_item.dart';
 import 'package:vamos_cartographie/screens/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/screens/map/modes/trip_edit/waypoint/waypoints_edit.dart';
 import 'package:vamos_cartographie/screens/map/objects/annotations/providers/localization_item_provider.dart';
@@ -50,6 +51,7 @@ SceneSpec tripEditScene(TripId tripId, {bool handles = false}) => SceneSpec(
     (ref, cam) => ref.watch(allPinItemProvider(tripId, cam)),
     (ref, cam) => ref.watch(allWaypointItemProvider(tripId, cam)),
     (ref, cam) => visibleWaypointAnchors(ref, tripId, cam),
+    (ref, cam) => magnetItems(ref, tripId),
     // Les tracés non validés : on les voit sans être dans l'outil, donc on sait
     // ce qui reste à décider.
     (ref, cam) => sketchNodeItems(ref, tripId, cam),

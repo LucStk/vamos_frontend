@@ -74,13 +74,3 @@ class LayersInFocus extends _$LayersInFocus {
     state = layers;
   }
 }
-
-/// Le recalage du tracé en cours est masqué : la carte ne le montre plus,
-/// la baguette peut toujours l'appliquer.
-@Riverpod(keepAlive: true)
-class MatchPreviewHidden extends _$MatchPreviewHidden {
-  @override
-  bool build() => false;
-
-  void toggle() => state = !state;
-}

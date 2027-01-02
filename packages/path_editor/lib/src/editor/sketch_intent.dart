@@ -52,8 +52,14 @@ sealed class SketchIntent {
   /// Efface les [count] derniers points du tracé.
   const factory SketchIntent.erase(int count) = SketchErase;
 
-  /// Remplace la portion en cours par le tracé recalé sur les voies.
-  const factory SketchIntent.snap(List<SketchSection> sections) = SketchSnap;
+  /// Remplace [stroke] par son recalage sur les voies, là où il est gardé
+  /// maintenant. Sans effet s'il n'y est plus : annulé ou effacé entre-temps.
+  ///
+  /// Refusée pendant un geste : les tracés ne bougent pas sous le doigt.
+  const factory SketchIntent.snap(
+    DrawnStroke stroke,
+    List<SketchSection> sections,
+  ) = SketchSnap;
 
   /// Retient l'échec d'une demande sur ce tracé, pour le panneau.
   const factory SketchIntent.fail(Failure failure) = SketchFail;
@@ -250,7 +256,8 @@ final class SketchErase extends SketchIntent {
 }
 
 final class SketchSnap extends SketchIntent {
-  const SketchSnap(this.sections);
+  const SketchSnap(this.stroke, this.sections);
+  final DrawnStroke stroke;
   final List<SketchSection> sections;
 }
 
@@ -410,6 +417,13 @@ final class SketchTargetedAt extends SketchIntent {
 final class SketchReopenIn extends SketchIntent {
   const SketchReopenIn(this.type);
   final MobilityType type;
+}
+
+/// L'arête [at] vient d'être recalée sur l'appareil : le crayon posé sur elle,
+/// sans avoir encore dessiné, la suit.
+final class SketchReanchor extends SketchIntent {
+  const SketchReanchor(this.at);
+  final SketchTarget at;
 }
 
 /// Le dernier coup de gomme a laissé [seams] en recousant les trous.

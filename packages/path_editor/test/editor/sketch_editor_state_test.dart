@@ -71,7 +71,6 @@ void main() {
       expect(e.released(), same(e));
       expect(e.appended([_w(1, 1)]), same(e));
       expect(e.erased(2), same(e));
-      expect(e.snapped(const []), same(e));
       expect(e.detached(), same(e));
       expect(e.failing(failure), same(e));
       expect(e.targetedAt(target), same(e));

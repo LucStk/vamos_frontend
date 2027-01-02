@@ -2063,6 +2063,42 @@ abstract class AppLocalizations {
   /// **'Gomme'**
   String get toolEraser;
 
+  /// No description provided for @magnetOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aimant allumé : les traits se posent sur les voies'**
+  String get magnetOn;
+
+  /// No description provided for @magnetOff.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aimant éteint : tracé libre'**
+  String get magnetOff;
+
+  /// No description provided for @magnetNoNetwork.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aimant : aucune voie à suivre pour cette mobilité'**
+  String get magnetNoNetwork;
+
+  /// No description provided for @magnetNoWay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune voie à suivre ici, trait non recalé'**
+  String get magnetNoWay;
+
+  /// No description provided for @magnetOffline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réseau indisponible, trait non recalé'**
+  String get magnetOffline;
+
+  /// No description provided for @magnetFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le recalage a échoué, trait non recalé'**
+  String get magnetFailed;
+
   /// No description provided for @undo.
   ///
   /// In fr, this message translates to:
@@ -2429,24 +2465,6 @@ abstract class AppLocalizations {
   /// **'Ligne libre'**
   String get layerFreeLine;
 
-  /// No description provided for @layerMatchNew.
-  ///
-  /// In fr, this message translates to:
-  /// **'Recalage du nouveau tracé'**
-  String get layerMatchNew;
-
-  /// No description provided for @layerMatchOf.
-  ///
-  /// In fr, this message translates to:
-  /// **'Recalage de {name}'**
-  String layerMatchOf(String name);
-
-  /// No description provided for @layerMatchTemporary.
-  ///
-  /// In fr, this message translates to:
-  /// **'Temporaire : à fusionner dans le tracé'**
-  String get layerMatchTemporary;
-
   /// No description provided for @layersEmpty.
   ///
   /// In fr, this message translates to:
@@ -2518,12 +2536,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Confronter à l\'itinéraire suivi'**
   String get layerConfront;
-
-  /// No description provided for @layerApply.
-  ///
-  /// In fr, this message translates to:
-  /// **'Fusionner avec le tracé'**
-  String get layerApply;
 
   /// No description provided for @commonHide.
   ///

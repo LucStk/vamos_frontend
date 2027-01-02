@@ -19,6 +19,27 @@ final class SketchSection {
   final GeometrySource source;
 }
 
+/// Un trait qui vient d'être dessiné : ce qu'un recalage peut suivre.
+///
+/// Il se désigne par ses points, et non par sa place : pendant qu'on le
+/// recale, le tracé peut s'allonger, changer de main ou revenir en arrière.
+final class DrawnStroke {
+  const DrawnStroke({
+    required this.from,
+    required this.points,
+    required this.mobility,
+  });
+
+  /// Le point du tracé d'où il part. Il n'en fait pas partie : le recalage en
+  /// a besoin pour ne pas décoller de ce qui précède.
+  final WorldOffset from;
+
+  /// Dans l'ordre du tracé qui le garde.
+  final List<WorldOffset> points;
+
+  final MobilityType mobility;
+}
+
 /// À défaut de choix de l'utilisateur, la marche.
 const kDefaultMobility = MobilityType.walk;
 
@@ -49,18 +70,17 @@ final class EraseStep extends DraftStep {
   final int count;
 }
 
-/// Remplace la dernière portion du tracé par un chemin recalé
+/// Remplace les [count] points qui commencent à [at] par un chemin recalé
 /// (`tile_analysis`), découpé selon ce que le recalage a trouvé.
 ///
-/// La dernière portion seulement : un recalage suit un seul réseau, et c'est
-/// celui de la mobilité dans laquelle cette portion a été dessinée. Ce qui
-/// précède garde sa mobilité et sa géométrie.
-///
-/// Aucune mobilité portée ici, contrairement à [AppendStep] : celle de la
-/// portion remplacée est déterminée par les actions qui précèdent, donc le
-/// rejeu la retrouve.
+/// Un trait, et lui seul : ce qui l'entoure garde sa géométrie, recalée ou
+/// non. Aucune mobilité portée ici, contrairement à [AppendStep] : les points
+/// posés prennent celle des points remplacés.
 final class SnapStep extends DraftStep {
-  const SnapStep(this.sections);
+  const SnapStep(this.sections, {required this.at, required this.count});
+
+  final int at;
+  final int count;
 
   /// Les portions du chemin recalé, dans l'ordre.
   final List<SketchSection> sections;

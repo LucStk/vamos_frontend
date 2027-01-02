@@ -183,35 +183,15 @@ final class SketchDraft {
   /// Dans quelle mobilité chaque portion de [points] a été dessinée.
   List<SketchSpan<MobilityType>> get mobilities => _live.mobilities;
 
-  /// Où commence la dernière portion : le premier point dessiné dans sa
-  /// mobilité.
-  int get _lastRunStart => mobilities.isEmpty ? 0 : mobilities.last.startIndex;
-
-  /// La dernière portion du tracé : celle qu'un recalage peut suivre.
-  ///
-  /// Un recalage suit un seul réseau — routes, voies ferrées, lignes de ferry
-  /// — donc il ne peut porter que sur une portion dessinée dans une seule
-  /// mobilité. C'est la dernière, celle qu'on vient de dessiner.
-  ///
-  /// [from] est le point d'où elle part : la fin de la portion précédente, ou
-  /// l'ancre de départ pour la première. Le recalage en a besoin pour ne pas
-  /// décoller de ce qui précède. Null quand l'ancre ouvre le tracé : elle est
-  /// déjà le premier des [points] rendus ici.
-  ({WorldOffset? from, List<WorldOffset> points, MobilityType mobility})
-  get lastRun {
-    final all = points;
-    final at = _lastRunStart;
-    return (
-      from: at > 0 ? all[at - 1] : (opensAtAnchor ? null : startAnchor.point),
-      points: at == 0 ? all : all.sublist(at),
-      mobility: mobilities.isEmpty ? kDefaultMobility : mobilities.last.value,
-    );
-  }
-
-  /// La dernière action est un recalage : la dernière portion suit déjà les
-  /// voies, il n'y a plus rien à proposer de la recaler.
-  bool get lastRunSnapped =>
-      history.cursor > 0 && history.actions[history.cursor - 1] is SnapStep;
+  /// Le geste en cours, tel qu'un recalage le prendra une fois achevé. Null
+  /// s'il n'y en a pas.
+  DrawnStroke? get drawnStroke => stroke.isEmpty
+      ? null
+      : DrawnStroke(
+          from: _resolved.points.lastOrNull ?? startAnchor.point,
+          points: stroke,
+          mobility: strokeMobility ?? kDefaultMobility,
+        );
 
   /// Le point qui ouvre le tracé, s'il y en a un.
   WorldOffset? get _startPoint => opensAtAnchor ? startAnchor.point : null;
@@ -279,14 +259,42 @@ final class SketchDraft {
       ? this
       : _replaying(history.push(EraseStep(count)));
 
-  /// Remplace la dernière portion ([lastRun]) par le tracé recalé sur les
-  /// voies, découpé selon ce que le recalage a trouvé. Ce qui précède ne
-  /// change pas, et le point d'ouverture est conservé.
+  /// Remplace [drawn] par le tracé recalé sur les voies, découpé selon ce que
+  /// le recalage a trouvé. Ce qui précède et ce qui suit ne changent pas.
   ///
-  /// Rien à recaler, rien à faire : sans quoi accepter un recalage vide
-  /// effacerait la portion.
-  SketchDraft snapped(List<SketchSection> sections) =>
-      sections.isEmpty ? this : _replaying(history.push(SnapStep(sections)));
+  /// Null si ce trait n'est pas (ou plus) dans le tracé : annulé, effacé, ou
+  /// d'un autre tracé. Rien à poser, rien à faire : sans quoi un recalage vide
+  /// effacerait le trait.
+  SketchDraft? snapped(DrawnStroke drawn, List<SketchSection> sections) {
+    if (sections.every((s) => s.points.isEmpty)) return null;
+    final at = _indexOf(drawn.points);
+    if (at == null) return null;
+    return _replaying(
+      history.push(SnapStep(sections, at: at, count: drawn.points.length)),
+    );
+  }
+
+  /// [drawn] est dans le tracé, tel qu'il a été dessiné.
+  bool holds(DrawnStroke drawn) => _indexOf(drawn.points) != null;
+
+  /// Où [run] commence parmi les points achevés, le plus près du bout.
+  int? _indexOf(List<WorldOffset> run) {
+    final all = _resolved.points;
+    if (run.isEmpty) return null;
+    for (var at = all.length - run.length; at >= 0; at--) {
+      var i = 0;
+      while (i < run.length && _samePoint(all[at + i], run[i])) {
+        i++;
+      }
+      if (i == run.length) return at;
+    }
+    return null;
+  }
+
+  /// Un tracé relu de ses latitudes revient au même point à un arrondi près.
+  /// Le monde tient dans 256 unités : la tolérance vaut environ un centimètre.
+  static bool _samePoint(WorldOffset a, WorldOffset b) =>
+      (a.value - b.value).distance < 1e-7;
 
   /// Annule la dernière action.
   SketchDraft undo() => canUndo ? _replaying(history.undo()) : this;

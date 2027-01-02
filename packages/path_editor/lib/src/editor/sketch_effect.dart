@@ -18,6 +18,12 @@ final class KeepDraft extends SketchEffect {
   final SketchDraft? draft;
 }
 
+/// Un trait vient d'être achevé : on peut le recaler.
+final class StrokeDrawn extends SketchEffect {
+  const StrokeDrawn(this.stroke);
+  final DrawnStroke stroke;
+}
+
 /// Oublie l'historique, et ce que le tracé effacé gardait en [at] — ou ce
 /// qu'une écriture encore en route lui a choisi.
 final class ForgetDraft extends SketchEffect {
@@ -167,6 +173,13 @@ final class WriteMergeInto extends SketchWrite {
   const WriteMergeInto(this.source, this.target);
   final Id<StoredSketch> source;
   final Id<StoredSketch> target;
+}
+
+/// Le trait [stroke] recalé, dans le tracé qui le garde.
+final class WriteSnap extends SketchWrite {
+  const WriteSnap(this.stroke, this.sections);
+  final DrawnStroke stroke;
+  final List<SketchSection> sections;
 }
 
 /// Les coutures de la gomme recalées, de la dernière à la première de chaque

@@ -8,6 +8,7 @@ import 'package:vamos_cartographie/data/trip/route/injection/stored_sketches_sto
 import 'package:vamos_cartographie/screens/map/camera/map_camera_provider.dart';
 import 'package:vamos_cartographie/screens/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/screens/map/engine/trip_history.dart';
+import 'package:vamos_cartographie/screens/map/modes/trip_edit/sketch/magnet/sketch_magnet.dart';
 import 'package:path_editor/path_editor.dart';
 
 part 'sketch_editor.g.dart';
@@ -53,6 +54,10 @@ class SketchEditorNotifier extends _$SketchEditorNotifier
   @override
   TripHistoryNotifier get history =>
       ref.read(tripHistoryProvider(tripId).notifier);
+
+  @override
+  void strokeDrawn(DrawnStroke stroke) =>
+      ref.read(sketchMagnetProvider(tripId).notifier).strokeDrawn(stroke);
 
   @override
   void reportFailure(String what, Object error, StackTrace stack) =>

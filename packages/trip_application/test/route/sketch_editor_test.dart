@@ -198,6 +198,10 @@ final class _Editor with SketchEditor<TripId> {
   @override
   void reportFailure(String what, Object error, StackTrace stack) =>
       failures.add(what);
+
+  final strokes = <DrawnStroke>[];
+  @override
+  void strokeDrawn(DrawnStroke stroke) => strokes.add(stroke);
 }
 
 const _anchor = RouteSketchAnchor(
@@ -1137,6 +1141,133 @@ void main() {
     });
   });
 
+  group("recaler les traits", () {
+    List<SketchSection> on(List<WorldOffset> points) => [
+      SketchSection(points: points, source: GeometrySource.matched),
+    ];
+    List<double> line() {
+      final sketch = repo.sketches.single;
+      return [for (final p in sketch.lineOf(sketch.edges.single)) p.longitude];
+    }
+
+    test('chaque trait levé est annoncé une fois, et lui seul', () async {
+      editor.dispatch(.start(_anchor));
+      _stroke(editor, [_w(1, 0), _w(2, 0)]);
+      _stroke(editor, [_w(3, 0)]);
+      editor.dispatch(const .release());
+      await editor.writes;
+
+      expect(editor.strokes, hasLength(2));
+      expect(editor.strokes.last.from.value, const Offset(2, 0));
+      expect(editor.strokes.last.points, hasLength(1));
+    });
+
+    test('un pas de plus, et Annuler rend le trait dessiné', () async {
+      editor.dispatch(.start(_anchor));
+      _stroke(editor, [_w(1, 0), _w(2, 0)]);
+      editor.dispatch(.snap(editor.strokes.single, on([_w(1.5, 0)])));
+      await editor.writes;
+      expect(line(), [0, 1.5]);
+
+      editor.undo();
+      await editor.writes;
+      expect(line(), [0, 1, 2]);
+      // Annulé, il ne repart pas tout seul.
+      expect(editor.strokes, hasLength(1));
+
+      editor.undo();
+      await editor.writes;
+      expect(repo.sketches, isEmpty);
+    });
+
+    test('un résultat tardif se pose sous le trait suivant', () async {
+      editor.dispatch(.start(_anchor));
+      _stroke(editor, [_w(1, 0), _w(2, 0)]);
+      _stroke(editor, [_w(3, 0)]);
+      editor.dispatch(.snap(editor.strokes.first, on([_w(1.5, 0)])));
+      await editor.writes;
+      expect(line(), [0, 1.5, 3]);
+      _stroke(editor, [_w(4, 0)]);
+      await editor.writes;
+      expect(line(), [0, 1.5, 3, 4]);
+    });
+
+    test('refusé sous le doigt, accepté une fois levé', () async {
+      editor.dispatch(.start(_anchor));
+      _stroke(editor, [_w(1, 0), _w(2, 0)]);
+      editor.dispatch(.extend(_w(3, 0)));
+      final snap = SketchIntent.snap(editor.strokes.first, on([_w(1.5, 0)]));
+      expect(editor.dispatch(snap), isFalse);
+      editor.dispatch(const .release());
+      expect(editor.dispatch(snap), isTrue);
+      await editor.writes;
+      expect(line(), [0, 1.5, 3]);
+    });
+
+    test('un trait annulé entre-temps ne revient pas', () async {
+      editor.dispatch(.start(_anchor));
+      _stroke(editor, [_w(1, 0)]);
+      await editor.writes;
+      _stroke(editor, [_w(2, 0)]);
+      await editor.writes;
+      editor.undo();
+      await editor.writes;
+      editor.dispatch(.snap(editor.strokes.last, on([_w(9, 0)])));
+      await editor.writes;
+      expect(line(), [0, 1]);
+    });
+
+    test("l'outil quitté, le trait gardé est recalé quand même", () async {
+      editor.dispatch(.start(_anchor));
+      _stroke(editor, [_w(1, 0), _w(2, 0)]);
+      editor.dispatch(const .forgetInMemory());
+      editor.dispatch(.snap(editor.strokes.single, on([_w(1.5, 0)])));
+      await editor.writes;
+      expect(line(), [0, 1.5]);
+      expect(editor.state.draft, isNull);
+    });
+
+    test('mobilité changée : le crayon suit le bout recalé', () async {
+      editor.dispatch(.chooseMobility(MobilityType.bike));
+      editor.dispatch(.start(_anchor));
+      _stroke(editor, [_w(1, 0), _w(2, 0)]);
+      editor.dispatch(.chooseMobility(MobilityType.train));
+      await editor.writes;
+      editor.dispatch(.snap(editor.strokes.single, on([_w(2, 1)])));
+      await editor.writes;
+      expect(editor.state.draft!.tip.value, const Offset(2, 1));
+      expect(editor.state.mobility, MobilityType.train);
+    });
+
+    test('une portion redessinée se recale, ses bouts gardés', () async {
+      for (final (from, to) in [(1.0, 3.0), (3.0, 1.0)]) {
+        repo = _Repo();
+        editor = _Editor(repo);
+        editor.dispatch(.start(_anchor));
+        _stroke(editor, [_w(1, 0), _w(2, 0), _w(3, 0), _w(4, 0)]);
+        await editor.writes;
+        editor.dispatch(const .forgetInMemory());
+        final sketch = repo.sketches.single;
+        final edge = sketch.edges.single.id;
+        editor.dispatch(
+          .startOnSketch(sketchId: sketch.id, edgeId: edge, position: from),
+        );
+        final drawn = [_w(1.4, 1), _w(2.6, 1)];
+        for (final p in from < to ? drawn : drawn.reversed) {
+          editor.dispatch(.extend(p));
+        }
+        editor.dispatch(.releaseOn(edge, to));
+        final stroke = editor.strokes.last;
+        expect(stroke.from.value, const Offset(1, 0));
+        expect(stroke.points.first.value.dx, 1.4);
+
+        editor.dispatch(.snap(stroke, on([_w(2.2, 1)])));
+        await editor.writes;
+        expect(line(), [0, 1, 2.2, 3, 4]);
+      }
+    });
+  });
+
   group('le reste des intentions', () {
     test('le crayon se sème sans remplacer un choix', () {
       editor.dispatch(.seedMobility(MobilityType.train));
@@ -1152,25 +1283,6 @@ void main() {
       expect(editor.state.draft!.lastFailure, isNotNull);
       editor.dispatch(.extend(_w(1, 0)));
       expect(editor.state.draft!.lastFailure, isNull);
-    });
-
-    test('un recalage remplace la portion en cours', () async {
-      editor.dispatch(.start(_anchor));
-      _stroke(editor, [_w(1, 0), _w(2, 0)]);
-      editor.dispatch(
-        .snap([
-          SketchSection(
-            points: [_w(1, 1), _w(2, 0)],
-            source: GeometrySource.matched,
-          ),
-        ]),
-      );
-      await editor.writes;
-      expect(
-        editor.state.draft!.sources.map((s) => s.value),
-        contains(GeometrySource.matched),
-      );
-      expect(repo.sketches, hasLength(1));
     });
 
     test("la gomme reprise par le système n'efface rien", () async {

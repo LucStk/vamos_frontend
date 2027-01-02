@@ -25,10 +25,6 @@ class SketchEdition extends SketchToolMode {
   @override
   Set<Slot> get retainedSlots => {searchResultMarkerSlot, tripReturnViewSlot};
 
-  /// Remplace le dessin par le tracé recalé sur les voies.
-  Transition snap(List<SketchSection> sections) =>
-      editingSketch(tripId, .snap(sections));
-
   /// Choisit la mobilité des gestes à venir. Ce qui est déjà tracé garde la
   /// sienne : changer de mobilité ouvre une portion, elle ne repeint pas le
   /// tracé.

@@ -92,7 +92,7 @@ final class SketchEditorNotifierProvider
 }
 
 String _$sketchEditorNotifierHash() =>
-    r'c61d11241770e903282ffe7a0f38c690aafedf89';
+    r'5fad0edba2c087ca91468b003dd9fbf998d4a7cc';
 
 /// L'éditeur de tracé, monté.
 ///

@@ -58,6 +58,20 @@ mixin SketchEditor<K> implements StateWriter<SketchEditorState>, SketchReading {
   /// écritures passent par sa file.
   SketchRecorder get history;
 
+  /// Un trait vient d'être achevé. Qui sait le recaler répond plus tard par
+  /// [SketchIntent.snap].
+  void strokeDrawn(DrawnStroke stroke) {}
+
+  /// [stroke] est toujours là tel qu'il a été dessiné : ni annulé, ni effacé,
+  /// ni déjà recalé.
+  bool holds(DrawnStroke stroke) =>
+      (state.draft?.holds(stroke) ?? false) ||
+      keptSketches.any(
+        (sketch) => sketch.edges.any(
+          (e) => sketch.draftOf(e, projector: projector).holds(stroke),
+        ),
+      );
+
   // --- La machine ---------------------------------------------------------
 
   /// Envoie [action] : l'état change dans ce tour-ci, les écritures suivent
@@ -101,6 +115,7 @@ mixin SketchEditor<K> implements StateWriter<SketchEditorState>, SketchReading {
   /// pour ce qui oublie ce qu'il gardait.
   void _run(SketchEffect effect, Object before) => switch (effect) {
     KeepDraft(:final draft) => _keep(draft),
+    StrokeDrawn(:final stroke) => strokeDrawn(stroke),
     ForgetDraft(:final at) => () {
       history.forget();
       // Le seul moment où l'on peut encore oublier ce qui était gardé :
@@ -180,6 +195,19 @@ mixin SketchEditor<K> implements StateWriter<SketchEditorState>, SketchReading {
         if (merged == null) return;
         layers.save(merged);
         layers.remove(source);
+      case WriteSnap(:final stroke, :final sections):
+        for (final sketch in await layers.load()) {
+          for (final edge in sketch.edges) {
+            final snapped = sketch
+                .draftOf(edge, projector: projector)
+                .snapped(stroke, sections);
+            // Hors de toute chaîne : ce tracé n'est pas celui du crayon.
+            if (snapped == null) continue;
+            await _write(snapped, Object());
+            dispatch(SketchReanchor((sketchId: sketch.id, edgeId: edge.id)));
+            return;
+          }
+        }
       case WriteSeams(:final matched):
         await _snapSeams(matched);
       case WriteComputed(:final action, :final mobility):

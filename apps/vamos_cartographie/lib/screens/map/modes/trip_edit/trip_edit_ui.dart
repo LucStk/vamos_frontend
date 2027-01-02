@@ -14,6 +14,7 @@ import 'package:vamos_cartographie/screens/map/modes/trip_edit/layers/layers_rai
 import 'package:vamos_cartographie/screens/map/modes/trip_edit/layers/route_cursor.dart';
 import 'package:vamos_cartographie/screens/map/modes/trip_edit/layers/route_end_handle.dart';
 import 'package:vamos_cartographie/screens/map/modes/trip_edit/pin/pin_popup.dart';
+import 'package:vamos_cartographie/screens/map/modes/trip_edit/sketch/magnet/magnet_button.dart';
 import 'package:vamos_cartographie/screens/map/modes/trip_edit/trip_edit_toolbar.dart';
 import 'package:vamos_cartographie/screens/map/ui/chrome/dock/edit_dock.dart';
 import 'package:vamos_cartographie/screens/map/ui/shared/location/user_location_button.dart';
@@ -190,7 +191,11 @@ class TripEditUi extends ConsumerWidget {
             EditDock(
               panel: dock?.panel,
               panelKey: dock?.key,
-              toolbar: TripEditToolbar(mode),
+              toolbar: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [MagnetNotice(mode.tripId), TripEditToolbar(mode)],
+              ),
               abovePanel: const _LocationButton(),
               // Les calques, toujours là, sous les outils.
               belowToolbar: dialogHides

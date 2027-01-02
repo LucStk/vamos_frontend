@@ -66,7 +66,12 @@ SketchTransition? sketchTransition(
       state.extended(pointer, endingAt: endingAt),
     ),
     SketchErase(:final count) => _kept(state, state.erased(count)),
-    SketchSnap(:final sections) => _kept(state, state.snapped(sections)),
+    SketchSnap(:final stroke, :final sections) => _snapping(
+      state,
+      stroke,
+      sections,
+    ),
+    SketchReanchor(:final at) => _reanchoring(state, read, at),
     SketchFail(:final failure) => SketchTransition(state.failing(failure)),
     SketchChooseMobility(:final type) => _choosing(state, type),
     SketchReopenIn(:final type) => _reopening(state, read, type),
@@ -212,8 +217,62 @@ SketchTransition _release(SketchEditorState state, SketchReading read) {
       ? SketchTransition(state.withoutTrail())
       : SketchTransition(
           released.withoutTrail(),
-          effects: [KeepDraft(released.draft)],
+          effects: [
+            KeepDraft(released.draft),
+            if (state.draft?.drawnStroke case final stroke?)
+              StrokeDrawn(stroke),
+          ],
         );
+}
+
+/// Le trait est recalé dans le tracé en mémoire s'il y est : c'est lui que les
+/// prochaines écritures garderont. Sinon, dans les tracés gardés.
+///
+/// Rien pendant un geste : il retient des sommets, que le recalage décale.
+SketchTransition? _snapping(
+  SketchEditorState state,
+  DrawnStroke stroke,
+  List<SketchSection> sections,
+) {
+  if (state.trail != null || (state.draft?.stroke.isNotEmpty ?? false)) {
+    return null;
+  }
+  final snapped = state.draft?.snapped(stroke, sections);
+  return snapped == null
+      ? _writing(state, WriteSnap(stroke, sections))
+      : SketchTransition(state.resumed(snapped), effects: [KeepDraft(snapped)]);
+}
+
+/// Le crayon attend au bord d'une arête qui vient de bouger : il se repose au
+/// sommet le plus proche de là où il était.
+SketchTransition? _reanchoring(
+  SketchEditorState state,
+  SketchReading read,
+  SketchTarget at,
+) {
+  final draft = state.draft;
+  final anchor = draft?.startAnchor;
+  if (draft == null ||
+      draft.points.isNotEmpty ||
+      draft.stroke.isNotEmpty ||
+      anchor is! StoredSketchAnchor ||
+      anchor.sketchId != at.sketchId) {
+    return null;
+  }
+  final (sketch, edge) = _edgeOf(read.keptSketches, at);
+  if (sketch == null || edge == null) return null;
+  var nearest = 0;
+  var best = double.infinity;
+  for (final (i, p) in sketch.lineOf(edge).indexed) {
+    final d = (read.projector.toWorld(p).value - anchor.point.value).distance;
+    if (d < best) (nearest, best) = (i, d);
+  }
+  final moved = read.anchorAt(
+    sketchId: at.sketchId,
+    edgeId: at.edgeId,
+    position: nearest.toDouble(),
+  );
+  return moved == null ? null : SketchTransition(state.startedAt(moved));
 }
 
 /// Le trait parti d'une arête gardée se lève ailleurs : c'est une branche,
@@ -242,7 +301,16 @@ SketchTransition _releaseOffSketch(
   if (!on.left || rest.isEmpty || anchor == null) {
     return SketchTransition(state.cleared());
   }
-  return _kept(state, state.startedAt(anchor).appended(rest));
+  final branch = state.startedAt(anchor).appended(rest);
+  return SketchTransition(
+    branch,
+    effects: [
+      KeepDraft(branch.draft),
+      StrokeDrawn(
+        DrawnStroke(from: anchor.point, points: rest, mobility: state.mobility),
+      ),
+    ],
+  );
 }
 
 /// Rien si le crayon est déjà posé au bout de l'arête pour ouvrir un calque
@@ -298,11 +366,12 @@ SketchTransition _releaseOn(
     return _release(state, read);
   }
   final spot = start.spot;
-  final (_, edge) = _edgeOf(read.keptSketches, (
+  final (sketch, edge) = _edgeOf(read.keptSketches, (
     sketchId: start.sketchId,
     edgeId: edgeId,
   ));
   if (spot is! SketchVertexSpot ||
+      sketch == null ||
       edge == null ||
       spot.edgeId != edgeId ||
       (sketchId != null && sketchId != start.sketchId)) {
@@ -332,6 +401,15 @@ SketchTransition _releaseOn(
           sources: forward ? sources : [StoredSpan(0, sources.last.value)],
         ),
       ),
+      StrokeDrawn(
+        DrawnStroke(
+          from: forward
+              ? start.point
+              : read.projector.toWorld(sketch.lineOf(edge)[end]),
+          points: forward ? drawn.points : drawn.points.reversed.toList(),
+          mobility: sketch.mobility,
+        ),
+      ),
     ],
   );
 }
@@ -342,7 +420,9 @@ SketchTransition _releaseOn(
 /// tracé en vient.
 SketchTransition _choosing(SketchEditorState state, MobilityType type) {
   final draft = state.draft;
-  if (draft == null || !draft.hasSegment || draft.lastRun.mobility == type) {
+  if (draft == null ||
+      !draft.hasSegment ||
+      draft.mobilities.last.value == type) {
     return SketchTransition(state.choosing(type));
   }
   return SketchTransition(state, effects: [AfterWrites(SketchReopenIn(type))]);

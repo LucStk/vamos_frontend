@@ -10,6 +10,7 @@ import 'package:vamos_cartographie/screens/shared/trip/mobility_type_display.dar
 import 'package:vamos_cartographie/screens/map/camera/map_camera_provider.dart';
 import 'package:vamos_cartographie/screens/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/screens/map/engine/trip_history.dart';
+import 'package:vamos_cartographie/screens/map/modes/trip_edit/sketch/magnet/magnet_button.dart';
 import 'package:vamos_cartographie/screens/map/modes/trip_edit/sketch/providers/sketch_mobility_type_provider.dart';
 import 'package:vamos_cartographie/screens/map/ui/chrome/sheets/sheet_metrics.dart';
 import 'package:vamos_cartographie/screens/map/ui/shared/controls/map_style_button.dart';
@@ -23,9 +24,9 @@ import 'package:path_editor/path_editor.dart';
 ///
 /// - **le crayon** se pose au bout de la route (sur le départ s'il n'y en a
 ///   pas encore). Sa boîte s'ouvre à sa droite : la mobilité en cours (la
-///   toucher ouvre le choix des mobilités) et la baguette, qui recale la
-///   dernière portion du tracé sur les voies. Le reprendre le repose et
-///   referme sa boîte ;
+///   toucher ouvre le choix des mobilités) et l'aimant ([MagnetButton]), qui
+///   pose chaque trait sur les voies au lever du doigt. Le reprendre le
+///   repose et referme sa boîte ;
 /// - **les lignes**, à côté du crayon, posent une ligne point par point,
 ///   n'importe où. Leur boîte porte, comme celle du crayon, la mobilité des
 ///   lignes à venir. Les reprendre les repose ;
@@ -229,7 +230,7 @@ class _TripEditToolbarState extends ConsumerState<TripEditToolbar> {
                   active: pencilInHand,
                   onPressed: _pencil,
                 ),
-                extras: [mobilityButton(_pencilBox)],
+                extras: [mobilityButton(_pencilBox), MagnetButton(_tripId)],
               ),
               // Les lignes, à côté du crayon, et comme lui leur mobilité.
               _ToolBox(

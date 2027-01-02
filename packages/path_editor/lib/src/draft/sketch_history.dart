@@ -74,6 +74,20 @@ List<SketchSpan<T>> _opened<T extends Object>(
   return [...spans, SketchSpan(at, value)];
 }
 
+/// La valeur de [spans] au point [at]. Null s'il n'y en a pas.
+T? _valueAt<T extends Object>(List<SketchSpan<T>> spans, int at) =>
+    spans.where((s) => s.startIndex <= at).lastOrNull?.value;
+
+/// [spans] vu depuis le point [at], qui en devient le premier.
+List<SketchSpan<T>> _from<T extends Object>(
+  List<SketchSpan<T>> spans,
+  int at,
+) => [
+  if (_valueAt(spans, at) case final value?) SketchSpan(0, value),
+  for (final span in spans)
+    if (span.startIndex > at) SketchSpan(span.startIndex - at, span.value),
+];
+
 /// Historique d'actions du tracé avec curseur undo/redo.
 ///
 /// Immutable : chaque mutation renvoie une nouvelle instance.
@@ -170,32 +184,21 @@ final class SketchHistory {
             for (final span in mobilities)
               if (span.startIndex < keep) span,
           ];
-        case SnapStep(sections: final sections):
-          // Le recalage ne porte que sur la dernière portion : les précédentes
-          // ont été dessinées dans une autre mobilité, donc sur un autre
-          // réseau, et elles gardent leur géométrie.
-          final at = mobilities.isEmpty ? 0 : mobilities.last.startIndex;
-          final mobility = mobilities.isEmpty
-              ? kDefaultMobility
-              : mobilities.last.value;
-          if (at == 0) {
-            // Le point d'ouverture survit : le tracé doit continuer de partir
-            // exactement de l'origine du voyage.
-            points = <WorldOffset>[?startPoint];
-            sources = <SketchSpan<GeometrySource>>[];
-            mobilities = <SketchSpan<MobilityType>>[];
-          } else {
-            // La portion recalée repart du dernier point de la précédente.
-            points = points.sublist(0, at);
-            sources = [
-              for (final span in sources)
-                if (span.startIndex < at) span,
-            ];
-            mobilities = [
-              for (final span in mobilities)
-                if (span.startIndex < at) span,
-            ];
-          }
+        case SnapStep(:final sections, :final at, :final count):
+          final after = at + count;
+          final mobility = _valueAt(mobilities, at) ?? kDefaultMobility;
+          final tail = points.sublist(after);
+          final tailSources = _from(sources, after);
+          final tailMobilities = _from(mobilities, after);
+          points = points.sublist(0, at);
+          sources = [
+            for (final span in sources)
+              if (span.startIndex < at) span,
+          ];
+          mobilities = [
+            for (final span in mobilities)
+              if (span.startIndex < at) span,
+          ];
           for (final section in sections) {
             if (section.points.isEmpty) continue;
             // La provenance d'une portion vaut pour les segments qu'elle
@@ -203,6 +206,24 @@ final class SketchHistory {
             sources = _opened(sources, points.length, section.source);
             mobilities = _opened(mobilities, points.length, mobility);
             points = [...points, ...section.points];
+          }
+          // Ce qui suit le trait, décalé d'autant.
+          if (tail.isNotEmpty) {
+            for (final span in tailSources) {
+              sources = _opened(
+                sources,
+                points.length + span.startIndex,
+                span.value,
+              );
+            }
+            for (final span in tailMobilities) {
+              mobilities = _opened(
+                mobilities,
+                points.length + span.startIndex,
+                span.value,
+              );
+            }
+            points = [...points, ...tail];
           }
       }
     }

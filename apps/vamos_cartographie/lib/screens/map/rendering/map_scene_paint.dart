@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:vamos_cartographie/screens/map/camera/map_camera_provider.dart';
 import 'package:vamos_cartographie/screens/map/engine/mode_machine.dart';
+import 'package:vamos_cartographie/screens/map/modes/trip_edit/sketch/magnet/sketch_magnet.dart';
 import 'package:vamos_cartographie/screens/map/rendering/map_scene_painter.dart';
 import 'package:vamos_cartographie/screens/map/rendering/visual_transitions.dart';
 import 'package:vamos_cartographie/screens/map/scene/map_scene.dart';
@@ -26,6 +27,12 @@ class _MapScenePaintState extends ConsumerState<MapScenePaint>
   bool _generating = false;
   bool _reduceMotion = false;
 
+  /// Un voyage se charge, un itinéraire se calcule, ou un trait se recale.
+  bool _animates() =>
+      _loadingTrip(ref.read(mapModeProvider)) ||
+      ref.read(modeBusyProvider) ||
+      ref.read(magnetWorkingProvider);
+
   /// La boucle ne tourne que pendant une génération, et seulement si
   /// l'utilisateur n'a pas demandé de réduire les animations.
   void _sync() => _transitions.looping = _generating && !_reduceMotion;
@@ -36,8 +43,7 @@ class _MapScenePaintState extends ConsumerState<MapScenePaint>
     _transitions = VisualTransitions(this)
       // Premier rendu : sans animation.
       ..setTargets(ref.read(mapSceneProvider).traits, animate: false);
-    _generating =
-        _loadingTrip(ref.read(mapModeProvider)) || ref.read(modeBusyProvider);
+    _generating = _animates();
     _sync();
   }
 
@@ -61,14 +67,14 @@ class _MapScenePaintState extends ConsumerState<MapScenePaint>
       mapSceneProvider.select((s) => s.traits),
       (_, next) => _transitions.setTargets(next),
     );
-    ref.listen(mapModeProvider.select(_loadingTrip), (_, on) {
-      _generating = on || ref.read(modeBusyProvider);
+    void animate(_, _) {
+      _generating = _animates();
       _sync();
-    });
-    ref.listen(modeBusyProvider, (_, on) {
-      _generating = on || _loadingTrip(ref.read(mapModeProvider));
-      _sync();
-    });
+    }
+
+    ref.listen(mapModeProvider.select(_loadingTrip), animate);
+    ref.listen(modeBusyProvider, animate);
+    ref.listen(magnetWorkingProvider, animate);
 
     final camera = ref.watch(mapCameraProvider);
     final items = ref.watch(mapSceneProvider.select((s) => s.items));
