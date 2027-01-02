@@ -5,6 +5,7 @@ import 'package:flutter_map_vector_tiles/flutter_map_vector_tiles.dart' as vt;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vamos_cartographie/routing/trip_navigation.dart';
 import 'package:vamos_cartographie/screens/atlas/providers/atlas_camera_provider.dart';
 import 'package:vamos_cartographie/screens/atlas/providers/atlas_providers.dart';
 import 'package:vamos_cartographie/screens/atlas/territory_map/plate_painter.dart';
@@ -24,7 +25,8 @@ const _fitPadding = MapEdgeInsets.all(24);
 /// pincer comme sur l'Explorer — mais chaque changement de cadre la recale sur
 /// le territoire visé, d'un mouvement animé.
 ///
-/// Deux gestes sur les territoires, qui cohabitent avec ceux de la carte :
+/// Un **appui** sur le tracé ou le numéro d'un voyage l'ouvre. Ailleurs, deux
+/// gestes sur les territoires, qui cohabitent avec ceux de la carte :
 ///
 /// - **appui** sur un territoire : il devient le cadre, et la planche descend
 ///   d'une échelle. Appui à côté : la sélection est abandonnée. Il passe par
@@ -136,6 +138,16 @@ class _PlateViewState extends ConsumerState<PlateView>
   void _onTap(LatLng point) {
     final geometry = _geometry;
     if (geometry == null) return;
+    // Les voyages avant les territoires : ils sont dessinés par-dessus.
+    final trip = geometry.hitTrip(
+      geometry.world(point),
+      ref.read(atlasVisibleTripsProvider),
+      _camera.zoomScaleListenable.value,
+    );
+    if (trip != null) {
+      openTripOnMap(context, ref, trip);
+      return;
+    }
     // Les enfants d'abord : ils sont dans le cadre, donc par-dessus, et un
     // voisin qui mord sur le cadre ne doit pas leur voler l'appui.
     final touched =

@@ -3,14 +3,49 @@ import 'package:vamos_cartographie/ui_kit/theme/theme.dart';
 import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 class CreateTripCard extends StatelessWidget {
-  const CreateTripCard({super.key, required this.onTap});
+  const CreateTripCard({super.key, required this.onTap, this.compact = false});
 
   final VoidCallback onTap;
+
+  /// Une ligne basse, comme [TripCard.compact].
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+
+    if (compact) {
+      return Card(
+        margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
+        color: colors.surface,
+        elevation: 2,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(AppTokens.radiusM)),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(
+              children: [
+                Icon(Icons.add_circle_outline, color: colors.primary),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    context.l10n.createTripTitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleMedium,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
 
     // Même cadre que [TripCard], sa voisine dans la grille.
     return Card(

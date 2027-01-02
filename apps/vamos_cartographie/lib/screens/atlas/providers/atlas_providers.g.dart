@@ -309,6 +309,76 @@ abstract class _$AtlasSelection extends $Notifier<Set<TerritoryId>> {
   }
 }
 
+/// Ce qu'on veut voir dans l'Atlas : mobilité principale, durée, distance.
+///
+/// Propres à l'Atlas, le seul endroit où on les règle : appliqués aussi à
+/// l'Explorer, ils y cacheraient des voyages sans que rien ne le dise.
+
+@ProviderFor(AtlasFilters)
+final atlasFiltersProvider = AtlasFiltersProvider._();
+
+/// Ce qu'on veut voir dans l'Atlas : mobilité principale, durée, distance.
+///
+/// Propres à l'Atlas, le seul endroit où on les règle : appliqués aussi à
+/// l'Explorer, ils y cacheraient des voyages sans que rien ne le dise.
+final class AtlasFiltersProvider
+    extends $NotifierProvider<AtlasFilters, TripDiscoveryFilters> {
+  /// Ce qu'on veut voir dans l'Atlas : mobilité principale, durée, distance.
+  ///
+  /// Propres à l'Atlas, le seul endroit où on les règle : appliqués aussi à
+  /// l'Explorer, ils y cacheraient des voyages sans que rien ne le dise.
+  AtlasFiltersProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'atlasFiltersProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$atlasFiltersHash();
+
+  @$internal
+  @override
+  AtlasFilters create() => AtlasFilters();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(TripDiscoveryFilters value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<TripDiscoveryFilters>(value),
+    );
+  }
+}
+
+String _$atlasFiltersHash() => r'76b58d453a2eb1ff3d1822b27c8d5a6a86691050';
+
+/// Ce qu'on veut voir dans l'Atlas : mobilité principale, durée, distance.
+///
+/// Propres à l'Atlas, le seul endroit où on les règle : appliqués aussi à
+/// l'Explorer, ils y cacheraient des voyages sans que rien ne le dise.
+
+abstract class _$AtlasFilters extends $Notifier<TripDiscoveryFilters> {
+  TripDiscoveryFilters build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<TripDiscoveryFilters, TripDiscoveryFilters>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<TripDiscoveryFilters, TripDiscoveryFilters>,
+              TripDiscoveryFilters,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
 /// Charge la bibliothèque de la sélection, page par page : la logique est
 /// dans `AtlasPaging` (discovery_application).
 
@@ -348,7 +418,7 @@ final class AtlasLibraryProvider
   }
 }
 
-String _$atlasLibraryHash() => r'f29077ea62b15c62950b00c431e165acb9a3f8dd';
+String _$atlasLibraryHash() => r'1919578773fb7344db9a0c8fa267d022e35b33bc';
 
 /// Charge la bibliothèque de la sélection, page par page : la logique est
 /// dans `AtlasPaging` (discovery_application).
@@ -416,7 +486,7 @@ final class AtlasVisibleRowsProvider
   }
 }
 
-String _$atlasVisibleRowsHash() => r'55d56014aa957e47711a99a440c79508e8c5b5d4';
+String _$atlasVisibleRowsHash() => r'cd49aed12d0d915c358a55c2185570a1900fe586';
 
 /// La fenêtre visible de la bibliothèque, poussée par son défilement.
 ///

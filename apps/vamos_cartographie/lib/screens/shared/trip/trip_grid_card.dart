@@ -11,12 +11,12 @@ import 'package:vamos_cartographie/data/account/user_profile/user_profile.dart';
 import 'package:vamos_cartographie/screens/map/objects/trip/style/trip_palette.dart';
 import 'package:vamos_cartographie/routing/routes/auth_routes.dart';
 import 'package:vamos_cartographie/core/l10n/l10n.dart';
-import 'package:vamos_cartographie/ui_kit/theme/theme.dart';
 import 'package:discovery_application/discovery_application.dart';
 
 /// La carte d'un voyage dans la grille de l'Atlas et de la Découverte : celle
 /// des profils ([TripCard]), avec les chiffres (jours, kilomètres, mobilité
-/// principale) et l'auteur sous le titre, et le bouton favori.
+/// principale) et l'auteur sous le titre, et le bouton favori. En [compact], une
+/// ligne basse de toute la largeur, sans image.
 ///
 /// Titre, auteur et photos viennent des stores, remplis à la réception des
 /// voyages : la carte ne charge rien.
@@ -26,6 +26,7 @@ class TripGridCard extends ConsumerWidget {
     required this.trip,
     required this.onTap,
     this.badge,
+    this.compact = false,
   });
 
   final VisibleTrip trip;
@@ -35,6 +36,8 @@ class TripGridCard extends ConsumerWidget {
 
   /// Numéro de légende, quand la carte est reliée à un tracé numéroté (l'Atlas).
   final int? badge;
+
+  final bool compact;
 
   /// Largeur visée d'une carte : de quoi en mettre deux sur un téléphone,
   /// trois sur un grand téléphone couché ou une tablette.
@@ -49,9 +52,18 @@ class TripGridCard extends ConsumerWidget {
   /// La hauteur y est fixe, ce qui rend la fenêtre visible calculable par une
   /// division (l'Atlas en a besoin).
   static SliverGridDelegateWithFixedCrossAxisCount gridDelegate(
+    BuildContext context,
     double width,
-    EdgeInsets padding,
-  ) {
+    EdgeInsets padding, {
+    required bool compact,
+  }) {
+    if (compact) {
+      return SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 1,
+        mainAxisSpacing: TripCard.rowSpacing,
+        mainAxisExtent: TripCard.rowHeight(context),
+      );
+    }
     final columns = (width / _targetWidth).floor().clamp(2, 1 << 30);
     final cardWidth =
         (width - padding.horizontal - _spacing * (columns - 1)) / columns;
@@ -72,10 +84,60 @@ class TripGridCard extends ConsumerWidget {
     final summary = ref.watch(tripSummaryProvider(trip.id));
     final owner = ref.watch(_ownerProvider(summary.trip.ownerId));
 
+    final number = badge == null
+        ? null
+        : _Badge(number: badge!, tripId: trip.id);
+
+    if (compact) {
+      final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+      final mobility = trip.mainMobility?.display;
+      return TripCard(
+        compact: true,
+        tripSummary: summary,
+        onTap: onTap,
+        badge: number,
+        details: Text(
+          [
+            _daysAndDistance(context.l10n, trip),
+            if (owner != null) owner.profileName,
+          ].join(' · '),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: Theme.of(
+            context,
+          ).textTheme.labelMedium?.copyWith(color: muted),
+        ),
+        action: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (mobility != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Tooltip(
+                  message: mobility.label(context.l10n),
+                  child: Icon(mobility.icon, size: 18, color: muted),
+                ),
+              ),
+            IconButtonTheme(
+              data: IconButtonThemeData(
+                style: IconButton.styleFrom(
+                  backgroundColor: Colors.transparent,
+                ),
+              ),
+              child: TripFavoriteButton(
+                tripId: trip.id,
+                askVisitorToSignIn: true,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
     return TripCard(
       tripSummary: summary,
       onTap: onTap,
-      badge: badge == null ? null : _Badge(number: badge!, tripId: trip.id),
+      badge: number,
       // Lisible sur n'importe quelle photo, comme le menu des cartes de profil.
       action: IconButtonTheme(
         data: IconButtonThemeData(
@@ -100,110 +162,6 @@ class TripGridCard extends ConsumerWidget {
             _Author(owner: owner),
           ],
         ],
-      ),
-    );
-  }
-}
-
-/// Le même voyage sur une ligne basse, de toute la largeur et sans image : la
-/// liste compacte de l'Atlas.
-class TripRowCard extends ConsumerWidget {
-  const TripRowCard({
-    super.key,
-    required this.trip,
-    required this.onTap,
-    required this.badge,
-  });
-
-  final VisibleTrip trip;
-  final VoidCallback onTap;
-  final int badge;
-
-  /// Une ligne par voyage, à hauteur fixe comme la grille de [TripGridCard].
-  static SliverGridDelegateWithFixedCrossAxisCount gridDelegate(
-    BuildContext context,
-  ) => SliverGridDelegateWithFixedCrossAxisCount(
-    crossAxisCount: 1,
-    mainAxisSpacing: 6,
-    // Deux lignes de texte, à la taille choisie dans les réglages.
-    mainAxisExtent: 12 + MediaQuery.textScalerOf(context).scale(44),
-  );
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final summary = ref.watch(tripProvider(trip.id));
-    if (summary == null) return const SizedBox.shrink();
-
-    final theme = Theme.of(context);
-    final owner = ref.watch(_ownerProvider(summary.ownerId));
-    final muted = theme.colorScheme.onSurfaceVariant;
-    final mobility = trip.mainMobility?.display;
-
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      margin: EdgeInsets.zero,
-      color: theme.colorScheme.surface,
-      elevation: 2,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(AppTokens.radiusM)),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.only(left: 12, right: 4),
-          child: Row(
-            children: [
-              _Badge(number: badge, tripId: trip.id),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      summary.title.isEmpty
-                          ? context.l10n.tripUntitled
-                          : summary.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.heading,
-                    ),
-                    Text(
-                      [
-                        _daysAndDistance(context.l10n, trip),
-                        if (owner != null) owner.profileName,
-                      ].join(' · '),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: muted,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              if (mobility != null)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: Tooltip(
-                    message: mobility.label(context.l10n),
-                    child: Icon(mobility.icon, size: 18, color: muted),
-                  ),
-                ),
-              IconButtonTheme(
-                data: IconButtonThemeData(
-                  style: IconButton.styleFrom(
-                    backgroundColor: Colors.transparent,
-                  ),
-                ),
-                child: TripFavoriteButton(
-                  tripId: trip.id,
-                  askVisitorToSignIn: true,
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

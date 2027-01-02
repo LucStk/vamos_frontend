@@ -2,6 +2,8 @@
 // de celui de Flutter, et les importer tous les deux rendrait le nom ambigu.
 // import 'dart:ui' show Path;
 
+import 'dart:math' as math;
+
 import 'package:domain_core/domain_core.dart' show WorldOffset;
 import 'package:flutter/foundation.dart';
 // `Path` est masqué : latlong2 en a un (générique, pour lisser une trace), et
@@ -9,6 +11,7 @@ import 'package:flutter/foundation.dart';
 // qui gagne — en silence, d'où un `Path<LatLng>` qui ne sait rien dessiner.
 import 'package:latlong2/latlong.dart' hide Path;
 import 'package:material_ui/material_ui.dart';
+import 'package:trip_application/trip_application.dart' show TripId;
 import 'package:vamos_cartographie/screens/map/camera/flutter_map_camera.dart';
 import 'package:vamos_cartographie/screens/map/objects/trip/style/trip_palette.dart';
 import 'package:discovery_application/discovery_application.dart';
@@ -110,6 +113,62 @@ final class PlateGeometry {
     }
     if (longest.isEmpty) return null;
     return longest[longest.length ~/ 2];
+  }
+
+  /// Le voyage sous le doigt, ou `null`. [scale] : pixels d'écran par unité
+  /// du repère monde.
+  ///
+  /// Les numéros d'abord, peints par-dessus les tracés ; sinon le tracé le
+  /// plus proche.
+  TripId? hitTrip(Offset world, List<AtlasTripRow> trips, double scale) {
+    TripId? nearest(
+      double reach,
+      double Function(List<List<LatLng>> preview) distance,
+    ) {
+      TripId? found;
+      var best = reach / scale;
+      for (final row in trips) {
+        final d = distance(row.trip.preview);
+        if (d > best) continue;
+        best = d;
+        found = row.trip.id;
+      }
+      return found;
+    }
+
+    return nearest(_labelReach, (preview) {
+          final at = label(preview);
+          return at == null
+              ? double.infinity
+              : (this.world(at) - world).distance;
+        }) ??
+        nearest(_traceReach, (preview) {
+          var best = double.infinity;
+          for (final part in preview) {
+            final points = [for (final point in part) this.world(point)];
+            for (var i = 1; i < points.length; i++) {
+              best = math.min(
+                best,
+                _toSegment(world, points[i - 1], points[i]),
+              );
+            }
+          }
+          return best;
+        });
+  }
+
+  /// Jusqu'où un doigt peut manquer un numéro ou un tracé, en pixels d'écran.
+  /// Peu pour le tracé : à côté, c'est le territoire qu'on vise.
+  static const _labelReach = 18.0;
+  static const _traceReach = 12.0;
+
+  static double _toSegment(Offset p, Offset a, Offset b) {
+    final ab = b - a;
+    final length = ab.distanceSquared;
+    if (length == 0) return (p - a).distance;
+    final ap = p - a;
+    final t = ((ap.dx * ab.dx + ap.dy * ab.dy) / length).clamp(0.0, 1.0);
+    return (ap - ab * t).distance;
   }
 
   Offset world(LatLng point) => _camera.latLngToWorldOffset(point).value;

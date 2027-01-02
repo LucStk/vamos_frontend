@@ -1,8 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vamos_cartographie/screens/discover/providers/discover_feed_provider.dart';
 import 'package:vamos_cartographie/data/account/auth/providers/providers.dart';
 import 'package:vamos_cartographie/screens/shared/trip/trip_grid_card.dart';
+import 'package:vamos_cartographie/screens/shared/trip/trip_list_view.dart';
 import 'package:vamos_cartographie/routing/presentation/map_switch_bar.dart';
 import 'package:vamos_cartographie/routing/tabs_container.dart';
 import 'package:vamos_cartographie/routing/routes/auth_routes.dart';
@@ -46,12 +49,19 @@ class DiscoverScreen extends StatelessWidget {
             bottom: false,
             child: Column(
               children: [
-                TabBar(
-                  isScrollable: true,
-                  tabAlignment: TabAlignment.start,
-                  tabs: [
-                    for (final tab in _tabs)
-                      Tab(text: _tabLabel(context.l10n, tab)),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TabBar(
+                        isScrollable: true,
+                        tabAlignment: TabAlignment.start,
+                        tabs: [
+                          for (final tab in _tabs)
+                            Tab(text: _tabLabel(context.l10n, tab)),
+                        ],
+                      ),
+                    ),
+                    const CompactTripsButton(),
                   ],
                 ),
                 Expanded(
@@ -71,18 +81,52 @@ class DiscoverScreen extends StatelessWidget {
 
 /// La grille d'un onglet : tirer pour rafraîchir, la suite arrive en
 /// approchant du bas.
-class _FeedGrid extends ConsumerWidget {
+class _FeedGrid extends ConsumerStatefulWidget {
   const _FeedGrid({required this.tab});
 
   final TripFeedTab tab;
 
+  @override
+  ConsumerState<_FeedGrid> createState() => _FeedGridState();
+}
+
+class _FeedGridState extends ConsumerState<_FeedGrid> {
   static const _padding = EdgeInsets.all(12);
 
   /// Distance au bas, en pixels, à laquelle on demande la page suivante.
   static const _loadAhead = 600.0;
 
+  final _controller = ScrollController();
+  SliverGridDelegateWithFixedCrossAxisCount? _grid;
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  /// La présentation change : le voyage qui était en haut y reste.
+  void _keepFirst() {
+    final before = _grid;
+    if (before == null || !_controller.hasClients) return;
+    final row =
+        math.max(0, _controller.offset - _padding.top) ~/ tripRowExtent(before);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_controller.hasClients) return;
+      jumpToTrip(
+        _controller,
+        row * before.crossAxisCount,
+        grid: _grid!,
+        top: _padding.top,
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tab = widget.tab;
+    final compact = ref.watch(compactTripsProvider);
+    ref.listen(compactTripsProvider, (_, _) => _keepFirst());
     final feed = ref.watch(discoverFeedProvider(tab));
     final notifier = ref.read(discoverFeedProvider(tab).notifier);
 
@@ -118,20 +162,24 @@ class _FeedGrid extends ConsumerWidget {
           builder: (context, constraints) => CustomScrollView(
             // Garde sa position quand on change d'onglet puis revient.
             key: PageStorageKey(tab),
+            controller: _controller,
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
               SliverPadding(
                 padding: _padding,
                 sliver: SliverGrid.builder(
-                  gridDelegate: TripGridCard.gridDelegate(
+                  gridDelegate: _grid = TripGridCard.gridDelegate(
+                    context,
                     constraints.maxWidth,
                     _padding,
+                    compact: compact,
                   ),
                   itemCount: feed.trips.length,
                   itemBuilder: (context, index) {
                     final trip = feed.trips[index];
                     return TripGridCard(
                       trip: trip,
+                      compact: compact,
                       onTap: () => openTripOnMap(context, ref, trip.id),
                     );
                   },

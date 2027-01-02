@@ -1,7 +1,9 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/screens/account/user_profile/trips/create_trip_card.dart';
 import 'package:vamos_cartographie/screens/shared/trip/trip_card.dart';
+import 'package:vamos_cartographie/screens/shared/trip/trip_list_view.dart';
 import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 class TripLibrary extends StatelessWidget {
@@ -109,6 +111,7 @@ class _TripLibraryHeader extends StatelessWidget {
                 context.l10n.tripCount(count),
                 style: textTheme.bodySmall,
               ),
+            const CompactTripsButton(),
           ],
         ),
         const SizedBox(height: 8),
@@ -125,7 +128,7 @@ class _TripLibraryHeader extends StatelessWidget {
   }
 }
 
-class _TripGrid extends StatelessWidget {
+class _TripGrid extends ConsumerWidget {
   const _TripGrid({
     required this.trips,
     required this.onOpenTrip,
@@ -140,8 +143,36 @@ class _TripGrid extends StatelessWidget {
   final ValueChanged<TripId>? onDeleteTrip;
   final ValueChanged<TripId>? onRemoveFavorite;
 
+  Widget _card(TripSummary summary, {required bool compact}) => TripCard(
+    compact: compact,
+    tripSummary: summary,
+    onTap: () => onOpenTrip(summary.trip),
+    onDelete: onDeleteTrip == null
+        ? null
+        : () => onDeleteTrip!(summary.trip.id),
+    onRemoveFavorite: onRemoveFavorite == null
+        ? null
+        : () => onRemoveFavorite!(summary.trip.id),
+  );
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(compactTripsProvider)) {
+      final height = TripCard.rowHeight(context);
+      return Column(
+        spacing: TripCard.rowSpacing,
+        children: [
+          if (onCreateTrip != null)
+            SizedBox(
+              height: height,
+              child: CreateTripCard(onTap: onCreateTrip!, compact: true),
+            ),
+          for (final summary in trips)
+            SizedBox(height: height, child: _card(summary, compact: true)),
+        ],
+      );
+    }
+
     return LayoutBuilder(
       builder: (context, constraints) {
         const spacing = 12.0;
@@ -171,16 +202,7 @@ class _TripGrid extends StatelessWidget {
               SizedBox(
                 width: cardWidth,
                 height: cardHeight,
-                child: TripCard(
-                  tripSummary: summary,
-                  onTap: () => onOpenTrip(summary.trip),
-                  onDelete: onDeleteTrip == null
-                      ? null
-                      : () => onDeleteTrip!(summary.trip.id),
-                  onRemoveFavorite: onRemoveFavorite == null
-                      ? null
-                      : () => onRemoveFavorite!(summary.trip.id),
-                ),
+                child: _card(summary, compact: false),
               ),
           ],
         );

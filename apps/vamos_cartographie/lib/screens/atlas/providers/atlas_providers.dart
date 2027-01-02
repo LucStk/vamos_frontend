@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vamos_cartographie/data/discovery/atlas/providers/atlas_repository_provider.dart';
 import 'package:vamos_cartographie/data/trip/trip/injection/trip_data_loader.dart';
-import 'package:vamos_cartographie/screens/map/layers/trip_discovery_provider.dart';
 import 'package:vamos_cartographie/data/account/user_profile/user_profile.dart';
 import 'package:discovery_application/discovery_application.dart';
 import 'package:domain_core/domain_core.dart';
@@ -110,6 +109,18 @@ class AtlasSelection extends _$AtlasSelection {
   void clear() => state = const {};
 }
 
+/// Ce qu'on veut voir dans l'Atlas : mobilité principale, durée, distance.
+///
+/// Propres à l'Atlas, le seul endroit où on les règle : appliqués aussi à
+/// l'Explorer, ils y cacheraient des voyages sans que rien ne le dise.
+@Riverpod(keepAlive: true)
+class AtlasFilters extends _$AtlasFilters {
+  @override
+  TripDiscoveryFilters build() => TripDiscoveryFilters.none;
+
+  void set(TripDiscoveryFilters filters) => state = filters;
+}
+
 /// Charge la bibliothèque de la sélection, page par page : la logique est
 /// dans `AtlasPaging` (discovery_application).
 @Riverpod(keepAlive: true)
@@ -124,9 +135,7 @@ class AtlasLibrary extends _$AtlasLibrary with AtlasPaging {
     // bibliothèque que quand on change vraiment de territoire.
     ref.watch(atlasPlateProvider.select((plate) => plate.value?.frame));
     ref.watch(atlasSelectionProvider);
-    // Les mêmes filtres que l'Explorer : ce que l'utilisateur veut voir ne
-    // dépend pas de la vue par laquelle il le cherche.
-    ref.watch(tripDiscoveryFiltersProvider);
+    ref.watch(atlasFiltersProvider);
     return restart();
   }
 
@@ -143,7 +152,7 @@ class AtlasLibrary extends _$AtlasLibrary with AtlasPaging {
   }
 
   @override
-  TripDiscoveryFilters get filters => ref.read(tripDiscoveryFiltersProvider);
+  TripDiscoveryFilters get filters => ref.read(atlasFiltersProvider);
 
   @override
   bool get active => ref.mounted;
@@ -173,8 +182,11 @@ class AtlasLibrary extends _$AtlasLibrary with AtlasPaging {
 class AtlasVisibleRows extends _$AtlasVisibleRows {
   @override
   ({int first, int last}) build() {
-    // Changer de cadre remet la liste en haut.
-    ref.watch(atlasFrameProvider);
+    // Changer de cadre remet la liste en haut. Le territoire, comme pour la
+    // bibliothèque, et non l'identifiant demandé : toucher le cadre de la
+    // première ouverture (`null`) le nomme sans en changer, et la liste, qui
+    // ne bouge pas, ne redirait pas sa fenêtre — plus aucun tracé.
+    ref.watch(atlasPlateProvider.select((plate) => plate.value?.frame));
     return (first: 0, last: -1);
   }
 

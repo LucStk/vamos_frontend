@@ -7,8 +7,10 @@ import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:path_editor/path_editor.dart' show MobilityType;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:trip_application/trip_application.dart';
+import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:user_profile_application/domain/user_profile_model.dart';
 import 'package:vamos_cartographie/core/l10n/l10n.dart';
 import 'package:vamos_cartographie/data/account/auth/data/auth_repository.dart';
@@ -19,8 +21,13 @@ import 'package:vamos_cartographie/data/trip/trip/injection/trip_data_loader.dar
 import 'package:vamos_cartographie/data/trip/trip/injection/user_trips_provider.dart';
 import 'package:vamos_cartographie/routing/app_router.dart';
 import 'package:vamos_cartographie/routing/presentation/map_switch_bar.dart';
+import 'package:vamos_cartographie/routing/trip_navigation.dart';
 import 'package:vamos_cartographie/screens/atlas/atlas_screen.dart';
+import 'package:vamos_cartographie/screens/atlas/providers/atlas_camera_provider.dart';
+import 'package:vamos_cartographie/screens/atlas/territory_map/plate_view.dart';
 import 'package:vamos_cartographie/screens/discover/discover_screen.dart';
+import 'package:vamos_cartographie/screens/map/engine/mode_machine.dart';
+import 'package:vamos_cartographie/screens/shared/trip/trip_card.dart';
 import 'package:vamos_cartographie/screens/shared/trip/trip_grid_card.dart';
 
 class _Auth extends Mock implements AuthRepository {}
@@ -63,15 +70,21 @@ class _Atlas implements AtlasRepository {
     ),
   );
 
+  /// Les filtres de la dernière demande.
+  TripDiscoveryFilters? asked;
+
   @override
   Future<Either<Failure, AtlasTripPage>> tripsInTerritories(
     Iterable<TerritoryId> territories,
     TripDiscoveryFilters filters, {
     int offset = 0,
     int limit = 20,
-  }) async => Right(
-    AtlasTripPage(trips: _trips, totalCount: _trips.length, hasMore: false),
-  );
+  }) async {
+    asked = filters;
+    return Right(
+      AtlasTripPage(trips: _trips, totalCount: _trips.length, hasMore: false),
+    );
+  }
 }
 
 class _Feed implements TripFeedRepository {
@@ -83,8 +96,15 @@ class _Feed implements TripFeedRepository {
   }) async => Right(TripFeedPage(trips: _trips, hasMore: false));
 }
 
+Finder cards({required bool compact}) =>
+    find.byWidgetPredicate((w) => w is TripGridCard && w.compact == compact);
+
 void main() {
-  Future<GoRouter> pumpTabs(WidgetTester tester, {UserId? me}) async {
+  Future<GoRouter> pumpTabs(
+    WidgetTester tester, {
+    UserId? me,
+    _Atlas? atlas,
+  }) async {
     SharedPreferences.setMockInitialValues({});
     tester.view.physicalSize = const Size(400, 800);
     tester.view.devicePixelRatio = 1;
@@ -105,7 +125,7 @@ void main() {
               me,
             ).overrideWith((ref) => [_trips.first.summary]),
           ],
-          atlasRepositoryProvider.overrideWithValue(_Atlas()),
+          atlasRepositoryProvider.overrideWithValue(atlas ?? _Atlas()),
           tripFeedRepositoryProvider.overrideWithValue(_Feed()),
         ],
         child: Consumer(
@@ -220,8 +240,8 @@ void main() {
 
     router.go('/atlas');
     await settle();
-    expect(find.byType(TripGridCard), findsWidgets);
-    expect(find.byType(TripRowCard), findsNothing);
+    expect(cards(compact: false), findsWidgets);
+    expect(cards(compact: true), findsNothing);
 
     // Une ligne de cartes plus bas : le voyage 2 est en haut.
     final step =
@@ -238,14 +258,14 @@ void main() {
 
     await tester.tap(find.byTooltip('Afficher en liste compacte'));
     await settle();
-    expect(find.byType(TripGridCard), findsNothing);
-    final rows = find.byType(TripRowCard);
-    expect(tester.widget<TripRowCard>(rows.hitTestable().first).badge, 3);
+    expect(cards(compact: false), findsNothing);
+    final rows = cards(compact: true);
+    expect(tester.widget<TripGridCard>(rows.hitTestable().first).badge, 3);
     expect(tester.getSize(rows.first).width, greaterThan(350));
 
     await tester.tap(find.byTooltip('Afficher en cartes'));
     await settle();
-    expect(find.byType(TripRowCard), findsNothing);
+    expect(cards(compact: true), findsNothing);
     expect(find.text('Voyage 2').hitTestable(), findsOneWidget);
   });
 
@@ -268,5 +288,113 @@ void main() {
     expect(find.text('Se connecter'), findsNothing);
     expect(find.text('Créer un voyage'), findsOneWidget);
     expect(find.text('Voyage 0').hitTestable(), findsOneWidget);
+  });
+
+  Future<void> settle(WidgetTester tester) async {
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+  }
+
+  testWidgets('le choix compact vaut pour la Découverte et Home', (
+    tester,
+  ) async {
+    final router = await pumpTabs(tester, me: _owner.id);
+    router.go('/decouverte');
+    await settle(tester);
+
+    // Une ligne de cartes plus bas : le voyage 2 est en haut, et y reste.
+    final list = tester.widget<CustomScrollView>(
+      find.byKey(const PageStorageKey(TripFeedTab.forYou)),
+    );
+    final step =
+        tester.getTopLeft(find.text('Voyage 2')).dy -
+        tester.getTopLeft(find.text('Voyage 0')).dy;
+    list.controller!.jumpTo(step + 12);
+    await settle(tester);
+    await tester.tap(find.byTooltip('Afficher en liste compacte'));
+    await settle(tester);
+    final first = tester.widget<TripGridCard>(
+      cards(compact: true).hitTestable().first,
+    );
+    expect(first.trip.id, _trips[2].id);
+
+    router.go('/home');
+    await settle(tester);
+    expect(find.text('Créer un voyage'), findsOneWidget);
+    final mine = tester.widget<TripCard>(find.byType(TripCard).hitTestable());
+    expect(mine.compact, isTrue);
+    expect(find.byTooltip('Options du voyage'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Afficher en cartes').hitTestable());
+    await settle(tester);
+    expect(
+      tester.widget<TripCard>(find.byType(TripCard).hitTestable()).compact,
+      isFalse,
+    );
+  });
+
+  testWidgets('un appui sur un tracé de l’Atlas ouvre son voyage', (
+    tester,
+  ) async {
+    final router = await pumpTabs(tester);
+    router.go('/atlas');
+    await settle(tester);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(AtlasScreen)),
+    );
+    final camera = container.read(atlasCameraProvider);
+    Offset screen(LatLng at) =>
+        tester.getTopLeft(find.byType(PlateView)) +
+        camera.worldToScreen(camera.latLngToWorldOffset(at)).value;
+
+    // Loin du tracé : rien ne s'ouvre.
+    await tester.tapAt(screen(const LatLng(45.5, 1.5)) + const Offset(80, 0));
+    await settle(tester);
+    expect(container.read(mapModeProvider), isA<ExploreMode>());
+
+    // Entre les deux points du tracé, à quelques pixels.
+    await tester.tapAt(screen(const LatLng(45.5, 1.5)) + const Offset(6, 0));
+    await tester.pump(const Duration(milliseconds: 400));
+    final mode = container.read(mapModeProvider);
+    expect(mode, isA<TripMode>());
+    expect(container.read(tripOpenedFromProvider).location, '/atlas');
+    await settle(tester);
+  });
+
+  testWidgets('les filtres de l’Atlas partent au serveur, et s’effacent', (
+    tester,
+  ) async {
+    final atlas = _Atlas();
+    final router = await pumpTabs(tester, atlas: atlas);
+    router.go('/atlas');
+    await settle(tester);
+    expect(atlas.asked, TripDiscoveryFilters.none);
+
+    await tester.tap(find.byTooltip('Filtrer les voyages'));
+    await settle(tester);
+    await tester.tap(find.text('Vélo'));
+    final days = find.byType(RangeSlider).first;
+    await tester.timedDragFrom(
+      tester.getTopRight(days) + Offset(-24, tester.getSize(days).height / 2),
+      Offset(-tester.getSize(days).width / 2 + 24, 0),
+      const Duration(milliseconds: 300),
+    );
+    await settle(tester);
+    expect(find.text('Jusqu\'à 6 jours'), findsOneWidget);
+    await tester.tap(find.text('Appliquer'));
+    await settle(tester);
+    expect(
+      atlas.asked,
+      const TripDiscoveryFilters(mobilities: {MobilityType.bike}, maxDays: 6),
+    );
+
+    // Rouverts, ils sont comme on les a laissés.
+    await tester.tap(find.byTooltip('Filtrer les voyages'));
+    await settle(tester);
+    expect(find.text('Jusqu\'à 6 jours'), findsOneWidget);
+    await tester.tap(find.text('Réinitialiser'));
+    await settle(tester);
+    expect(atlas.asked, TripDiscoveryFilters.none);
   });
 }

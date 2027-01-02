@@ -735,10 +735,50 @@ class AppLocalizationsFr extends AppLocalizations {
       'Connectez-vous pour retrouver vos voyages ici.';
 
   @override
-  String get atlasShowCards => 'Afficher en cartes';
+  String get tripsShowCards => 'Afficher en cartes';
 
   @override
-  String get atlasShowCompactList => 'Afficher en liste compacte';
+  String get tripsShowCompactList => 'Afficher en liste compacte';
+
+  @override
+  String get filterTrips => 'Filtrer les voyages';
+
+  @override
+  String get filterMainMobility => 'Mobilité principale';
+
+  @override
+  String get filterDuration => 'Durée';
+
+  @override
+  String get filterDistance => 'Distance';
+
+  @override
+  String get filterAny => 'Toutes';
+
+  @override
+  String filterAtLeast(String value) {
+    return '$value et plus';
+  }
+
+  @override
+  String filterAtMost(String value) {
+    return 'Jusqu\'à $value';
+  }
+
+  @override
+  String filterBetween(String min, String max) {
+    return '$min à $max';
+  }
+
+  @override
+  String get filterReset => 'Réinitialiser';
+
+  @override
+  String get filterApply => 'Appliquer';
+
+  @override
+  String get atlasNoTripForFilters =>
+      'Aucun voyage ne correspond à ces filtres ici.\nÉlargissez-les, ou changez de territoire.';
 
   @override
   String get navAtlas => 'Atlas';
