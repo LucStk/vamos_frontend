@@ -51,7 +51,7 @@ final class MagnetItem extends LineItem {
 }
 
 List<MagnetItem> magnetItems(Ref ref, TripId tripId) => [
-  for (final (:stroke, zoom: _) in ref.watch(
+  for (final MagnetJob(:stroke) in ref.watch(
     sketchMagnetProvider(tripId).select((m) => m.working),
   ))
     MagnetItem([stroke.from, ...stroke.points]),

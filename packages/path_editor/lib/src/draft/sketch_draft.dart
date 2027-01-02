@@ -283,18 +283,13 @@ final class SketchDraft {
     if (run.isEmpty) return null;
     for (var at = all.length - run.length; at >= 0; at--) {
       var i = 0;
-      while (i < run.length && _samePoint(all[at + i], run[i])) {
+      while (i < run.length && samePoint(all[at + i], run[i])) {
         i++;
       }
       if (i == run.length) return at;
     }
     return null;
   }
-
-  /// Un tracé relu de ses latitudes revient au même point à un arrondi près.
-  /// Le monde tient dans 256 unités : la tolérance vaut environ un centimètre.
-  static bool _samePoint(WorldOffset a, WorldOffset b) =>
-      (a.value - b.value).distance < 1e-7;
 
   /// Annule la dernière action.
   SketchDraft undo() => canUndo ? _replaying(history.undo()) : this;

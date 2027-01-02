@@ -38,7 +38,16 @@ final class DrawnStroke {
   final List<WorldOffset> points;
 
   final MobilityType mobility;
+
+  /// Les deux traits ont un point en commun.
+  bool shares(DrawnStroke other) =>
+      points.any((a) => other.points.any((b) => samePoint(a, b)));
 }
+
+/// Un tracé relu de ses latitudes revient au même point à un arrondi près.
+/// Le monde tient dans 256 unités : la tolérance vaut environ un centimètre.
+bool samePoint(WorldOffset a, WorldOffset b) =>
+    (a.value - b.value).distance < 1e-7;
 
 /// À défaut de choix de l'utilisateur, la marche.
 const kDefaultMobility = MobilityType.walk;

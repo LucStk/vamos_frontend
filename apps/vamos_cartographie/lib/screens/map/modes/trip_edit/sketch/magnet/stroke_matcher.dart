@@ -5,6 +5,8 @@ import 'package:latlong2/latlong.dart';
 import 'package:path_editor/path_editor.dart';
 import 'package:tile_analysis/matching.dart';
 import 'package:trip_map_modes/trip_map_modes.dart';
+import 'package:vamos_cartographie/screens/map/modes/trip_edit/sketch/magnet/match_run_stub.dart'
+    if (dart.library.io) 'package:vamos_cartographie/screens/map/modes/trip_edit/sketch/magnet/match_run_io.dart';
 import 'package:vamos_cartographie/screens/map/modes/trip_edit/sketch/magnet/match_tile_loader.dart';
 
 /// La mobilité du recalage : elle choisit le réseau suivi (routes, voies
@@ -27,31 +29,34 @@ final class MatchTilesUnavailable implements Exception {
 }
 
 /// Recale [line], dessinée au zoom [drawZoom], sur le réseau de [mobility].
+/// Dès que [stop] aboutit, le travail s'arrête : plus personne n'attend la
+/// réponse.
 typedef StrokeMatcher =
     Future<MatchResult> Function(
       List<LatLng> line,
       double drawZoom,
       MatchMobility mobility,
+      Future<void> stop,
     );
 
 /// Le recalage sur les tuiles vectorielles de la carte.
 ///
-/// Le calcul tourne dans un isolate (`compute`) ; sur le web, `compute`
-/// s'exécute sur le fil principal, l'interface peut alors marquer un temps.
+/// Le calcul tourne dans un isolate ; sur le web, il s'exécute sur le fil
+/// principal, l'interface peut alors marquer un temps.
 final strokeMatcherProvider = Provider<StrokeMatcher>((ref) {
   final loader = ref.watch(matchTileLoaderProvider);
-  return (line, drawZoom, mobility) async {
+  return (line, drawZoom, mobility, stop) async {
     final wanted = tilesFor(line, drawZoom, mobility: mobility);
-    final tiles = await loader.load(wanted);
+    final tiles = await loader.load(wanted, stop: stop);
     if (tiles.length < wanted.length) throw const MatchTilesUnavailable();
-    final result = await compute(
-      runMatchJob,
+    final result = await runMatch(
       MatchJob(
         sketch: line,
         drawZoom: drawZoom,
         mobility: mobility,
         tiles: tiles,
       ),
+      stop,
     );
     debugPrint('Recalage : ${result.stats}');
     return result;

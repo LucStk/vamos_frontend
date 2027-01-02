@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -30,19 +31,23 @@ class MatchTileLoader {
   final _pending = <TileId, Future<Uint8List?>>{};
   Future<String>? _template;
 
-  /// Les tuiles [tiles] : celles qu'on a pu obtenir. Une tuile manquante
-  /// (réseau, erreur) n'y est pas : à l'appelant de dire ce qu'il en fait.
+  /// Les tuiles [tiles]. À la première qui manque (réseau, erreur), ou dès que
+  /// [stop] aboutit, les suivantes ne sont plus demandées : il en manque alors
+  /// dans la réponse. Celles déjà obtenues resserviront.
   Future<Map<TileId, Uint8List>> load(
     Set<TileId> tiles, {
+    required Future<void> stop,
     int concurrency = 8,
   }) async {
     final out = <TileId, Uint8List>{};
     final queue = tiles.toList();
+    unawaited(stop.then((_) => queue.clear()));
     Future<void> worker() async {
       while (queue.isNotEmpty) {
         final t = queue.removeLast();
         final bytes = await _tile(t);
-        if (bytes != null) out[t] = bytes;
+        if (bytes == null) return queue.clear();
+        out[t] = bytes;
       }
     }
 

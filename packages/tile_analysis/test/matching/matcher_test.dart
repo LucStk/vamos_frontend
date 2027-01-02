@@ -60,6 +60,23 @@ double _length(List<double> xy) {
 
 void main() {
   group('HmmMatcher', () {
+    test('un sens unique ne fait pas parcourir tout le réseau', () {
+      const oneway = RoadAttributes(roadClass: 'minor', oneway: 1);
+      final b = RoadGraphBuilder(MatchMobility.car);
+      for (var k = 0; k <= 250; k++) {
+        final c = k * 100.0;
+        b
+          ..addLine([0, c, 25000, c], oneway)
+          ..addLine([c, 0, c, 25000], oneway);
+      }
+      final m = HmmMatcher(b.build(), sigma: 25);
+      final samples = m.resample([0, 100, 20000, 100, 20000, 20000]);
+      final clock = Stopwatch()..start();
+      expect(m.match(samples), hasLength(1));
+      // ~0,1 s ; plus de 5 s quand la recherche n'était pas bornée.
+      expect(clock.elapsed, lessThan(const Duration(seconds: 2)));
+    });
+
     test('suit les rues d\'un damier malgré un dessin imprécis', () {
       final g = _grid();
       final m = HmmMatcher(g, sigma: 25);

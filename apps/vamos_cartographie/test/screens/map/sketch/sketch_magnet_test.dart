@@ -86,6 +86,9 @@ void main() {
   /// Les recalages demandés : le trait, et de quoi y répondre.
   late List<(List<LatLng>, Completer<MatchResult>)> asked;
 
+  /// Ceux qu'on a arrêtés, par leur rang dans [asked].
+  late Set<int> stopped;
+
   Future<void> settle(WidgetTester tester) async {
     for (var i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 100));
@@ -95,6 +98,7 @@ void main() {
   /// L'édition ouverte, le crayon en main, posé au milieu de l'écran.
   Future<void> pumpPencil(WidgetTester tester) async {
     asked = [];
+    stopped = {};
     SharedPreferences.setMockInitialValues({});
     tester.view.physicalSize = const Size(360, 740);
     tester.view.devicePixelRatio = 1;
@@ -118,8 +122,10 @@ void main() {
           currentUserIdProvider.overrideWithValue(null),
           networkTilesProvider.overrideWith((ref) async => null),
           layersStoreProvider(_trip).overrideWith(_LayersStore.new),
-          strokeMatcherProvider.overrideWithValue((line, _, _) {
+          strokeMatcherProvider.overrideWithValue((line, _, _, stop) {
             final answer = Completer<MatchResult>();
+            final rank = asked.length;
+            stop.then((_) => stopped.add(rank));
             asked.add((line, answer));
             return answer.future;
           }),
@@ -252,6 +258,7 @@ void main() {
     container.read(tripHistoryProvider(_trip).notifier).undo();
     await settle(tester);
     expect(magnet().working, isEmpty);
+    expect(stopped, {0});
     asked.single.$2.complete(_result(const [_home, LatLng(45.01, 5)]));
     await settle(tester);
     expect(draft().points, isEmpty);
@@ -275,6 +282,151 @@ void main() {
     await settle(tester);
     expect(draft().sources.first.value, GeometrySource.matched);
     expect(magnet().working, hasLength(1));
+  });
+
+  Offset onScreen(LatLng at) {
+    final camera = container.read(mapCameraProvider);
+    return camera.worldToScreen(camera.latLngToWorldOffset(at)).value;
+  }
+
+  /// Repart du trait en [from], le quitte, et y revient en [to] : la portion
+  /// entre les deux est redessinée. Le doigt n'est pas encore levé.
+  Future<TestGesture> redraw(
+    WidgetTester tester,
+    Offset from,
+    Offset to,
+  ) async {
+    final finger = await tester.startGesture(from);
+    const aside = Offset(60, 0);
+    final way = [from + aside, to + aside, to];
+    var at = from;
+    for (final next in way) {
+      for (var i = 1; i <= 5; i++) {
+        await finger.moveTo(Offset.lerp(at, next, i / 5)!);
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      at = next;
+    }
+    return finger;
+  }
+
+  testWidgets('trop long : on arrête, on le dit, on peut réessayer', (
+    tester,
+  ) async {
+    await pumpPencil(tester);
+    await draw(tester, const Offset(0, -60));
+    final drawn = draft().points.length;
+    await tester.pump(SketchMagnet.patience);
+    await settle(tester);
+    expect(stopped, {0});
+    expect(magnet().working, isEmpty);
+    expect(find.textContaining('trop long'), findsOneWidget);
+    expect(draft().points, hasLength(drawn));
+
+    await tester.tap(find.text('Réessayer'));
+    await settle(tester);
+    expect(asked, hasLength(2));
+    expect(stopped, {0});
+    asked.last.$2.complete(_result(const [_home, LatLng(45.01, 5)]));
+    await settle(tester);
+    expect(draft().points, hasLength(1));
+  });
+
+  testWidgets('redessiné pendant le calcul, il repart avec son remplaçant', (
+    tester,
+  ) async {
+    await pumpPencil(tester);
+    final home = onScreen(_home);
+    await draw(tester, const Offset(0, -240));
+    final first = asked.single.$1;
+    final finger = await redraw(
+      tester,
+      home + const Offset(0, -60),
+      home + const Offset(0, -160),
+    );
+    await finger.up();
+    await settle(tester);
+    // Un seul calcul court encore : tout le trait, la portion neuve comprise.
+    expect(magnet().working, hasLength(1));
+    expect(stopped, {for (var i = 0; i < asked.length - 1; i++) i});
+    final again = asked.last.$1;
+    expect(again.first.latitude, closeTo(first.first.latitude, 1e-9));
+    expect(again.last.latitude, closeTo(first.last.latitude, 1e-9));
+    expect(again.any((p) => p.longitude > 5.0005), isTrue);
+
+    asked.last.$2.complete(_result(const [_home, LatLng(45.02, 5)]));
+    await settle(tester);
+    expect(magnet().working, isEmpty);
+    final sketch = container.read(layersStoreProvider(_trip)).sketches.single;
+    expect(sketch.line, hasLength(2));
+  });
+
+  testWidgets('gommé en partie pendant le calcul, le reste repart', (
+    tester,
+  ) async {
+    await pumpPencil(tester);
+    await draw(tester, const Offset(0, -240));
+    final drawn = draft().points.length;
+    container
+        .read(sketchEditorProvider(_trip).notifier)
+        .dispatch(const .erase(2));
+    await settle(tester);
+    expect(stopped, {0});
+    expect(asked, hasLength(2));
+    expect(asked.last.$1, hasLength(drawn - 2 + 1));
+  });
+
+  testWidgets('redessiné après un échec, tout le trait repart', (tester) async {
+    await pumpPencil(tester);
+    final home = onScreen(_home);
+    await draw(tester, const Offset(0, -240));
+    asked.single.$2.completeError(const MatchTilesUnavailable());
+    await settle(tester);
+    final finger = await redraw(
+      tester,
+      home + const Offset(0, -60),
+      home + const Offset(0, -160),
+    );
+    await finger.up();
+    await settle(tester);
+    expect(magnet().failed, isEmpty);
+    expect(find.text('Réessayer'), findsNothing);
+    expect(magnet().working, hasLength(1));
+    expect(asked.last.$1.last.latitude, asked.first.$1.last.latitude);
+  });
+
+  testWidgets('arrivé sous le doigt qui le redessine, il ne se pose pas', (
+    tester,
+  ) async {
+    await pumpPencil(tester);
+    final home = onScreen(_home);
+    await draw(tester, const Offset(0, -240));
+    final finger = await redraw(
+      tester,
+      home + const Offset(0, -60),
+      home + const Offset(0, -160),
+    );
+    asked.single.$2.complete(_result(const [_home, LatLng(45.02, 5)]));
+    await settle(tester);
+    await finger.up();
+    await settle(tester);
+    expect(magnet().working, hasLength(1));
+    expect(asked.last.$1.last.latitude, asked.first.$1.last.latitude);
+    final sketch = container.read(layersStoreProvider(_trip)).sketches.single;
+    expect(sketch.line.length, greaterThan(2));
+  });
+
+  testWidgets('un geste repris par le système clôt le trait', (tester) async {
+    await pumpPencil(tester);
+    final finger = await tester.startGesture(
+      container.read(mapCameraProvider).worldToScreen(draft().tip).value,
+    );
+    await finger.moveBy(const Offset(0, -30));
+    await finger.moveBy(const Offset(0, -30));
+    await finger.cancel();
+    await settle(tester);
+    expect(draft().stroke, isEmpty);
+    expect(asked, hasLength(1));
   });
 
   testWidgets('éteint, le tracé est libre', (tester) async {

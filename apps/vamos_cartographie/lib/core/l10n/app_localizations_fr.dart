@@ -1116,6 +1116,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get magnetOffline => 'Réseau indisponible, trait non recalé';
 
   @override
+  String get magnetSlow => 'Recalage trop long, trait non recalé';
+
+  @override
   String get magnetFailed => 'Le recalage a échoué, trait non recalé';
 
   @override

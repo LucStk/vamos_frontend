@@ -332,6 +332,7 @@
   "magnetNoNetwork": "Magnet: nothing to follow for this mode of travel",
   "magnetNoWay": "Nothing to follow here, line not snapped",
   "magnetOffline": "Network unavailable, line not snapped",
+  "magnetSlow": "Snapping took too long, line not snapped",
   "magnetFailed": "Snapping failed, line not snapped",
   "pencilLayer": "{layer} · {mobility}",
   "pencilContinues": "Extends {layer}",

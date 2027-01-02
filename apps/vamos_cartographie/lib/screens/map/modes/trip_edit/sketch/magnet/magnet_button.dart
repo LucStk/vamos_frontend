@@ -85,6 +85,7 @@ class MagnetNotice extends ConsumerWidget {
                 child: Text(switch (problem) {
                   MagnetProblem.noWay => l10n.magnetNoWay,
                   MagnetProblem.offline => l10n.magnetOffline,
+                  MagnetProblem.slow => l10n.magnetSlow,
                   MagnetProblem.failed => l10n.magnetFailed,
                 }, style: TextStyle(color: scheme.onInverseSurface)),
               ),

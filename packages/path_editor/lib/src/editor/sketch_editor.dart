@@ -72,6 +72,39 @@ mixin SketchEditor<K> implements StateWriter<SketchEditorState>, SketchReading {
         ),
       );
 
+  /// Ce que [strokes] sont devenus dans les tracés gardés : leurs points qui
+  /// s'y suivent encore, chaque suite en un seul trait. Un trait dont une
+  /// portion a été redessinée par un autre ne fait qu'un avec lui.
+  List<DrawnStroke> standing(List<DrawnStroke> strokes) {
+    final drawn = [for (final s in strokes) ...s.points];
+    final out = <DrawnStroke>[];
+    for (final sketch in keptSketches) {
+      for (final edge in sketch.edges) {
+        final draft = sketch.draftOf(edge, projector: projector);
+        var from = draft.startAnchor.point;
+        var run = <WorldOffset>[];
+        void close() {
+          if (run.isEmpty) return;
+          out.add(
+            DrawnStroke(from: from, points: run, mobility: sketch.mobility),
+          );
+          run = [];
+        }
+
+        for (final p in draft.points) {
+          if (drawn.any((d) => samePoint(d, p))) {
+            run.add(p);
+          } else {
+            close();
+            from = p;
+          }
+        }
+        close();
+      }
+    }
+    return out;
+  }
+
   // --- La machine ---------------------------------------------------------
 
   /// Envoie [action] : l'état change dans ce tour-ci, les écritures suivent

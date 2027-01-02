@@ -135,7 +135,10 @@ class HmmMatcher {
         MatchedChain(
           firstSample: chainStart,
           lastSample: end,
-          xy: _reconstruct(picked),
+          xy: _reconstruct(picked, [
+            for (var i = chainStart + 1; i <= end; i++)
+              _distance(samples[i - 1], samples[i]),
+          ]),
         ),
       );
       chainStart = -1;
@@ -311,17 +314,27 @@ class HmmMatcher {
   double get _stayTolerance => math.max(5.0, sigma);
 
   /// La géométrie d'une chaîne : de candidat en candidat, la route trouvée.
-  List<double> _reconstruct(List<_Candidate> picked) {
+  ///
+  /// [drawn] : la longueur du trait entre deux candidats. Elle borne la
+  /// recherche, comme dans [match] : sans borne, un bout de voie hors
+  /// d'atteinte (sens unique, impasse) ferait parcourir tout le réseau.
+  List<double> _reconstruct(List<_Candidate> picked, List<double> drawn) {
     final xy = <double>[picked.first.p.x, picked.first.p.y];
     for (var i = 1; i < picked.length; i++) {
       final a = picked[i - 1].p;
       final b = picked[i].p;
-      searches++;
-      _search.run(_seeds(a), double.infinity, {
-        graph.edgeFrom[b.edge],
-        graph.edgeTo[b.edge],
-      });
-      final best = _best(a, b);
+      ({({double cost, double length}) route, _Way way})? search(double max) {
+        searches++;
+        _search.run(_seeds(a), max, {
+          graph.edgeFrom[b.edge],
+          graph.edgeTo[b.edge],
+        });
+        return _best(a, b);
+      }
+
+      // Resté sur place au point d'avant, [a] a bougé : la route peut alors
+      // dépasser la borne.
+      final best = search(_maxCost(drawn[i - 1])) ?? search(double.infinity);
       if (best == null) {
         xy.addAll([b.x, b.y]);
         continue;

@@ -2087,6 +2087,12 @@ abstract class AppLocalizations {
   /// **'Réseau indisponible, trait non recalé'**
   String get magnetOffline;
 
+  /// No description provided for @magnetSlow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recalage trop long, trait non recalé'**
+  String get magnetSlow;
+
   /// No description provided for @magnetFailed.
   ///
   /// In fr, this message translates to:

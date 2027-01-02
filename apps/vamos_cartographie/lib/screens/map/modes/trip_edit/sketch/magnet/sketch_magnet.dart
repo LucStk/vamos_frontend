@@ -19,6 +19,9 @@ enum MagnetProblem {
   /// Les tuiles n'ont pas pu être chargées.
   offline,
 
+  /// [SketchMagnet.patience] est passée.
+  slow,
+
   /// Le calcul a échoué.
   failed;
 
@@ -27,7 +30,21 @@ enum MagnetProblem {
 
 /// Un trait confié à l'aimant, et le zoom auquel il a été dessiné : il fixe
 /// la précision attendue du doigt.
-typedef MagnetJob = ({DrawnStroke stroke, double zoom});
+final class MagnetJob {
+  MagnetJob(this.stroke, this.zoom);
+
+  final DrawnStroke stroke;
+  final double zoom;
+
+  final _stop = Completer<void>();
+
+  /// Aboutit quand son résultat n'intéresse plus personne.
+  Future<void> get stopped => _stop.future;
+
+  void stop() {
+    if (!_stop.isCompleted) _stop.complete();
+  }
+}
 
 final class MagnetState {
   const MagnetState({
@@ -55,6 +72,9 @@ final class MagnetState {
 /// Un trait est recalé une fois, et lui seul : ce qui le précède est acquis.
 /// Le résultat se pose dans le tracé comme un pas de l'historique, donc
 /// Annuler rend le trait dessiné.
+///
+/// Un trait annulé, effacé ou redessiné pendant son calcul l'arrête ; ce que
+/// le nouveau trait en laisse repart avec lui, d'un seul tenant.
 final sketchMagnetProvider =
     NotifierProvider.family<SketchMagnet, MagnetState, TripId>(
       SketchMagnet.new,
@@ -65,21 +85,57 @@ class SketchMagnet extends Notifier<MagnetState> {
 
   final TripId tripId;
 
+  /// Au-delà, le recalage s'arrête et on le dit.
+  static const patience = Duration(seconds: 20);
+
+  /// Les traits déjà vus dans un tracé : un trait levé peut n'y entrer
+  /// qu'après coup, son absence ne veut alors rien dire.
+  final _seen = Expando<bool>();
+
   @override
   MagnetState build() {
-    // Un trait annulé n'attend plus rien.
-    ref.listen(tripHistoryProvider(tripId), (_, history) {
-      if (!history.canRedo) return;
-      final editor = ref.read(sketchEditorProvider(tripId).notifier);
-      bool held(MagnetJob job) => editor.holds(job.stroke);
-      final failed = state.failed.where(held).toList();
-      _set(
-        working: state.working.where(held).toList(),
-        failed: failed,
-        problem: failed.isEmpty ? null : state.problem,
-      );
-    });
+    ref.listen(
+      tripHistoryProvider(tripId),
+      (_, history) => _sketchesChanged(undone: history.canRedo),
+    );
     return const MagnetState();
+  }
+
+  /// Arrête les traits qui ne sont plus dans les tracés. Annulés ([undone]),
+  /// ils n'attendent plus rien ; redessinés ou gommés en partie, ce qu'il en
+  /// reste repart, avec le trait qui les remplace.
+  void _sketchesChanged({required bool undone}) {
+    final editor = ref.read(sketchEditorProvider(tripId).notifier);
+    final jobs = [...state.failed, ...state.working];
+    final gone = <MagnetJob>[];
+    for (final job in jobs) {
+      if (editor.holds(job.stroke)) {
+        _seen[job.stroke] = true;
+      } else if (_seen[job.stroke] ?? false) {
+        gone.add(job);
+      }
+    }
+    if (gone.isEmpty && !undone) return;
+    final again = [
+      if (!undone)
+        for (final stroke in editor.standing([for (final j in jobs) j.stroke]))
+          if (gone.any((j) => stroke.shares(j.stroke)))
+            MagnetJob(
+              stroke,
+              jobs.lastWhere((j) => stroke.shares(j.stroke)).zoom,
+            ),
+    ];
+    bool stays(MagnetJob job) =>
+        !gone.contains(job) && !again.any((a) => a.stroke.shares(job.stroke));
+    final failed = state.failed.where(stays).toList();
+    _set(
+      working: state.working.where(stays).toList(),
+      failed: failed,
+      problem: failed.isEmpty ? null : state.problem,
+    );
+    for (final job in again) {
+      unawaited(_snap(job));
+    }
   }
 
   void _set({
@@ -87,15 +143,22 @@ class SketchMagnet extends Notifier<MagnetState> {
     List<MagnetJob>? working,
     List<MagnetJob>? failed,
     required MagnetProblem? problem,
-  }) => state = MagnetState(
-    on: on ?? state.on,
-    working: working ?? state.working,
-    failed: failed ?? state.failed,
-    problem: problem,
-  );
+  }) {
+    final before = state.working;
+    state = MagnetState(
+      on: on ?? state.on,
+      working: working ?? state.working,
+      failed: failed ?? state.failed,
+      problem: problem,
+    );
+    for (final job in before) {
+      if (!state.working.contains(job)) job.stop();
+    }
+  }
 
   /// Éteint, il abandonne ce qu'il faisait : les traits restent dessinés.
-  void toggle() => state = MagnetState(on: !state.on);
+  void toggle() =>
+      _set(on: !state.on, working: const [], failed: const [], problem: null);
 
   /// Oublie ce qui a échoué : les traits restent dessinés.
   void dismiss() => _set(failed: const [], problem: null);
@@ -104,34 +167,41 @@ class SketchMagnet extends Notifier<MagnetState> {
     final again = state.failed;
     dismiss();
     for (final job in again) {
-      unawaited(_snap(job));
+      unawaited(_snap(MagnetJob(job.stroke, job.zoom)));
     }
   }
 
   void strokeDrawn(DrawnStroke stroke) {
     if (!state.on || matchMobilityOf(stroke.mobility) == null) return;
     final zoom = ref.read(mapCameraProvider).pose.zoom;
-    unawaited(_snap((stroke: stroke, zoom: zoom)));
+    unawaited(_snap(MagnetJob(stroke, zoom)));
   }
 
   Future<void> _snap(MagnetJob job) async {
-    final (:stroke, :zoom) = job;
+    final stroke = job.stroke;
     _set(
       working: [...state.working, job],
       // Ce qui peut être réessayé reste dit ; le reste a été lu.
       problem: state.failed.isEmpty ? null : state.problem,
     );
     final camera = ref.read(mapCameraProvider);
+    final clock = Timer(patience, job.stop);
+    final forget = ref.onDispose(clock.cancel);
     MagnetProblem? problem;
     try {
-      final result = await ref.read(strokeMatcherProvider)(
-        [
-          camera.worldOffsetToLatLng(stroke.from),
-          for (final p in stroke.points) camera.worldOffsetToLatLng(p),
-        ],
-        zoom,
-        matchMobilityOf(stroke.mobility)!,
-      );
+      final result = await Future.any([
+        ref.read(strokeMatcherProvider)(
+          [
+            camera.worldOffsetToLatLng(stroke.from),
+            for (final p in stroke.points) camera.worldOffsetToLatLng(p),
+          ],
+          job.zoom,
+          matchMobilityOf(stroke.mobility)!,
+          job.stopped,
+        ),
+        job.stopped.then((_) => throw TimeoutException(null, patience)),
+      ]);
+      clock.cancel();
       if (!_expects(job)) return;
       if (result.stats.matchedLength > 0) {
         await _place(
@@ -143,30 +213,49 @@ class SketchMagnet extends Notifier<MagnetState> {
       }
     } on MatchTilesUnavailable {
       problem = MagnetProblem.offline;
+    } on TimeoutException {
+      problem = MagnetProblem.slow;
     } on Object catch (e, stack) {
       debugPrint('Recalage : échec ($e)\n$stack');
       problem = MagnetProblem.failed;
+    } finally {
+      clock.cancel();
+      forget();
     }
-    // Annulé ou aimant éteint entre-temps : il n'y a plus rien à en dire.
+    // Posé, annulé ou aimant éteint entre-temps : il n'y a plus rien à en dire.
     if (!_expects(job)) return;
     _set(
       working: [
         for (final j in state.working)
-          if (!identical(j.stroke, stroke)) j,
+          if (j != job) j,
       ],
       failed: [...state.failed, if (problem?.canRetry ?? false) job],
       problem: problem ?? state.problem,
     );
   }
 
-  bool _expects(MagnetJob job) =>
-      ref.mounted && state.working.any((j) => identical(j.stroke, job.stroke));
+  bool _expects(MagnetJob job) => ref.mounted && state.working.contains(job);
 
   /// Pose le résultat. L'éditeur le refuse tant qu'un doigt dessine : on
-  /// attend qu'il se lève.
+  /// attend qu'il se lève, et que ce qu'il a dessiné soit écrit, car il a pu
+  /// redessiner ce trait-ci.
   Future<void> _place(MagnetJob job, SketchIntent snap) async {
     final provider = sketchEditorProvider(tripId);
-    while (_expects(job) && !ref.read(provider.notifier).dispatch(snap)) {
+    while (true) {
+      await ref.read(provider.notifier).writes;
+      if (!_expects(job)) return;
+      if (ref.read(provider.notifier).dispatch(snap)) {
+        // Dans le même tour : le trait quitte le tracé parce qu'il est posé,
+        // et non parce qu'on l'a redessiné.
+        _set(
+          working: [
+            for (final j in state.working)
+              if (j != job) j,
+          ],
+          problem: state.problem,
+        );
+        return;
+      }
       final changed = Completer<void>();
       // Par le conteneur : l'éditeur lit l'aimant, un `ref.listen` ferait une
       // dépendance circulaire.

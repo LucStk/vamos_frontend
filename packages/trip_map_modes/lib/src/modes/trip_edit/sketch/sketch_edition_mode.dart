@@ -179,12 +179,14 @@ class SketchEdition extends SketchToolMode {
 
   /// Le système a repris le pointeur après le spawn : on retire le tracé
   /// orphelin. Si le drag partait du crayon, le tracé existait avant, on le
-  /// garde.
+  /// garde, et le trait s'arrête là.
   @override
   Transition onDragCancel(DragCancelGesture g) =>
       g.source.narrow<RouteElements>() != null ||
           g.sourceObject is MapSketchEdge
       ? editingSketch(tripId, .clear())
+      : _drivesTrace(g.sourceObject)
+      ? editingSketch(tripId, .release())
       : Transition.stay();
 
   /// Ouvre l'outil de tracé, le crayon posé sur [from] (le curseur). Si la

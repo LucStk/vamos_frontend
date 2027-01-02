@@ -510,6 +510,7 @@
   "magnetNoNetwork": "Aimant : aucune voie à suivre pour cette mobilité",
   "magnetNoWay": "Aucune voie à suivre ici, trait non recalé",
   "magnetOffline": "Réseau indisponible, trait non recalé",
+  "magnetSlow": "Recalage trop long, trait non recalé",
   "magnetFailed": "Le recalage a échoué, trait non recalé",
   "pencilLayer": "{layer} · {mobility}",
   "@pencilLayer": {

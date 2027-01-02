@@ -1103,6 +1103,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get magnetOffline => 'Network unavailable, line not snapped';
 
   @override
+  String get magnetSlow => 'Snapping took too long, line not snapped';
+
+  @override
   String get magnetFailed => 'Snapping failed, line not snapped';
 
   @override
