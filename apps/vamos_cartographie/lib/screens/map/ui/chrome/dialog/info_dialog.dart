@@ -101,6 +101,7 @@ class InfoDialog extends StatefulWidget {
     this.contentKey,
     this.footer,
     this.notebook = false,
+    this.postIt = PostIt.yellow,
   }) : assert(sections.length > 0);
 
   /// Le nom de l'objet, dans l'en-tête (typiquement un champ modifiable en
@@ -156,6 +157,9 @@ class InfoDialog extends StatefulWidget {
   /// La fiche prend l'allure du carnet du voyage : papier jauni, spirale en
   /// haut. Sinon, celle d'un post-it.
   final bool notebook;
+
+  /// La couleur du post-it, hors carnet.
+  final Color postIt;
 
   @override
   State<InfoDialog> createState() => _InfoDialogState();
@@ -812,6 +816,7 @@ class _InfoDialogState extends State<InfoDialog> with TickerProviderStateMixin {
                 child: widget.notebook
                     ? _notebook(contentHeight, content)
                     : PostIt(
+                        paper: widget.postIt,
                         child: OverflowBox(
                           alignment: Alignment.topCenter,
                           minHeight: contentHeight,

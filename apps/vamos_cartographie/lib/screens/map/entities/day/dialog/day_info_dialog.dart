@@ -20,6 +20,7 @@ import 'package:vamos_cartographie/screens/map/ui/chrome/dialog/info_dialog_head
 import 'package:vamos_cartographie/screens/map/ui/chrome/dialog/info_dialog_subtitle.dart';
 import 'package:vamos_cartographie/ui_kit/inputs/inline_editable_text.dart';
 import 'package:vamos_cartographie/ui_kit/theme/theme.dart';
+import 'package:vamos_cartographie/ui_kit/views/post_it.dart';
 import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 /// La fiche d'un jour, en dialog, ou celle d'un de ses morceaux quand
@@ -213,6 +214,9 @@ class _DayInfoDialogState extends ConsumerState<DayInfoDialog> {
 
     return InfoDialog(
       key: kSelectionDialogKey,
+      // Le jaune est celui des étapes. Rose et non bleu : l'icône et le profil
+      // d'altitude du vélo sont bleus.
+      postIt: PostIt.pink,
       hasContent: _watchHasContent(container),
       onClose: widget.onClose,
       onPrevious: widget.onPrevious,

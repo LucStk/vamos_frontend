@@ -1,19 +1,21 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Un post-it : un carré de papier jaune vif collé par le haut, dont le coin en
+/// Un post-it : un carré de papier de couleur ([paper]) collé par le haut, dont le coin en
 /// bas à droite se décolle et laisse voir son ombre. [child] est posé dessus.
 class PostIt extends StatelessWidget {
-  const PostIt({super.key, required this.child});
+  const PostIt({super.key, this.paper = yellow, required this.child});
 
-  static const paper = Color(0xFFFCE97F);
+  static const yellow = Color(0xFFFCE97F);
+  static const pink = Color(0xFFFBC6D4);
 
+  final Color paper;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return CustomPaint(
-      painter: const _PostItPainter(),
+      painter: _PostItPainter(paper),
       child: ClipPath(
         clipper: const _PostItClipper(),
         // Ce qui se peint de la couleur du fond prend celle du papier.
@@ -56,12 +58,20 @@ class _PostItClipper extends CustomClipper<Path> {
 }
 
 class _PostItPainter extends CustomPainter {
-  const _PostItPainter();
+  _PostItPainter(this.paper) : _shade = _shadeOf(paper);
+
+  final Color paper;
 
   /// La bande collée, en haut, à peine plus foncée.
   static const _band = 20.0;
 
-  static const _shade = Color(0xFFB8930F);
+  /// La teinte du papier, à l'ombre.
+  final Color _shade;
+
+  static Color _shadeOf(Color paper) {
+    final hsl = HSLColor.fromColor(paper);
+    return hsl.withLightness(hsl.lightness * 0.52).toColor();
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -76,7 +86,7 @@ class _PostItPainter extends CustomPainter {
         ..color = Colors.black.withValues(alpha: 0.32)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
     );
-    canvas.drawPath(outline, Paint()..color = PostIt.paper);
+    canvas.drawPath(outline, Paint()..color = paper);
 
     final band = Rect.fromLTWH(0, 0, size.width, _band);
     canvas.drawRect(
@@ -117,5 +127,5 @@ class _PostItPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_PostItPainter old) => false;
+  bool shouldRepaint(_PostItPainter old) => old.paper != paper;
 }
