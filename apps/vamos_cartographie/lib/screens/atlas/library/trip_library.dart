@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vamos_cartographie/screens/atlas/providers/atlas_providers.dart';
@@ -8,12 +10,12 @@ import 'package:discovery_application/discovery_application.dart';
 
 /// La bibliothèque : les deux tiers inférieurs de l'écran.
 ///
-/// Une grille de cartes verticales, deux ou trois par ligne selon la largeur,
-/// à faire défiler. Le numéro de chaque carte est celui de son tracé sur la
+/// Une grille de cartes, deux ou trois par ligne selon la largeur, ou une
+/// liste de lignes basses sans image : un bouton passe de l'une à l'autre. Le numéro de chaque carte est celui de son tracé sur la
 /// planche, et **seules les cartes visibles ici sont tracées là-haut** : c'est
 /// le défilement qui décide de ce que la carte montre.
 ///
-/// La hauteur de ligne est **fixe** (`mainAxisExtent`, tirée de la largeur), et
+/// La hauteur de ligne est **fixe** (`mainAxisExtent`), et
 /// c'est ce qui rend cette synchronisation tenable : la fenêtre visible se
 /// calcule par une division (`visibleRows`) au lieu de demander à chaque carte
 /// si elle est à l'écran. Elle n'est réémise qu'au changement de ligne, pas à
@@ -40,6 +42,9 @@ class _TripLibraryState extends ConsumerState<TripLibrary> {
   /// fenêtre visible autant qu'un défilement.
   int _reported = -1;
 
+  /// La liste de lignes basses, au lieu de la grille de cartes.
+  bool _compact = false;
+
   @override
   void initState() {
     super.initState();
@@ -65,6 +70,20 @@ class _TripLibraryState extends ConsumerState<TripLibrary> {
     ref.read(atlasVisibleRowsProvider.notifier).set(window);
   }
 
+  /// Change de présentation en gardant en haut le voyage qui y était.
+  void _toggleCompact() {
+    final first = ref.read(atlasVisibleRowsProvider).first;
+    setState(() => _compact = !_compact);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_controller.hasClients) return;
+      final row = first ~/ _columns;
+      final offset = row == 0 ? 0.0 : _padding.top + row * _rowHeight;
+      _controller.jumpTo(
+        math.min(offset, _controller.position.maxScrollExtent),
+      );
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final library = ref.watch(atlasLibraryProvider);
@@ -83,6 +102,8 @@ class _TripLibraryState extends ConsumerState<TripLibrary> {
           selectionCount: selection.length,
           totalCount: library.totalCount,
           loading: library.loading,
+          compact: _compact,
+          onToggleCompact: _toggleCompact,
         ),
         Expanded(
           child: LayoutBuilder(
@@ -90,10 +111,9 @@ class _TripLibraryState extends ConsumerState<TripLibrary> {
               // La fenêtre visible dépend de la taille disponible : on la
               // retient ici, et on la réémet quand elle change (rotation,
               // clavier) ou quand la liste arrive.
-              final grid = TripGridCard.gridDelegate(
-                constraints.maxWidth,
-                _padding,
-              );
+              final grid = _compact
+                  ? TripRowCard.gridDelegate(context)
+                  : TripGridCard.gridDelegate(constraints.maxWidth, _padding);
               final rowHeight = grid.mainAxisExtent! + grid.mainAxisSpacing;
               if (_viewport != constraints.maxHeight ||
                   _rowHeight != rowHeight ||
@@ -114,8 +134,11 @@ class _TripLibraryState extends ConsumerState<TripLibrary> {
                     padding: _padding,
                     gridDelegate: grid,
                     itemCount: library.trips.length,
-                    itemBuilder: (context, index) =>
-                        _Card(trip: library.trips[index], number: index + 1),
+                    itemBuilder: (context, index) => _Card(
+                      trip: library.trips[index],
+                      number: index + 1,
+                      compact: _compact,
+                    ),
                   ),
                   if (library.trips.isEmpty)
                     Positioned.fill(
@@ -134,34 +157,44 @@ class _TripLibraryState extends ConsumerState<TripLibrary> {
 }
 
 class _Card extends ConsumerWidget {
-  const _Card({required this.trip, required this.number});
+  const _Card({
+    required this.trip,
+    required this.number,
+    required this.compact,
+  });
 
   final VisibleTrip trip;
   final int number;
+  final bool compact;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return TripGridCard(
-      trip: trip,
-      badge: number,
-      onTap: () => openTripOnMap(context, ref, trip.id),
-    );
+    void open() => openTripOnMap(context, ref, trip.id);
+
+    return compact
+        ? TripRowCard(trip: trip, badge: number, onTap: open)
+        : TripGridCard(trip: trip, badge: number, onTap: open);
   }
 }
 
-/// Ce que la planche montre, et combien de voyages y vivent.
+/// Ce que la planche montre, combien de voyages y vivent, et le bouton qui
+/// change leur présentation.
 class _Header extends StatelessWidget {
   const _Header({
     required this.frame,
     required this.selectionCount,
     required this.totalCount,
     required this.loading,
+    required this.compact,
+    required this.onToggleCompact,
   });
 
   final Territory? frame;
   final int selectionCount;
   final int totalCount;
   final bool loading;
+  final bool compact;
+  final VoidCallback onToggleCompact;
 
   @override
   Widget build(BuildContext context) {
@@ -172,7 +205,7 @@ class _Header extends StatelessWidget {
     };
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+      padding: const EdgeInsets.fromLTRB(16, 0, 4, 0),
       child: Row(
         children: [
           Expanded(
@@ -196,6 +229,16 @@ class _Header extends StatelessWidget {
                 color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
+          // L'icône montre la présentation où l'appui mène.
+          IconButton(
+            tooltip: compact
+                ? context.l10n.atlasShowCards
+                : context.l10n.atlasShowCompactList,
+            icon: Icon(
+              compact ? Icons.grid_view_outlined : Icons.view_agenda_outlined,
+            ),
+            onPressed: onToggleCompact,
+          ),
         ],
       ),
     );

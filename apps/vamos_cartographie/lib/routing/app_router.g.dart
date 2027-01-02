@@ -6,7 +6,38 @@ part of 'app_router.dart';
 // GoRouterGenerator
 // **************************************************************************
 
-List<RouteBase> get $appRoutes => [$exploreRoute, $atlasRoute, $discoverRoute];
+List<RouteBase> get $appRoutes => [
+  $homeRoute,
+  $exploreRoute,
+  $atlasRoute,
+  $discoverRoute,
+];
+
+RouteBase get $homeRoute => GoRouteData.$route(
+  path: '/home',
+  hasOverriddenOnExit: false,
+  factory: $HomeRoute._fromState,
+);
+
+mixin $HomeRoute on GoRouteData {
+  static HomeRoute _fromState(GoRouterState state) => const HomeRoute();
+
+  @override
+  String get location => GoRouteData.$location('/home');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
 
 RouteBase get $exploreRoute => GoRouteData.$route(
   path: '/',
@@ -132,4 +163,4 @@ final class RouterProvider
   }
 }
 
-String _$routerHash() => r'3b2685138bcab884ffa52225ac6f0771597b9149';
+String _$routerHash() => r'f76cda77735d11812b36ca7d9ac8c06329a80549';

@@ -728,6 +728,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get updateDownload => 'Télécharger';
 
   @override
+  String get navHome => 'Home';
+
+  @override
+  String get homeNeedsAccount =>
+      'Connectez-vous pour retrouver vos voyages ici.';
+
+  @override
+  String get atlasShowCards => 'Afficher en cartes';
+
+  @override
+  String get atlasShowCompactList => 'Afficher en liste compacte';
+
+  @override
   String get navAtlas => 'Atlas';
 
   @override

@@ -333,6 +333,10 @@
     }
   },
   "updateDownload": "Télécharger",
+  "navHome": "Home",
+  "homeNeedsAccount": "Connectez-vous pour retrouver vos voyages ici.",
+  "atlasShowCards": "Afficher en cartes",
+  "atlasShowCompactList": "Afficher en liste compacte",
   "navAtlas": "Atlas",
   "navDiscover": "Découverte",
   "feedForYou": "Pour moi",

@@ -719,6 +719,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updateDownload => 'Download';
 
   @override
+  String get navHome => 'Home';
+
+  @override
+  String get homeNeedsAccount => 'Sign in to find your trips here.';
+
+  @override
+  String get atlasShowCards => 'Show as cards';
+
+  @override
+  String get atlasShowCompactList => 'Show as compact list';
+
+  @override
   String get navAtlas => 'Atlas';
 
   @override

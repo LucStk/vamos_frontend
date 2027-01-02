@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/screens/account/user_profile/trips/create_trip_card.dart';
-import 'package:vamos_cartographie/screens/account/user_profile/trips/trip_card.dart';
+import 'package:vamos_cartographie/screens/shared/trip/trip_card.dart';
 import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 class TripLibrary extends StatelessWidget {

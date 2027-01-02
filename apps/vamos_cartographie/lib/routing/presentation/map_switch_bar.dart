@@ -4,8 +4,11 @@ import 'package:vamos_cartographie/core/l10n/l10n.dart';
 import 'package:vamos_cartographie/ui_kit/icons/phosphor_icons.dart';
 import 'package:vamos_cartographie/ui_kit/theme/theme.dart';
 
-/// Les trois façons de trouver des voyages.
+/// Les onglets du bas, dans l'ordre de la barre.
 enum MapView {
+  /// Ses propres voyages.
+  home('/home'),
+
   /// La carte qu'on promène : les voyages apparaissent à l'échelle de la vue.
   explore('/'),
 
@@ -21,13 +24,13 @@ enum MapView {
   final String path;
 }
 
-/// La bascule entre l'Explorer, l'Atlas et la Découverte, en bas de l'écran.
+/// La bascule entre Home, l'Explorer, l'Atlas et la Découverte, en bas de l'écran.
 ///
-/// Deux noms d'objets et non deux verbes voisins : ce qui distingue les deux
-/// vues n'est pas qu'on explore d'un côté et pas de l'autre, c'est qui conduit
+/// Pour l'Explorer et l'Atlas, deux noms d'objets et non deux verbes voisins :
+/// ce qui distingue ces vues n'est pas qu'on explore d'un côté et pas de l'autre, c'est qui conduit
 /// — la caméra, ou un territoire nommé.
 ///
-/// Trois marque-pages, chacun de sa couleur, sans libellé : celui de la vue
+/// Des marque-pages, chacun de sa couleur, sans libellé : celui de la vue
 /// courante dépasse des autres. Le nom reste dit au lecteur d'écran et par un
 /// appui long.
 ///
@@ -121,6 +124,13 @@ class _MapSwitchBarState extends State<MapSwitchBar> {
         crossAxisAlignment: CrossAxisAlignment.end,
         spacing: 3,
         children: [
+          bookmark(
+            MapView.home,
+            color: AppTokens.peach,
+            icon: PhosphorIcons.house,
+            selectedIcon: PhosphorIconsFill.house,
+            label: l10n.navHome,
+          ),
           bookmark(
             MapView.explore,
             color: AppTokens.sage,

@@ -3,12 +3,26 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vamos_cartographie/screens/atlas/atlas_screen.dart';
 import 'package:vamos_cartographie/screens/discover/discover_screen.dart';
+import 'package:vamos_cartographie/screens/home/home_screen.dart';
 import 'package:vamos_cartographie/routing/map_shell.dart';
 import 'package:vamos_cartographie/routing/tabs_container.dart';
 
 import 'package:vamos_cartographie/routing/routes/auth_routes.dart' as auth;
 import 'package:vamos_cartographie/data/account/auth/providers/providers.dart';
 part 'app_router.g.dart';
+
+/// Home : ses propres voyages. Posée par-dessus la carte comme l'Atlas.
+///
+/// En premier : les onglets suivent l'ordre de ce fichier, qui est celui de la
+/// barre du bas.
+@TypedGoRoute<HomeRoute>(path: '/home', routes: [])
+class HomeRoute extends GoRouteData with $HomeRoute {
+  const HomeRoute();
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) =>
+      NoTransitionPage(key: state.pageKey, child: const HomeScreen());
+}
 
 /// La route "/" n'affiche rien elle-même : la carte vit dans [MapShell].
 @TypedGoRoute<ExploreRoute>(path: '/', routes: [])
@@ -69,7 +83,7 @@ GoRouter router(Ref ref) {
           return MapShell(onMap: state.uri.path == '/', overlay: child);
         },
         routes: [
-          // Les trois onglets se montent ensemble et le restent : en changer
+          // Les onglets se montent ensemble et le restent : en changer
           // montre une page déjà construite, à l'endroit où on l'a laissée,
           // au lieu d'en reconstruire une.
           StatefulShellRoute(

@@ -6,6 +6,10 @@ import 'package:vamos_cartographie/screens/shared/trip/trip_status_button.dart';
 import 'package:vamos_cartographie/ui_kit/theme/theme.dart';
 import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
+/// La carte d'un voyage : sa couverture, son titre, et ce qui le décrit.
+///
+/// La même partout : les bibliothèques d'un profil, et la grille de l'Atlas et
+/// de la Découverte (`TripGridCard`), qui y met ses propres [details].
 class TripCard extends StatelessWidget {
   const TripCard({
     super.key,
@@ -13,6 +17,9 @@ class TripCard extends StatelessWidget {
     required this.onTap,
     this.onDelete,
     this.onRemoveFavorite,
+    this.details,
+    this.badge,
+    this.action,
   });
 
   final TripSummary tripSummary;
@@ -24,6 +31,13 @@ class TripCard extends StatelessWidget {
   /// Retirer le voyage des favoris (bibliothèque de favoris). null → l'entrée
   /// n'est pas proposée. Sans aucune des deux, la carte n'a pas de menu.
   final VoidCallback? onRemoveFavorite;
+
+  /// Sous le titre, à la place de la date et de la description.
+  final Widget? details;
+
+  /// Posés sur la couverture, à gauche et à droite.
+  final Widget? badge;
+  final Widget? action;
 
   /// Première image sans erreur, remote ou patch. null → placeholder.
   StoredFileFields? get _cover =>
@@ -103,31 +117,35 @@ class TripCard extends StatelessWidget {
                           title: trip.title,
                           placeholder: context.l10n.tripUntitled,
                         ),
-                        if (trip.date != null)
-                          Text(
-                            MaterialLocalizations.of(
-                              context,
-                            ).formatMediumDate(trip.date!),
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                        const SizedBox(height: 4),
-                        description.isEmpty
-                            ? Text(
-                                context.l10n.tripNoDescription,
-                                maxLines: 1,
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: theme.colorScheme.onSurfaceVariant,
-                                  fontStyle: FontStyle.italic,
-                                ),
-                              )
-                            : Text(
-                                description,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.prose,
+                        if (details case final details?)
+                          details
+                        else ...[
+                          if (trip.date != null)
+                            Text(
+                              MaterialLocalizations.of(
+                                context,
+                              ).formatMediumDate(trip.date!),
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
                               ),
+                            ),
+                          const SizedBox(height: 4),
+                          description.isEmpty
+                              ? Text(
+                                  context.l10n.tripNoDescription,
+                                  maxLines: 1,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: theme.colorScheme.onSurfaceVariant,
+                                    fontStyle: FontStyle.italic,
+                                  ),
+                                )
+                              : Text(
+                                  description,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.prose,
+                                ),
+                        ],
                       ],
                     ),
                   ),
@@ -136,6 +154,10 @@ class TripCard extends StatelessWidget {
             ),
           ),
 
+          if (badge case final badge?)
+            Positioned(top: 12, left: 12, child: badge),
+          if (action case final action?)
+            Positioned(top: 12, right: 12, child: action),
           if (onDelete != null || onRemoveFavorite != null)
             Positioned(
               top: 12,

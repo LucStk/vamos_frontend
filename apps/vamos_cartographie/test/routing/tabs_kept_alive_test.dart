@@ -15,10 +15,13 @@ import 'package:vamos_cartographie/data/account/auth/data/auth_repository.dart';
 import 'package:vamos_cartographie/data/account/auth/providers/providers.dart';
 import 'package:vamos_cartographie/data/discovery/atlas/providers/atlas_repository_provider.dart';
 import 'package:vamos_cartographie/data/discovery/feed/providers/trip_feed_repository_provider.dart';
+import 'package:vamos_cartographie/data/trip/trip/injection/trip_data_loader.dart';
+import 'package:vamos_cartographie/data/trip/trip/injection/user_trips_provider.dart';
 import 'package:vamos_cartographie/routing/app_router.dart';
 import 'package:vamos_cartographie/routing/presentation/map_switch_bar.dart';
 import 'package:vamos_cartographie/screens/atlas/atlas_screen.dart';
 import 'package:vamos_cartographie/screens/discover/discover_screen.dart';
+import 'package:vamos_cartographie/screens/shared/trip/trip_grid_card.dart';
 
 class _Auth extends Mock implements AuthRepository {}
 
@@ -81,7 +84,7 @@ class _Feed implements TripFeedRepository {
 }
 
 void main() {
-  Future<GoRouter> pumpTabs(WidgetTester tester) async {
+  Future<GoRouter> pumpTabs(WidgetTester tester, {UserId? me}) async {
     SharedPreferences.setMockInitialValues({});
     tester.view.physicalSize = const Size(400, 800);
     tester.view.devicePixelRatio = 1;
@@ -95,7 +98,13 @@ void main() {
       ProviderScope(
         overrides: [
           authRepositoryProvider.overrideWithValue(auth),
-          currentUserIdProvider.overrideWithValue(null),
+          currentUserIdProvider.overrideWithValue(me),
+          if (me != null) ...[
+            loadUserTripsProvider(me).overrideWith((ref) async {}),
+            userTripSummariesProvider(
+              me,
+            ).overrideWith((ref) => [_trips.first.summary]),
+          ],
           atlasRepositoryProvider.overrideWithValue(_Atlas()),
           tripFeedRepositoryProvider.overrideWithValue(_Feed()),
         ],
@@ -197,5 +206,67 @@ void main() {
     await tester.pump();
     expect(find.byType(AtlasScreen), findsNothing);
     expect(tester.getTopLeft(find.byType(TabBar)).dx, 0);
+  });
+
+  testWidgets('l’Atlas passe en liste compacte, au même voyage', (
+    tester,
+  ) async {
+    final router = await pumpTabs(tester);
+    Future<void> settle() async {
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+    }
+
+    router.go('/atlas');
+    await settle();
+    expect(find.byType(TripGridCard), findsWidgets);
+    expect(find.byType(TripRowCard), findsNothing);
+
+    // Une ligne de cartes plus bas : le voyage 2 est en haut.
+    final step =
+        tester.getTopLeft(find.text('Voyage 2')).dy -
+        tester.getTopLeft(find.text('Voyage 0')).dy;
+    final list = tester.widget<GridView>(
+      find.descendant(
+        of: find.byType(AtlasScreen),
+        matching: find.byType(GridView),
+      ),
+    );
+    list.controller!.jumpTo(step + 5);
+    await settle();
+
+    await tester.tap(find.byTooltip('Afficher en liste compacte'));
+    await settle();
+    expect(find.byType(TripGridCard), findsNothing);
+    final rows = find.byType(TripRowCard);
+    expect(tester.widget<TripRowCard>(rows.hitTestable().first).badge, 3);
+    expect(tester.getSize(rows.first).width, greaterThan(350));
+
+    await tester.tap(find.byTooltip('Afficher en cartes'));
+    await settle();
+    expect(find.byType(TripRowCard), findsNothing);
+    expect(find.text('Voyage 2').hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('Home montre ses voyages, ou invite à se connecter', (
+    tester,
+  ) async {
+    Future<void> openHome({UserId? me}) async {
+      await tester.pumpWidget(const SizedBox());
+      final router = await pumpTabs(tester, me: me);
+      router.go('/home');
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump();
+    }
+
+    await openHome();
+    expect(find.text('Se connecter'), findsOneWidget);
+
+    await openHome(me: _owner.id);
+    expect(find.text('Se connecter'), findsNothing);
+    expect(find.text('Créer un voyage'), findsOneWidget);
+    expect(find.text('Voyage 0').hitTestable(), findsOneWidget);
   });
 }

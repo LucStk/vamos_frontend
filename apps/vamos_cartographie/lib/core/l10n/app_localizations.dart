@@ -1379,6 +1379,30 @@ abstract class AppLocalizations {
   /// **'Télécharger'**
   String get updateDownload;
 
+  /// No description provided for @navHome.
+  ///
+  /// In fr, this message translates to:
+  /// **'Home'**
+  String get navHome;
+
+  /// No description provided for @homeNeedsAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connectez-vous pour retrouver vos voyages ici.'**
+  String get homeNeedsAccount;
+
+  /// No description provided for @atlasShowCards.
+  ///
+  /// In fr, this message translates to:
+  /// **'Afficher en cartes'**
+  String get atlasShowCards;
+
+  /// No description provided for @atlasShowCompactList.
+  ///
+  /// In fr, this message translates to:
+  /// **'Afficher en liste compacte'**
+  String get atlasShowCompactList;
+
   /// No description provided for @navAtlas.
   ///
   /// In fr, this message translates to:
