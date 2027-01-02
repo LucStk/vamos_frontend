@@ -32,8 +32,10 @@ class _Pins extends Fake implements PinEditor {
   @override
   PinPlace? serverPlace(PinId id) => server;
   @override
-  Future<Either<Failure, PinRemoteModel>> createPin(PinPlace place) =>
-      movePin(PinId('p'), place);
+  Future<Either<Failure, PinRemoteModel>> createPin(
+    PinPlace place, {
+    String title = '',
+  }) => movePin(PinId('p'), place);
   @override
   Future<Either<Failure, PinRemoteModel>> movePin(
     PinId id,

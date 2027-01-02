@@ -139,6 +139,7 @@
   "signInRequiredTitle": "Un compte est nécessaire",
   "signInRequiredFavorite": "Connectez-vous ou créez un compte pour mettre un voyage en favori.",
   "signInRequiredStartTrip": "Connectez-vous ou créez un compte pour commencer un voyage.",
+  "signInRequiredAddToTrip": "Connectez-vous ou créez un compte pour ajouter un lieu à un voyage.",
   "commonLater": "Plus tard",
   "profilePictureEdit": "Modifier la photo",
   "thumbnailError": "Erreur",
@@ -761,6 +762,15 @@
   "commonSkip": "Passer",
   "commonCreate": "Créer",
   "startTripHere": "Commencer un voyage ici",
+  "addToTrip": "Ajouter à un voyage",
+  "addedToTrip": "Ajouté à « {title} »",
+  "@addedToTrip": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "yourLocation": "Votre position",
   "roadMotorway": "Autoroute",
   "roadTrunk": "Voie rapide",

@@ -309,6 +309,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Connectez-vous ou créez un compte pour commencer un voyage.';
 
   @override
+  String get signInRequiredAddToTrip =>
+      'Connectez-vous ou créez un compte pour ajouter un lieu à un voyage.';
+
+  @override
   String get commonLater => 'Plus tard';
 
   @override
@@ -1533,6 +1537,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get startTripHere => 'Commencer un voyage ici';
+
+  @override
+  String get addToTrip => 'Ajouter à un voyage';
+
+  @override
+  String addedToTrip(String title) {
+    return 'Ajouté à « $title »';
+  }
 
   @override
   String get yourLocation => 'Votre position';

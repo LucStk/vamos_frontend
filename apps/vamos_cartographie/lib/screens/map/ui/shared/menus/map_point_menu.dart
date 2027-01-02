@@ -28,7 +28,8 @@ class MapPointMenu extends ConsumerWidget {
   /// Ce qu'on en sait, sous le titre ; null : rien.
   final String? description;
 
-  final List<MapMenuAction> actions;
+  /// Des [MapMenuAction], ou ce qui en déplie.
+  final List<Widget> actions;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -107,7 +108,7 @@ class _Card extends StatelessWidget {
 
   final String? title;
   final String? description;
-  final List<MapMenuAction> actions;
+  final List<Widget> actions;
 
   @override
   Widget build(BuildContext context) {

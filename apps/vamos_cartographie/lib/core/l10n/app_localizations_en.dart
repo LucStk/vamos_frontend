@@ -302,6 +302,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Sign in or create an account to start a trip.';
 
   @override
+  String get signInRequiredAddToTrip =>
+      'Sign in or create an account to add a place to a trip.';
+
+  @override
   String get commonLater => 'Later';
 
   @override
@@ -1518,6 +1522,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get startTripHere => 'Start a trip here';
+
+  @override
+  String get addToTrip => 'Add to a trip';
+
+  @override
+  String addedToTrip(String title) {
+    return 'Added to “$title”';
+  }
 
   @override
   String get yourLocation => 'Your location';

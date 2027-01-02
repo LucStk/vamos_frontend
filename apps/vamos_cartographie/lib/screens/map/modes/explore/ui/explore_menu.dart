@@ -8,6 +8,7 @@ import 'package:vamos_cartographie/data/account/auth/providers/auth_providers.da
 import 'package:vamos_cartographie/screens/map/layers/network_highlight.dart';
 import 'package:vamos_cartographie/screens/map/layers/poi_layer_provider.dart';
 import 'package:vamos_cartographie/screens/map/engine/mode_machine.dart';
+import 'package:vamos_cartographie/screens/map/modes/explore/ui/add_to_trip_action.dart';
 import 'package:vamos_cartographie/screens/map/modes/explore/ui/network_path_popup.dart';
 import 'package:vamos_cartographie/screens/map/modes/place_origin/ui/trip_title_dialog.dart';
 import 'package:vamos_cartographie/screens/map/ui/shared/menus/map_point_menu.dart';
@@ -96,6 +97,14 @@ class ExploreMenu extends ConsumerWidget {
       return NetworkPathPopup(key: ValueKey(at), path: path, at: at);
     }
 
+    // Le nom d'un point d'intérêt ne se recopie pas dans le titre : le pin y
+    // fait référence, et l'affiche de lui-même.
+    final addToTrip = AddToTripAction(
+      at: at,
+      title: menu.kind == ExploreMenuKind.searchResult
+          ? ref.watch(modeSlotProvider(searchResultMarkerSlot))?.name
+          : null,
+    );
     final actions = switch (menu.kind) {
       ExploreMenuKind.point => [
         MapMenuAction(
@@ -103,6 +112,7 @@ class ExploreMenu extends ConsumerWidget {
           label: context.l10n.startTripHere,
           onTap: () => _startTrip(context, ref, at),
         ),
+        addToTrip,
       ],
       ExploreMenuKind.location || ExploreMenuKind.poi => [
         MapMenuAction(
@@ -110,6 +120,7 @@ class ExploreMenu extends ConsumerWidget {
           label: context.l10n.startTripHere,
           onTap: () => _startTrip(context, ref, at),
         ),
+        addToTrip,
       ],
       ExploreMenuKind.searchResult => [
         MapMenuAction(
@@ -117,6 +128,7 @@ class ExploreMenu extends ConsumerWidget {
           label: context.l10n.startTripHere,
           onTap: () => _startTrip(context, ref, at),
         ),
+        addToTrip,
         MapMenuAction(
           icon: Icons.close,
           label: context.l10n.commonRemove,
@@ -126,7 +138,7 @@ class ExploreMenu extends ConsumerWidget {
           },
         ),
       ],
-      ExploreMenuKind.path => const <MapMenuAction>[],
+      ExploreMenuKind.path => const <Widget>[],
     };
 
     final poi = switch (overlay) {
@@ -143,6 +155,8 @@ class ExploreMenu extends ConsumerWidget {
     };
 
     return MapPointMenu(
+      // Un autre point : la liste des voyages s'y présente repliée.
+      key: ValueKey(at),
       at: at,
       title: title,
       description: poi?.description,

@@ -611,6 +611,12 @@ abstract class AppLocalizations {
   /// **'Connectez-vous ou créez un compte pour commencer un voyage.'**
   String get signInRequiredStartTrip;
 
+  /// No description provided for @signInRequiredAddToTrip.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connectez-vous ou créez un compte pour ajouter un lieu à un voyage.'**
+  String get signInRequiredAddToTrip;
+
   /// No description provided for @commonLater.
   ///
   /// In fr, this message translates to:
@@ -2788,6 +2794,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Commencer un voyage ici'**
   String get startTripHere;
+
+  /// No description provided for @addToTrip.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter à un voyage'**
+  String get addToTrip;
+
+  /// No description provided for @addedToTrip.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouté à « {title} »'**
+  String addedToTrip(String title);
 
   /// No description provided for @yourLocation.
   ///

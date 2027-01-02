@@ -11,12 +11,19 @@ mixin PinEditor on OptimisticRunner<PinStore> {
   PinRepository get pinRepo;
   TripId get tripId;
 
-  /// Pose un pin en [place]. Il n'apparaît qu'une fois créé par le serveur,
+  /// Pose un pin en [place], nommé [title]. Il n'apparaît qu'une fois créé par le serveur,
   /// comme une étape : c'est le serveur qui lui donne son identifiant.
-  Future<Either<Failure, PinRemoteModel>> createPin(PinPlace place) async {
+  Future<Either<Failure, PinRemoteModel>> createPin(
+    PinPlace place, {
+    String title = '',
+  }) async {
     return await run(
       onApply: (gs) => gs,
-      remote: (_) => pinRepo.createPin(tripId: tripId, place: place),
+      remote: (_) => pinRepo.createPin(
+        tripId: tripId,
+        place: place,
+        title: title,
+      ),
       onSuccess: (gs, PinRemoteModel serverValue) => gs.insertPin(serverValue),
     );
   }
