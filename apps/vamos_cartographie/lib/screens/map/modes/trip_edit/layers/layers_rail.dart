@@ -16,6 +16,7 @@ import 'package:vamos_cartographie/screens/map/modes/trip_edit/layers/hidden_lay
 import 'package:vamos_cartographie/screens/map/modes/trip_edit/sketch/local_match/local_sketch_match.dart';
 import 'package:vamos_cartographie/screens/map/objects/route/segment/appearance/mobility_appearance.dart';
 import 'package:vamos_cartographie/core/l10n/l10n.dart';
+import 'package:vamos_cartographie/ui_kit/views/anchored_popup.dart';
 import 'package:path_editor/path_editor.dart';
 
 /// Les calques du voyage, dans une barre horizontale posée au-dessus de la
@@ -981,44 +982,28 @@ class _LayerEntryState extends State<_LayerEntry> {
         controller: _portal,
         overlayChildBuilder: (_, info) {
           if (!widget.open) return const SizedBox.shrink();
-          final icon = MatrixUtils.transformRect(
-            info.childPaintTransform,
-            Offset.zero & info.childSize,
-          );
-          final width = info.overlaySize.width;
-          return Stack(
-            children: [
-              Positioned(
-                left: 8,
-                right: 8,
-                bottom: info.overlaySize.height - icon.top + 12,
-                child: Align(
-                  alignment: Alignment(
-                    (icon.center.dx / width * 2 - 1).clamp(-1.0, 1.0),
-                    1,
-                  ),
-                  child: TapRegion(
-                    groupId: _group,
-                    child: MouseRegion(
-                      onExit: (_) => widget.onClose(),
-                      child: _LayerCard(
-                        name: widget.name,
-                        attachment: widget.attachment,
-                        visible: widget.visible,
-                        onToggle: widget.onToggle,
-                        onApply: widget.onApply,
-                        onConfront: widget.onConfront,
-                        onFollow: widget.onFollow,
-                        followed: widget.followed,
-                        onDisassemble: widget.onDisassemble,
-                        onRename: widget.onRename,
-                        onDelete: widget.onDelete,
-                      ),
-                    ),
-                  ),
+          return AnchoredPopup.overlay(
+            info,
+            gap: 12,
+            child: TapRegion(
+              groupId: _group,
+              child: MouseRegion(
+                onExit: (_) => widget.onClose(),
+                child: _LayerCard(
+                  name: widget.name,
+                  attachment: widget.attachment,
+                  visible: widget.visible,
+                  onToggle: widget.onToggle,
+                  onApply: widget.onApply,
+                  onConfront: widget.onConfront,
+                  onFollow: widget.onFollow,
+                  followed: widget.followed,
+                  onDisassemble: widget.onDisassemble,
+                  onRename: widget.onRename,
+                  onDelete: widget.onDelete,
                 ),
               ),
-            ],
+            ),
           );
         },
         // Son propre Material : l'encre suit l'icône quand on la fait

@@ -4,6 +4,7 @@ import 'package:vamos_cartographie/screens/shared/trip/mobility_type_display.dar
 import 'package:vamos_cartographie/screens/map/layers/base_map.dart';
 import 'package:vamos_cartographie/screens/map/layers/network_highlight.dart';
 import 'package:vamos_cartographie/core/l10n/l10n.dart';
+import 'package:vamos_cartographie/ui_kit/views/anchored_popup.dart';
 
 /// Le bouton du fond de carte, à la manière des applications de cartographie :
 /// une vignette du fond courant. Un appui déploie au-dessus de lui le panneau
@@ -34,9 +35,6 @@ class _MapStyleButtonState extends ConsumerState<MapStyleButton>
   static const _radius = BorderRadius.all(Radius.circular(12));
 
   final _panel = OverlayPortalController();
-
-  /// Le panneau suit le bouton, où qu'il soit posé.
-  final _link = LayerLink();
 
   late final AnimationController _unfold = AnimationController(
     vsync: this,
@@ -74,75 +72,72 @@ class _MapStyleButtonState extends ConsumerState<MapStyleButton>
       fontWeight: FontWeight.w600,
     );
 
-    return CompositedTransformTarget(
-      link: _link,
-      child: OverlayPortal(
-        controller: _panel,
-        overlayChildBuilder: (_) => _overlay(),
-        child: Tooltip(
-          message: context.l10n.baseMapTitle,
-          child: Material(
-            elevation: 3,
-            borderRadius: _radius,
-            clipBehavior: Clip.antiAlias,
-            child: SizedBox(
-              width: _size,
-              height: _size,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  CustomPaint(painter: _BaseMapPreviewPainter(current.preview)),
-                  // Le nom, sur un dégradé sombre : lisible sur tous les fonds.
-                  Align(
-                    alignment: Alignment.bottomCenter,
-                    child: DecoratedBox(
-                      decoration: const BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [Color(0x00000000), Color(0x99000000)],
-                        ),
+    return OverlayPortal.overlayChildLayoutBuilder(
+      controller: _panel,
+      overlayChildBuilder: (_, button) => _overlay(button),
+      child: Tooltip(
+        message: context.l10n.baseMapTitle,
+        child: Material(
+          elevation: 3,
+          borderRadius: _radius,
+          clipBehavior: Clip.antiAlias,
+          child: SizedBox(
+            width: _size,
+            height: _size,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                CustomPaint(painter: _BaseMapPreviewPainter(current.preview)),
+                // Le nom, sur un dégradé sombre : lisible sur tous les fonds.
+                Align(
+                  alignment: Alignment.bottomCenter,
+                  child: DecoratedBox(
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0x00000000), Color(0x99000000)],
                       ),
-                      child: SizedBox(
-                        width: double.infinity,
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(2, 8, 2, 3),
-                          child: Text(
-                            current.label(context.l10n),
-                            style: label,
-                            textAlign: TextAlign.center,
-                          ),
+                    ),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(2, 8, 2, 3),
+                        child: Text(
+                          current.label(context.l10n),
+                          style: label,
+                          textAlign: TextAlign.center,
                         ),
                       ),
                     ),
                   ),
-                  // Un réseau mis en avant se voit sur le bouton, même
-                  // replié : c'est là qu'on l'éteint.
-                  if (highlight != null)
-                    Positioned(
-                      top: 4,
-                      right: 4,
-                      child: _Badge(highlight.mobility.display),
-                    ),
-                  // Le cadre, par-dessus la vignette.
-                  const DecoratedBox(
-                    decoration: BoxDecoration(
-                      borderRadius: _radius,
-                      border: Border.fromBorderSide(
-                        BorderSide(color: Colors.white, width: 2),
-                      ),
+                ),
+                // Un réseau mis en avant se voit sur le bouton, même
+                // replié : c'est là qu'on l'éteint.
+                if (highlight != null)
+                  Positioned(
+                    top: 4,
+                    right: 4,
+                    child: _Badge(highlight.mobility.display),
+                  ),
+                // Le cadre, par-dessus la vignette.
+                const DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: _radius,
+                    border: Border.fromBorderSide(
+                      BorderSide(color: Colors.white, width: 2),
                     ),
                   ),
-                  // L'appui, au-dessus de tout : sur le `Material` du
-                  // dessous, l'effet d'encre serait caché par la vignette.
-                  Material(
-                    type: MaterialType.transparency,
-                    child: InkWell(
-                      onTap: () => _panel.isShowing ? _close() : _open(),
-                    ),
+                ),
+                // L'appui, au-dessus de tout : sur le `Material` du
+                // dessous, l'effet d'encre serait caché par la vignette.
+                Material(
+                  type: MaterialType.transparency,
+                  child: InkWell(
+                    onTap: () => _panel.isShowing ? _close() : _open(),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),
@@ -152,7 +147,7 @@ class _MapStyleButtonState extends ConsumerState<MapStyleButton>
 
   /// Toute la surcouche : de quoi replier le panneau d'un appui ailleurs, et
   /// le panneau lui-même, posé au-dessus du bouton et déplié depuis lui.
-  Widget _overlay() {
+  Widget _overlay(OverlayChildLayoutInfo button) {
     final curved = CurvedAnimation(parent: _unfold, curve: Curves.easeOutCubic);
     final down = widget.dropDown;
 
@@ -164,12 +159,10 @@ class _MapStyleButtonState extends ConsumerState<MapStyleButton>
             onTap: _close,
           ),
         ),
-        CompositedTransformFollower(
-          link: _link,
-          showWhenUnlinked: false,
-          targetAnchor: down ? Alignment.bottomRight : Alignment.topLeft,
-          followerAnchor: down ? Alignment.topRight : Alignment.bottomLeft,
-          offset: Offset(0, down ? 8 : -8),
+        AnchoredPopup.overlay(
+          button,
+          below: down,
+          alignment: down ? 1 : -1,
           child: FadeTransition(
             opacity: curved,
             child: ScaleTransition(
@@ -207,7 +200,8 @@ class _StylePanel extends ConsumerWidget {
       elevation: 6,
       color: theme.colorScheme.surface,
       borderRadius: BorderRadius.circular(16),
-      child: Padding(
+      // Plus haut qu'un téléphone couché, il défile.
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(12),
         child: Column(
           mainAxisSize: MainAxisSize.min,

@@ -10,8 +10,10 @@ import 'package:vamos_cartographie/data/shared/geosearch/domain/place_result.dar
 import 'package:vamos_cartographie/screens/map/camera/map_camera_provider.dart';
 import 'package:vamos_cartographie/screens/map/layers/network_highlight.dart';
 import 'package:vamos_cartographie/screens/map/layers/network_paths.dart';
+import 'package:vamos_cartographie/screens/map/ui/shared/menus/map_point_menu.dart';
 import 'package:vamos_cartographie/screens/shared/geosearch/bikes_on_board_icon.dart';
 import 'package:vamos_cartographie/screens/shared/geosearch/route_display.dart';
+import 'package:vamos_cartographie/ui_kit/views/anchored_popup.dart';
 
 /// Les noms du chemin touché sur la carte : tous les itinéraires, ou toutes les
 /// lignes, qui passent par ce point. Posé au-dessus de la goutte qui le marque,
@@ -72,12 +74,17 @@ class _NetworkPathPopupState extends ConsumerState<NetworkPathPopup> {
     }
 
     final camera = ref.watch(mapCameraProvider);
-    final safeArea = MediaQuery.paddingOf(context);
     return ListenableBuilder(
       listenable: camera.changes,
-      builder: (context, child) => CustomSingleChildLayout(
-        delegate: _AbovePoint(camera.worldToScreen(widget.at).value, safeArea),
-        child: child,
+      builder: (context, child) => AnchoredPopup(
+        anchor: mapPinRect(camera, widget.at),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: 300,
+            maxHeight: math.min(240, MediaQuery.sizeOf(context).height / 2),
+          ),
+          child: child,
+        ),
       ),
       child: Material(
         elevation: 6,
@@ -157,40 +164,4 @@ class _RouteRow extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Au-dessus du point, ou dessous faute de place ; toujours dans l'écran.
-class _AbovePoint extends SingleChildLayoutDelegate {
-  const _AbovePoint(this.point, this.safeArea);
-
-  final Offset point;
-  final EdgeInsets safeArea;
-
-  static const _margin = 8.0;
-
-  /// La hauteur de la goutte, plus un peu d'air.
-  static const _pinClearance = 36.0;
-
-  @override
-  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
-      BoxConstraints(
-        maxWidth: math.min(300, constraints.maxWidth - 2 * _margin),
-        maxHeight: math.min(240, constraints.maxHeight / 2),
-      );
-
-  @override
-  Offset getPositionForChild(Size size, Size childSize) {
-    final above = point.dy - _pinClearance - childSize.height;
-    return Offset(
-      (point.dx - childSize.width / 2).clamp(
-        _margin,
-        size.width - childSize.width - _margin,
-      ),
-      above >= safeArea.top + _margin ? above : point.dy + _margin,
-    );
-  }
-
-  @override
-  bool shouldRelayout(_AbovePoint old) =>
-      old.point != point || old.safeArea != safeArea;
 }

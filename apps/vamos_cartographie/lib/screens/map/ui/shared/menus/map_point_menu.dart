@@ -1,10 +1,12 @@
 import 'package:domain_core/domain_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:vamos_cartographie/screens/map/camera/flutter_map_camera.dart';
 import 'package:vamos_cartographie/screens/map/camera/map_camera_provider.dart';
+import 'package:vamos_cartographie/ui_kit/views/anchored_popup.dart';
 
 /// Un menu posé sur un point de la carte, au-dessus de la goutte qui le
-/// marque. Il suit son point si la carte bouge sans qu'on la touche
+/// marque, et toujours entier dans l'écran ([AnchoredPopup]). Il suit son point si la carte bouge sans qu'on la touche
 /// (molette), ou si le point lui-même bouge (curseur glissé).
 ///
 /// À placer dans un `Stack` qui couvre la carte : il s'y positionne.
@@ -28,32 +30,24 @@ class MapPointMenu extends ConsumerWidget {
 
   final List<MapMenuAction> actions;
 
-  /// Hauteur réservée à la goutte (curseur, point pressé, position : même
-  /// taille), de sa pointe au haut de sa tête, plus un peu d'air : le menu ne
-  /// la recouvre pas.
-  static const _pinClearance = 36.0;
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final camera = ref.watch(mapCameraProvider);
 
     return ListenableBuilder(
       listenable: camera.changes,
-      builder: (context, child) {
-        final screen = camera.worldToScreen(at).value;
-        return Positioned(
-          left: screen.dx,
-          top: screen.dy - _pinClearance,
-          // Centré sur le point, posé au-dessus de lui.
-          child: FractionalTranslation(
-            translation: const Offset(-0.5, -1),
-            child: child,
-          ),
-        );
-      },
+      builder: (context, child) =>
+          AnchoredPopup(anchor: mapPinRect(camera, at), child: child!),
       child: _Card(title: title, description: description, actions: actions),
     );
   }
+}
+
+/// La goutte (curseur, point pressé, position : même taille) dont la pointe est
+/// en [at], de sa pointe au haut de sa tête : un pop-up ne la recouvre pas.
+Rect mapPinRect(FlutterMapCamera camera, WorldOffset at) {
+  final tip = camera.worldToScreen(at).value;
+  return Rect.fromLTRB(tip.dx, tip.dy - 28, tip.dx, tip.dy);
 }
 
 /// Une ligne du menu. Sans [onTap], elle est grisée : l'action est annoncée,
@@ -89,10 +83,12 @@ class MapMenuAction extends StatelessWidget {
               size: 20,
               color: enabled ? theme.colorScheme.primary : disabled,
             ),
-            Text(
-              label,
-              style: theme.textTheme.labelLarge?.copyWith(
-                color: enabled ? null : disabled,
+            Flexible(
+              child: Text(
+                label,
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: enabled ? null : disabled,
+                ),
               ),
             ),
           ],
@@ -124,31 +120,33 @@ class _Card extends StatelessWidget {
       color: theme.colorScheme.surface,
       borderRadius: BorderRadius.circular(12),
       clipBehavior: Clip.antiAlias,
-      child: IntrinsicWidth(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (title != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                child: Text(
-                  title,
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
+      child: SingleChildScrollView(
+        child: IntrinsicWidth(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (title != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                  child: Text(
+                    title,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
                   ),
                 ),
-              ),
-            if (description != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 260),
-                  child: Text(description, style: theme.textTheme.bodySmall),
+              if (description != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 260),
+                    child: Text(description, style: theme.textTheme.bodySmall),
+                  ),
                 ),
-              ),
-            ...actions,
-          ],
+              ...actions,
+            ],
+          ),
         ),
       ),
     );

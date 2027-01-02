@@ -13,6 +13,7 @@ import 'package:vamos_cartographie/screens/map/engine/trip_history.dart';
 import 'package:vamos_cartographie/screens/map/modes/trip_edit/sketch/providers/sketch_mobility_type_provider.dart';
 import 'package:vamos_cartographie/screens/map/ui/chrome/sheets/sheet_metrics.dart';
 import 'package:vamos_cartographie/core/l10n/l10n.dart';
+import 'package:vamos_cartographie/ui_kit/views/anchored_popup.dart';
 import 'package:path_editor/path_editor.dart';
 
 /// La barre d'outils de l'édition du voyage, en bas de l'écran :
@@ -332,29 +333,13 @@ class _MobilityBox extends StatelessWidget {
   final ValueChanged<MobilityType> onChosen;
   final VoidCallback onTapOutside;
 
-  /// Écart entre la boîte et le crayon, et avec le bord de l'écran.
-  static const _gap = 12.0;
-  static const _margin = 8.0;
-
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final corner = MatrixUtils.transformPoint(
-      pencil.childPaintTransform,
-      Offset.zero,
-    );
-
-    // Une pile vide par ailleurs : seule la boîte reçoit les appuis.
-    return Stack(
-      children: [
-        Positioned(
-          left: math.max(_margin, corner.dx - _margin),
-          bottom: pencil.overlaySize.height - corner.dy + _gap,
-          child: _box(context, scheme),
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => AnchoredPopup.overlay(
+    pencil,
+    alignment: -1,
+    gap: 12,
+    child: _box(context, Theme.of(context).colorScheme),
+  );
 
   Widget _box(BuildContext context, ColorScheme scheme) => TapRegion(
     groupId: group,
@@ -365,8 +350,8 @@ class _MobilityBox extends StatelessWidget {
       borderRadius: BorderRadius.circular(16),
       child: Padding(
         padding: const EdgeInsets.all(6),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
+        // À la ligne sur un écran trop étroit pour toutes les mobilités.
+        child: Wrap(
           children: [
             for (final style in MobilityTypeStyle.values)
               IconButton(

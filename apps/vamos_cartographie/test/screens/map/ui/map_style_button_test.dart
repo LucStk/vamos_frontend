@@ -65,4 +65,35 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(ChoiceChip), findsNothing);
   });
+
+  testWidgets('le panneau reste dans l\'écran, même couché', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    const screen = Size(640, 260);
+    tester.view.physicalSize = screen;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [networkTilesProvider.overrideWith((ref) async => null)],
+        child: const MaterialApp(
+          locale: Locale('fr'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: Align(
+              alignment: Alignment.bottomRight,
+              child: MapStyleButton(),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(MapStyleButton));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    final panel = tester.getRect(find.byType(SingleChildScrollView));
+    expect((Offset.zero & screen).expandToInclude(panel), Offset.zero & screen);
+  });
 }
