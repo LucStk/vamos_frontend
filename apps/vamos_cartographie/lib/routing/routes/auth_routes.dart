@@ -2,7 +2,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:user_profile_application/domain/user_profile_model.dart';
 import 'package:vamos_cartographie/screens/account/auth/login_page.dart';
 import 'package:vamos_cartographie/screens/account/auth/register_page.dart';
@@ -11,7 +10,6 @@ import 'package:vamos_cartographie/screens/account/user_profile/profile/edit_pro
 import 'package:vamos_cartographie/screens/account/user_profile/profile/editor_profile_page.dart';
 import 'package:vamos_cartographie/screens/account/user_profile/profile/viewer_profile_page.dart';
 import 'package:vamos_cartographie/screens/account/user_profile/search/user_search_page.dart';
-import 'package:vamos_cartographie/screens/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/routing/trip_navigation.dart';
 
 part 'auth_routes.g.dart';
@@ -78,17 +76,7 @@ class ProfileRoute extends GoRouteData with $ProfileRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
-    return Consumer(
-      builder: (context, ref, _) => EditorProfilePage(
-        onCreateTrip: () {
-          ref.applyTransition(Transition.to(PlaceNewTripOrigin()));
-          backToMap(context);
-        },
-        onOpenTrip: (id) => openTripOnMap(context, ref, id),
-        onOpenUser: (UserId userId) =>
-            UserProfileRoute(userId.value).push(context),
-      ),
-    );
+    return const EditorProfilePage();
   }
 }
 

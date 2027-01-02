@@ -17,6 +17,10 @@ import 'package:vamos_cartographie/data/account/auth/data/auth_repository.dart';
 import 'package:vamos_cartographie/data/account/auth/providers/providers.dart';
 import 'package:vamos_cartographie/data/discovery/atlas/providers/atlas_repository_provider.dart';
 import 'package:vamos_cartographie/data/discovery/feed/providers/trip_feed_repository_provider.dart';
+import 'package:vamos_cartographie/data/account/user_profile/providers/favorite_trips_providers.dart';
+import 'package:vamos_cartographie/data/account/user_profile/providers/follow_providers.dart';
+import 'package:vamos_cartographie/data/account/user_profile/providers/user_session_providers.dart';
+import 'package:vamos_cartographie/screens/account/user_profile/profile/editor_profile_page.dart';
 import 'package:vamos_cartographie/data/trip/trip/injection/trip_data_loader.dart';
 import 'package:vamos_cartographie/data/trip/trip/injection/user_trips_provider.dart';
 import 'package:vamos_cartographie/routing/app_router.dart';
@@ -33,6 +37,18 @@ import 'package:vamos_cartographie/screens/shared/trip/trip_grid_card.dart';
 class _Auth extends Mock implements AuthRepository {}
 
 const _owner = UserProfile(id: Id('u'), profileName: 'Ana', bio: '');
+
+const _bob = UserProfile(id: Id('b'), profileName: 'Bob', bio: '');
+
+class _Following extends UserFollowing {
+  @override
+  Future<List<UserProfile>> build(UserId userId) async => const [];
+}
+
+class _Me extends MeNotifier {
+  @override
+  Future<Me?> build() async => const Me(id: Id('u'), profile: _owner);
+}
 
 final _trips = [
   for (var i = 0; i < 20; i++)
@@ -124,6 +140,14 @@ void main() {
             userTripSummariesProvider(
               me,
             ).overrideWith((ref) => [_trips.first.summary]),
+            loadFavoriteTripsProvider(
+              me,
+            ).overrideWith((ref) => const AsyncData(null)),
+            favoriteTripSummariesProvider(
+              me,
+            ).overrideWith((ref) => [_trips[7].summary]),
+            userFollowersProvider(me).overrideWith((ref) async => [_bob]),
+            userFollowingProvider(me).overrideWith(_Following.new),
           ],
           atlasRepositoryProvider.overrideWithValue(atlas ?? _Atlas()),
           tripFeedRepositoryProvider.overrideWithValue(_Feed()),
@@ -396,5 +420,43 @@ void main() {
     await tester.tap(find.text('Réinitialiser'));
     await settle(tester);
     expect(atlas.asked, TripDiscoveryFilters.none);
+  });
+
+  testWidgets('les onglets du profil sont dans Home, plus dans Mon profil', (
+    tester,
+  ) async {
+    final router = await pumpTabs(tester, me: _owner.id);
+    router.go('/home');
+    await settle(tester);
+    expect(find.text('Créer un voyage'), findsOneWidget);
+
+    Future<void> open(String tab) async {
+      await tester.ensureVisible(find.widgetWithText(Tab, tab));
+      await tester.tap(find.widgetWithText(Tab, tab));
+      await settle(tester);
+    }
+
+    await open('Favoris');
+    expect(find.text('Voyage 7').hitTestable(), findsOneWidget);
+    await open('Abonnés');
+    expect(find.text('Bob').hitTestable(), findsOneWidget);
+    await open('Abonnements');
+    expect(find.text("Aucun abonnement pour l'instant."), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [meProvider.overrideWith(_Me.new)],
+        child: const MaterialApp(
+          locale: Locale('fr'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: EditorProfilePage(),
+        ),
+      ),
+    );
+    await settle(tester);
+    expect(find.text('Ana'), findsOneWidget);
+    expect(find.byType(TabBar), findsNothing);
   });
 }

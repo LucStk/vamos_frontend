@@ -8,77 +8,45 @@ import 'package:vamos_cartographie/screens/account/user_profile/trips/user_trip_
 import 'package:vamos_cartographie/routing/presentation/app_page_scaffold.dart';
 import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
+/// Le profil d'un autre utilisateur, en lecture seule. Les mêmes onglets pour
+/// soi sont dans Home.
 class ProfileContent extends StatelessWidget {
-  /// Mon propre profil : tous les onglets, avec création et suppression.
-  const ProfileContent.editor({
+  const ProfileContent({
     super.key,
     required this.profile,
     required this.onOpenTrip,
     required this.onOpenUser,
-    required this.onCreateTrip,
-    required this.onDeleteTrip,
-    required this.onEditProfile,
   });
-
-  /// Profil d'un autre utilisateur : lecture seule, sans l'onglet Favoris.
-  const ProfileContent.viewer({
-    super.key,
-    required this.profile,
-    required this.onOpenTrip,
-    required this.onOpenUser,
-  }) : onCreateTrip = null,
-       onDeleteTrip = null,
-       onEditProfile = null;
 
   final UserProfile profile;
   final ValueChanged<Trip> onOpenTrip;
   final ValueChanged<UserId> onOpenUser;
-  final VoidCallback? onCreateTrip;
-  final ValueChanged<TripId>? onDeleteTrip;
-  final VoidCallback? onEditProfile;
 
   @override
   Widget build(BuildContext context) {
-    final onCreate = onCreateTrip;
-    final onDelete = onDeleteTrip;
-    final isEditor = onCreate != null && onDelete != null;
-
-    final tabs = [
-      ProfileTab.trips,
-      if (isEditor) ProfileTab.favorites, // favoris privés
-      ProfileTab.following,
-      ProfileTab.followers,
-    ];
-
     return AppPageScaffold(
-      title: isEditor ? context.l10n.myProfile : context.l10n.profile,
+      title: context.l10n.profile,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ProfileCard(profile: profile, onEdit: onEditProfile),
+          ProfileCard(profile: profile),
           const SizedBox(height: 32),
           ProfileTabs(
-            tabs: tabs,
+            // Sans les favoris, qui sont privés.
+            tabs: const [
+              ProfileTab.trips,
+              ProfileTab.following,
+              ProfileTab.followers,
+            ],
             // Hauteur de page stable d'un onglet à l'autre : la carte du
             // profil ne bouge pas quand le contenu change.
             minContentHeight: MediaQuery.sizeOf(context).height * 0.5,
             contentBuilder: (context, tab) => switch (tab) {
-              ProfileTab.trips =>
-                onCreate != null && onDelete != null
-                    ? UserTripLibrary.editor(
-                        userId: profile.id,
-                        onOpenTrip: onOpenTrip,
-                        onCreateTrip: onCreate,
-                        onDeleteTrip: onDelete,
-                      )
-                    : UserTripLibrary.viewer(
-                        userId: profile.id,
-                        onOpenTrip: onOpenTrip,
-                      ),
-              ProfileTab.favorites => UserFavoriteTrips(
+              ProfileTab.trips => UserTripLibrary.viewer(
                 userId: profile.id,
                 onOpenTrip: onOpenTrip,
               ),
+              ProfileTab.favorites => const SizedBox.shrink(),
               ProfileTab.following => UserFollowingList(
                 userId: profile.id,
                 onOpenUser: onOpenUser,

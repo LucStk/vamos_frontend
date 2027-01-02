@@ -1,26 +1,18 @@
 // domain_features/user_profile/presentation/profile/profile_page.dart
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:trip_application/trip_application.dart';
-import 'package:user_profile_application/domain/user_profile_model.dart';
 import 'package:vamos_cartographie/screens/account/user_profile/on_boarding/create_profile_page.dart';
-import 'package:vamos_cartographie/screens/account/user_profile/profile/profile_content.dart';
+import 'package:vamos_cartographie/screens/account/user_profile/profile/profile_card.dart';
 import 'package:vamos_cartographie/data/account/user_profile/providers/user_session_providers.dart';
 import 'package:vamos_cartographie/routing/routes/auth_routes.dart';
-import 'package:vamos_cartographie/routing/trip_navigation.dart';
+import 'package:vamos_cartographie/routing/presentation/app_page_scaffold.dart';
+import 'package:vamos_cartographie/core/l10n/l10n.dart';
 import 'package:vamos_cartographie/ui_kit/ui_kit.dart';
 
+/// Mon profil : ma carte et les actions du compte. Mes voyages, favoris et
+/// abonnements sont dans Home.
 class EditorProfilePage extends ConsumerWidget {
-  const EditorProfilePage({
-    super.key,
-    required this.onCreateTrip,
-    required this.onOpenTrip,
-    required this.onOpenUser,
-  });
-
-  final VoidCallback onCreateTrip;
-  final ValueChanged<TripId> onOpenTrip;
-  final ValueChanged<UserId> onOpenUser;
+  const EditorProfilePage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -38,13 +30,12 @@ class EditorProfilePage extends ConsumerWidget {
       AsyncData(value: final me) when me!.profile == null =>
         const CreateProfilePage(),
 
-      AsyncData(value: final me) => ProfileContent.editor(
-        profile: me!.profile!,
-        onCreateTrip: onCreateTrip,
-        onEditProfile: () => const EditProfileRoute().push(context),
-        onOpenUser: onOpenUser,
-        onDeleteTrip: (tripId) => deleteTripLeavingMap(context, tripId),
-        onOpenTrip: (trip) => onOpenTrip(trip.id),
+      AsyncData(value: final me) => AppPageScaffold(
+        title: context.l10n.myProfile,
+        child: ProfileCard(
+          profile: me!.profile!,
+          onEdit: () => const EditProfileRoute().push(context),
+        ),
       ),
     };
   }

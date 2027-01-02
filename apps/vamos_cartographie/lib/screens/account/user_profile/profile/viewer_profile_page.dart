@@ -30,7 +30,7 @@ class ViewerProfilePage extends ConsumerWidget {
       AsyncLoading() => const _ProfileLoading(),
       AsyncError() => const _ProfileError(),
       AsyncData(value: null) => const _ProfileError(),
-      AsyncData(value: final profile) => ProfileContent.viewer(
+      AsyncData(value: final profile) => ProfileContent(
         onOpenUser: onOpenUser,
         profile: profile!,
         onOpenTrip: (trip) => onOpenTrip(trip.id),
