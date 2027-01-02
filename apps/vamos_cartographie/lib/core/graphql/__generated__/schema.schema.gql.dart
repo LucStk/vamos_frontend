@@ -875,6 +875,68 @@ class GMoveRouteInput {
   }
 }
 
+class GOfficialRouteInput {
+  const GOfficialRouteInput({
+    required this.id,
+    required this.name,
+    required this.category,
+  });
+
+  factory GOfficialRouteInput.fromJson(Map<String, dynamic> json) {
+    return GOfficialRouteInput(
+      id: (json['id'] as String),
+      name: (json['name'] as String),
+      category: (json['category'] as String),
+    );
+  }
+
+  final String id;
+
+  final String name;
+
+  final String category;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    final _$idValue = this.id;
+    _$result['id'] = _$idValue;
+    final _$nameValue = this.name;
+    _$result['name'] = _$nameValue;
+    final _$categoryValue = this.category;
+    _$result['category'] = _$categoryValue;
+    return _$result;
+  }
+
+  GOfficialRouteInput copyWith({
+    String? id,
+    String? name,
+    String? category,
+  }) {
+    return GOfficialRouteInput(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      category: category ?? this.category,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GOfficialRouteInput &&
+            _gqlUtils.deepEquals(toJson(), other.toJson()));
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(runtimeType, _gqlUtils.deepHash(toJson()));
+  }
+
+  @override
+  String toString() {
+    return 'GOfficialRouteInput(id: $id, name: $name, category: $category)';
+  }
+}
+
 class GPinPoiInput {
   const GPinPoiInput({
     required this.id,
@@ -1318,6 +1380,7 @@ class GRouteSketchInput {
     required this.updatedAt,
     required this.nodes,
     required this.edges,
+    this.officialRoute = const Value.absent(),
   });
 
   factory GRouteSketchInput.fromJson(Map<String, dynamic> json) {
@@ -1330,6 +1393,12 @@ class GRouteSketchInput {
       updatedAt: (json['updatedAt'] as String),
       nodes: (json['nodes'] as Object),
       edges: (json['edges'] as Object),
+      officialRoute: json.containsKey('officialRoute')
+          ? Value.present(json['officialRoute'] == null
+              ? null
+              : GOfficialRouteInput.fromJson(
+                  (json['officialRoute'] as Map<String, dynamic>)))
+          : Value.absent(),
     );
   }
 
@@ -1342,6 +1411,8 @@ class GRouteSketchInput {
   final Object nodes;
 
   final Object edges;
+
+  final Value<GOfficialRouteInput> officialRoute;
 
   Map<String, dynamic> toJson() {
     final _$result = <String, dynamic>{};
@@ -1358,6 +1429,13 @@ class GRouteSketchInput {
     _$result['nodes'] = _$nodesValue;
     final _$edgesValue = this.edges;
     _$result['edges'] = _$edgesValue;
+    final _$officialRouteValue = this.officialRoute;
+    if (_$officialRouteValue.isPresent) {
+      final _$officialRouteRequired = _$officialRouteValue.requireValue;
+      _$result['officialRoute'] = _$officialRouteRequired == null
+          ? null
+          : _$officialRouteRequired.toJson();
+    }
     return _$result;
   }
 
@@ -1367,6 +1445,7 @@ class GRouteSketchInput {
     String? updatedAt,
     Object? nodes,
     Object? edges,
+    Value<GOfficialRouteInput>? officialRoute,
   }) {
     return GRouteSketchInput(
       id: id ?? this.id,
@@ -1374,6 +1453,7 @@ class GRouteSketchInput {
       updatedAt: updatedAt ?? this.updatedAt,
       nodes: nodes ?? this.nodes,
       edges: edges ?? this.edges,
+      officialRoute: officialRoute ?? this.officialRoute,
     );
   }
 
@@ -1391,7 +1471,7 @@ class GRouteSketchInput {
 
   @override
   String toString() {
-    return 'GRouteSketchInput(id: $id, title: $title, updatedAt: $updatedAt, nodes: $nodes, edges: $edges)';
+    return 'GRouteSketchInput(id: $id, title: $title, updatedAt: $updatedAt, nodes: $nodes, edges: $edges, officialRoute: $officialRoute)';
   }
 }
 

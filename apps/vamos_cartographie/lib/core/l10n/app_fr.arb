@@ -710,6 +710,14 @@
     }
   },
   "layerFreeLine": "Ligne libre",
+  "layerOfficialRoute": "D'après l'itinéraire officiel {name}",
+  "@layerOfficialRoute": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "layersEmpty": "Aucun calque : tracez au crayon pour en créer un.",
   "layersTitle": "Calques",
   "layerDeleteSelection": "Supprimer (dossiers et assemblages avec leurs calques)",

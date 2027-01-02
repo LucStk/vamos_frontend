@@ -1383,6 +1383,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get layerFreeLine => 'Free line';
 
   @override
+  String layerOfficialRoute(String name) {
+    return 'From the official route $name';
+  }
+
+  @override
   String get layersEmpty => 'No layers: draw with the pencil to create one.';
 
   @override

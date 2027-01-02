@@ -2525,6 +2525,12 @@ abstract class AppLocalizations {
   /// **'Ligne libre'**
   String get layerFreeLine;
 
+  /// No description provided for @layerOfficialRoute.
+  ///
+  /// In fr, this message translates to:
+  /// **'D\'après l\'itinéraire officiel {name}'**
+  String layerOfficialRoute(String name);
+
   /// No description provided for @layersEmpty.
   ///
   /// In fr, this message translates to:

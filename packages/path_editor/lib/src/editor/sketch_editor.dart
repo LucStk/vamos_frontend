@@ -277,12 +277,7 @@ mixin SketchEditor<K> implements StateWriter<SketchEditorState>, SketchReading {
 
     if (sketch.mobility != other.mobility) {
       layers.save(
-        _line(
-          id,
-          [...line]..[index] = at,
-          sketch.mobility,
-          title: sketch.title,
-        ),
+        _line(id, [...line]..[index] = at, sketch.mobility, like: sketch),
       );
       return;
     }
@@ -290,7 +285,7 @@ mixin SketchEditor<K> implements StateWriter<SketchEditorState>, SketchReading {
     final head = index == 0 ? line.reversed.toList() : line;
     final tail = ontoIndex == 0 ? otherLine : otherLine.reversed.toList();
     final joined = [...head.sublist(0, head.length - 1), ...tail];
-    layers.save(_line(id, joined, sketch.mobility, title: sketch.title));
+    layers.save(_line(id, joined, sketch.mobility, like: sketch));
     layers.remove(onto);
   }
 
@@ -306,7 +301,7 @@ mixin SketchEditor<K> implements StateWriter<SketchEditorState>, SketchReading {
     if (changed.length < 2) {
       layers.remove(id);
     } else {
-      layers.save(_line(id, changed, sketch.mobility, title: sketch.title));
+      layers.save(_line(id, changed, sketch.mobility, like: sketch));
     }
   }
 
@@ -314,7 +309,7 @@ mixin SketchEditor<K> implements StateWriter<SketchEditorState>, SketchReading {
     Id<StoredSketch> id,
     List<LatLng> points,
     MobilityType mobility, {
-    String? title,
+    StoredSketch? like,
   }) => StoredSketch.singleEdge(
     id: id,
     startPoint: points.first,
@@ -322,7 +317,8 @@ mixin SketchEditor<K> implements StateWriter<SketchEditorState>, SketchReading {
     sources: const [StoredSpan(0, GeometrySource.lined)],
     mobilities: [StoredSpan(0, mobility)],
     updatedAt: DateTime.now(),
-    title: title,
+    title: like?.title,
+    officialRoute: like?.officialRoute,
   );
 
   Future<void> _snapSeams(List<(RubSeam, List<LatLng>)> todo) async {

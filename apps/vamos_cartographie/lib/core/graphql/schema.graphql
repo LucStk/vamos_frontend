@@ -316,6 +316,7 @@ type Mutation {
   saveRouteSketch(tripId: UUID!, sketch: RouteSketchInput!): RouteSketch!
   arrangeRouteSketches(tripId: UUID!, order: [String!]!, hidden: [String!]!, folders: JSON = null): [RouteSketch!]!
   deleteRouteSketch(tripId: UUID!, sketchId: String!): Boolean!
+  addOfficialRouteLayer(tripId: UUID!, routeId: String!, language: String = null): RouteSketch!
   routeLayer(tripId: UUID!, input: RouteLayerInput!): RoutedLayerType!
   saveRouteComposition(tripId: UUID!, composition: RouteCompositionInput!): RouteComposition!
   followRouteComposition(tripId: UUID!, compositionId: String = null): RouteComposition
@@ -324,6 +325,18 @@ type Mutation {
   adoptGpsDetour(tripId: UUID!, layerId: String!, index: Int!): GpsConfrontation!
   advanceRoute(tripId: UUID!, input: MoveRouteInput!): EditRoutePayload!
   retreatRoute(tripId: UUID!, input: MoveRouteInput!): EditRoutePayload!
+}
+
+type OfficialRoute {
+  id: String!
+  name: String!
+  category: String!
+}
+
+input OfficialRouteInput {
+  id: String!
+  name: String!
+  category: String!
 }
 
 input PinPoiInput {
@@ -521,6 +534,7 @@ type RouteSketch {
   edges: JSON!
   rank: Int
   hidden: Boolean!
+  officialRoute: OfficialRoute
 }
 
 input RouteSketchInput {
@@ -529,6 +543,7 @@ input RouteSketchInput {
   updatedAt: DateTime!
   nodes: JSON!
   edges: JSON!
+  officialRoute: OfficialRouteInput = null
 }
 
 type RunNoteType {

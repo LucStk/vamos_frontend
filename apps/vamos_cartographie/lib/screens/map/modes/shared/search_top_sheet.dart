@@ -9,9 +9,9 @@ import 'package:vamos_cartographie/screens/map/camera/map_camera_provider.dart';
 import 'package:vamos_cartographie/screens/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/screens/map/layers/poi_layer_provider.dart';
 import 'package:vamos_cartographie/screens/map/layers/search_layers.dart';
-import 'package:vamos_cartographie/screens/map/layers/shown_route_provider.dart';
 import 'package:vamos_cartographie/screens/map/layers/trip_discovery_provider.dart';
 import 'package:vamos_cartographie/screens/map/modes/shared/search_panel.dart';
+import 'package:vamos_cartographie/screens/map/modes/shared/show_route.dart';
 import 'package:vamos_cartographie/data/account/auth/auth.dart';
 import 'package:vamos_cartographie/data/trip/trip/injection/recent_trips_provider.dart';
 import 'package:vamos_cartographie/data/account/user_profile/providers/favorite_trips_providers.dart';
@@ -151,8 +151,7 @@ class _SearchLauncherState extends ConsumerState<SearchLauncher> {
     final bounds = r.bbox;
     // Un itinéraire : son tracé, sans curseur, qui tomberait en plein milieu.
     if (r.isRoute && bounds != null) {
-      ref.read(shownRouteProvider.notifier).show(r);
-      ref.read(cameraDirectorProvider).submit(CameraRequest(FitBounds(bounds)));
+      showRoute(ref, r);
       return;
     }
     final point = ref.read(mapCameraProvider).latLngToWorldOffset(r.position);

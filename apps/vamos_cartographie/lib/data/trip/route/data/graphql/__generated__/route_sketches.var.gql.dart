@@ -271,6 +271,60 @@ class GDeleteRouteSketchVars {
   }
 }
 
+class GAddOfficialRouteLayerVars {
+  const GAddOfficialRouteLayerVars({
+    required this.tripId,
+    required this.routeId,
+  });
+
+  factory GAddOfficialRouteLayerVars.fromJson(Map<String, dynamic> json) {
+    return GAddOfficialRouteLayerVars(
+      tripId: (json['tripId'] as String),
+      routeId: (json['routeId'] as String),
+    );
+  }
+
+  final String tripId;
+
+  final String routeId;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    final _$tripIdValue = this.tripId;
+    _$result['tripId'] = _$tripIdValue;
+    final _$routeIdValue = this.routeId;
+    _$result['routeId'] = _$routeIdValue;
+    return _$result;
+  }
+
+  GAddOfficialRouteLayerVars copyWith({
+    String? tripId,
+    String? routeId,
+  }) {
+    return GAddOfficialRouteLayerVars(
+      tripId: tripId ?? this.tripId,
+      routeId: routeId ?? this.routeId,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GAddOfficialRouteLayerVars &&
+            _gqlUtils.deepEquals(toJson(), other.toJson()));
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(runtimeType, _gqlUtils.deepHash(toJson()));
+  }
+
+  @override
+  String toString() {
+    return 'GAddOfficialRouteLayerVars(tripId: $tripId, routeId: $routeId)';
+  }
+}
+
 class GRouteLayerVars {
   const GRouteLayerVars({
     required this.tripId,

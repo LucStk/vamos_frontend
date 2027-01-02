@@ -1398,6 +1398,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get layerFreeLine => 'Ligne libre';
 
   @override
+  String layerOfficialRoute(String name) {
+    return 'D\'après l\'itinéraire officiel $name';
+  }
+
+  @override
   String get layersEmpty => 'Aucun calque : tracez au crayon pour en créer un.';
 
   @override

@@ -139,6 +139,17 @@ class LayersStoreNotifier extends _$LayersStoreNotifier
   @override
   ErrorLogger? get errorLogger => ref.read(errorLoggerProvider);
 
+  /// Copie l'itinéraire officiel [routeId] dans un calque neuf du voyage. Un
+  /// échec s'annonce de lui-même ([errorLogger]).
+  Future<Either<Failure, StoredSketch>> addOfficialRoute(String routeId) =>
+      run<StoredSketch, Object>(
+        onApply: (_) => null,
+        remote: (_) => ref
+            .read(routeSketchesRepositoryProvider)
+            .addOfficialRoute(tripId, routeId),
+        onSuccess: (s, sketch) => s.computed(sketch),
+      );
+
   @override
   void layerChanged(
     Id<StoredSketch> layer,

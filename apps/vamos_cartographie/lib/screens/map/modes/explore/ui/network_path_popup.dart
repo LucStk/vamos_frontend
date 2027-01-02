@@ -10,6 +10,8 @@ import 'package:vamos_cartographie/data/shared/geosearch/domain/place_result.dar
 import 'package:vamos_cartographie/screens/map/camera/map_camera_provider.dart';
 import 'package:vamos_cartographie/screens/map/layers/network_highlight.dart';
 import 'package:vamos_cartographie/screens/map/layers/network_paths.dart';
+import 'package:vamos_cartographie/screens/map/engine/mode_machine.dart';
+import 'package:vamos_cartographie/screens/map/modes/shared/show_route.dart';
 import 'package:vamos_cartographie/screens/map/ui/shared/menus/map_point_menu.dart';
 import 'package:vamos_cartographie/screens/shared/geosearch/bikes_on_board_icon.dart';
 import 'package:vamos_cartographie/screens/shared/geosearch/route_display.dart';
@@ -132,35 +134,43 @@ class _Routes extends StatelessWidget {
   );
 }
 
-class _RouteRow extends StatelessWidget {
+/// Un itinéraire. Le toucher montre son tracé, comme le choisir dans la
+/// recherche.
+class _RouteRow extends ConsumerWidget {
   const _RouteRow(this.route);
 
   final PlaceResult route;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final display = route.routeDisplay;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 12,
-        children: [
-          Icon(display.icon, size: 20, color: display.color),
-          Flexible(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(route.name, style: theme.textTheme.titleSmall),
-                if (route.subtitle.isNotEmpty)
-                  Text(route.subtitle, style: theme.textTheme.bodySmall),
-              ],
+    return InkWell(
+      onTap: () {
+        ref.read(appModeMachineProvider.notifier).dismissOverlay();
+        showRoute(ref, route);
+      },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 12,
+          children: [
+            Icon(display.icon, size: 20, color: display.color),
+            Flexible(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(route.name, style: theme.textTheme.titleSmall),
+                  if (route.subtitle.isNotEmpty)
+                    Text(route.subtitle, style: theme.textTheme.bodySmall),
+                ],
+              ),
             ),
-          ),
-          if (route.isTransitLine) BikesOnBoardIcon(route.bikes),
-        ],
+            if (route.isTransitLine) BikesOnBoardIcon(route.bikes),
+          ],
+        ),
       ),
     );
   }

@@ -405,6 +405,7 @@
   "layerFollowedItinerary": "Followed itinerary: the route advances along it",
   "layerAssemblyOf": "Assembly of {count} layers, left unchanged",
   "layerFreeLine": "Free line",
+  "layerOfficialRoute": "From the official route {name}",
   "layersEmpty": "No layers: draw with the pencil to create one.",
   "layersTitle": "Layers",
   "layerDeleteSelection": "Delete (folders and assemblies with their layers)",

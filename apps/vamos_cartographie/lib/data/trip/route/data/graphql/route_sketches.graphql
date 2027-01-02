@@ -6,6 +6,11 @@ fragment RouteSketchFields on RouteSketch {
     edges
     rank
     hidden
+    officialRoute {
+        id
+        name
+        category
+    }
 }
 
 query FetchRouteSketches($tripId: UUID!) {
@@ -32,6 +37,14 @@ mutation ArrangeRouteSketches($tripId: UUID!, $order: [String!]!, $hidden: [Stri
 
 mutation DeleteRouteSketch($tripId: UUID!, $sketchId: String!) {
     deleteRouteSketch(tripId: $tripId, sketchId: $sketchId)
+}
+
+# Copie un itinéraire officiel (véloroute, GR...) dans un calque neuf, qui en
+# garde la référence.
+mutation AddOfficialRouteLayer($tripId: UUID!, $routeId: String!) {
+    addOfficialRouteLayer(tripId: $tripId, routeId: $routeId) {
+        ...RouteSketchFields
+    }
 }
 
 # Le serveur calcule l'itinéraire et l'écrit dans le calque. La route qui

@@ -37,8 +37,8 @@ class ExploreMode extends AppMode {
       );
     }),
     // Un chemin du réseau mis en avant : son nom s'ouvre au-dessus du point
-    // touché.
-    MapNetworkPath() => Transition.overlay(g.tapMenu),
+    // touché. De même pour le tracé de l'itinéraire choisi.
+    MapNetworkPath() || MapRouteTrace() => Transition.overlay(g.tapMenu),
     // À côté des tracés : rien à faire.
     _ => Transition.stay(),
   };

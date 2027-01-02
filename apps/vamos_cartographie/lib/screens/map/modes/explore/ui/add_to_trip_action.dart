@@ -1,3 +1,4 @@
+import 'package:dartz/dartz.dart' show Either;
 import 'package:domain_core/domain_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,7 +7,9 @@ import 'package:vamos_cartographie/core/domain/notification_type.dart';
 import 'package:vamos_cartographie/core/injection/notification_provider.dart';
 import 'package:vamos_cartographie/core/l10n/l10n.dart';
 import 'package:vamos_cartographie/data/account/auth/providers/auth_providers.dart';
+import 'package:vamos_cartographie/data/shared/geosearch/domain/place_result.dart';
 import 'package:vamos_cartographie/data/trip/pin/injection/pin_store.dart';
+import 'package:vamos_cartographie/data/trip/route/injection/stored_sketches_store.dart';
 import 'package:vamos_cartographie/data/trip/trip/injection/my_trips_provider.dart';
 import 'package:vamos_cartographie/screens/account/auth/sign_in_required_dialog.dart';
 import 'package:vamos_cartographie/screens/map/camera/map_camera_provider.dart';
@@ -16,14 +19,25 @@ import 'package:vamos_cartographie/screens/map/objects/poi/poi_near.dart';
 import 'package:vamos_cartographie/screens/map/ui/shared/menus/map_point_menu.dart';
 
 /// « Ajouter à un voyage » : déplie mes voyages sous l'action, le dernier
-/// modifié d'abord. En toucher un y pose aussitôt un pin, sans l'ouvrir.
+/// modifié d'abord. En toucher un y ajoute aussitôt ce que désigne le menu,
+/// sans l'ouvrir.
 class AddToTripAction extends ConsumerStatefulWidget {
-  const AddToTripAction({super.key, required this.at, this.title});
+  const AddToTripAction({super.key, required this.add});
 
-  final WorldOffset at;
+  /// Un pin en [at], ou sur l'aménité qui s'y trouve ; [title] null : sans
+  /// titre.
+  AddToTripAction.pin({super.key, required WorldOffset at, String? title})
+    : add = ((ref, trip) => _addPin(ref, trip, at, title));
 
-  /// Le titre du pin ; null : sans titre.
-  final String? title;
+  /// Un calque, copie de l'itinéraire officiel [route].
+  AddToTripAction.route(PlaceResult route, {super.key})
+    : add = ((ref, trip) => ref
+          .read(layersStoreProvider(trip.id).notifier)
+          .addOfficialRoute(route.id));
+
+  /// Ajoute au voyage. Le menu se referme aussitôt après l'appel : `ref` ne
+  /// se lit pas plus tard.
+  final Future<Either<Failure, Object>> Function(WidgetRef ref, Trip trip) add;
 
   @override
   ConsumerState<AddToTripAction> createState() => _AddToTripActionState();
@@ -49,19 +63,10 @@ class _AddToTripActionState extends ConsumerState<AddToTripAction> {
   Future<void> _addTo(Trip trip) async {
     final notifications = ref.read(notificationQueueProvider.notifier);
     final added = context.l10n.addedToTrip(_titleOf(context, trip));
-    final camera = ref.read(mapCameraProvider);
-    final place =
-        poiNear(
-          ref.read(poiLayerProvider).points,
-          camera,
-          widget.at,
-          within: 1,
-        ) ??
-        (position: camera.worldOffsetToLatLng(widget.at), poi: null);
-    final pins = ref.read(pinStoreProvider(trip.id).notifier);
+    final adding = widget.add(ref, trip);
 
     ref.read(appModeMachineProvider.notifier).dismissOverlay();
-    final result = await pins.createPin(place, title: widget.title ?? '');
+    final result = await adding;
     if (result.isRight()) {
       notifications.show(message: added, type: NotificationType.success);
     }
@@ -122,6 +127,21 @@ class _AddToTripActionState extends ConsumerState<AddToTripAction> {
       ),
     };
   }
+}
+
+Future<Either<Failure, Object>> _addPin(
+  WidgetRef ref,
+  Trip trip,
+  WorldOffset at,
+  String? title,
+) {
+  final camera = ref.read(mapCameraProvider);
+  final place =
+      poiNear(ref.read(poiLayerProvider).points, camera, at, within: 1) ??
+      (position: camera.worldOffsetToLatLng(at), poi: null);
+  return ref
+      .read(pinStoreProvider(trip.id).notifier)
+      .createPin(place, title: title ?? '');
 }
 
 String _titleOf(BuildContext context, Trip trip) =>

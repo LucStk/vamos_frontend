@@ -7,6 +7,7 @@ import 'package:vamos_cartographie/screens/map/camera/map_camera_provider.dart';
 import 'package:vamos_cartographie/screens/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/screens/map/layers/network_highlight.dart';
 import 'package:vamos_cartographie/screens/map/layers/network_paths.dart';
+import 'package:vamos_cartographie/screens/map/objects/route_trace/providers/route_trace_item_provider.dart';
 import 'package:vamos_cartographie/screens/map/scene/map_scene.dart';
 
 part 'hit_test_engine.g.dart';
@@ -49,11 +50,26 @@ class _SceneHitTester implements HitTester {
     );
     // Sans le crayon en main, glisser sur un tracé gardé déplace la carte :
     // on le touche, on ne le saisit pas.
-    if (hit case HitObject(object: final MapSketchEdge edge, :final point, :final detail)
-        when !dropTargetsOnly && _ref.read(mapModeProvider) is! SketchEdition) {
+    if (hit case HitObject(
+      object: final MapSketchEdge edge,
+      :final point,
+      :final detail,
+    ) when !dropTargetsOnly && _ref.read(mapModeProvider) is! SketchEdition) {
       return HitObject(object: edge.held, point: point, detail: detail);
     }
-    return hit ?? _networkPathAt(offset);
+    return hit ?? _shownRouteAt(offset) ?? _networkPathAt(offset);
+  }
+
+  /// Le tracé de l'itinéraire choisi sous le doigt, en exploration seulement :
+  /// ailleurs, il ne fait que guider.
+  HitObject? _shownRouteAt(ScreenOffset offset) {
+    if (_ref.read(mapModeProvider) is! ExploreMode) return null;
+    final camera = _ref.read(mapCameraProvider);
+    final trace = _ref.read(routeTraceItemProvider(camera));
+    final point = camera.screenToWorld(offset);
+    return trace != null && trace.isHitAt(point, camera.zoomScale)
+        ? HitObject(object: trace.object, point: trace.hitPoint(point))
+        : null;
   }
 
   /// Le chemin du réseau mis en avant sous le doigt. Un itinéraire d'abord,

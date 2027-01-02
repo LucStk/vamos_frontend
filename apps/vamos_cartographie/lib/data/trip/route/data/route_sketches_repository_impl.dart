@@ -136,6 +136,25 @@ final class RouteSketchesRepositoryImpl implements LayersRepository<TripId> {
     );
   });
 
+  /// Copie l'itinéraire officiel [routeId] (`PlaceResult.id`) dans un calque
+  /// neuf.
+  Future<Either<Failure, StoredSketch>> addOfficialRoute(
+    TripId tripId,
+    String routeId,
+  ) => guard(() async {
+    final data = await _client.execute(
+      GAddOfficialRouteLayerReq(
+        vars: GAddOfficialRouteLayerVars(
+          tripId: tripId.value,
+          routeId: routeId,
+        ),
+      ),
+      // Une EuroVelo traverse l'Europe : le serveur en raccorde les voies.
+      timeout: const Duration(seconds: 60),
+    );
+    return _fromServer(data.addOfficialRouteLayer);
+  });
+
   /// Range les calques ([LayerArrangement.order], du dessus au dessous),
   /// masque ceux de [LayerArrangement.hidden], et garde les dossiers.
   @override
@@ -265,6 +284,14 @@ final class RouteSketchesRepositoryImpl implements LayersRepository<TripId> {
             updatedAt: sketch.updatedAt.toUtc().toIso8601String(),
             nodes: json['nodes']!,
             edges: json['edges']!,
+            officialRoute: Value.present(switch (sketch.officialRoute) {
+              final route? => GOfficialRouteInput(
+                id: route.id,
+                name: route.name,
+                category: route.category,
+              ),
+              null => null,
+            }),
           ),
         ),
       ),
@@ -292,5 +319,13 @@ final class RouteSketchesRepositoryImpl implements LayersRepository<TripId> {
         'updatedAt': raw.updatedAt,
         'nodes': raw.nodes,
         'edges': raw.edges,
+        'officialRoute': switch (raw.officialRoute) {
+          final route? => {
+            'id': route.id,
+            'name': route.name,
+            'category': route.category,
+          },
+          null => null,
+        },
       });
 }

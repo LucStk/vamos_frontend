@@ -67,6 +67,42 @@ Map<String, Object?> _hacked({List<Object?>? nodes, List<Object?>? edges}) => {
 Matcher get _refused => throwsA(isA<FormatException>());
 
 void main() {
+  test('un calque garde l\'itinéraire officiel dont il vient', () {
+    final copy = StoredSketch.fromJson({
+      ..._line().toJson(),
+      'officialRoute': {
+        'id': 'R201',
+        'name': 'La Vélodyssée',
+        'category': 'route:bicycle',
+      },
+    });
+    final edge = copy.edge;
+    for (final sketch in [
+      _throughDisk(copy),
+      copy.withEdge(edge),
+      copy.rubbedOut((p) => p == edge.points[1])!,
+      copy.withEdgeGeometry(
+        edge,
+        points: copy.line,
+        sources: edge.sources,
+        mobilities: edge.mobilities,
+      ),
+      copy.withSplicedEdge(
+        edge,
+        from: 1,
+        to: 2,
+        points: const [],
+        sources: const [],
+        mobilities: const [],
+      ),
+    ]) {
+      expect(sketch.officialRoute?.id, 'R201');
+      expect(sketch.officialRoute?.name, 'La Vélodyssée');
+      expect(sketch.officialRoute?.category, 'route:bicycle');
+    }
+    expect(_throughDisk(_line()).officialRoute, isNull);
+  });
+
   group('StoredSketch, une ligne', () {
     test('survit à un aller-retour par le disque', () {
       final sketch = _line();

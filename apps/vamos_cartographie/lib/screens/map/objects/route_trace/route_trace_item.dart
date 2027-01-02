@@ -5,26 +5,6 @@ import 'package:map_canvas/map_canvas.dart';
 import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:vamos_cartographie/screens/map/objects/trip/style/trip_style.dart';
 
-/// Le tracé d'un GR, d'une véloroute ou d'une ligne de transport, à regarder seulement : le doigt passe
-/// au travers.
-final class MapRouteTrace extends MapObject {
-  const MapRouteTrace(this.id);
-
-  final String id;
-
-  @override
-  bool get isHitTestable => false;
-
-  @override
-  bool get isDropTarget => false;
-
-  @override
-  bool operator ==(Object other) => other is MapRouteTrace && other.id == id;
-
-  @override
-  int get hashCode => id.hashCode;
-}
-
 final class RouteTraceItem extends LineItem {
   RouteTraceItem({
     required this.object,
@@ -44,8 +24,9 @@ final class RouteTraceItem extends LineItem {
   @override
   ScreenLength get visualRadius => 3.px;
 
+  /// À la portée d'un doigt.
   @override
-  ScreenLength get hitRadius => visualRadius;
+  ScreenLength get hitRadius => 12.px;
 
   @override
   DrawCommand toDrawCommand({

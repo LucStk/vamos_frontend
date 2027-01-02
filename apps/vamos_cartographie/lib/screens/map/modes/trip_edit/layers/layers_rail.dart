@@ -527,7 +527,10 @@ class _LayersRailState extends ConsumerState<LayersRail> {
           entry = _LayerEntry(
             highlighted: selectedSketch == layer.id,
             name: nameOf(layer),
-            attachment: context.l10n.layerFreeLine,
+            attachment: switch (layer.officialRoute) {
+              final route? => context.l10n.layerOfficialRoute(route.name),
+              null => context.l10n.layerFreeLine,
+            },
             mobility: layer.edges.firstOrNull?.mobilities.first.value,
             source: layer.edges.firstOrNull?.sources.first.value,
             group: group,

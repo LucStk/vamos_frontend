@@ -16,6 +16,14 @@ abstract class GRouteSketchFields {
   Object get edges;
   int? get rank;
   bool get hidden;
+  GRouteSketchFields_officialRoute? get officialRoute;
+  String get G__typename;
+}
+
+abstract class GRouteSketchFields_officialRoute {
+  String get id;
+  String get name;
+  String get category;
   String get G__typename;
 }
 
@@ -28,6 +36,7 @@ class GRouteSketchFieldsData implements GRouteSketchFields {
     required this.edges,
     this.rank,
     required this.hidden,
+    this.officialRoute,
     this.G__typename = 'RouteSketch',
   });
 
@@ -40,6 +49,10 @@ class GRouteSketchFieldsData implements GRouteSketchFields {
       edges: (json['edges'] as Object),
       rank: json['rank'] == null ? null : (json['rank'] as int),
       hidden: (json['hidden'] as bool),
+      officialRoute: json['officialRoute'] == null
+          ? null
+          : GRouteSketchFieldsData_officialRoute.fromJson(
+              (json['officialRoute'] as Map<String, dynamic>)),
       G__typename: (json['__typename'] as String),
     );
   }
@@ -58,6 +71,8 @@ class GRouteSketchFieldsData implements GRouteSketchFields {
 
   final bool hidden;
 
+  final GRouteSketchFieldsData_officialRoute? officialRoute;
+
   final String G__typename;
 
   Map<String, dynamic> toJson() {
@@ -71,6 +86,9 @@ class GRouteSketchFieldsData implements GRouteSketchFields {
     final _$rankValue = this.rank;
     _$result['rank'] = _$rankValue == null ? null : _$rankValue;
     _$result['hidden'] = this.hidden;
+    final _$officialRouteValue = this.officialRoute;
+    _$result['officialRoute'] =
+        _$officialRouteValue == null ? null : _$officialRouteValue.toJson();
     _$result['__typename'] = this.G__typename;
     return _$result;
   }
@@ -85,6 +103,8 @@ class GRouteSketchFieldsData implements GRouteSketchFields {
     int? rank,
     bool rankIsSet = false,
     bool? hidden,
+    GRouteSketchFieldsData_officialRoute? officialRoute,
+    bool officialRouteIsSet = false,
     String? G__typename,
   }) {
     return GRouteSketchFieldsData(
@@ -95,6 +115,9 @@ class GRouteSketchFieldsData implements GRouteSketchFields {
       edges: edges ?? this.edges,
       rank: rank != null || rankIsSet ? rank : this.rank,
       hidden: hidden ?? this.hidden,
+      officialRoute: officialRoute != null || officialRouteIsSet
+          ? officialRoute
+          : this.officialRoute,
       G__typename: G__typename ?? this.G__typename,
     );
   }
@@ -110,18 +133,90 @@ class GRouteSketchFieldsData implements GRouteSketchFields {
             edges == other.edges &&
             rank == other.rank &&
             hidden == other.hidden &&
+            officialRoute == other.officialRoute &&
             G__typename == other.G__typename);
   }
 
   @override
   int get hashCode {
     return Object.hash(runtimeType, id, title, updatedAt, nodes, edges, rank,
-        hidden, G__typename);
+        hidden, officialRoute, G__typename);
   }
 
   @override
   String toString() {
-    return 'GRouteSketchFieldsData(id: $id, title: $title, updatedAt: $updatedAt, nodes: $nodes, edges: $edges, rank: $rank, hidden: $hidden, G__typename: $G__typename)';
+    return 'GRouteSketchFieldsData(id: $id, title: $title, updatedAt: $updatedAt, nodes: $nodes, edges: $edges, rank: $rank, hidden: $hidden, officialRoute: $officialRoute, G__typename: $G__typename)';
+  }
+}
+
+class GRouteSketchFieldsData_officialRoute
+    implements GRouteSketchFields_officialRoute {
+  const GRouteSketchFieldsData_officialRoute({
+    required this.id,
+    required this.name,
+    required this.category,
+    this.G__typename = 'OfficialRoute',
+  });
+
+  factory GRouteSketchFieldsData_officialRoute.fromJson(
+      Map<String, dynamic> json) {
+    return GRouteSketchFieldsData_officialRoute(
+      id: (json['id'] as String),
+      name: (json['name'] as String),
+      category: (json['category'] as String),
+      G__typename: (json['__typename'] as String),
+    );
+  }
+
+  final String id;
+
+  final String name;
+
+  final String category;
+
+  final String G__typename;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    _$result['id'] = this.id;
+    _$result['name'] = this.name;
+    _$result['category'] = this.category;
+    _$result['__typename'] = this.G__typename;
+    return _$result;
+  }
+
+  GRouteSketchFieldsData_officialRoute copyWith({
+    String? id,
+    String? name,
+    String? category,
+    String? G__typename,
+  }) {
+    return GRouteSketchFieldsData_officialRoute(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      category: category ?? this.category,
+      G__typename: G__typename ?? this.G__typename,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GRouteSketchFieldsData_officialRoute &&
+            id == other.id &&
+            name == other.name &&
+            category == other.category &&
+            G__typename == other.G__typename);
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(runtimeType, id, name, category, G__typename);
+  }
+
+  @override
+  String toString() {
+    return 'GRouteSketchFieldsData_officialRoute(id: $id, name: $name, category: $category, G__typename: $G__typename)';
   }
 }
 
@@ -571,6 +666,61 @@ class GDeleteRouteSketchData {
   @override
   String toString() {
     return 'GDeleteRouteSketchData(deleteRouteSketch: $deleteRouteSketch, G__typename: $G__typename)';
+  }
+}
+
+class GAddOfficialRouteLayerData {
+  const GAddOfficialRouteLayerData({
+    required this.addOfficialRouteLayer,
+    this.G__typename = 'Mutation',
+  });
+
+  factory GAddOfficialRouteLayerData.fromJson(Map<String, dynamic> json) {
+    return GAddOfficialRouteLayerData(
+      addOfficialRouteLayer: GRouteSketchFieldsData.fromJson(
+          (json['addOfficialRouteLayer'] as Map<String, dynamic>)),
+      G__typename: (json['__typename'] as String),
+    );
+  }
+
+  final GRouteSketchFieldsData addOfficialRouteLayer;
+
+  final String G__typename;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    _$result['addOfficialRouteLayer'] = this.addOfficialRouteLayer.toJson();
+    _$result['__typename'] = this.G__typename;
+    return _$result;
+  }
+
+  GAddOfficialRouteLayerData copyWith({
+    GRouteSketchFieldsData? addOfficialRouteLayer,
+    String? G__typename,
+  }) {
+    return GAddOfficialRouteLayerData(
+      addOfficialRouteLayer:
+          addOfficialRouteLayer ?? this.addOfficialRouteLayer,
+      G__typename: G__typename ?? this.G__typename,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GAddOfficialRouteLayerData &&
+            addOfficialRouteLayer == other.addOfficialRouteLayer &&
+            G__typename == other.G__typename);
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(runtimeType, addOfficialRouteLayer, G__typename);
+  }
+
+  @override
+  String toString() {
+    return 'GAddOfficialRouteLayerData(addOfficialRouteLayer: $addOfficialRouteLayer, G__typename: $G__typename)';
   }
 }
 

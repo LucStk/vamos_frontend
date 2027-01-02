@@ -139,7 +139,7 @@ final class LayersStoreNotifierProvider
 }
 
 String _$layersStoreNotifierHash() =>
-    r'd2d2cedb70c66ca3f3b2827498b77f6bb74a9f97';
+    r'055aa0a1d5e3caf651cf710df9ab1208597617c5';
 
 /// Les calques d'un voyage, dans un seul état : les tracés, leur rangement et
 /// leurs compositions (voir `LayersStore`). Comme `RouteStoreNotifier` pour

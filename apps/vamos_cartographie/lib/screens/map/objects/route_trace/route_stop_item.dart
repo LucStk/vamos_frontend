@@ -2,7 +2,7 @@ import 'dart:ui';
 
 import 'package:domain_core/domain_core.dart';
 import 'package:map_canvas/map_canvas.dart';
-import 'package:vamos_cartographie/screens/map/objects/route_trace/route_trace_item.dart';
+import 'package:trip_map_modes/trip_map_modes.dart';
 
 /// Un arrêt de la ligne affichée (arrêt de bus, gare, port) : un point blanc
 /// cerclé de la couleur du tracé.

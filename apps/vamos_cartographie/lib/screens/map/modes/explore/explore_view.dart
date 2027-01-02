@@ -26,7 +26,9 @@ ModeView exploreView(ExploreMode m) => ModeView(
       // qu'il est ouvert. La position, elle, a déjà son marqueur.
       (ref, cam) => [
         if (exploreMenuOf(ref.watch(modeOverlayProvider)) case (
-          kind: ExploreMenuKind.point || ExploreMenuKind.path,
+          kind: ExploreMenuKind.point ||
+              ExploreMenuKind.path ||
+              ExploreMenuKind.route,
           :final at,
         ))
           SearchResultItem(object: const MapSearchResult(), worldPosition: at),

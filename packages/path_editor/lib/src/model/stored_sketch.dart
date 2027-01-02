@@ -150,6 +150,35 @@ final class StoredEdge {
   );
 }
 
+/// L'itinéraire officiel d'OpenStreetMap (véloroute, GR, ligne de train...)
+/// dont un calque est la copie, tel que la recherche le nomme.
+final class OfficialRoute {
+  const OfficialRoute({
+    required this.id,
+    required this.name,
+    required this.category,
+  });
+
+  /// « R123 » : la relation OpenStreetMap.
+  final String id;
+  final String name;
+
+  /// « route:bicycle », « route:hiking »...
+  final String category;
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'name': name,
+    'category': category,
+  };
+
+  static OfficialRoute fromJson(Map<String, Object?> json) => OfficialRoute(
+    id: json['id']! as String,
+    name: json['name']! as String,
+    category: json['category']! as String,
+  );
+}
+
 /// Un calque : une ligne d'une seule mobilité, d'un point libre à un autre.
 ///
 /// Gardé au serveur sous la forme d'un graphe à une arête ([nodes] : ses
@@ -168,12 +197,17 @@ final class StoredSketch {
     required this.edges,
     required this.updatedAt,
     this.title,
+    this.officialRoute,
   });
 
   final Id<StoredSketch> id;
 
   /// Nommé par l'utilisateur ; null tant qu'il ne l'a pas fait.
   final String? title;
+
+  /// Ce dont il est la copie ; il le garde quand on le retouche. Null : un
+  /// calque dessiné, calculé ou enregistré.
+  final OfficialRoute? officialRoute;
 
   final List<StoredNode> nodes;
   final List<StoredEdge> edges;
@@ -196,6 +230,7 @@ final class StoredSketch {
     required DateTime updatedAt,
     bool opensAtAnchor = false,
     String? title,
+    OfficialRoute? officialRoute,
   }) {
     final full = opensAtAnchor ? points : [startPoint, ...points];
     if (full.length < 2) {
@@ -214,6 +249,7 @@ final class StoredSketch {
       StoredSketch(
         id: id,
         title: title,
+        officialRoute: officialRoute,
         nodes: [from, to],
         edges: [
           StoredEdge(
@@ -258,6 +294,7 @@ final class StoredSketch {
       StoredSketch(
         id: id,
         title: title,
+        officialRoute: officialRoute,
         nodes: [
           StoredNode(id: edge.from, point: points.first),
           StoredNode(id: edge.to, point: points.last),
@@ -288,6 +325,7 @@ final class StoredSketch {
     StoredSketch(
       id: id,
       title: title,
+      officialRoute: officialRoute,
       nodes: nodes,
       edges: [
         for (final e in edges)
@@ -363,6 +401,7 @@ final class StoredSketch {
       StoredSketch(
         id: id,
         title: title,
+        officialRoute: officialRoute,
         nodes: nodes,
         edges: [
           for (final e in edges)
@@ -459,6 +498,7 @@ final class StoredSketch {
       StoredSketch(
         id: id,
         title: title,
+        officialRoute: officialRoute,
         nodes: [
           for (final n in nodes)
             if (moved[n.id] case final point?)
@@ -509,6 +549,7 @@ final class StoredSketch {
   Map<String, Object?> toJson() => {
     'id': id.value,
     if (title != null) 'title': title,
+    if (officialRoute case final route?) 'officialRoute': route.toJson(),
     'nodes': [for (final n in nodes) n.toJson()],
     'edges': [for (final e in edges) e.toJson()],
     'updatedAt': updatedAt.toIso8601String(),
@@ -522,6 +563,10 @@ final class StoredSketch {
         StoredSketch(
           id: Id<StoredSketch>(json['id']! as String),
           title: json['title'] as String?,
+          officialRoute: switch (json['officialRoute']) {
+            final Map<String, Object?> route => OfficialRoute.fromJson(route),
+            _ => null,
+          },
           nodes: [
             for (final n
                 in (json['nodes']! as List).cast<Map<String, Object?>>())

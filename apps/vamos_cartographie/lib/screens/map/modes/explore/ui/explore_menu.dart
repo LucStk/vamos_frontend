@@ -7,6 +7,7 @@ import 'package:vamos_cartographie/screens/account/auth/sign_in_required_dialog.
 import 'package:vamos_cartographie/data/account/auth/providers/auth_providers.dart';
 import 'package:vamos_cartographie/screens/map/layers/network_highlight.dart';
 import 'package:vamos_cartographie/screens/map/layers/poi_layer_provider.dart';
+import 'package:vamos_cartographie/screens/map/layers/shown_route_provider.dart';
 import 'package:vamos_cartographie/screens/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/screens/map/modes/explore/ui/add_to_trip_action.dart';
 import 'package:vamos_cartographie/screens/map/modes/explore/ui/network_path_popup.dart';
@@ -32,6 +33,9 @@ enum ExploreMenuKind {
 
   /// Un chemin du réseau mis en avant, touché ([ExploreMode.onTap]).
   path,
+
+  /// Le tracé de l'itinéraire choisi, touché ([ExploreMode.onTap]).
+  route,
 }
 
 /// Le menu de l'explorateur ouvert dans l'overlay du moteur : ce sur quoi il
@@ -44,6 +48,7 @@ enum ExploreMenuKind {
     MapPoi() => ExploreMenuKind.poi,
     MapSearchResult() => ExploreMenuKind.searchResult,
     MapNetworkPath() => ExploreMenuKind.path,
+    MapRouteTrace() => ExploreMenuKind.route,
     _ => null,
   };
   return kind == null ? null : (kind: kind, at: overlay.position);
@@ -79,15 +84,22 @@ class ExploreMenu extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // Le chemin touché n'est plus dessiné : son nom se referme.
-    void closePath() {
+    void close(ExploreMenuKind kind) {
       final menu = exploreMenuOf(ref.read(modeOverlayProvider));
-      if (menu?.kind == ExploreMenuKind.path) {
+      if (menu?.kind == kind) {
         ref.read(appModeMachineProvider.notifier).dismissOverlay();
       }
     }
 
-    ref.listen(highlightedNetworkProvider, (_, _) => closePath());
-    ref.listen(highlightedFamilyProvider, (_, _) => closePath());
+    ref.listen(
+      highlightedNetworkProvider,
+      (_, _) => close(ExploreMenuKind.path),
+    );
+    ref.listen(
+      highlightedFamilyProvider,
+      (_, _) => close(ExploreMenuKind.path),
+    );
+    ref.listen(shownRouteProvider, (_, _) => close(ExploreMenuKind.route));
 
     final overlay = ref.watch(modeOverlayProvider);
     final menu = exploreMenuOf(overlay);
@@ -97,9 +109,28 @@ class ExploreMenu extends ConsumerWidget {
       return NetworkPathPopup(key: ValueKey(at), path: path, at: at);
     }
 
+    if (menu.kind == ExploreMenuKind.route) {
+      final route = ref.watch(shownRouteProvider);
+      if (route == null) return const SizedBox.shrink();
+      return MapPointMenu(
+        key: ValueKey(at),
+        at: at,
+        title: route.name,
+        description: route.subtitle.isEmpty ? null : route.subtitle,
+        actions: [
+          AddToTripAction.route(route),
+          MapMenuAction(
+            icon: Icons.close,
+            label: context.l10n.commonRemove,
+            onTap: ref.read(shownRouteProvider.notifier).clear,
+          ),
+        ],
+      );
+    }
+
     // Le nom d'un point d'intérêt ne se recopie pas dans le titre : le pin y
     // fait référence, et l'affiche de lui-même.
-    final addToTrip = AddToTripAction(
+    final addToTrip = AddToTripAction.pin(
       at: at,
       title: menu.kind == ExploreMenuKind.searchResult
           ? ref.watch(modeSlotProvider(searchResultMarkerSlot))?.name
@@ -138,7 +169,7 @@ class ExploreMenu extends ConsumerWidget {
           },
         ),
       ],
-      ExploreMenuKind.path => const <Widget>[],
+      ExploreMenuKind.path || ExploreMenuKind.route => const <Widget>[],
     };
 
     final poi = switch (overlay) {
@@ -147,7 +178,9 @@ class ExploreMenu extends ConsumerWidget {
     };
 
     final title = switch (menu.kind) {
-      ExploreMenuKind.point || ExploreMenuKind.path => null,
+      ExploreMenuKind.point ||
+      ExploreMenuKind.path ||
+      ExploreMenuKind.route => null,
       ExploreMenuKind.location => context.l10n.yourLocation,
       ExploreMenuKind.searchResult =>
         ref.watch(modeSlotProvider(searchResultMarkerSlot))?.name,
