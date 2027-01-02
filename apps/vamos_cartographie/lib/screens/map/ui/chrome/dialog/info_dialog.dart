@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vamos_cartographie/screens/map/ui/chrome/sheets/sheet_metrics.dart';
 import 'package:vamos_cartographie/ui_kit/inputs/pinned_actions.dart';
 import 'package:vamos_cartographie/ui_kit/views/notebook_paper.dart';
+import 'package:vamos_cartographie/ui_kit/views/post_it.dart';
 import 'package:vamos_cartographie/ui_kit/views/size_reporter.dart';
 
 /// Part de la hauteur disponible prise, au plus, par une fiche à son ouverture
@@ -153,7 +154,7 @@ class InfoDialog extends StatefulWidget {
   final Widget? footer;
 
   /// La fiche prend l'allure du carnet du voyage : papier jauni, spirale en
-  /// haut.
+  /// haut. Sinon, celle d'un post-it.
   final bool notebook;
 
   @override
@@ -810,11 +811,7 @@ class _InfoDialogState extends State<InfoDialog> with TickerProviderStateMixin {
                 onHorizontalDragEnd: hasNeighbour ? _onSwipeEnd : null,
                 child: widget.notebook
                     ? _notebook(contentHeight, content)
-                    : Material(
-                        elevation: kSheetElevation,
-                        borderRadius: BorderRadius.circular(20),
-                        clipBehavior: Clip.antiAlias,
-                        color: Theme.of(context).colorScheme.surface,
+                    : PostIt(
                         child: OverflowBox(
                           alignment: Alignment.topCenter,
                           minHeight: contentHeight,
