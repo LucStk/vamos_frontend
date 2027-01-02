@@ -10,15 +10,7 @@ import 'package:vamos_cartographie/ui_kit/views/anchored_popup.dart';
 /// une vignette du fond courant. Un appui déploie au-dessus de lui le panneau
 /// des fonds et des réseaux à mettre en avant ; un appui ailleurs le replie.
 class MapStyleButton extends ConsumerStatefulWidget {
-  const MapStyleButton({
-    super.key,
-    this.dropDown = false,
-    this.showNetworks = true,
-  });
-
-  /// Posé en haut à droite de l'écran : le panneau se déplie sous le bouton,
-  /// aligné sur son bord droit, plutôt qu'au-dessus de lui.
-  final bool dropDown;
+  const MapStyleButton({super.key, this.showNetworks = true});
 
   /// Les réseaux à mettre en avant, dans le panneau et en pastille sur le
   /// bouton. Seule l'exploration les dessine sur la carte (`MapCanvas`) :
@@ -149,7 +141,6 @@ class _MapStyleButtonState extends ConsumerState<MapStyleButton>
   /// le panneau lui-même, posé au-dessus du bouton et déplié depuis lui.
   Widget _overlay(OverlayChildLayoutInfo button) {
     final curved = CurvedAnimation(parent: _unfold, curve: Curves.easeOutCubic);
-    final down = widget.dropDown;
 
     return Stack(
       children: [
@@ -161,12 +152,11 @@ class _MapStyleButtonState extends ConsumerState<MapStyleButton>
         ),
         AnchoredPopup.overlay(
           button,
-          below: down,
-          alignment: down ? 1 : -1,
+          alignment: -1,
           child: FadeTransition(
             opacity: curved,
             child: ScaleTransition(
-              alignment: down ? Alignment.topRight : Alignment.bottomLeft,
+              alignment: Alignment.bottomLeft,
               scale: Tween(begin: 0.85, end: 1.0).animate(curved),
               child: _StylePanel(showNetworks: widget.showNetworks),
             ),

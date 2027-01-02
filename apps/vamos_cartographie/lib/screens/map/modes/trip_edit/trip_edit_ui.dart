@@ -5,7 +5,7 @@ import 'package:trip_map_modes/trip_map_modes.dart';
 
 import 'package:riverpod_annotation/experimental/scope.dart';
 import 'package:vamos_cartographie/screens/map/engine/mode_machine.dart';
-import 'package:vamos_cartographie/screens/map/modes/shared/search_top_sheet.dart';
+import 'package:vamos_cartographie/screens/map/modes/shared/map_search_bar.dart';
 import 'package:vamos_cartographie/screens/map/modes/toolbox_entrance.dart';
 import 'package:vamos_cartographie/screens/map/modes/trip/ui/trip_chrome_visibility.dart';
 import 'package:vamos_cartographie/screens/map/modes/trip_edit/layers/layers_rail.dart';
@@ -14,7 +14,8 @@ import 'package:vamos_cartographie/screens/map/modes/trip_edit/layers/route_end_
 import 'package:vamos_cartographie/screens/map/modes/trip_edit/pin/pin_popup.dart';
 import 'package:vamos_cartographie/screens/map/modes/trip_edit/trip_edit_toolbar.dart';
 import 'package:vamos_cartographie/screens/map/ui/chrome/dock/edit_dock.dart';
-import 'package:vamos_cartographie/screens/map/ui/shared/controls/map_style_button.dart';
+import 'package:vamos_cartographie/screens/map/ui/shared/controls/shown_route_chip.dart';
+import 'package:vamos_cartographie/screens/map/ui/shared/location/user_location_button.dart';
 import 'package:vamos_cartographie/screens/map/ui/shared/menus/map_point_menu.dart';
 import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
@@ -42,11 +43,14 @@ final class PanelSlots {
 
 /// UI de toute la famille « édition du trip ».
 ///
-/// En bas, la barre d'outils ([TripEditToolbar]) : retour au voyage, crayon,
-/// gomme, annuler et rétablir. Elle glisse depuis le bord droit de l'écran en
-/// entrant dans l'édition, et y repart en sortant ([ToolboxEntrance]). Le
-/// panneau de l'outil ou de l'action ouverte (avec sa croix) se déploie
-/// au-dessus d'elle ([EditDock]).
+/// En haut, la barre de recherche d'Explorer ([MapSearchBar]), où le retour au
+/// voyage prend la place du compte.
+///
+/// En bas, les calques ([LayersRail]) ; au-dessus, la barre d'outils
+/// ([TripEditToolbar]) ; au-dessus encore, à droite, la position. Le tout
+/// glisse depuis le bord droit de l'écran en entrant dans l'édition, et y
+/// repart en sortant ([ToolboxEntrance]). Le panneau de l'outil ou de l'action
+/// ouverte (avec sa croix) se déploie au-dessus des outils ([EditDock]).
 ///
 /// Ne décide de rien : `viewFor` lui donne le panneau à montrer et ce que fait
 /// le choix d'un résultat de recherche. Ne lit que ce qui décide du panneau ;
@@ -62,8 +66,15 @@ class TripEditUi extends ConsumerWidget {
   final DockPanel? Function(PanelSlots slots)? panel;
 
   /// Ce que fait le choix d'un résultat de recherche ; null : le comportement
-  /// par défaut de [SearchTopSheet] (poser le curseur).
+  /// par défaut de [MapSearchBar] (poser le curseur).
   final Transition Function(WorldOffset point)? onSearchPicked;
+
+  /// Retour : vers la lecture, en abandonnant l'outil ouvert. Sans outil,
+  /// `back` refermerait d'abord le panneau ; la flèche, elle, sort.
+  Transition get _leave => switch (mode) {
+    final TripEditMode m => m.exit,
+    final m => m.closeTool,
+  };
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -88,11 +99,16 @@ class TripEditUi extends ConsumerWidget {
         if (!hideChrome)
           KeyedSubtree(
             key: const ValueKey('search'),
-            child: SearchTopSheet(
+            child: MapSearchBar(
+              leading: IconButton(
+                tooltip: context.l10n.backToTripTooltip,
+                icon: const Icon(Icons.arrow_back),
+                onPressed: () => ref.applyTransition(_leave),
+              ),
+              // Les points d'intérêt et les voyages ne se montrent qu'en
+              // exploration.
+              shown: const ShownRouteChip(),
               onPicked: onSearchPicked,
-              below: const [
-                MapStyleButton(dropDown: true, showNetworks: false),
-              ],
             ),
           ),
         // La fin de la route, glissée sur la carte pour l'avancer ou la
@@ -169,8 +185,9 @@ class TripEditUi extends ConsumerWidget {
               panel: dock?.panel,
               panelKey: dock?.key,
               toolbar: TripEditToolbar(mode),
-              // Les calques, toujours là, au-dessus des outils.
-              aboveToolbar: dialogHides
+              abovePanel: const _LocationButton(),
+              // Les calques, toujours là, sous les outils.
+              belowToolbar: dialogHides
                   ? null
                   : LayersRail(tripId: mode.tripId, mode: mode),
               // Comme le retour système : fermer le panneau d'abord, quitter
@@ -185,4 +202,18 @@ class TripEditUi extends ConsumerWidget {
   }
 
   static Widget _still(Widget child) => child;
+}
+
+/// La position, en bas à droite : le bouton d'Explorer, en plus grand.
+class _LocationButton extends StatelessWidget {
+  const _LocationButton();
+
+  @override
+  Widget build(BuildContext context) => Material(
+    elevation: 4,
+    color: Theme.of(context).colorScheme.surface,
+    shape: const CircleBorder(),
+    clipBehavior: Clip.antiAlias,
+    child: const UserLocationButton(size: 56, iconSize: 30),
+  );
 }

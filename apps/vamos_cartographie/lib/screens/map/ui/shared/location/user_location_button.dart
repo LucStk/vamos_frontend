@@ -11,9 +11,13 @@ import 'package:vamos_cartographie/core/l10n/l10n.dart';
 /// localisation.
 ///
 /// Sans fond propre : il se pose dans le groupe de la recherche
-/// (`SearchTopSheet`), sous la loupe, ou en bas à droite d'Explorer.
+/// (`SearchTopSheet`), sous la loupe, ou en bas à droite d'Explorer et de
+/// l'édition d'un voyage.
 class UserLocationButton extends ConsumerWidget {
-  const UserLocationButton({super.key});
+  const UserLocationButton({super.key, this.size = 48, this.iconSize = 24});
+
+  final double size;
+  final double iconSize;
 
   /// Zoom minimal en arrivant sur la position : l'échelle d'un quartier.
   /// Déjà plus près, on ne bouge pas le zoom ; on ne dézoome jamais
@@ -31,9 +35,12 @@ class UserLocationButton extends ConsumerWidget {
         highlightShape: BoxShape.rectangle,
         onTap: () => _locate(ref),
         child: SizedBox(
-          width: 48,
-          height: 48,
-          child: Center(child: userLocation.iconWidget(context)),
+          width: size,
+          height: size,
+          child: IconTheme.merge(
+            data: IconThemeData(size: iconSize),
+            child: Center(child: userLocation.iconWidget(context)),
+          ),
         ),
       ),
     );

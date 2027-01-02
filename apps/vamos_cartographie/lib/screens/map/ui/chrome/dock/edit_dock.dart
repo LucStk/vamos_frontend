@@ -11,8 +11,8 @@ import 'package:vamos_cartographie/core/l10n/l10n.dart';
 ///   son coin haut droit, comme celle des fiches. On ferme le panneau avant
 ///   de pouvoir revenir en arrière.
 ///
-/// Avec une barre d'outils ([toolbar]), elle reste en bas et remplace le
-/// retour ; le panneau se déploie au-dessus d'elle, sans la cacher.
+/// Avec une barre d'outils ([toolbar]), elle reste en bas ; le panneau se
+/// déploie au-dessus d'elle, sans la cacher. Le retour est alors ailleurs.
 ///
 /// Ne connaît ni les modes ni Riverpod : le parent donne le [panel] (ou null)
 /// et les deux actions. [panelKey] identifie le panneau : le changer l'échange
@@ -25,7 +25,8 @@ class EditDock extends StatefulWidget {
     this.panel,
     this.panelKey,
     this.toolbar,
-    this.aboveToolbar,
+    this.abovePanel,
+    this.belowToolbar,
   });
 
   /// Le bouton retour.
@@ -37,12 +38,14 @@ class EditDock extends StatefulWidget {
   final Widget? panel;
   final Object? panelKey;
 
-  /// Toujours visible en bas, à la place du retour (qu'elle porte alors).
+  /// Toujours visible en bas, à la place du retour.
   final Widget? toolbar;
 
-  /// Posé juste au-dessus de [toolbar], sous le panneau : la barre des
-  /// calques.
-  final Widget? aboveToolbar;
+  /// Avec [toolbar] : posé en haut du dock, à droite, au-dessus du panneau.
+  final Widget? abovePanel;
+
+  /// Posé juste sous [toolbar], tout en bas : la barre des calques.
+  final Widget? belowToolbar;
 
   @override
   State<EditDock> createState() => _EditDockState();
@@ -173,15 +176,12 @@ class _EditDockState extends State<EditDock>
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      if (t > 0 && _shown != null) ...[
-                        _reveal(t),
+                      if (widget.abovePanel case final above?) ...[
+                        Align(alignment: Alignment.centerRight, child: above),
                         const SizedBox(height: DockButton.gap),
                       ],
-                      if (widget.aboveToolbar case final above?) ...[
-                        KeyedSubtree(
-                          key: const ValueKey('aboveToolbar'),
-                          child: above,
-                        ),
+                      if (t > 0 && _shown != null) ...[
+                        _reveal(t),
                         const SizedBox(height: DockButton.gap),
                       ],
                       // Clé : la barre change de rang quand le panneau
@@ -190,6 +190,13 @@ class _EditDockState extends State<EditDock>
                         key: const ValueKey('toolbar'),
                         child: toolbar,
                       ),
+                      if (widget.belowToolbar case final below?) ...[
+                        const SizedBox(height: DockButton.gap),
+                        KeyedSubtree(
+                          key: const ValueKey('belowToolbar'),
+                          child: below,
+                        ),
+                      ],
                     ],
                   );
                 }

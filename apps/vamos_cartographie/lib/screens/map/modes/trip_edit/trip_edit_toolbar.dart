@@ -12,13 +12,15 @@ import 'package:vamos_cartographie/screens/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/screens/map/engine/trip_history.dart';
 import 'package:vamos_cartographie/screens/map/modes/trip_edit/sketch/providers/sketch_mobility_type_provider.dart';
 import 'package:vamos_cartographie/screens/map/ui/chrome/sheets/sheet_metrics.dart';
+import 'package:vamos_cartographie/screens/map/ui/shared/controls/map_style_button.dart';
 import 'package:vamos_cartographie/core/l10n/l10n.dart';
 import 'package:vamos_cartographie/ui_kit/views/anchored_popup.dart';
 import 'package:path_editor/path_editor.dart';
 
-/// La barre d'outils de l'édition du voyage, en bas de l'écran :
+/// La barre d'outils de l'édition du voyage, au-dessus des calques : à gauche
+/// le bouton du fond de carte ([MapStyleButton]), au milieu la boîte à outils,
+/// à droite Annuler et Rétablir.
 ///
-/// - **←** revient à la lecture du voyage, telle qu'on l'avait quittée ;
 /// - **le crayon** se pose au bout de la route (sur le départ s'il n'y en a
 ///   pas encore). Sa boîte s'ouvre à sa droite : la mobilité en cours (la
 ///   toucher ouvre le choix des mobilités) et la baguette, qui recale la
@@ -89,13 +91,6 @@ class _TripEditToolbarState extends ConsumerState<TripEditToolbar> {
       if (box.isShowing) box.hide();
     }
   }
-
-  /// Retour : vers la lecture, en abandonnant l'outil ouvert. Sans outil,
-  /// `back` refermerait d'abord le panneau ; la flèche, elle, sort.
-  Transition get _leave => switch (widget.mode) {
-    final TripEditMode m => m.exit,
-    final m => m.closeTool,
-  };
 
   /// Le crayon : pris, il se pose au bout de la route, ou sur le départ ;
   /// déjà en main, il est reposé. Un calcul en cours est alors abandonné.
@@ -172,6 +167,7 @@ class _TripEditToolbarState extends ConsumerState<TripEditToolbar> {
       tooltip: tooltip,
       onPressed: onPressed,
       isSelected: active,
+      iconSize: 28,
       style: IconButton.styleFrom(
         backgroundColor: active ? scheme.secondaryContainer : null,
         foregroundColor: active ? scheme.onSecondaryContainer : null,
@@ -203,72 +199,81 @@ class _TripEditToolbarState extends ConsumerState<TripEditToolbar> {
       ),
     );
 
-    return Material(
+    Widget pill(List<Widget> children) => Material(
       elevation: kSheetElevation,
       color: scheme.surface,
       borderRadius: BorderRadius.circular(20),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-        child: Row(
-          children: [
-            tool(
-              icon: Icons.adaptive.arrow_back,
-              tooltip: context.l10n.backToTripTooltip,
-              onPressed: () => ref.applyTransition(_leave),
-            ),
-            const SizedBox(height: 32, child: VerticalDivider()),
-            // Le crayon et sa boîte, qui s'ouvre à sa droite tant qu'il est
-            // en main.
-            _ToolBox(
-              open: pencilInHand,
-              tool: tool(
-                icon: Icons.edit,
-                tooltip: context.l10n.toolPencil,
-                active: pencilInHand,
-                onPressed: _pencil,
-              ),
-              extras: [mobilityButton(_pencilBox)],
-            ),
-            // Les lignes, à côté du crayon, et comme lui leur mobilité.
-            _ToolBox(
-              open: widget.mode is SketchLining,
-              tool: tool(
-                icon: Icons.polyline,
-                tooltip: context.l10n.toolLines,
-                active: widget.mode is SketchLining,
-                onPressed: _lines,
-              ),
-              extras: [mobilityButton(_linesBox)],
-            ),
-            _ToolBox(
-              open: widget.mode is SketchErasing,
-              tool: tool(
-                // Les icônes Material n'ont pas de gomme.
-                glyph: const _EraserIcon(),
-                tooltip: context.l10n.toolEraser,
-                active: widget.mode is SketchErasing,
-                onPressed: _eraser,
-              ),
-              extras: const [],
-            ),
-            const Spacer(),
-            tool(
-              icon: Icons.undo,
-              tooltip: context.l10n.undo,
-              onPressed: history.canUndo
-                  ? ref.read(tripHistoryProvider(_tripId).notifier).undo
-                  : null,
-            ),
-            tool(
-              icon: Icons.redo,
-              tooltip: context.l10n.redo,
-              onPressed: history.canRedo
-                  ? ref.read(tripHistoryProvider(_tripId).notifier).redo
-                  : null,
-            ),
-          ],
-        ),
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(mainAxisSize: MainAxisSize.min, children: children),
       ),
+    );
+
+    return Row(
+      children: [
+        const MapStyleButton(showNetworks: false),
+        const SizedBox(width: 8),
+        // Une boîte ouverte sur un petit écran : elle rapetisse plutôt que de
+        // déborder.
+        Expanded(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: pill([
+              // Le crayon et sa boîte, qui s'ouvre à sa droite tant qu'il est
+              // en main.
+              _ToolBox(
+                open: pencilInHand,
+                tool: tool(
+                  icon: Icons.edit,
+                  tooltip: context.l10n.toolPencil,
+                  active: pencilInHand,
+                  onPressed: _pencil,
+                ),
+                extras: [mobilityButton(_pencilBox)],
+              ),
+              // Les lignes, à côté du crayon, et comme lui leur mobilité.
+              _ToolBox(
+                open: widget.mode is SketchLining,
+                tool: tool(
+                  icon: Icons.polyline,
+                  tooltip: context.l10n.toolLines,
+                  active: widget.mode is SketchLining,
+                  onPressed: _lines,
+                ),
+                extras: [mobilityButton(_linesBox)],
+              ),
+              _ToolBox(
+                open: widget.mode is SketchErasing,
+                tool: tool(
+                  // Les icônes Material n'ont pas de gomme.
+                  glyph: const _EraserIcon(),
+                  tooltip: context.l10n.toolEraser,
+                  active: widget.mode is SketchErasing,
+                  onPressed: _eraser,
+                ),
+                extras: const [],
+              ),
+            ]),
+          ),
+        ),
+        const SizedBox(width: 8),
+        pill([
+          tool(
+            icon: Icons.undo,
+            tooltip: context.l10n.undo,
+            onPressed: history.canUndo
+                ? ref.read(tripHistoryProvider(_tripId).notifier).undo
+                : null,
+          ),
+          tool(
+            icon: Icons.redo,
+            tooltip: context.l10n.redo,
+            onPressed: history.canRedo
+                ? ref.read(tripHistoryProvider(_tripId).notifier).redo
+                : null,
+          ),
+        ]),
+      ],
     );
   }
 }

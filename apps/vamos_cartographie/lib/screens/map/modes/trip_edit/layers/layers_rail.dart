@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:domain_core/domain_core.dart';
+import 'package:flutter/gestures.dart' show kLongPressTimeout, kTouchSlop;
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:trip_map_modes/trip_map_modes.dart' hide Overlay;
@@ -19,8 +20,8 @@ import 'package:vamos_cartographie/core/l10n/l10n.dart';
 import 'package:vamos_cartographie/ui_kit/views/anchored_popup.dart';
 import 'package:path_editor/path_editor.dart';
 
-/// Les calques du voyage, dans une barre horizontale posée au-dessus de la
-/// boîte à outils, du dessus à gauche au dessous à droite. Son symbole est
+/// Les calques du voyage, dans une barre horizontale posée sous la boîte à
+/// outils, du dessus à gauche au dessous à droite. Son symbole est
 /// sur son bord. La route n'est pas un calque : c'est ce que la poignée de
 /// fin de route a parcouru sur eux.
 ///
@@ -30,7 +31,8 @@ import 'package:path_editor/path_editor.dart';
 /// déplié ou parmi ses calques, elle y entre ; posée ailleurs, elle en sort.
 ///
 /// Toucher un calque ouvre sa fiche au-dessus de lui : son nom et ce qui
-/// n'appartient qu'à lui. Un appui long le sélectionne : une case paraît sur
+/// n'appartient qu'à lui. Un appui long le sélectionne, et une bulle le
+/// montre au-dessus du doigt ([_PressBubble]) : une case paraît sur
 /// chaque icône, et une barre d'options au-dessus de celle des calques
 /// agit sur toute la sélection (supprimer, fusionner, ranger dans un
 /// dossier, assembler, masquer). Pendant que la carte bouge, la barre
@@ -573,8 +575,9 @@ class _LayersRailState extends ConsumerState<LayersRail> {
               _measure(rows);
             },
             onDragEnd: (_) => _hover(over: null, gap: null),
+            // Au-dessus du doigt, qui le cacherait.
             feedback: Transform.translate(
-              offset: const Offset(-15, -15),
+              offset: const Offset(-_LayerIcon.size / 2, -_LayerIcon.size - 28),
               child: Material(
                 type: MaterialType.transparency,
                 child: Opacity(opacity: 0.85, child: entry),
@@ -600,7 +603,7 @@ class _LayersRailState extends ConsumerState<LayersRail> {
       return AnimatedContainer(
         duration: const Duration(milliseconds: 140),
         curve: Curves.easeOutCubic,
-        width: open ? 38 : 0,
+        width: open ? _LayerIcon.size + 8 : 0,
         margin: EdgeInsets.symmetric(vertical: 6, horizontal: open ? 2 : 0),
         decoration: BoxDecoration(
           color: scheme.primary.withValues(alpha: open ? 0.12 : 0),
@@ -652,10 +655,10 @@ class _LayersRailState extends ConsumerState<LayersRail> {
           color: scheme.surface,
           borderRadius: BorderRadius.circular(20),
           child: SizedBox(
-            height: 46,
+            height: 60,
             child: Row(
               children: [
-                const SizedBox(width: 14),
+                const SizedBox(width: 16),
                 if (matched)
                   _LayerEntry(
                     name: source == null
@@ -679,7 +682,8 @@ class _LayersRailState extends ConsumerState<LayersRail> {
                       );
                     },
                   ),
-                if (matched) const VerticalDivider(width: 9, indent: 10),
+                if (matched)
+                  const VerticalDivider(width: 9, indent: 10, endIndent: 10),
                 Expanded(
                   child: rows.isEmpty
                       ? Padding(
@@ -731,7 +735,7 @@ class _LayersRailState extends ConsumerState<LayersRail> {
         // Le symbole des calques, sur le bord gauche de la barre.
         Positioned(
           left: -10,
-          top: 11,
+          top: 16,
           child: Tooltip(
             message: context.l10n.layersTitle,
             child: Container(
@@ -743,7 +747,7 @@ class _LayersRailState extends ConsumerState<LayersRail> {
               ),
               child: Icon(
                 Icons.layers,
-                size: 16,
+                size: 20,
                 color: scheme.onSurfaceVariant,
               ),
             ),
@@ -949,7 +953,17 @@ class _LayerEntry extends StatefulWidget {
   State<_LayerEntry> createState() => _LayerEntryState();
 }
 
-class _LayerEntryState extends State<_LayerEntry> {
+class _LayerEntryState extends State<_LayerEntry>
+    with SingleTickerProviderStateMixin {
+  /// L'appui long en cours, jusqu'à ce qu'il sélectionne.
+  late final _press = AnimationController(
+    vsync: this,
+    duration: kLongPressTimeout,
+  );
+
+  /// Où le doigt s'est posé ; null s'il ne tient pas le calque.
+  Offset? _pressedAt;
+
   final _portal = OverlayPortalController();
   final _group = Object();
 
@@ -962,6 +976,46 @@ class _LayerEntryState extends State<_LayerEntry> {
       if (mounted) _portal.show();
     });
   }
+
+  @override
+  void dispose() {
+    _press.dispose();
+    super.dispose();
+  }
+
+  void _pressStart(PointerDownEvent e) {
+    if (widget.onLongPress == null) return;
+    setState(() => _pressedAt = e.position);
+    _press.forward(from: 0);
+  }
+
+  /// Le doigt glisse avant la fin : il range ou fait défiler, il ne
+  /// sélectionne pas.
+  void _pressMove(PointerMoveEvent e) {
+    final from = _pressedAt;
+    if (from == null || _press.isCompleted) return;
+    if ((e.position - from).distance > kTouchSlop) _pressEnd();
+  }
+
+  void _pressEnd([_]) {
+    if (_pressedAt == null) return;
+    _press.stop();
+    setState(() => _pressedAt = null);
+  }
+
+  Widget _icon(Color color) => _LayerIcon(
+    color: widget.visible ? color : color.withValues(alpha: 0.3),
+    selected: widget.open || widget.checked == true,
+    highlighted: widget.highlighted,
+    mobility: widget.mobility,
+    source: widget.source,
+    temporary: widget.temporary,
+    composite: widget.composite,
+    folder: widget.folder,
+    expanded: widget.expanded,
+    followed: widget.followed,
+    checked: widget.checked,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -981,6 +1035,19 @@ class _LayerEntryState extends State<_LayerEntry> {
         overlayLocation: OverlayChildLocation.rootOverlay,
         controller: _portal,
         overlayChildBuilder: (_, info) {
+          if (_pressedAt != null) {
+            return IgnorePointer(
+              child: AnchoredPopup.overlay(
+                info,
+                gap: _PressBubble.gap,
+                child: _PressBubble(
+                  progress: _press,
+                  name: widget.name,
+                  icon: _icon(color),
+                ),
+              ),
+            );
+          }
           if (!widget.open) return const SizedBox.shrink();
           return AnchoredPopup.overlay(
             info,
@@ -1012,55 +1079,137 @@ class _LayerEntryState extends State<_LayerEntry> {
           type: MaterialType.transparency,
           child: Tooltip(
             message: widget.name,
-            child: InkResponse(
-              onTap: widget.onTap,
-              onLongPress: widget.onLongPress,
-              radius: 18,
-              child: Container(
-                padding: EdgeInsets.only(
-                  left: group?.opens ?? false ? 5 : 3,
-                  right: group?.closes ?? false ? 5 : 3,
-                ),
-                margin: const EdgeInsets.symmetric(vertical: 4),
-                // Dans un dossier ou un assemblage ouvert : son fond grisé
-                // montre ce qui est dedans, et ce qui est dehors.
-                decoration: group == null || group.shade == 0
-                    ? null
-                    : BoxDecoration(
-                        color: scheme.onSurface.withValues(
-                          alpha: 0.07 * group.shade,
-                        ),
-                        borderRadius: BorderRadius.horizontal(
-                          left: group.opens
-                              ? const Radius.circular(12)
-                              : Radius.zero,
-                          right: group.closes
-                              ? const Radius.circular(12)
-                              : Radius.zero,
-                        ),
-                      ),
-                child: Center(
-                  child: _LayerIcon(
-                    color: widget.visible
-                        ? color
-                        : color.withValues(alpha: 0.3),
-                    selected: widget.open || widget.checked == true,
-                    highlighted: widget.highlighted,
-                    mobility: widget.mobility,
-                    source: widget.source,
-                    temporary: widget.temporary,
-                    composite: widget.composite,
-                    folder: widget.folder,
-                    expanded: widget.expanded,
-                    followed: widget.followed,
-                    checked: widget.checked,
+            child: Listener(
+              onPointerDown: _pressStart,
+              onPointerMove: _pressMove,
+              onPointerUp: _pressEnd,
+              onPointerCancel: _pressEnd,
+              child: InkResponse(
+                onTap: widget.onTap,
+                onLongPress: widget.onLongPress,
+                radius: 28,
+                child: Container(
+                  padding: EdgeInsets.only(
+                    left: group?.opens ?? false ? 5 : 3,
+                    right: group?.closes ?? false ? 5 : 3,
                   ),
+                  margin: const EdgeInsets.symmetric(vertical: 4),
+                  // Dans un dossier ou un assemblage ouvert : son fond grisé
+                  // montre ce qui est dedans, et ce qui est dehors.
+                  decoration: group == null || group.shade == 0
+                      ? null
+                      : BoxDecoration(
+                          color: scheme.onSurface.withValues(
+                            alpha: 0.07 * group.shade,
+                          ),
+                          borderRadius: BorderRadius.horizontal(
+                            left: group.opens
+                                ? const Radius.circular(12)
+                                : Radius.zero,
+                            right: group.closes
+                                ? const Radius.circular(12)
+                                : Radius.zero,
+                          ),
+                        ),
+                  child: Center(child: _icon(color)),
                 ),
               ),
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Le repère de l'appui long sur un calque : sa copie en grand, au-dessus du
+/// doigt qui cache l'original. Un anneau se referme le temps que la sélection
+/// se décide ; prise, la bulle se remplit, jusqu'à ce qu'on lâche.
+class _PressBubble extends StatelessWidget {
+  const _PressBubble({
+    required this.progress,
+    required this.name,
+    required this.icon,
+  });
+
+  /// De 0 (le doigt se pose) à 1 (le calque est sélectionné).
+  final Animation<double> progress;
+  final String name;
+  final Widget icon;
+
+  /// Au-dessus du doigt, et non juste au-dessus de l'icône.
+  static const gap = 36.0;
+  static const _ring = 84.0;
+
+  /// Le début de l'appui passe à blanc : un toucher ne montre rien. Comme
+  /// `PressFeedback` sur la carte.
+  static const _appear = Interval(0.4, 0.6);
+  static const _fill = Interval(0.4, 1);
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return AnimatedBuilder(
+      animation: progress,
+      builder: (context, _) {
+        final t = progress.value;
+        final taken = progress.isCompleted;
+        final on = taken ? scheme.onPrimary : scheme.onSurface;
+        return Opacity(
+          opacity: _appear.transform(t),
+          child: Material(
+            elevation: 8,
+            color: taken ? scheme.primary : scheme.surface,
+            borderRadius: BorderRadius.circular(24),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox.square(
+                    dimension: _ring,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        SizedBox.square(
+                          dimension: _ring - 6,
+                          child: CircularProgressIndicator(
+                            value: _fill.transform(t),
+                            strokeWidth: 6,
+                            color: taken ? scheme.onPrimary : scheme.primary,
+                            backgroundColor: scheme.surfaceContainerHighest,
+                          ),
+                        ),
+                        DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: scheme.surface,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.all(12),
+                            child: icon,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 160),
+                    child: Text(
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelLarge?.copyWith(color: on),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }
@@ -1082,6 +1231,8 @@ class _LayerIcon extends StatelessWidget {
     this.followed = false,
     this.checked,
   });
+
+  static const size = 44.0;
 
   final Color color;
   final bool selected;
@@ -1116,12 +1267,16 @@ class _LayerIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Container(
-      width: 30,
-      height: 30,
+      width: size,
+      height: size,
       decoration: BoxDecoration(
         color: selected || highlighted ? scheme.secondaryContainer : null,
-        borderRadius: BorderRadius.circular(8),
-        border: highlighted ? Border.all(color: color, width: 2) : null,
+        borderRadius: BorderRadius.circular(12),
+        border: checked == true
+            ? Border.all(color: scheme.primary, width: 3)
+            : highlighted
+            ? Border.all(color: color, width: 2)
+            : null,
       ),
       child: Stack(
         clipBehavior: Clip.none,
@@ -1139,7 +1294,7 @@ class _LayerIcon extends StatelessWidget {
                   // Comment il a été tracé ; à défaut, sa mobilité.
                   : _sourceIcon(source) ??
                         (_mobilityIcon(mobility) ?? Icons.layers_outlined),
-              size: 20,
+              size: 30,
               color: temporary ? color.withValues(alpha: 0.45) : color,
             ),
           ),
@@ -1154,7 +1309,7 @@ class _LayerIcon extends StatelessWidget {
                 ),
                 child: Icon(
                   on ? Icons.check_box : Icons.check_box_outline_blank,
-                  size: 14,
+                  size: 20,
                   color: on ? scheme.primary : scheme.outline,
                 ),
               ),
@@ -1172,7 +1327,7 @@ class _LayerIcon extends StatelessWidget {
                   shape: BoxShape.circle,
                   border: Border.all(color: color, width: 0.8),
                 ),
-                child: Icon(icon, size: 9, color: color),
+                child: Icon(icon, size: 14, color: color),
               ),
             ),
           if (composite)
@@ -1181,7 +1336,7 @@ class _LayerIcon extends StatelessWidget {
               top: 0,
               child: Icon(
                 followed ? Icons.flag : Icons.link,
-                size: 13,
+                size: 18,
                 color: followed ? scheme.primary : color,
               ),
             ),
@@ -1191,7 +1346,7 @@ class _LayerIcon extends StatelessWidget {
               top: 0,
               child: Icon(
                 Icons.auto_fix_high,
-                size: 13,
+                size: 18,
                 color: Colors.deepPurple.shade400,
               ),
             ),

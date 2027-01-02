@@ -23,18 +23,13 @@ import 'package:vamos_cartographie/screens/map/ui/shared/location/user_location_
 import 'package:material_ui/material_ui.dart';
 import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
-/// Les boutons du haut de la carte, hors exploration (qui a sa barre,
-/// `ExploreSearchBar`). En haut à gauche, le compte (qui déplie
+/// Les boutons du haut de la carte, hors exploration et édition (qui ont leur
+/// barre, `MapSearchBar`). En haut à gauche, le compte (qui déplie
 /// `AccountPanel` depuis le bord gauche). En haut à droite, un groupe : la
 /// loupe (qui ouvre `SearchPanel` au milieu de l'écran) et, dessous, la
 /// position ([UserLocationButton]).
 class SearchTopSheet extends StatelessWidget {
-  const SearchTopSheet({
-    super.key,
-    this.onPicked,
-    this.besideAccount,
-    this.below = const [],
-  });
+  const SearchTopSheet({super.key, this.onPicked, this.besideAccount});
 
   /// Ce que fait le choix d'un résultat à la position donnée. Par défaut : le
   /// curseur de recherche est posé dessus.
@@ -42,10 +37,6 @@ class SearchTopSheet extends StatelessWidget {
 
   /// Posé à droite du bouton du compte, sur la même ligne.
   final Widget? besideAccount;
-
-  /// Les contrôles de l'écran posés sous le groupe de la recherche, à
-  /// droite, de haut en bas.
-  final List<Widget> below;
 
   @override
   Widget build(BuildContext context) {
@@ -81,16 +72,7 @@ class SearchTopSheet extends StatelessWidget {
             ),
             Align(
               alignment: Alignment.topRight,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  SearchLocationGroup(onPicked: onPicked),
-                  for (final control in below) ...[
-                    const SizedBox(height: 12),
-                    control,
-                  ],
-                ],
-              ),
+              child: SearchLocationGroup(onPicked: onPicked),
             ),
           ],
         ),

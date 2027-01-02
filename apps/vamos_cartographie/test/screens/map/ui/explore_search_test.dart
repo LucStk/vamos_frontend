@@ -27,7 +27,7 @@ import 'package:vamos_cartographie/screens/map/camera/map_camera_provider.dart';
 import 'package:vamos_cartographie/screens/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/screens/map/layers/poi_layer_provider.dart';
 import 'package:vamos_cartographie/screens/map/layers/trip_discovery_provider.dart';
-import 'package:vamos_cartographie/screens/map/modes/explore/ui/explore_search_bar.dart';
+import 'package:vamos_cartographie/screens/map/modes/shared/map_search_bar.dart';
 import 'package:vamos_cartographie/screens/map/modes/shared/search_panel.dart';
 import 'package:vamos_cartographie/screens/map/ui/chrome/account_button.dart';
 import 'package:vamos_cartographie/screens/map/ui/chrome/account_panel.dart';
@@ -123,7 +123,7 @@ void main() {
     );
     await tester.pump(const Duration(seconds: 1));
     container = ProviderScope.containerOf(
-      tester.element(find.byType(ExploreSearchBar)),
+      tester.element(find.byType(MapSearchBar)),
     );
   }
 

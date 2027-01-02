@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:trip_map_modes/trip_map_modes.dart';
 
 import 'package:vamos_cartographie/screens/map/modes/explore/ui/explore_menu.dart';
-import 'package:vamos_cartographie/screens/map/modes/explore/ui/explore_search_bar.dart';
+import 'package:vamos_cartographie/screens/map/modes/shared/map_search_bar.dart';
 import 'package:vamos_cartographie/screens/map/ui/shared/controls/map_style_button.dart';
 import 'package:vamos_cartographie/screens/map/ui/shared/location/user_location_button.dart';
 import 'package:vamos_cartographie/routing/presentation/map_switch_bar.dart';
@@ -18,7 +18,7 @@ class ExploreUi extends StatelessWidget {
     // Explorer | Atlas | Découverte.
     return Stack(
       children: [
-        const ExploreSearchBar(),
+        const MapSearchBar(),
         Align(
           alignment: Alignment.bottomCenter,
           child: Column(

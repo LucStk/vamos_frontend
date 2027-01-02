@@ -138,7 +138,7 @@ void frameSelection(
 
 /// Ce que la barre d'outils de l'édition et le rail des calques couvrent du
 /// bas de l'écran, zone sûre non comprise.
-const _editChromeHeight = 140.0;
+const _editChromeHeight = 156.0;
 
 /// Cadre la caméra sur toute l'emprise du voyage, tracés compris
 /// ([tripExtent]), en entrant dans l'édition : la carte au-dessus de la
