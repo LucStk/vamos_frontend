@@ -1,8 +1,10 @@
+import 'package:domain_core/domain_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vamos_cartographie/routing/routes/auth_routes.dart';
 import 'package:vamos_cartographie/ui_kit/ui_kit.dart';
 import 'package:vamos_cartographie/data/account/auth/auth.dart';
+import 'package:vamos_cartographie/data/account/auth/data/sign_in_failures.dart';
 import 'package:vamos_cartographie/core/l10n/l10n.dart';
 import 'package:vamos_cartographie/screens/account/auth/presentation.dart';
 
@@ -125,19 +127,11 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
     );
   }
 
-  String _errorMessage(Object error) {
-    final message = error.toString();
-
-    if (message.contains('User already registered')) {
-      return context.l10n.errorEmailAlreadyRegistered;
-    }
-    if (message.contains('Password should be at least')) {
-      return context.l10n.errorPasswordTooShort;
-    }
-    if (message.contains('Unable to validate email')) {
-      return context.l10n.emailInvalid;
-    }
-
-    return context.l10n.errorRegister;
-  }
+  String _errorMessage(Object error) => switch (error) {
+    // Une cause que l'app ne connaît pas : le message de Supabase dit laquelle.
+    AuthUnknownFailure(:final message) =>
+      '${context.l10n.errorRegister}\n$message',
+    Failure() => context.l10n.failure(error),
+    _ => context.l10n.errorRegister,
+  };
 }

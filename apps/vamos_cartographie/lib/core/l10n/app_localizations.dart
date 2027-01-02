@@ -551,12 +551,6 @@ abstract class AppLocalizations {
   /// **'J’ai déjà un compte'**
   String get registerHaveAccount;
 
-  /// No description provided for @errorPasswordTooShort.
-  ///
-  /// In fr, this message translates to:
-  /// **'Le mot de passe est trop court.'**
-  String get errorPasswordTooShort;
-
   /// No description provided for @errorRegister.
   ///
   /// In fr, this message translates to:

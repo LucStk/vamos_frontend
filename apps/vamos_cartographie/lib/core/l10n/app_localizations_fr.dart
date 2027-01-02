@@ -274,9 +274,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get registerHaveAccount => 'J’ai déjà un compte';
 
   @override
-  String get errorPasswordTooShort => 'Le mot de passe est trop court.';
-
-  @override
   String get errorRegister =>
       'Une erreur est survenue lors de la création du compte.';
 

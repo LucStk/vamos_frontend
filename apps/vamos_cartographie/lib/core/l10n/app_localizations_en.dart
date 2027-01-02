@@ -269,9 +269,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get registerHaveAccount => 'I already have an account';
 
   @override
-  String get errorPasswordTooShort => 'The password is too short.';
-
-  @override
   String get errorRegister => 'An error occurred while creating the account.';
 
   @override

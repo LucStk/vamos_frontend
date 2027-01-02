@@ -129,7 +129,6 @@
   "passwordMismatch": "Les mots de passe ne correspondent pas",
   "registerSubmit": "Créer mon compte",
   "registerHaveAccount": "J’ai déjà un compte",
-  "errorPasswordTooShort": "Le mot de passe est trop court.",
   "errorRegister": "Une erreur est survenue lors de la création du compte.",
   "registerSuccessTitle": "Vérifiez votre e-mail",
   "registerSuccessSubtitle": "Votre compte a bien été créé.",

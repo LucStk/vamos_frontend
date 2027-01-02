@@ -76,7 +76,6 @@
   "passwordMismatch": "The passwords do not match",
   "registerSubmit": "Create my account",
   "registerHaveAccount": "I already have an account",
-  "errorPasswordTooShort": "The password is too short.",
   "errorRegister": "An error occurred while creating the account.",
   "registerSuccessTitle": "Check your email",
   "registerSuccessSubtitle": "Your account has been created.",
