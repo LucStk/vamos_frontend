@@ -8,7 +8,23 @@ import 'package:vamos_cartographie/screens/map/objects/shared/badge/badge_style.
 /// Un point d'intérêt OpenStreetMap : une petite pastille à la couleur et
 /// au pictogramme de sa catégorie, centrée sur le point.
 final class PoiItem extends PointItem {
-  PoiItem({required this.object, required this.color, required this.glyph});
+  PoiItem({
+    required this.object,
+    required this.color,
+    required this.glyph,
+    this.isHitTestable = true,
+  });
+
+  /// Le même, que le doigt traverse.
+  PoiItem get untouchable => PoiItem(
+    object: object,
+    color: color,
+    glyph: glyph,
+    isHitTestable: false,
+  );
+
+  @override
+  final bool isHitTestable;
 
   @override
   final MapPoi object;

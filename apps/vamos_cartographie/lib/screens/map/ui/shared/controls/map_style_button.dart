@@ -13,8 +13,8 @@ class MapStyleButton extends ConsumerStatefulWidget {
   const MapStyleButton({super.key, this.showNetworks = true});
 
   /// Les réseaux à mettre en avant, dans le panneau et en pastille sur le
-  /// bouton. Seule l'exploration les dessine sur la carte (`MapCanvas`) :
-  /// ailleurs, on ne propose que le fond.
+  /// bouton. La lecture d'un voyage ne les dessine pas sur la carte
+  /// (`MapCanvas`) : elle ne propose que le fond.
   final bool showNetworks;
 
   @override

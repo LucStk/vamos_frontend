@@ -3,13 +3,11 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:domain_core/domain_core.dart';
-import 'package:riverpod/riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:trip_map_modes/trip_map_modes.dart' show ExploreMode;
 import 'package:vamos_cartographie/data/trip/trip/injection/trip_data_loader.dart';
 import 'package:vamos_cartographie/data/account/user_profile/user_profile.dart';
 import 'package:vamos_cartographie/screens/map/camera/map_camera_provider.dart';
-import 'package:vamos_cartographie/screens/map/engine/mode_machine.dart';
+import 'package:vamos_cartographie/screens/map/layers/search_layers.dart';
 import 'package:discovery_application/discovery_application.dart';
 import 'package:vamos_cartographie/data/discovery/discovery/discovery_repository_provider.dart';
 
@@ -24,7 +22,7 @@ class TripDiscoveryFiltersNotifier extends _$TripDiscoveryFiltersNotifier {
   void set(TripDiscoveryFilters filters) => state = filters;
 }
 
-/// Les voyages des utilisateurs sont-ils montrés en exploration ? Non au
+/// Les voyages des utilisateurs sont-ils montrés sur la carte ? Non au
 /// départ : c'est la recherche qui les demande.
 @Riverpod(keepAlive: true)
 class TripsShown extends _$TripsShown {
@@ -40,9 +38,9 @@ class TripsShown extends _$TripsShown {
 /// ici, elle suit la caméra et lui dit, à chaque arrêt du geste, ce que la
 /// carte montre.
 ///
-/// Seulement si on les a demandés ([TripsShown]), et en exploration, la seule
-/// vue qui dessine ces voyages : ailleurs (un voyage ouvert, en lecture ou en
-/// édition), suivre la caméra ferait une requête au serveur à chaque pan ou
+/// Seulement si on les a demandés ([TripsShown]), et là où la carte dessine ces
+/// voyages ([searchLayersActiveProvider]) : ailleurs (un voyage ouvert en
+/// lecture), suivre la caméra ferait une requête au serveur à chaque pan ou
 /// zoom, pour rien.
 @Riverpod(keepAlive: true)
 class TripDiscovery extends _$TripDiscovery with MapDiscovery {
@@ -54,11 +52,9 @@ class TripDiscovery extends _$TripDiscovery with MapDiscovery {
   TripDiscoveryState build() {
     final camera = ref.watch(readyCameraProvider);
     ref.watch(tripDiscoveryFiltersProvider);
-    final exploring = ref.watch(
-      mapModeProvider.select((m) => m is ExploreMode),
-    );
+    final drawn = ref.watch(searchLayersActiveProvider);
     final shown = ref.watch(tripsShownProvider);
-    if (camera == null || !exploring || !shown) {
+    if (camera == null || !drawn || !shown) {
       return const TripDiscoveryState();
     }
 

@@ -8,6 +8,7 @@ import 'package:vamos_cartographie/screens/map/camera/camera_director_provider.d
 import 'package:vamos_cartographie/screens/map/camera/map_camera_provider.dart';
 import 'package:vamos_cartographie/screens/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/screens/map/layers/poi_layer_provider.dart';
+import 'package:vamos_cartographie/screens/map/layers/search_layers.dart';
 import 'package:vamos_cartographie/screens/map/layers/shown_route_provider.dart';
 import 'package:vamos_cartographie/screens/map/layers/trip_discovery_provider.dart';
 import 'package:vamos_cartographie/screens/map/modes/shared/search_panel.dart';
@@ -187,11 +188,9 @@ class _SearchLauncherState extends ConsumerState<SearchLauncher> {
 
   @override
   Widget build(BuildContext context) {
-    // Les points d'intérêt et les voyages ne s'affichent qu'en exploration
+    // Les points d'intérêt et les voyages ne s'affichent pas partout
     // (`PoiLayer`, `TripDiscovery`).
-    final exploring = ref.watch(
-      mapModeProvider.select((m) => m is ExploreMode),
-    );
+    final layers = ref.watch(searchLayersActiveProvider);
     // Le panneau s'ouvre dans la surcouche de l'écran, par-dessus le reste
     // de l'interface, tout en restant dans cet arbre de widgets (les
     // providers du mode restent accessibles).
@@ -201,8 +200,8 @@ class _SearchLauncherState extends ConsumerState<SearchLauncher> {
         origin: () => ref.read(mapCameraProvider).center,
         onPlaceSelected: _onPlaceSelected,
         onClose: _search.hide,
-        onCategorySelected: exploring ? _onCategorySelected : null,
-        onTripsSelected: exploring ? _onTripsSelected : null,
+        onCategorySelected: layers ? _onCategorySelected : null,
+        onTripsSelected: layers ? _onTripsSelected : null,
       ),
       child: widget.builder(_search.show),
     );

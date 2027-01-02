@@ -8,7 +8,7 @@ part of 'network_highlight.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Le réseau mis en avant en exploration. `null` : aucun.
+/// Le réseau mis en avant sur la carte. `null` : aucun.
 ///
 /// Pas gardé sur l'appareil : c'est une loupe qu'on pose le temps de
 /// chercher, pas un réglage.
@@ -16,13 +16,13 @@ part of 'network_highlight.dart';
 @ProviderFor(HighlightedNetwork)
 final highlightedNetworkProvider = HighlightedNetworkProvider._();
 
-/// Le réseau mis en avant en exploration. `null` : aucun.
+/// Le réseau mis en avant sur la carte. `null` : aucun.
 ///
 /// Pas gardé sur l'appareil : c'est une loupe qu'on pose le temps de
 /// chercher, pas un réglage.
 final class HighlightedNetworkProvider
     extends $NotifierProvider<HighlightedNetwork, NetworkHighlight?> {
-  /// Le réseau mis en avant en exploration. `null` : aucun.
+  /// Le réseau mis en avant sur la carte. `null` : aucun.
   ///
   /// Pas gardé sur l'appareil : c'est une loupe qu'on pose le temps de
   /// chercher, pas un réglage.
@@ -56,7 +56,7 @@ final class HighlightedNetworkProvider
 String _$highlightedNetworkHash() =>
     r'af4980d1b9e6bcd5f6ffaa8b71499c728f118f39';
 
-/// Le réseau mis en avant en exploration. `null` : aucun.
+/// Le réseau mis en avant sur la carte. `null` : aucun.
 ///
 /// Pas gardé sur l'appareil : c'est une loupe qu'on pose le temps de
 /// chercher, pas un réglage.

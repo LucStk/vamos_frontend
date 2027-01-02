@@ -69,16 +69,16 @@ abstract class _$TripDiscoveryFiltersNotifier
   }
 }
 
-/// Les voyages des utilisateurs sont-ils montrés en exploration ? Non au
+/// Les voyages des utilisateurs sont-ils montrés sur la carte ? Non au
 /// départ : c'est la recherche qui les demande.
 
 @ProviderFor(TripsShown)
 final tripsShownProvider = TripsShownProvider._();
 
-/// Les voyages des utilisateurs sont-ils montrés en exploration ? Non au
+/// Les voyages des utilisateurs sont-ils montrés sur la carte ? Non au
 /// départ : c'est la recherche qui les demande.
 final class TripsShownProvider extends $NotifierProvider<TripsShown, bool> {
-  /// Les voyages des utilisateurs sont-ils montrés en exploration ? Non au
+  /// Les voyages des utilisateurs sont-ils montrés sur la carte ? Non au
   /// départ : c'est la recherche qui les demande.
   TripsShownProvider._()
     : super(
@@ -109,7 +109,7 @@ final class TripsShownProvider extends $NotifierProvider<TripsShown, bool> {
 
 String _$tripsShownHash() => r'419e89182add133c7c772f2c7e27f66aa2837d68';
 
-/// Les voyages des utilisateurs sont-ils montrés en exploration ? Non au
+/// Les voyages des utilisateurs sont-ils montrés sur la carte ? Non au
 /// départ : c'est la recherche qui les demande.
 
 abstract class _$TripsShown extends $Notifier<bool> {
@@ -136,9 +136,9 @@ abstract class _$TripsShown extends $Notifier<bool> {
 /// ici, elle suit la caméra et lui dit, à chaque arrêt du geste, ce que la
 /// carte montre.
 ///
-/// Seulement si on les a demandés ([TripsShown]), et en exploration, la seule
-/// vue qui dessine ces voyages : ailleurs (un voyage ouvert, en lecture ou en
-/// édition), suivre la caméra ferait une requête au serveur à chaque pan ou
+/// Seulement si on les a demandés ([TripsShown]), et là où la carte dessine ces
+/// voyages ([searchLayersActiveProvider]) : ailleurs (un voyage ouvert en
+/// lecture), suivre la caméra ferait une requête au serveur à chaque pan ou
 /// zoom, pour rien.
 
 @ProviderFor(TripDiscovery)
@@ -150,9 +150,9 @@ final tripDiscoveryProvider = TripDiscoveryProvider._();
 /// ici, elle suit la caméra et lui dit, à chaque arrêt du geste, ce que la
 /// carte montre.
 ///
-/// Seulement si on les a demandés ([TripsShown]), et en exploration, la seule
-/// vue qui dessine ces voyages : ailleurs (un voyage ouvert, en lecture ou en
-/// édition), suivre la caméra ferait une requête au serveur à chaque pan ou
+/// Seulement si on les a demandés ([TripsShown]), et là où la carte dessine ces
+/// voyages ([searchLayersActiveProvider]) : ailleurs (un voyage ouvert en
+/// lecture), suivre la caméra ferait une requête au serveur à chaque pan ou
 /// zoom, pour rien.
 final class TripDiscoveryProvider
     extends $NotifierProvider<TripDiscovery, TripDiscoveryState> {
@@ -162,9 +162,9 @@ final class TripDiscoveryProvider
   /// ici, elle suit la caméra et lui dit, à chaque arrêt du geste, ce que la
   /// carte montre.
   ///
-  /// Seulement si on les a demandés ([TripsShown]), et en exploration, la seule
-  /// vue qui dessine ces voyages : ailleurs (un voyage ouvert, en lecture ou en
-  /// édition), suivre la caméra ferait une requête au serveur à chaque pan ou
+  /// Seulement si on les a demandés ([TripsShown]), et là où la carte dessine ces
+  /// voyages ([searchLayersActiveProvider]) : ailleurs (un voyage ouvert en
+  /// lecture), suivre la caméra ferait une requête au serveur à chaque pan ou
   /// zoom, pour rien.
   TripDiscoveryProvider._()
     : super(
@@ -193,7 +193,7 @@ final class TripDiscoveryProvider
   }
 }
 
-String _$tripDiscoveryHash() => r'f9e936ff5b00f99493b45c23192df22451816179';
+String _$tripDiscoveryHash() => r'fb5cd3e02f675a54a5ccfeda59e682f5846d28b1';
 
 /// La découverte des voyages sur la carte, montée.
 ///
@@ -201,9 +201,9 @@ String _$tripDiscoveryHash() => r'f9e936ff5b00f99493b45c23192df22451816179';
 /// ici, elle suit la caméra et lui dit, à chaque arrêt du geste, ce que la
 /// carte montre.
 ///
-/// Seulement si on les a demandés ([TripsShown]), et en exploration, la seule
-/// vue qui dessine ces voyages : ailleurs (un voyage ouvert, en lecture ou en
-/// édition), suivre la caméra ferait une requête au serveur à chaque pan ou
+/// Seulement si on les a demandés ([TripsShown]), et là où la carte dessine ces
+/// voyages ([searchLayersActiveProvider]) : ailleurs (un voyage ouvert en
+/// lecture), suivre la caméra ferait une requête au serveur à chaque pan ou
 /// zoom, pour rien.
 
 abstract class _$TripDiscovery extends $Notifier<TripDiscoveryState> {

@@ -40,6 +40,8 @@ const routeEndDragSlot = Slot<RouteEndDrag>('routeEndDrag');
 ///   glisse), dont le menu propose d'y placer un pin. Sur la route, ou sur
 ///   son départ / son arrivée, il s'y accroche. Un simple toucher retire le
 ///   curseur posé.
+/// - Point d'intérêt : le toucher ouvre son menu (nom, catégorie, y placer
+///   un pin).
 /// - Étape : la toucher ou la glisser la sélectionne (halo et ancre
 ///   apparaissent) ; la glisser la déplace (ou glisse son ancre le long de la
 ///   route), relâcher enregistre. Tout autre geste sur la carte la désélectionne.
@@ -167,6 +169,7 @@ final class TripEditMode extends TripMode with LineReshaping {
     if (g.element case MapLocalization(:final position)) {
       return _placeCursor(position);
     }
+    if (g.element case MapPoi(:final position)) return _placeCursor(position);
     final onRoute = g.hit?.narrow<RouteElements>();
     if (onRoute != null) return _placeCursor(onRoute.point, anchor: onRoute);
     return switch (g.element) {
@@ -186,6 +189,10 @@ final class TripEditMode extends TripMode with LineReshaping {
 
     return switch (g.element) {
       final MapWaypoint waypoint => _select(waypoint),
+      // Un point d'intérêt : son menu, et rien d'autre d'ouvert.
+      final MapPoi poi => closeTool.withOverlay(
+        TapMenu(HitObject(object: poi, point: poi.position)),
+      ),
       // Une portion de tracé gardé, ou un pin : le toucher les désigne, et
       // leur menu s'ouvre.
       final MapSketchEdge edge => _select(edge),

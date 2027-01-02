@@ -10,7 +10,19 @@ final class TripItem extends LineItem {
     required this.object,
     required this.worldSegments,
     this.color,
+    this.isHitTestable = true,
   });
+
+  /// Le même, que le doigt traverse.
+  TripItem get untouchable => TripItem(
+    object: object,
+    worldSegments: worldSegments,
+    color: color,
+    isHitTestable: false,
+  );
+
+  @override
+  final bool isHitTestable;
 
   @override
   final MapTrip object;

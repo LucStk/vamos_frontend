@@ -2,16 +2,14 @@ import 'dart:async';
 
 import 'package:domain_core/domain_core.dart';
 import 'package:flutter/foundation.dart';
-import 'package:riverpod/riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:trip_map_modes/trip_map_modes.dart' show ExploreMode;
 import 'package:vamos_cartographie/data/shared/geosearch/data/geosearch_failures.dart';
 import 'package:vamos_cartographie/data/shared/geosearch/domain/poi_area.dart';
 import 'package:vamos_cartographie/data/shared/geosearch/domain/point_of_interest.dart';
 import 'package:vamos_cartographie/data/shared/geosearch/injection/geosearch_providers.dart';
 import 'package:vamos_cartographie/screens/map/camera/flutter_map_camera.dart';
 import 'package:vamos_cartographie/screens/map/camera/map_camera_provider.dart';
-import 'package:vamos_cartographie/screens/map/engine/mode_machine.dart';
+import 'package:vamos_cartographie/screens/map/layers/search_layers.dart';
 
 part 'poi_layer_provider.g.dart';
 
@@ -55,12 +53,12 @@ final class PoiLayerState {
   final bool failed;
 }
 
-/// Suit la caméra en exploration : à chaque arrêt du geste, si la vue sort
+/// Suit la caméra : à chaque arrêt du geste, si la vue sort
 /// de la zone déjà chargée, demande au serveur les points d'intérêt d'une
 /// zone deux fois plus grande que la vue ([PoiArea.around]).
 ///
-/// Comme la découverte des voyages, seulement en exploration : ailleurs,
-/// suivre la caméra ferait des requêtes pour rien.
+/// Comme la découverte des voyages, seulement là où la carte les dessine
+/// ([searchLayersActiveProvider]).
 @Riverpod(keepAlive: true)
 class PoiLayer extends _$PoiLayer {
   static const _debounce = Duration(milliseconds: 400);
@@ -81,15 +79,13 @@ class PoiLayer extends _$PoiLayer {
   PoiLayerState build() {
     final camera = ref.watch(readyCameraProvider);
     final categories = ref.watch(poiCategoriesProvider);
-    final exploring = ref.watch(
-      mapModeProvider.select((m) => m is ExploreMode),
-    );
+    final active = ref.watch(searchLayersActiveProvider);
 
     // Nouvelles catégories : ce qui était chargé ne vaut plus.
     _request++;
     _loaded = null;
     _page = const PoiPage(points: [], truncated: false);
-    if (camera == null || !exploring || categories.isEmpty) {
+    if (camera == null || !active || categories.isEmpty) {
       return const PoiLayerState();
     }
 

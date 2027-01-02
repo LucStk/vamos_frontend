@@ -2,8 +2,8 @@ import 'package:domain_core/domain_core.dart';
 import 'package:map_engine/map_engine.dart';
 
 /// Un point d'intérêt OpenStreetMap (point d'eau, camping...) affiché en
-/// exploration. Le reste de ce qu'on en sait (nom, catégorie) vit côté
-/// application, retrouvé par [id].
+/// exploration ou dans l'édition d'un voyage. Le reste de ce qu'on en sait
+/// (nom, catégorie) vit côté application, retrouvé par [id].
 final class MapPoi extends MapObject {
   const MapPoi({required this.id, required this.position});
 
@@ -12,6 +12,10 @@ final class MapPoi extends MapObject {
 
   /// Où se pose le menu quand on le touche.
   final WorldOffset position;
+
+  /// Rien ne s'y accroche : il ne doit pas cacher la route à ce qu'on glisse.
+  @override
+  bool get isDropTarget => false;
 
   @override
   bool operator ==(Object other) => other is MapPoi && other.id == id;

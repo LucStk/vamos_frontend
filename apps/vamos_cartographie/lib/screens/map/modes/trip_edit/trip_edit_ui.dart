@@ -1,10 +1,12 @@
 import 'package:domain_core/domain_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:trip_application/trip_application.dart';
 import 'package:trip_map_modes/trip_map_modes.dart';
 
 import 'package:riverpod_annotation/experimental/scope.dart';
 import 'package:vamos_cartographie/screens/map/engine/mode_machine.dart';
+import 'package:vamos_cartographie/screens/map/modes/explore/ui/explore_menu.dart';
 import 'package:vamos_cartographie/screens/map/modes/shared/map_search_bar.dart';
 import 'package:vamos_cartographie/screens/map/modes/toolbox_entrance.dart';
 import 'package:vamos_cartographie/screens/map/modes/trip/ui/trip_chrome_visibility.dart';
@@ -14,7 +16,6 @@ import 'package:vamos_cartographie/screens/map/modes/trip_edit/layers/route_end_
 import 'package:vamos_cartographie/screens/map/modes/trip_edit/pin/pin_popup.dart';
 import 'package:vamos_cartographie/screens/map/modes/trip_edit/trip_edit_toolbar.dart';
 import 'package:vamos_cartographie/screens/map/ui/chrome/dock/edit_dock.dart';
-import 'package:vamos_cartographie/screens/map/ui/shared/controls/shown_route_chip.dart';
 import 'package:vamos_cartographie/screens/map/ui/shared/location/user_location_button.dart';
 import 'package:vamos_cartographie/screens/map/ui/shared/menus/map_point_menu.dart';
 import 'package:vamos_cartographie/core/l10n/l10n.dart';
@@ -105,9 +106,6 @@ class TripEditUi extends ConsumerWidget {
                 icon: const Icon(Icons.arrow_back),
                 onPressed: () => ref.applyTransition(_leave),
               ),
-              // Les points d'intérêt et les voyages ne se montrent qu'en
-              // exploration.
-              shown: const ShownRouteChip(),
               onPicked: onSearchPicked,
             ),
           ),
@@ -150,6 +148,14 @@ class TripEditUi extends ConsumerWidget {
                   ),
               ],
             ),
+          ),
+        // Un point d'intérêt touché : son menu, au-dessus de lui.
+        if (ref.watch(modeOverlayProvider) case TapMenu(
+          object: final MapPoi poi,
+        ) when !hideChrome)
+          KeyedSubtree(
+            key: ValueKey(('poi', poi.id)),
+            child: _PoiMenu(tripId: mode.tripId, poi: poi),
           ),
         // Un point de la ligne touché : son menu, au-dessus de lui.
         if (mode case final SketchLining lining when !hideChrome)
@@ -202,6 +208,33 @@ class TripEditUi extends ConsumerWidget {
   }
 
   static Widget _still(Widget child) => child;
+}
+
+/// Le menu d'un point d'intérêt : ce qu'il est, et y placer un pin.
+class _PoiMenu extends ConsumerWidget {
+  const _PoiMenu({required this.tripId, required this.poi});
+
+  final TripId tripId;
+  final MapPoi poi;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final labels = poiLabels(context, ref, poi);
+    return MapPointMenu(
+      at: poi.position,
+      title: labels.title,
+      description: labels.description,
+      actions: [
+        MapMenuAction(
+          icon: Icons.push_pin_outlined,
+          label: context.l10n.pinPlace,
+          onTap: () => ref.applyTransition(
+            CursorActions.createPin(tripId, poi.position).closingOverlay(),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 /// La position, en bas à droite : le bouton d'Explorer, en plus grand.

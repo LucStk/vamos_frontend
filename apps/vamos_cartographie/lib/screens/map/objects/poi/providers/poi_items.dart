@@ -8,7 +8,7 @@ import 'package:vamos_cartographie/screens/map/objects/poi/poi_item.dart';
 
 part 'poi_items.g.dart';
 
-/// Les points d'intérêt chargés pour la vue (exploration).
+/// Les points d'intérêt chargés pour la vue.
 @Riverpod(keepAlive: true)
 List<PoiItem> poiItems(Ref ref, MapCameraReader camera) {
   final points = ref.watch(poiLayerProvider.select((s) => s.points));

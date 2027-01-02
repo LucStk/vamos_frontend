@@ -211,7 +211,7 @@ class _TripEditToolbarState extends ConsumerState<TripEditToolbar> {
 
     return Row(
       children: [
-        const MapStyleButton(showNetworks: false),
+        const MapStyleButton(),
         const SizedBox(width: 8),
         // Une boîte ouverte sur un petit écran : elle rapetisse plutôt que de
         // déborder.

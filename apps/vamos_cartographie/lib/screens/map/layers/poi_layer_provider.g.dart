@@ -70,30 +70,30 @@ abstract class _$PoiCategories extends $Notifier<Set<PoiCategory>> {
   }
 }
 
-/// Suit la caméra en exploration : à chaque arrêt du geste, si la vue sort
+/// Suit la caméra : à chaque arrêt du geste, si la vue sort
 /// de la zone déjà chargée, demande au serveur les points d'intérêt d'une
 /// zone deux fois plus grande que la vue ([PoiArea.around]).
 ///
-/// Comme la découverte des voyages, seulement en exploration : ailleurs,
-/// suivre la caméra ferait des requêtes pour rien.
+/// Comme la découverte des voyages, seulement là où la carte les dessine
+/// ([searchLayersActiveProvider]).
 
 @ProviderFor(PoiLayer)
 final poiLayerProvider = PoiLayerProvider._();
 
-/// Suit la caméra en exploration : à chaque arrêt du geste, si la vue sort
+/// Suit la caméra : à chaque arrêt du geste, si la vue sort
 /// de la zone déjà chargée, demande au serveur les points d'intérêt d'une
 /// zone deux fois plus grande que la vue ([PoiArea.around]).
 ///
-/// Comme la découverte des voyages, seulement en exploration : ailleurs,
-/// suivre la caméra ferait des requêtes pour rien.
+/// Comme la découverte des voyages, seulement là où la carte les dessine
+/// ([searchLayersActiveProvider]).
 final class PoiLayerProvider
     extends $NotifierProvider<PoiLayer, PoiLayerState> {
-  /// Suit la caméra en exploration : à chaque arrêt du geste, si la vue sort
+  /// Suit la caméra : à chaque arrêt du geste, si la vue sort
   /// de la zone déjà chargée, demande au serveur les points d'intérêt d'une
   /// zone deux fois plus grande que la vue ([PoiArea.around]).
   ///
-  /// Comme la découverte des voyages, seulement en exploration : ailleurs,
-  /// suivre la caméra ferait des requêtes pour rien.
+  /// Comme la découverte des voyages, seulement là où la carte les dessine
+  /// ([searchLayersActiveProvider]).
   PoiLayerProvider._()
     : super(
         from: null,
@@ -121,14 +121,14 @@ final class PoiLayerProvider
   }
 }
 
-String _$poiLayerHash() => r'25b0bd8322ed4fe10e46d7f107777a1e8d3dda5a';
+String _$poiLayerHash() => r'f3eaabcf64339b01834987396e25c21ddca2540c';
 
-/// Suit la caméra en exploration : à chaque arrêt du geste, si la vue sort
+/// Suit la caméra : à chaque arrêt du geste, si la vue sort
 /// de la zone déjà chargée, demande au serveur les points d'intérêt d'une
 /// zone deux fois plus grande que la vue ([PoiArea.around]).
 ///
-/// Comme la découverte des voyages, seulement en exploration : ailleurs,
-/// suivre la caméra ferait des requêtes pour rien.
+/// Comme la découverte des voyages, seulement là où la carte les dessine
+/// ([searchLayersActiveProvider]).
 
 abstract class _$PoiLayer extends $Notifier<PoiLayerState> {
   PoiLayerState build();

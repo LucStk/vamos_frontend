@@ -48,6 +48,24 @@ enum ExploreMenuKind {
   return kind == null ? null : (kind: kind, at: overlay.position);
 }
 
+/// Ce que le menu d'un point d'intérêt en dit : son nom, et sa catégorie
+/// dessous ; sans nom, la catégorie seule.
+({String? title, String? description}) poiLabels(
+  BuildContext context,
+  WidgetRef ref,
+  MapPoi object,
+) {
+  final poi = ref.watch(
+    poiLayerProvider.select(
+      (s) => s.points.where((p) => p.id == object.id).firstOrNull,
+    ),
+  );
+  final category = poi?.category.label(context.l10n);
+  return poi?.name == null
+      ? (title: category, description: null)
+      : (title: poi!.name, description: category);
+}
+
 /// Les menus de l'explorateur, posés au-dessus de ce qu'ils désignent : la
 /// goutte d'un point pressé, ou le marqueur de la position. Ils suivent leur
 /// point si la carte bouge sans qu'on la touche (molette).
@@ -111,33 +129,23 @@ class ExploreMenu extends ConsumerWidget {
       ExploreMenuKind.path => const <MapMenuAction>[],
     };
 
-    // Un point d'intérêt : son nom, et sa catégorie dessous ; sans nom, la
-    // catégorie seule.
-    final poiId = switch (overlay) {
-      TapMenu(object: MapPoi(:final id)) => id,
+    final poi = switch (overlay) {
+      TapMenu(object: final MapPoi poi) => poiLabels(context, ref, poi),
       _ => null,
     };
-    final poi = poiId == null
-        ? null
-        : ref.watch(
-            poiLayerProvider.select(
-              (s) => s.points.where((p) => p.id == poiId).firstOrNull,
-            ),
-          );
 
     final title = switch (menu.kind) {
       ExploreMenuKind.point || ExploreMenuKind.path => null,
       ExploreMenuKind.location => context.l10n.yourLocation,
       ExploreMenuKind.searchResult =>
         ref.watch(modeSlotProvider(searchResultMarkerSlot))?.name,
-      ExploreMenuKind.poi => poi?.name ?? poi?.category.label(context.l10n),
+      ExploreMenuKind.poi => poi?.title,
     };
-    final description = poi?.name != null ? poi!.category.label(context.l10n) : null;
 
     return MapPointMenu(
       at: at,
       title: title,
-      description: description,
+      description: poi?.description,
       actions: actions,
     );
   }

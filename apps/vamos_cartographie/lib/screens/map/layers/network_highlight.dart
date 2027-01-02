@@ -33,7 +33,7 @@ enum NetworkHighlight {
   };
 }
 
-/// Le réseau mis en avant en exploration. `null` : aucun.
+/// Le réseau mis en avant sur la carte. `null` : aucun.
 ///
 /// Pas gardé sur l'appareil : c'est une loupe qu'on pose le temps de
 /// chercher, pas un réglage.

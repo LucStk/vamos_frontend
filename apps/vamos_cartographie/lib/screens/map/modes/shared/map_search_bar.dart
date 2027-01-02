@@ -9,19 +9,16 @@ import 'package:vamos_cartographie/screens/map/ui/shared/controls/active_poi_cat
 /// Le haut d'Explorer et de l'édition d'un voyage : une seule barre, de
 /// [leading] (à gauche) au bord droit. La toucher ouvre [SearchPanel], dont
 /// le champ prend exactement sa place. Dessous, ce que la carte montre à la
-/// demande de la recherche ([shown]).
+/// demande de la recherche ([ActivePoiCategories]).
 class MapSearchBar extends StatelessWidget {
   const MapSearchBar({
     super.key,
     this.leading = const AccountPanelButton(elevation: 0),
-    this.shown = const ActivePoiCategories(),
     this.onPicked,
   });
 
   /// Par défaut le compte, qui déplie `AccountPanel`.
   final Widget leading;
-
-  final Widget shown;
 
   /// Voir [SearchLauncher.onPicked].
   final Transition Function(WorldOffset point)? onPicked;
@@ -87,12 +84,12 @@ class MapSearchBar extends StatelessWidget {
             ),
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: SearchPanel.maxWidth),
-              child: Align(
+              child: const Align(
                 alignment: Alignment.topLeft,
                 heightFactor: 1,
                 child: Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: shown,
+                  padding: EdgeInsets.only(top: 8),
+                  child: ActivePoiCategories(),
                 ),
               ),
             ),

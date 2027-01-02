@@ -8,17 +8,17 @@ part of 'poi_items.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Les points d'intérêt chargés pour la vue (exploration).
+/// Les points d'intérêt chargés pour la vue.
 
 @ProviderFor(poiItems)
 final poiItemsProvider = PoiItemsFamily._();
 
-/// Les points d'intérêt chargés pour la vue (exploration).
+/// Les points d'intérêt chargés pour la vue.
 
 final class PoiItemsProvider
     extends $FunctionalProvider<List<PoiItem>, List<PoiItem>, List<PoiItem>>
     with $Provider<List<PoiItem>> {
-  /// Les points d'intérêt chargés pour la vue (exploration).
+  /// Les points d'intérêt chargés pour la vue.
   PoiItemsProvider._({
     required PoiItemsFamily super.from,
     required MapCameraReader super.argument,
@@ -72,7 +72,7 @@ final class PoiItemsProvider
 
 String _$poiItemsHash() => r'b7ca77fcf85a3535e87be3e87315ebac26fb86e4';
 
-/// Les points d'intérêt chargés pour la vue (exploration).
+/// Les points d'intérêt chargés pour la vue.
 
 final class PoiItemsFamily extends $Family
     with $FunctionalFamilyOverride<List<PoiItem>, MapCameraReader> {
@@ -85,7 +85,7 @@ final class PoiItemsFamily extends $Family
         isAutoDispose: false,
       );
 
-  /// Les points d'intérêt chargés pour la vue (exploration).
+  /// Les points d'intérêt chargés pour la vue.
 
   PoiItemsProvider call(MapCameraReader camera) =>
       PoiItemsProvider._(argument: camera, from: this);
