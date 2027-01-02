@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/data/trip/content/domain/content_container.dart';
+import 'package:vamos_cartographie/data/trip/content/injection/content_providers.dart';
 import 'package:vamos_cartographie/screens/shared/content/content_blocks_view.dart';
 import 'package:vamos_cartographie/screens/shared/content/content_carousel_picker.dart';
 import 'package:vamos_cartographie/data/trip/day/injection/run_note_providers.dart';
@@ -123,6 +124,11 @@ class _DayInfoDialogState extends ConsumerState<DayInfoDialog> {
 
   bool get _stayKnown => widget.endsAt == null || _stayId != null;
 
+  /// Voir [InfoDialog.hasContent].
+  bool? _watchHasContent(ContentContainer container) => _stayKnown
+      ? watchHasContent(ref, container, editable: _editable)
+      : false;
+
   Widget _buildDay() {
     final number = ref.watch(
       routeDayProvider(_tripId, widget.endsAt).select((d) => d?.number),
@@ -134,10 +140,12 @@ class _DayInfoDialogState extends ConsumerState<DayInfoDialog> {
     final title = note?.title.trim() ?? '';
     final stats = watchDayStats(ref, _tripId, widget.endsAt);
     final theme = Theme.of(context);
+    final container = dayContainer(_tripId, stayId: _stayId);
 
     return InfoDialog(
       key: kSelectionDialogKey,
       notebook: true,
+      hasContent: _watchHasContent(container),
       onClose: widget.onClose,
       onPrevious: widget.onPrevious,
       onNext: widget.onNext,
@@ -174,7 +182,7 @@ class _DayInfoDialogState extends ConsumerState<DayInfoDialog> {
       ),
       sections: [
         _Content(
-          container: dayContainer(_tripId, stayId: _stayId),
+          container: container,
           editable: _editable,
           available: _stayKnown,
           notebook: true,
@@ -195,6 +203,7 @@ class _DayInfoDialogState extends ConsumerState<DayInfoDialog> {
     final style = stats?.mobility.display;
     final title = note?.title.trim() ?? '';
     final theme = Theme.of(context);
+    final container = runContainer(_tripId, stayId: _stayId, spanId: spanId);
 
     // Comme pour la journée : seul le titre s'écrit ici.
     Future<Failure?> saveTitle(String newTitle) async {
@@ -204,6 +213,7 @@ class _DayInfoDialogState extends ConsumerState<DayInfoDialog> {
 
     return InfoDialog(
       key: kSelectionDialogKey,
+      hasContent: _watchHasContent(container),
       onClose: widget.onClose,
       onPrevious: widget.onPrevious,
       onNext: widget.onNext,
@@ -249,7 +259,7 @@ class _DayInfoDialogState extends ConsumerState<DayInfoDialog> {
           if (insightsMobilities.contains(stats.mobility))
             RunElevationSection(runKey: key, color: style!.color),
           _Content(
-            container: runContainer(_tripId, stayId: _stayId, spanId: spanId),
+            container: container,
             editable: _editable,
             available: _stayKnown,
           ),

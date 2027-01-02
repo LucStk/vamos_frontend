@@ -15,8 +15,11 @@ const _blocks = <ContentBlock>[
   NoteBlock(id: Id('n2'), order: 2, text: 'Fado le soir.'),
 ];
 
-Widget _app({required bool editable}) => ProviderScope(
-  overrides: [contentBlocksProvider.overrideWith((ref, _) async => _blocks)],
+Widget _app({
+  required bool editable,
+  List<ContentBlock> blocks = _blocks,
+}) => ProviderScope(
+  overrides: [contentBlocksProvider.overrideWith((ref, _) async => blocks)],
   child: MaterialApp(
     locale: const Locale('fr'),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -28,28 +31,48 @@ Widget _app({required bool editable}) => ProviderScope(
 );
 
 void main() {
-  testWidgets('le carnet replié ne montre que sa tête, et s’ouvre au toucher', (
+  final header = find.byKey(const ValueKey('notebook_header'));
+
+  /// Ce que le carnet montre de l'écran de test, haut de 600 px.
+  double shown(WidgetTester tester) => 600 - tester.getTopLeft(header).dy;
+
+  testWidgets('sans contenu, le carnet replié ne montre que sa tête', (
+    tester,
+  ) async {
+    for (final editable in [false, true]) {
+      await tester.pumpWidget(_app(editable: editable, blocks: const []));
+      await tester.pumpAndSettle();
+      expect(shown(tester), moreOrLessEquals(36, epsilon: 1));
+      expect(find.byIcon(Icons.add).hitTestable(), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('un contenu court se lit en entier sur le carnet replié', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app(editable: false, blocks: [_blocks.first]));
+    await tester.pumpAndSettle();
+    expect(find.text('Lisbonne').hitTestable(), findsOneWidget);
+    expect(find.text('Arrivée.').hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('un contenu long montre son début, et le reste au toucher', (
     tester,
   ) async {
     await tester.pumpWidget(_app(editable: false));
     await tester.pumpAndSettle();
-    expect(find.text('Arrivée.').hitTestable(), findsNothing);
+    expect(find.text('Lisbonne').hitTestable(), findsOneWidget);
+    // La tête, et un cinquième de l'écran.
+    expect(shown(tester), moreOrLessEquals(36 + 120, epsilon: 1));
 
-    await tester.tap(find.byKey(const ValueKey('notebook_header')));
+    await tester.tap(header);
     await tester.pumpAndSettle();
-    expect(find.text('Arrivée.').hitTestable(), findsOneWidget);
+    expect(shown(tester), greaterThan(400));
 
-    await tester.tap(find.byKey(const ValueKey('notebook_header')));
+    await tester.tap(header);
     await tester.pumpAndSettle();
-    expect(find.text('Arrivée.').hitTestable(), findsNothing);
-  });
-
-  testWidgets('replié, le carnet de l’éditeur ne montre pas ses barres « + »', (
-    tester,
-  ) async {
-    await tester.pumpWidget(_app(editable: true));
-    await tester.pumpAndSettle();
-    expect(find.byIcon(Icons.add).hitTestable(), findsNothing);
+    expect(shown(tester), moreOrLessEquals(36 + 120, epsilon: 1));
   });
 
   testWidgets('le lecteur lit les contenus à la suite, sans barre « + »', (

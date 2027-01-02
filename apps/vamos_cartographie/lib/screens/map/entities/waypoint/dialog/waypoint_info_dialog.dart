@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:trip_application/trip_application.dart';
+import 'package:vamos_cartographie/data/trip/content/domain/content_container.dart';
+import 'package:vamos_cartographie/data/trip/content/injection/content_providers.dart';
 import 'package:vamos_cartographie/data/trip/waypoint/injection/waypoint_queries.dart';
 import 'package:vamos_cartographie/data/trip/waypoint/injection/waypoint_store.dart';
 import 'package:vamos_cartographie/screens/shared/waypoint/set_waypoint_stay.dart';
@@ -76,6 +78,11 @@ class WaypointInfoDialog extends ConsumerWidget {
 
     return InfoDialog(
       key: kSelectionDialogKey,
+      hasContent: watchHasContent(
+        ref,
+        waypointContainer(tripId, id),
+        editable: editable,
+      ),
       onClose: onClose,
       actions: [
         if (editable)

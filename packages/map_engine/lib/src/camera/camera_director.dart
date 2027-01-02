@@ -36,10 +36,29 @@ final class CameraDirector {
     return MapEdgeInsets.all(value);
   }
 
+  /// Les marges du cadrage par défaut, quand l'interface couvre une partie de
+  /// la carte (barre du haut, feuille du bas). Null : rien ne la couvre, voir
+  /// [_defaultFitPadding].
+  MapEdgeInsets? _fitPadding;
+
+  /// Le dernier cadrage par défaut, tant que rien n'a bougé la vue depuis.
+  FitBounds? _followed;
+
+  /// À appeler par l'interface posée sur la carte, quand ce qu'elle couvre
+  /// change. Elle n'est souvent mesurée qu'après la demande de cadrage : si
+  /// la vue n'a pas bougé depuis, le cadrage est refait avec ces marges.
+  void updateFitPadding(MapEdgeInsets? padding) {
+    if (_disposed) return;
+    _fitPadding = padding;
+    final followed = _followed;
+    if (padding != null && followed != null) _run(followed);
+  }
+
   void dispose() => _disposed = true;
 
   /// Un geste utilisateur bloque les demandes ambient.
   void onUserGesture() {
+    _followed = null;
     if (_floor.index < CameraPriority.content.index) {
       _floor = CameraPriority.content;
     }
@@ -85,6 +104,7 @@ final class CameraDirector {
   void back() {
     if (_disposed || _history.isEmpty) return;
     _pending = null;
+    _followed = null;
     final saved = _history.removeLast();
     final current = _camera.pose;
 
@@ -97,6 +117,7 @@ final class CameraDirector {
   }
 
   void _run(CameraTarget target) {
+    _followed = target is FitBounds && target.padding == null ? target : null;
     switch (target) {
       case FocusPoint(:final point, :final zoom, :final minZoom):
         // `zoomTo` prend un écart au zoom courant, et `zoomScale` est une
@@ -107,7 +128,10 @@ final class CameraDirector {
       case PanTo(:final point):
         _camera.panTo(point);
       case FitBounds(:final bounds, :final padding):
-        _camera.fitBounds(bounds, padding: padding ?? _defaultFitPadding);
+        _camera.fitBounds(
+          bounds,
+          padding: padding ?? _fitPadding ?? _defaultFitPadding,
+        );
       case ZoomAt(:final point):
         final latLng = _camera.screenOffsetToLatLng(point);
         _camera.zoomIn(latLng: latLng);

@@ -1,22 +1,29 @@
+import 'dart:math';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/data/trip/content/domain/content_container.dart';
+import 'package:vamos_cartographie/data/trip/content/injection/content_providers.dart';
 import 'package:vamos_cartographie/screens/shared/content/content_carousel_picker.dart';
 import 'package:vamos_cartographie/screens/map/ui/chrome/sheets/sheet_metrics.dart';
 import 'package:vamos_cartographie/ui_kit/views/notebook_paper.dart';
+import 'package:vamos_cartographie/ui_kit/views/size_reporter.dart';
 import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 /// Le carnet du voyage : une feuille posée en bas de l'écran, sa spirale en
-/// haut. Repliée, on n'en voit que la tête. La toucher, ou la tirer vers le
-/// haut, l'ouvre sur le contenu du voyage, les blocs les uns sous les autres :
-/// à lire pour un lecteur, à composer pour son auteur ([editable]). Tirée,
-/// elle reste à la hauteur où on la lâche ; touchée, elle passe d'ouverte à
-/// repliée et inversement.
-class TripNotebookSheet extends StatefulWidget {
+/// haut. Repliée, on en voit la tête et, quand le voyage a un contenu, son
+/// début : en entier s'il est court, coupé sinon. La toucher, ou la tirer vers
+/// le haut, l'ouvre sur tout le contenu, les blocs les uns sous les autres : à
+/// lire pour un lecteur, à composer pour son auteur ([editable]). Tirée, elle
+/// reste à la hauteur où on la lâche, jusqu'à sa seule tête ; touchée, elle
+/// passe d'ouverte à repliée et inversement.
+class TripNotebookSheet extends ConsumerStatefulWidget {
   const TripNotebookSheet({
     super.key,
     required this.tripId,
     required this.editable,
+    this.onRest,
   });
 
   /// La bande au-dessus des pages, où la spirale sort du papier.
@@ -25,23 +32,47 @@ class TripNotebookSheet extends StatefulWidget {
   /// La tête du carnet sous la spirale : une bande de papier à saisir.
   static const _header = 36.0;
 
-  /// Hauteur à laisser libre au-dessus de la zone système du bas de l'écran :
-  /// le carnet replié.
+  /// Hauteur du carnet sans contenu, replié, au-dessus de la zone système du
+  /// bas de l'écran.
   static const clearance = _rings + _header;
 
   final TripId tripId;
   final bool editable;
 
+  /// La hauteur du carnet replié, au-dessus de la zone système du bas de
+  /// l'écran : [clearance], plus le début du contenu une fois qu'on l'a.
+  final ValueChanged<double>? onRest;
+
   @override
-  State<TripNotebookSheet> createState() => _TripNotebookSheetState();
+  ConsumerState<TripNotebookSheet> createState() => _TripNotebookSheetState();
 }
 
-class _TripNotebookSheetState extends State<TripNotebookSheet> {
+class _TripNotebookSheetState extends ConsumerState<TripNotebookSheet> {
   /// Part de la hauteur disponible prise par le carnet ouvert : la carte
   /// reste visible au-dessus.
   static const _open = 0.85;
 
+  /// Ce que le carnet replié montre de son contenu, au plus : une part de la
+  /// hauteur disponible, et jamais plus que de quoi lire un titre et quelques
+  /// lignes.
+  static const _peekFactor = 0.2;
+  static const _peekMax = 200.0;
+
+  /// Blanc au-dessus et au-dessous du contenu.
+  static const _contentTop = 8.0;
+  static const _contentBottom = 24.0;
+
   final _controller = DraggableScrollableController();
+
+  /// La hauteur du contenu, mesurée.
+  double _content = 0;
+
+  /// La hauteur du carnet replié, en part de la hauteur disponible : connue au
+  /// build.
+  double _rest = 0;
+
+  /// Le carnet est replié, et que personne ne l'a tiré : il suit [_rest].
+  bool _resting = true;
 
   @override
   void dispose() {
@@ -49,33 +80,77 @@ class _TripNotebookSheetState extends State<TripNotebookSheet> {
     super.dispose();
   }
 
-  bool _isOpen(double closed) =>
-      _controller.isAttached && _controller.size > (closed + _open) / 2;
+  bool get _isOpen =>
+      _controller.isAttached && _controller.size > (_rest + _open) / 2;
 
-  void _toggle(double closed) => _controller.animateTo(
-    _isOpen(closed) ? closed : _open,
+  void _toggle() {
+    _resting = _isOpen;
+    _moveTo(_resting ? _rest : _open);
+  }
+
+  void _moveTo(double size) => _controller.animateTo(
+    size,
     duration: const Duration(milliseconds: 260),
     curve: Curves.easeOutCubic,
   );
 
+  /// La hauteur du carnet replié a changé (le contenu arrive, un bloc de plus
+  /// ou de moins) : il la rejoint, sauf si on l'a ouvert ou tiré.
+  void _setRest(double rest, double height) {
+    if (rest == _rest) return;
+    _rest = rest;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || rest != _rest) return;
+      widget.onRest?.call(height);
+      if (_resting && _controller.isAttached && _controller.size != rest) {
+        _moveTo(rest);
+      }
+    });
+  }
+
+  bool _onScroll(ScrollStartNotification n) {
+    if (n.dragDetails != null) _resting = false;
+    return false;
+  }
+
   @override
   Widget build(BuildContext context) {
     final bottom = MediaQuery.paddingOf(context).bottom;
+    final hasContent =
+        watchHasContent(
+          ref,
+          tripContainer(widget.tripId),
+          editable: widget.editable,
+        ) ??
+        false;
     return LayoutBuilder(
       builder: (context, constraints) {
         final closed =
             ((TripNotebookSheet.clearance + bottom) / constraints.maxHeight)
                 .clamp(0.0, _open);
+        final peek = hasContent && _content > 0
+            ? min(
+                _contentTop + _content + _contentBottom,
+                min(constraints.maxHeight * _peekFactor, _peekMax),
+              )
+            : 0.0;
+        _setRest(
+          (closed + peek / constraints.maxHeight).clamp(0.0, _open),
+          TripNotebookSheet.clearance + peek,
+        );
         return Align(
           alignment: Alignment.bottomCenter,
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: kSheetMaxWidth),
-            child: DraggableScrollableSheet(
-              controller: _controller,
-              initialChildSize: closed,
-              minChildSize: closed,
-              maxChildSize: _open,
-              builder: (context, scroll) => _sheet(context, scroll, closed),
+            child: NotificationListener<ScrollStartNotification>(
+              onNotification: _onScroll,
+              child: DraggableScrollableSheet(
+                controller: _controller,
+                initialChildSize: closed,
+                minChildSize: closed,
+                maxChildSize: _open,
+                builder: (context, scroll) => _sheet(context, scroll, closed),
+              ),
             ),
           ),
         );
@@ -105,10 +180,10 @@ class _TripNotebookSheetState extends State<TripNotebookSheet> {
                 slivers: [
                   SliverPersistentHeader(
                     pinned: true,
-                    delegate: _HeaderDelegate(onTap: () => _toggle(closed)),
+                    delegate: _HeaderDelegate(onTap: _toggle),
                   ),
-                  // Replié, le carnet ne montre que sa tête : les pages
-                  // n'apparaissent, et ne répondent, qu'à son ouverture.
+                  // Réduit à sa tête, le carnet ne montre rien d'autre : les
+                  // pages n'apparaissent, et ne répondent, que tiré plus haut.
                   ListenableBuilder(
                     listenable: _controller,
                     builder: (context, _) {
@@ -123,14 +198,18 @@ class _TripNotebookSheetState extends State<TripNotebookSheet> {
                           sliver: SliverPadding(
                             padding: EdgeInsets.fromLTRB(
                               24,
-                              8,
+                              _contentTop,
                               16,
-                              24 + bottom,
+                              _contentBottom + bottom,
                             ),
-                            sliver: ContentNotebook(
-                              container: tripContainer(widget.tripId),
-                              editable: widget.editable,
-                              emptyHint: context.l10n.tripNoContentYet,
+                            sliver: SliverExtentReporter(
+                              onExtent: (extent) =>
+                                  setState(() => _content = extent),
+                              sliver: ContentNotebook(
+                                container: tripContainer(widget.tripId),
+                                editable: widget.editable,
+                                emptyHint: context.l10n.tripNoContentYet,
+                              ),
                             ),
                           ),
                         ),

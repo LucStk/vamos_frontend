@@ -37,6 +37,21 @@ final contentDescriptionProvider = Provider.autoDispose
       return blocks == null ? null : descriptionOf(blocks);
     });
 
+/// Le contenant a-t-il quelque chose à montrer ? Null tant qu'on ne le sait
+/// pas ; non si la lecture a échoué. Une note vide ne compte que pour
+/// l'éditeur ([editable]) : le lecteur ne la voit pas.
+bool? watchHasContent(
+  WidgetRef ref,
+  ContentContainer container, {
+  required bool editable,
+}) {
+  final blocks = ref.watch(contentBlocksProvider(container));
+  if (!blocks.hasValue) return blocks.hasError ? false : null;
+  return blocks.requireValue.any(
+    (b) => editable || b is! NoteBlock || !b.isEmpty,
+  );
+}
+
 // Écritures. Chacune recharge les blocs du contenant en cas de succès : le
 // serveur est seul à décider de l'ordre définitif.
 

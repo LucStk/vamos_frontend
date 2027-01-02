@@ -1,4 +1,5 @@
 // On passe en StatefulConsumerWidget pour pouvoir stocker l'état "isAtMin"
+import 'package:domain_core/domain_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:trip_map_modes/trip_map_modes.dart';
@@ -9,6 +10,7 @@ import 'package:vamos_cartographie/screens/map/entities/day/dialog/day_of_waypoi
 import 'package:vamos_cartographie/data/trip/day/providers/day_providers.dart';
 import 'package:vamos_cartographie/data/trip/route/injection/route_store.dart';
 import 'package:vamos_cartographie/data/trip/route/injection/span_queries.dart';
+import 'package:vamos_cartographie/screens/map/camera/camera_director_provider.dart';
 import 'package:vamos_cartographie/screens/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/screens/map/entities/day/dialog/day_info_dialog.dart';
 import 'package:vamos_cartographie/screens/map/entities/waypoint/dialog/waypoint_info_dialog.dart';
@@ -19,6 +21,7 @@ import 'package:vamos_cartographie/screens/map/modes/trip/ui/trip_selection_came
 import 'package:vamos_cartographie/screens/map/modes/trip/ui/trip_top_bar.dart';
 import 'package:vamos_cartographie/screens/map/ui/shared/controls/map_style_button.dart';
 import 'package:vamos_cartographie/routing/trip_navigation.dart';
+import 'package:vamos_cartographie/ui_kit/views/size_reporter.dart';
 import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
 class TripReadyUi extends ConsumerStatefulWidget {
@@ -32,6 +35,48 @@ class TripReadyUi extends ConsumerStatefulWidget {
 
 class _TripReadyUiState extends ConsumerState<TripReadyUi> {
   TripReadyMode get mode => widget.mode;
+
+  /// Gardé pour le quitter : `ref` ne se lit plus dans [dispose].
+  late final CameraDirector _director;
+
+  /// Ce que couvre la barre du voyage, depuis le haut de l'écran. Null avant
+  /// de l'avoir mesurée.
+  double? _topBar;
+
+  /// Ce que couvre le carnet replié, zone sûre du bas non comprise : sa tête,
+  /// et le début de son contenu quand il en a un.
+  double _notebook = TripNotebookSheet.clearance;
+
+  @override
+  void initState() {
+    super.initState();
+    _director = ref.read(cameraDirectorProvider);
+  }
+
+  @override
+  void dispose() {
+    _director.updateFitPadding(null);
+    super.dispose();
+  }
+
+  /// Les marges de cadrage entre la barre du voyage et [covered] px couverts
+  /// en bas ; par défaut, le carnet replié.
+  MapEdgeInsets _framePadding({double? covered}) => selectionFramePadding(
+    context,
+    covered: covered ?? MediaQuery.paddingOf(context).bottom + _notebook,
+    coveredTop: _topBar,
+  );
+
+  void _onTopBarHeight(double height) {
+    _topBar = height;
+    _director.updateFitPadding(_framePadding());
+  }
+
+  void _onNotebookRest(double height) {
+    if (height == _notebook) return;
+    setState(() => _notebook = height);
+    if (_topBar != null) _director.updateFitPadding(_framePadding());
+  }
 
   /// Une fiche s'est posée (ouverte, repliée, ou montre un autre contenu) en
   /// couvrant [covered] px du bas de l'écran : la caméra amène ce qu'elle
@@ -48,7 +93,7 @@ class _TripReadyUiState extends ConsumerState<TripReadyUi> {
       ref,
       mode.tripId,
       selected,
-      padding: selectionFramePadding(context, covered: covered),
+      padding: _framePadding(covered: covered),
       keepZoom: zoomAlreadyChosenFor(ref, selected),
     );
   }
@@ -77,12 +122,7 @@ class _TripReadyUiState extends ConsumerState<TripReadyUi> {
         ref,
         mode.tripId,
         whole,
-        padding: selectionFramePadding(
-          context,
-          covered:
-              MediaQuery.paddingOf(context).bottom +
-              TripNotebookSheet.clearance,
-        ),
+        padding: _framePadding(),
         keepZoom: zoomAlreadyChosenFor(ref, whole),
       );
     });
@@ -238,9 +278,15 @@ class _TripReadyUiState extends ConsumerState<TripReadyUi> {
         // créé. En premier : une fiche à pleine hauteur passe par-dessus.
         KeyedSubtree(
           key: const ValueKey('top_bar'),
-          child: TripTopBar(
-            mode: mode,
-            onBack: () => leaveTrip(context, ref, mode),
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: HeightReporter(
+              onHeight: _onTopBarHeight,
+              child: TripTopBar(
+                mode: mode,
+                onBack: () => leaveTrip(context, ref, mode),
+              ),
+            ),
           ),
         ),
         // Une fiche ouverte, qui porte ses propres boutons.
@@ -253,12 +299,7 @@ class _TripReadyUiState extends ConsumerState<TripReadyUi> {
             key: const ValueKey('bottom'),
             child: SafeArea(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  12,
-                  12,
-                  12,
-                  TripNotebookSheet.clearance + 12,
-                ),
+                padding: EdgeInsets.fromLTRB(12, 12, 12, _notebook + 12),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
@@ -288,6 +329,7 @@ class _TripReadyUiState extends ConsumerState<TripReadyUi> {
             child: TripNotebookSheet(
               tripId: mode.tripId,
               editable: !mode.readOnly,
+              onRest: _onNotebookRest,
             ),
           ),
         // Le curseur posé : son menu, au-dessus de lui. Toucher la carte dans
