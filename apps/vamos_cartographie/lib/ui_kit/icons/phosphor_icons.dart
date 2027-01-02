@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 abstract final class PhosphorIcons {
   static const binoculars = IconData(0xea64, fontFamily: 'Phosphor');
   static const globeStand = IconData(0xe290, fontFamily: 'Phosphor');
+  static const house = IconData(0xe2c2, fontFamily: 'Phosphor');
   static const mapTrifold = IconData(0xe31a, fontFamily: 'Phosphor');
 }
 
@@ -18,5 +19,6 @@ abstract final class PhosphorIcons {
 abstract final class PhosphorIconsFill {
   static const binoculars = IconData(0xea64, fontFamily: 'PhosphorFill');
   static const globeStand = IconData(0xe290, fontFamily: 'PhosphorFill');
+  static const house = IconData(0xe2c2, fontFamily: 'PhosphorFill');
   static const mapTrifold = IconData(0xe31a, fontFamily: 'PhosphorFill');
 }

@@ -6,6 +6,10 @@ import 'package:vamos_cartographie/screens/shared/trip/trip_status_button.dart';
 import 'package:vamos_cartographie/ui_kit/theme/theme.dart';
 import 'package:vamos_cartographie/core/l10n/l10n.dart';
 
+/// La carte d'un voyage : sa couverture, son titre, et ce qui le décrit.
+///
+/// La même partout : les bibliothèques d'un profil, et la grille de l'Atlas et
+/// de la Découverte (`TripGridCard`), qui y met ses propres [details]. En [compact], une ligne basse sans image.
 class TripCard extends StatelessWidget {
   const TripCard({
     super.key,
@@ -13,6 +17,10 @@ class TripCard extends StatelessWidget {
     required this.onTap,
     this.onDelete,
     this.onRemoveFavorite,
+    this.details,
+    this.badge,
+    this.action,
+    this.compact = false,
   });
 
   final TripSummary tripSummary;
@@ -24,6 +32,24 @@ class TripCard extends StatelessWidget {
   /// Retirer le voyage des favoris (bibliothèque de favoris). null → l'entrée
   /// n'est pas proposée. Sans aucune des deux, la carte n'a pas de menu.
   final VoidCallback? onRemoveFavorite;
+
+  /// Sous le titre, à la place de la date et de la description.
+  final Widget? details;
+
+  /// Posés sur la couverture, à gauche et à droite ; aux deux bouts de la
+  /// ligne en [compact].
+  final Widget? badge;
+  final Widget? action;
+
+  /// Une ligne de toute la largeur et de [rowHeight], sans image.
+  final bool compact;
+
+  /// Deux lignes de texte, à la taille choisie dans les réglages.
+  static double rowHeight(BuildContext context) =>
+      12 + MediaQuery.textScalerOf(context).scale(44);
+
+  /// L'air entre deux lignes.
+  static const rowSpacing = 6.0;
 
   /// Première image sans erreur, remote ou patch. null → placeholder.
   StoredFileFields? get _cover =>
@@ -61,8 +87,87 @@ class TripCard extends StatelessWidget {
     if (confirmed == true) onDelete?.call();
   }
 
+  Widget _menu(BuildContext context) => _TripCardMenu(
+    onPhoto: !compact,
+    // Son propriétaire, qui peut le supprimer, en change aussi le statut.
+    onChangeStatus: onDelete == null
+        ? null
+        : () => showTripStatusPicker(context, tripSummary.trip),
+    onDelete: onDelete == null ? null : () => _confirmDelete(context),
+    onRemoveFavorite: onRemoveFavorite,
+  );
+
+  Widget _row(BuildContext context) {
+    final theme = Theme.of(context);
+    final trip = tripSummary.trip;
+    final date = trip.date;
+    final description = trip.description.trim();
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      margin: EdgeInsets.zero,
+      color: theme.colorScheme.surface,
+      elevation: 2,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(AppTokens.radiusM)),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.only(left: 12, right: 4),
+          child: Row(
+            children: [
+              if (badge case final badge?) ...[
+                badge,
+                const SizedBox(width: 12),
+              ],
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      trip.title.isEmpty
+                          ? context.l10n.tripUntitled
+                          : trip.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.heading,
+                    ),
+                    details ??
+                        Text(
+                          [
+                            if (date != null)
+                              MaterialLocalizations.of(
+                                context,
+                              ).formatMediumDate(date),
+                            if (description.isNotEmpty)
+                              description
+                            else if (date == null)
+                              context.l10n.tripNoDescription,
+                          ].join(' · '),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                  ],
+                ),
+              ),
+              ?action,
+              if (onDelete != null || onRemoveFavorite != null) _menu(context),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (compact) return _row(context);
+
     final theme = Theme.of(context);
     final trip = tripSummary.trip;
     final description = trip.description.trim();
@@ -103,31 +208,35 @@ class TripCard extends StatelessWidget {
                           title: trip.title,
                           placeholder: context.l10n.tripUntitled,
                         ),
-                        if (trip.date != null)
-                          Text(
-                            MaterialLocalizations.of(
-                              context,
-                            ).formatMediumDate(trip.date!),
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                        const SizedBox(height: 4),
-                        description.isEmpty
-                            ? Text(
-                                context.l10n.tripNoDescription,
-                                maxLines: 1,
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: theme.colorScheme.onSurfaceVariant,
-                                  fontStyle: FontStyle.italic,
-                                ),
-                              )
-                            : Text(
-                                description,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.prose,
+                        if (details case final details?)
+                          details
+                        else ...[
+                          if (trip.date != null)
+                            Text(
+                              MaterialLocalizations.of(
+                                context,
+                              ).formatMediumDate(trip.date!),
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
                               ),
+                            ),
+                          const SizedBox(height: 4),
+                          description.isEmpty
+                              ? Text(
+                                  context.l10n.tripNoDescription,
+                                  maxLines: 1,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: theme.colorScheme.onSurfaceVariant,
+                                    fontStyle: FontStyle.italic,
+                                  ),
+                                )
+                              : Text(
+                                  description,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.prose,
+                                ),
+                        ],
                       ],
                     ),
                   ),
@@ -136,37 +245,29 @@ class TripCard extends StatelessWidget {
             ),
           ),
 
+          if (badge case final badge?)
+            Positioned(top: 12, left: 12, child: badge),
+          if (action case final action?)
+            Positioned(top: 12, right: 12, child: action),
           if (onDelete != null || onRemoveFavorite != null)
-            Positioned(
-              top: 12,
-              right: 12,
-              child: _TripCardMenu(
-                // Son propriétaire, qui peut le supprimer, en change aussi le
-                // statut.
-                onChangeStatus: onDelete == null
-                    ? null
-                    : () => showTripStatusPicker(context, trip),
-                onDelete: onDelete == null
-                    ? null
-                    : () => _confirmDelete(context),
-                onRemoveFavorite: onRemoveFavorite,
-              ),
-            ),
+            Positioned(top: 12, right: 12, child: _menu(context)),
         ],
       ),
     );
   }
 }
 
-/// Menu « ... » posé sur la couverture : fond sombre translucide pour rester
-/// lisible quelle que soit la photo.
+/// Menu « ... ». Posé sur la couverture ([onPhoto]), il a un fond sombre
+/// translucide pour rester lisible quelle que soit la photo.
 class _TripCardMenu extends StatelessWidget {
   const _TripCardMenu({
+    required this.onPhoto,
     this.onChangeStatus,
     this.onDelete,
     this.onRemoveFavorite,
   });
 
+  final bool onPhoto;
   final VoidCallback? onChangeStatus;
   final VoidCallback? onDelete;
   final VoidCallback? onRemoveFavorite;
@@ -176,11 +277,15 @@ class _TripCardMenu extends StatelessWidget {
     final error = Theme.of(context).colorScheme.error;
 
     return Material(
-      color: Colors.black38,
+      color: onPhoto ? Colors.black38 : Colors.transparent,
       shape: const CircleBorder(),
       clipBehavior: Clip.antiAlias,
       child: PopupMenuButton<void>(
-        icon: const Icon(Icons.more_horiz, size: 20, color: Colors.white),
+        icon: Icon(
+          Icons.more_horiz,
+          size: 20,
+          color: onPhoto ? Colors.white : null,
+        ),
         tooltip: context.l10n.tripOptions,
         padding: EdgeInsets.zero,
         iconSize: 20,

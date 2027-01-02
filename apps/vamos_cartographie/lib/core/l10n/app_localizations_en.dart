@@ -719,6 +719,58 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updateDownload => 'Download';
 
   @override
+  String get navHome => 'Home';
+
+  @override
+  String get homeNeedsAccount => 'Sign in to find your trips here.';
+
+  @override
+  String get tripsShowCards => 'Show as cards';
+
+  @override
+  String get tripsShowCompactList => 'Show as compact list';
+
+  @override
+  String get filterTrips => 'Filter trips';
+
+  @override
+  String get filterMainMobility => 'Main transport';
+
+  @override
+  String get filterDuration => 'Duration';
+
+  @override
+  String get filterDistance => 'Distance';
+
+  @override
+  String get filterAny => 'Any';
+
+  @override
+  String filterAtLeast(String value) {
+    return '$value or more';
+  }
+
+  @override
+  String filterAtMost(String value) {
+    return 'Up to $value';
+  }
+
+  @override
+  String filterBetween(String min, String max) {
+    return '$min to $max';
+  }
+
+  @override
+  String get filterReset => 'Reset';
+
+  @override
+  String get filterApply => 'Apply';
+
+  @override
+  String get atlasNoTripForFilters =>
+      'No trip matches these filters here.\nWiden them, or pick another territory.';
+
+  @override
   String get navAtlas => 'Atlas';
 
   @override

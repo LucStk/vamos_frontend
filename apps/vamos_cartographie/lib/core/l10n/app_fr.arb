@@ -333,6 +333,45 @@
     }
   },
   "updateDownload": "Télécharger",
+  "navHome": "Home",
+  "homeNeedsAccount": "Connectez-vous pour retrouver vos voyages ici.",
+  "tripsShowCards": "Afficher en cartes",
+  "tripsShowCompactList": "Afficher en liste compacte",
+  "filterTrips": "Filtrer les voyages",
+  "filterMainMobility": "Mobilité principale",
+  "filterDuration": "Durée",
+  "filterDistance": "Distance",
+  "filterAny": "Toutes",
+  "filterAtLeast": "{value} et plus",
+  "@filterAtLeast": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "filterAtMost": "Jusqu'à {value}",
+  "@filterAtMost": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "filterBetween": "{min} à {max}",
+  "@filterBetween": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "filterReset": "Réinitialiser",
+  "filterApply": "Appliquer",
+  "atlasNoTripForFilters": "Aucun voyage ne correspond à ces filtres ici.\nÉlargissez-les, ou changez de territoire.",
   "navAtlas": "Atlas",
   "navDiscover": "Découverte",
   "feedForYou": "Pour moi",

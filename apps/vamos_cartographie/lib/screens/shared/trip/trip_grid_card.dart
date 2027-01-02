@@ -1,11 +1,11 @@
 import 'package:domain_core/domain_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:trip_application/trip_application.dart';
 import 'package:user_profile_application/domain/domain.dart';
-import 'package:vamos_cartographie/data/shared/stored_file/injection/injection.dart';
-import 'package:vamos_cartographie/screens/shared/stored_file/thumbnail_view.dart';
 import 'package:vamos_cartographie/data/trip/trip/injection/trip_store.dart';
 import 'package:vamos_cartographie/screens/shared/trip/mobility_type_display.dart';
+import 'package:vamos_cartographie/screens/shared/trip/trip_card.dart';
 import 'package:vamos_cartographie/screens/shared/trip/trip_favorite_button.dart';
 import 'package:vamos_cartographie/data/account/user_profile/user_profile.dart';
 import 'package:vamos_cartographie/screens/map/objects/trip/style/trip_palette.dart';
@@ -13,12 +13,10 @@ import 'package:vamos_cartographie/routing/routes/auth_routes.dart';
 import 'package:vamos_cartographie/core/l10n/l10n.dart';
 import 'package:discovery_application/discovery_application.dart';
 
-/// La carte verticale d'un voyage, faite pour une grille de deux ou trois par
-/// ligne : l'Atlas et la Découverte.
-///
-/// La couverture en carré en haut, puis le titre, l'auteur et les chiffres
-/// (jours, kilomètres, mobilité principale). Le contour reprend la couleur du
-/// tracé (`tripColor`), comme la carte résumé de l'Explorer.
+/// La carte d'un voyage dans la grille de l'Atlas et de la Découverte : celle
+/// des profils ([TripCard]), avec les chiffres (jours, kilomètres, mobilité
+/// principale) et l'auteur sous le titre, et le bouton favori. En [compact], une
+/// ligne basse de toute la largeur, sans image.
 ///
 /// Titre, auteur et photos viennent des stores, remplis à la réception des
 /// voyages : la carte ne charge rien.
@@ -28,6 +26,7 @@ class TripGridCard extends ConsumerWidget {
     required this.trip,
     required this.onTap,
     this.badge,
+    this.compact = false,
   });
 
   final VisibleTrip trip;
@@ -38,129 +37,152 @@ class TripGridCard extends ConsumerWidget {
   /// Numéro de légende, quand la carte est reliée à un tracé numéroté (l'Atlas).
   final int? badge;
 
-  /// Hauteur de la partie texte, sous la couverture carrée.
-  static const _infoHeight = 92.0;
+  final bool compact;
 
   /// Largeur visée d'une carte : de quoi en mettre deux sur un téléphone,
   /// trois sur un grand téléphone couché ou une tablette.
   static const _targetWidth = 170.0;
 
-  static const spacing = 10.0;
+  /// Largeur / hauteur : un peu plus ramassée que dans un profil.
+  static const _aspectRatio = 0.86;
 
-  /// Le nombre de colonnes pour une grille de [width] : deux au moins.
-  static int columnsFor(double width) =>
-      (width / _targetWidth).floor().clamp(2, 1 << 30);
-
-  /// Hauteur d'une carte de [width] de large : la grille la fixe, ce qui rend
-  /// la fenêtre visible calculable par une division (l'Atlas en a besoin).
-  static double heightFor(double width) => width + _infoHeight;
+  static const _spacing = 10.0;
 
   /// La grille de cartes pour une zone de [width] de large, marges comprises.
+  /// La hauteur y est fixe, ce qui rend la fenêtre visible calculable par une
+  /// division (l'Atlas en a besoin).
   static SliverGridDelegateWithFixedCrossAxisCount gridDelegate(
+    BuildContext context,
     double width,
-    EdgeInsets padding,
-  ) {
-    final columns = columnsFor(width);
+    EdgeInsets padding, {
+    required bool compact,
+  }) {
+    if (compact) {
+      return SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 1,
+        mainAxisSpacing: TripCard.rowSpacing,
+        mainAxisExtent: TripCard.rowHeight(context),
+      );
+    }
+    final columns = (width / _targetWidth).floor().clamp(2, 1 << 30);
     final cardWidth =
-        (width - padding.horizontal - spacing * (columns - 1)) / columns;
+        (width - padding.horizontal - _spacing * (columns - 1)) / columns;
     return SliverGridDelegateWithFixedCrossAxisCount(
       crossAxisCount: columns,
-      mainAxisSpacing: spacing,
-      crossAxisSpacing: spacing,
-      mainAxisExtent: heightFor(cardWidth),
+      mainAxisSpacing: _spacing,
+      crossAxisSpacing: _spacing,
+      mainAxisExtent: cardWidth / _aspectRatio,
     );
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final color = tripColor(trip.id);
+    // Un voyage supprimé quitte le store avant la liste.
+    if (ref.watch(tripProvider(trip.id)) == null) {
+      return const SizedBox.shrink();
+    }
+    final summary = ref.watch(tripSummaryProvider(trip.id));
+    final owner = ref.watch(_ownerProvider(summary.trip.ownerId));
 
-    final summary = ref.watch(tripProvider(trip.id));
-    final owner = ref.watch(
-      profileStoreProvider.select(
-        (s) => summary == null ? null : s.profileStore.get(summary.ownerId),
-      ),
-    );
-    final images = ref.watch(tripImagesProvider(trip.id));
-    final cover = images.where((image) => !image.hasError).firstOrNull;
-    final title = summary?.title ?? '';
+    final number = badge == null
+        ? null
+        : _Badge(number: badge!, tripId: trip.id);
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      margin: EdgeInsets.zero,
-      color: Colors.transparent,
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: color, width: 2.5),
-      ),
-      child: InkWell(
+    if (compact) {
+      final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+      final mobility = trip.mainMobility?.display;
+      return TripCard(
+        compact: true,
+        tripSummary: summary,
         onTap: onTap,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        badge: number,
+        details: Text(
+          [
+            _daysAndDistance(context.l10n, trip),
+            if (owner != null) owner.profileName,
+          ].join(' · '),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: Theme.of(
+            context,
+          ).textTheme.labelMedium?.copyWith(color: muted),
+        ),
+        action: Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            AspectRatio(
-              aspectRatio: 1,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  LayoutBuilder(
-                    builder: (context, constraints) => cover == null
-                        ? ColoredBox(
-                            color: theme.colorScheme.surfaceContainerHighest,
-                            child: Icon(
-                              Icons.photo_outlined,
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
-                          )
-                        : ThumbnailView(
-                            fileId: cover.id,
-                            size: constraints.maxWidth,
-                          ),
-                  ),
-                  if (badge != null)
-                    Positioned(
-                      left: 6,
-                      top: 6,
-                      child: _Badge(number: badge!, color: color),
-                    ),
-                  Positioned(
-                    right: 0,
-                    top: 0,
-                    child: TripFavoriteButton(
-                      tripId: trip.id,
-                      askVisitorToSignIn: true,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title.isEmpty ? context.l10n.tripUntitled : title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleSmall,
-                    ),
-                    const Spacer(),
-                    if (owner != null) _Author(owner: owner),
-                    const SizedBox(height: 2),
-                    _Numbers(trip: trip),
-                  ],
+            if (mobility != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Tooltip(
+                  message: mobility.label(context.l10n),
+                  child: Icon(mobility.icon, size: 18, color: muted),
                 ),
+              ),
+            IconButtonTheme(
+              data: IconButtonThemeData(
+                style: IconButton.styleFrom(
+                  backgroundColor: Colors.transparent,
+                ),
+              ),
+              child: TripFavoriteButton(
+                tripId: trip.id,
+                askVisitorToSignIn: true,
               ),
             ),
           ],
         ),
+      );
+    }
+
+    return TripCard(
+      tripSummary: summary,
+      onTap: onTap,
+      badge: number,
+      // Lisible sur n'importe quelle photo, comme le menu des cartes de profil.
+      action: IconButtonTheme(
+        data: IconButtonThemeData(
+          style: IconButton.styleFrom(
+            backgroundColor: Colors.black38,
+            foregroundColor: Colors.white,
+            iconSize: 20,
+            fixedSize: const Size.square(36),
+            minimumSize: Size.zero,
+            padding: EdgeInsets.zero,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
+        ),
+        child: TripFavoriteButton(tripId: trip.id, askVisitorToSignIn: true),
+      ),
+      details: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _Numbers(trip: trip),
+          if (owner != null) ...[
+            const SizedBox(height: 4),
+            _Author(owner: owner),
+          ],
+        ],
       ),
     );
   }
+}
+
+/// L'auteur d'un voyage, rempli avec lui.
+final _ownerProvider = Provider.autoDispose.family<UserProfile?, UserId>(
+  (ref, id) =>
+      ref.watch(profileStoreProvider.select((s) => s.profileStore.get(id))),
+);
+
+/// Les jours et les kilomètres d'un voyage.
+String _daysAndDistance(AppLocalizations l10n, VisibleTrip trip) {
+  final meters = trip.lengthM;
+  final km = meters / 1000;
+  return l10n.tripDaysAndDistance(
+    trip.daysCount,
+    meters < 1000
+        ? l10n.meters(meters)
+        : l10n.kilometers(km, fractionDigits: km < 100 ? 1 : 0),
+  );
 }
 
 /// L'auteur : sa photo et son nom, qui mènent à son profil.
@@ -219,13 +241,10 @@ class _Numbers extends StatelessWidget {
       children: [
         Expanded(
           child: Text(
-            context.l10n.tripDaysAndDistance(
-              trip.daysCount,
-              _distance(context.l10n, trip.lengthM),
-            ),
+            _daysAndDistance(context.l10n, trip),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.labelMedium,
+            style: theme.textTheme.labelMedium?.copyWith(color: muted),
           ),
         ),
         if (mobility != null)
@@ -236,20 +255,14 @@ class _Numbers extends StatelessWidget {
       ],
     );
   }
-
-  static String _distance(AppLocalizations l10n, double meters) {
-    if (meters < 1000) return l10n.meters(meters);
-    final km = meters / 1000;
-    return l10n.kilometers(km, fractionDigits: km < 100 ? 1 : 0);
-  }
 }
 
-/// Le numéro de légende : le même sur la carte et sur son tracé.
+/// Le numéro de légende, de la couleur du tracé : le même sur la planche.
 class _Badge extends StatelessWidget {
-  const _Badge({required this.number, required this.color});
+  const _Badge({required this.number, required this.tripId});
 
   final int number;
-  final Color color;
+  final TripId tripId;
 
   @override
   Widget build(BuildContext context) {
@@ -258,7 +271,7 @@ class _Badge extends StatelessWidget {
       height: 24,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: color,
+        color: tripColor(tripId),
         shape: BoxShape.circle,
         border: Border.all(color: Colors.white, width: 1.5),
       ),

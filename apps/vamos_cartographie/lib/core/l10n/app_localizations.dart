@@ -1379,6 +1379,96 @@ abstract class AppLocalizations {
   /// **'Télécharger'**
   String get updateDownload;
 
+  /// No description provided for @navHome.
+  ///
+  /// In fr, this message translates to:
+  /// **'Home'**
+  String get navHome;
+
+  /// No description provided for @homeNeedsAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connectez-vous pour retrouver vos voyages ici.'**
+  String get homeNeedsAccount;
+
+  /// No description provided for @tripsShowCards.
+  ///
+  /// In fr, this message translates to:
+  /// **'Afficher en cartes'**
+  String get tripsShowCards;
+
+  /// No description provided for @tripsShowCompactList.
+  ///
+  /// In fr, this message translates to:
+  /// **'Afficher en liste compacte'**
+  String get tripsShowCompactList;
+
+  /// No description provided for @filterTrips.
+  ///
+  /// In fr, this message translates to:
+  /// **'Filtrer les voyages'**
+  String get filterTrips;
+
+  /// No description provided for @filterMainMobility.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mobilité principale'**
+  String get filterMainMobility;
+
+  /// No description provided for @filterDuration.
+  ///
+  /// In fr, this message translates to:
+  /// **'Durée'**
+  String get filterDuration;
+
+  /// No description provided for @filterDistance.
+  ///
+  /// In fr, this message translates to:
+  /// **'Distance'**
+  String get filterDistance;
+
+  /// No description provided for @filterAny.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toutes'**
+  String get filterAny;
+
+  /// No description provided for @filterAtLeast.
+  ///
+  /// In fr, this message translates to:
+  /// **'{value} et plus'**
+  String filterAtLeast(String value);
+
+  /// No description provided for @filterAtMost.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jusqu\'à {value}'**
+  String filterAtMost(String value);
+
+  /// No description provided for @filterBetween.
+  ///
+  /// In fr, this message translates to:
+  /// **'{min} à {max}'**
+  String filterBetween(String min, String max);
+
+  /// No description provided for @filterReset.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réinitialiser'**
+  String get filterReset;
+
+  /// No description provided for @filterApply.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appliquer'**
+  String get filterApply;
+
+  /// No description provided for @atlasNoTripForFilters.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun voyage ne correspond à ces filtres ici.\nÉlargissez-les, ou changez de territoire.'**
+  String get atlasNoTripForFilters;
+
   /// No description provided for @navAtlas.
   ///
   /// In fr, this message translates to:
