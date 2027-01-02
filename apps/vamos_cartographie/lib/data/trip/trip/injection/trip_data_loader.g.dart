@@ -8,21 +8,31 @@ part of 'trip_data_loader.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// Seule la réussite est gardée en mémoire, par `keepAlive()` : avec
+/// `@Riverpod(keepAlive: true)`, un échec l'était aussi, et « Réessayer »
+/// rendait le même échec jusqu'au redémarrage.
 
 @ProviderFor(ensureTripLoaded)
 final ensureTripLoadedProvider = EnsureTripLoadedFamily._();
+
+/// Seule la réussite est gardée en mémoire, par `keepAlive()` : avec
+/// `@Riverpod(keepAlive: true)`, un échec l'était aussi, et « Réessayer »
+/// rendait le même échec jusqu'au redémarrage.
 
 final class EnsureTripLoadedProvider
     extends
         $FunctionalProvider<AsyncValue<Failure?>, Failure?, FutureOr<Failure?>>
     with $FutureModifier<Failure?>, $FutureProvider<Failure?> {
+  /// Seule la réussite est gardée en mémoire, par `keepAlive()` : avec
+  /// `@Riverpod(keepAlive: true)`, un échec l'était aussi, et « Réessayer »
+  /// rendait le même échec jusqu'au redémarrage.
   EnsureTripLoadedProvider._({
     required EnsureTripLoadedFamily super.from,
     required TripId super.argument,
   }) : super(
          retry: null,
          name: r'ensureTripLoadedProvider',
-         isAutoDispose: false,
+         isAutoDispose: true,
          dependencies: null,
          $allTransitiveDependencies: null,
        );
@@ -59,7 +69,11 @@ final class EnsureTripLoadedProvider
   }
 }
 
-String _$ensureTripLoadedHash() => r'c4c3a39c30fb9c1e8d76d50f9b24447307a48a8b';
+String _$ensureTripLoadedHash() => r'ba6f1a7eca9689c91f50db29683fac7b6d8e5fac';
+
+/// Seule la réussite est gardée en mémoire, par `keepAlive()` : avec
+/// `@Riverpod(keepAlive: true)`, un échec l'était aussi, et « Réessayer »
+/// rendait le même échec jusqu'au redémarrage.
 
 final class EnsureTripLoadedFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<Failure?>, TripId> {
@@ -69,8 +83,12 @@ final class EnsureTripLoadedFamily extends $Family
         name: r'ensureTripLoadedProvider',
         dependencies: null,
         $allTransitiveDependencies: null,
-        isAutoDispose: false,
+        isAutoDispose: true,
       );
+
+  /// Seule la réussite est gardée en mémoire, par `keepAlive()` : avec
+  /// `@Riverpod(keepAlive: true)`, un échec l'était aussi, et « Réessayer »
+  /// rendait le même échec jusqu'au redémarrage.
 
   EnsureTripLoadedProvider call(TripId tripId) =>
       EnsureTripLoadedProvider._(argument: tripId, from: this);

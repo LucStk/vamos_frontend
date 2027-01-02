@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:vamos_cartographie/core/network/reconnection.dart';
 import 'package:vamos_cartographie/data/account/auth/providers/providers.dart';
 import 'package:vamos_cartographie/data/trip/trip/injection/trip_data_loader.dart';
 import 'package:vamos_cartographie/data/discovery/feed/providers/trip_feed_repository_provider.dart';
@@ -21,6 +22,9 @@ class DiscoverFeed extends _$DiscoverFeed with FeedPaging {
   @override
   DiscoverFeedState build(TripFeedTab tab) {
     ref.watch(currentUserIdProvider);
+    ref.listen(reconnectionsProvider, (_, _) {
+      if (state.failed) retry();
+    });
     return restart();
   }
 

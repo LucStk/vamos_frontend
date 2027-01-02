@@ -4,7 +4,8 @@ import 'package:vamos_cartographie/core/errors/server_failures.dart';
 
 Failure linkExceptionsMappers(LinkException error) {
   return switch (error) {
-    ServerException(:final statusCode) => ServerFailure(
+    // Sans code, aucune réponse n'est arrivée : c'est le réseau.
+    ServerException(:final statusCode?) => ServerFailure(
       'Erreur serveur',
       statusCode: statusCode,
     ),

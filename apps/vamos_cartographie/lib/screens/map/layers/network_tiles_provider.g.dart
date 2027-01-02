@@ -58,7 +58,7 @@ final class NetworkTilesProvider
   }
 }
 
-String _$networkTilesHash() => r'c055eba752ee45ad6364f8976ac0cac1535ffef5';
+String _$networkTilesHash() => r'd85c6816e7a8947d7dcf9262245cbf7da23af29c';
 
 /// Les sources de tuiles du fond choisi, avec l'archive des réseaux. La même
 /// instance tant que rien ne change : la carte recharge tout sinon.

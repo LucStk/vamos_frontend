@@ -699,6 +699,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backendOffline => 'Offline';
 
   @override
+  String get backendStillOffline => 'Still offline';
+
+  @override
+  String get backendReconnected => 'Back online';
+
+  @override
   String get backendReconnectingSemantics => 'Reconnecting to the server';
 
   @override

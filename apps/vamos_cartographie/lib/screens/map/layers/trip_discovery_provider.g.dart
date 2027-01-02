@@ -193,7 +193,7 @@ final class TripDiscoveryProvider
   }
 }
 
-String _$tripDiscoveryHash() => r'fb5cd3e02f675a54a5ccfeda59e682f5846d28b1';
+String _$tripDiscoveryHash() => r'53dc3fa3a674ffd7cedb39f37c2d70de26185d34';
 
 /// La découverte des voyages sur la carte, montée.
 ///

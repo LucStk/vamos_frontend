@@ -418,7 +418,7 @@ final class AtlasLibraryProvider
   }
 }
 
-String _$atlasLibraryHash() => r'1919578773fb7344db9a0c8fa267d022e35b33bc';
+String _$atlasLibraryHash() => r'66a6347a8ff56280cdd2a75256deabd4ac4f62e6';
 
 /// Charge la bibliothèque de la sélection, page par page : la logique est
 /// dans `AtlasPaging` (discovery_application).

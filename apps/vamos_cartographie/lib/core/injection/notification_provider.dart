@@ -32,6 +32,12 @@ class NotificationQueue extends _$NotificationQueue {
     required NotificationType type,
     Duration? duration,
   }) {
+    // Une coupure fait échouer plusieurs actions d'un coup : le même message
+    // ne s'affiche qu'une fois, pas à la chaîne.
+    bool same(AppNotification? n) => n?.message == message && n?.type == type;
+    if (type == NotificationType.error && (same(state) || _queue.any(same))) {
+      return;
+    }
     _queue.add(
       AppNotification(
         message: message,

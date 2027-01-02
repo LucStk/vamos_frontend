@@ -7,7 +7,10 @@ import 'package:vamos_cartographie/app.dart';
 import 'package:vamos_cartographie/core/config/supabase.dart';
 import 'package:vamos_cartographie/core/config/supabase_config.dart';
 import 'package:vamos_cartographie/core/erreur_handler.dart';
+import 'package:vamos_cartographie/core/network/backend_health.dart';
 import 'package:vamos_cartographie/core/network/client_config.dart';
+import 'package:vamos_cartographie/core/network/reconnection.dart';
+import 'package:vamos_cartographie/core/network/renewable_http_client.dart';
 import 'package:vamos_cartographie/startup_error_app.dart';
 
 // import 'package:vamos_cartographie/core/log/log_observer.dart';
@@ -23,7 +26,20 @@ void runVamos({Widget Function(Widget app)? wrap}) {
     () async {
       WidgetsFlutterBinding.ensureInitialized();
 
-      final container = ProviderContainer(); //observers: [LogObserver()]);
+      final health = BackendHealthMonitor.instance;
+      final container = ProviderContainer(
+        observers: [ReloadOnReconnection(health)], // LogObserver()
+      );
+
+      // Au retour à l'écran, les connexions d'avant sont souvent mortes.
+      AppLifecycleListener(
+        onHide: health.pause,
+        onShow: () {
+          backendHttpClient.renew();
+          authHttpClient.renew();
+          health.resume();
+        },
+      );
 
       ErrorHandler.instance.init(container);
 

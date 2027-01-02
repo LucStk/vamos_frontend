@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:domain_core/domain_core.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:vamos_cartographie/core/network/reconnection.dart';
 import 'package:vamos_cartographie/data/trip/trip/injection/trip_data_loader.dart';
 import 'package:vamos_cartographie/data/account/user_profile/user_profile.dart';
 import 'package:vamos_cartographie/screens/map/camera/map_camera_provider.dart';
@@ -65,6 +66,10 @@ class TripDiscovery extends _$TripDiscovery with MapDiscovery {
     ref.onDispose(() {
       sub.cancel();
       _timer?.cancel();
+    });
+
+    ref.listen(reconnectionsProvider, (_, _) {
+      if (state.failed) refresh();
     });
 
     // Vue initiale, ou nouveaux filtres : pas d'attente du prochain geste.

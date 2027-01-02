@@ -208,6 +208,8 @@
   "privacyPolicy": "Privacy policy",
   "backendReconnecting": "Reconnecting…",
   "backendOffline": "Offline",
+  "backendStillOffline": "Still offline",
+  "backendReconnected": "Back online",
   "backendReconnectingSemantics": "Reconnecting to the server",
   "backendOfflineSemantics": "Server unreachable. Tap to retry.",
   "updateAvailable": "New version available",

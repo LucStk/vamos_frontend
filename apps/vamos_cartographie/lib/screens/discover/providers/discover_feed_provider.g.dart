@@ -79,7 +79,7 @@ final class DiscoverFeedProvider
   }
 }
 
-String _$discoverFeedHash() => r'ef6143da585b46827322be11bb64b98f76bc93f9';
+String _$discoverFeedHash() => r'2d7feedffef83785ab5495e582bce6cec7a25b65';
 
 /// Un onglet de la Découverte, page par page : la logique est dans
 /// `FeedPaging` (discovery_application).

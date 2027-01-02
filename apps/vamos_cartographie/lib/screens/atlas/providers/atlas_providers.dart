@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:vamos_cartographie/core/network/reconnection.dart';
 import 'package:vamos_cartographie/data/discovery/atlas/providers/atlas_repository_provider.dart';
 import 'package:vamos_cartographie/data/trip/trip/injection/trip_data_loader.dart';
 import 'package:vamos_cartographie/data/account/user_profile/user_profile.dart';
@@ -125,6 +126,9 @@ class AtlasFilters extends _$AtlasFilters {
 /// dans `AtlasPaging` (discovery_application).
 @Riverpod(keepAlive: true)
 class AtlasLibrary extends _$AtlasLibrary with AtlasPaging {
+  /// Une page n'est pas arrivée : tout est redemandé au retour en ligne.
+  bool _missed = false;
+
   @override
   AtlasLibraryState build() {
     // Le CADRE et non la planche : `atlasPlateProvider` émet aussi quand il
@@ -136,6 +140,10 @@ class AtlasLibrary extends _$AtlasLibrary with AtlasPaging {
     ref.watch(atlasPlateProvider.select((plate) => plate.value?.frame));
     ref.watch(atlasSelectionProvider);
     ref.watch(atlasFiltersProvider);
+    _missed = false;
+    ref.listen(reconnectionsProvider, (_, _) {
+      if (_missed) ref.invalidateSelf();
+    });
     return restart();
   }
 
@@ -158,8 +166,10 @@ class AtlasLibrary extends _$AtlasLibrary with AtlasPaging {
   bool get active => ref.mounted;
 
   @override
-  void reportFailure(String what, Failure failure) =>
-      debugPrint('$what : $failure');
+  void reportFailure(String what, Failure failure) {
+    _missed = true;
+    debugPrint('$what : $failure');
+  }
 
   /// Titres, photos et auteurs rejoignent les stores, comme pour la
   /// découverte : les cartes résumé s'affichent sans requête de plus.

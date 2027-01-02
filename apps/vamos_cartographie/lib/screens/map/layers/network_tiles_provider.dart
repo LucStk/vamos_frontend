@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_map_vector_tiles/flutter_map_vector_tiles.dart' as vt;
 import 'package:http/http.dart' as http;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:vamos_cartographie/core/network/reconnection.dart';
 import 'package:vamos_cartographie/core/network/network_tiles_config.dart';
 import 'package:vamos_cartographie/screens/map/layers/map_style_provider.dart';
 
@@ -28,6 +29,8 @@ Future<vt.VectorTileProvider?> networkTiles(Ref ref) async {
     return archive;
   } catch (e) {
     debugPrint('Archive des réseaux : $e');
+    // Redemandée au prochain retour en ligne.
+    if (ref.mounted) ref.watch(reconnectionsProvider);
     return null;
   }
 }

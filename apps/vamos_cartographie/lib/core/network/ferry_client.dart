@@ -6,22 +6,30 @@ import 'package:gql_http_link/gql_http_link.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:vamos_cartographie/core/network/backend_health.dart';
 import 'package:vamos_cartographie/core/network/client_config.dart';
+import 'package:vamos_cartographie/core/network/renewable_http_client.dart';
 
-/// Passé ce délai sans la moindre réponse, le backend est tenu pour
-/// injoignable. Sans ce garde-fou, un serveur qui accepte la connexion puis se
-/// tait n'est jamais signalé : le `timeout` de `FerryClientX.execute` annule le
-/// flux, et une annulation n'est pas une erreur.
+/// Passé ce délai sans la moindre réponse, la liaison est vérifiée. Sans ce
+/// garde-fou, un serveur qui accepte la connexion puis se tait n'est jamais
+/// signalé : le `timeout` de `FerryClientX.execute` annule le flux, et une
+/// annulation n'est pas une erreur.
 const _silenceBeforeOffline = Duration(seconds: 8);
 
-/// [health] n'existe que pour les tests : par défaut le client alimente le
-/// moniteur global, celui que lit le bandeau de connexion.
-Client createClient({BackendHealthMonitor? health}) {
-  ClientConfig.validate();
-  final httpLink = HttpLink(ClientConfig.url);
+/// Les paramètres n'existent que pour les tests : par défaut le client
+/// alimente le moniteur global, celui que lit le bandeau de connexion.
+Client createClient({
+  String? url,
+  BackendHealthMonitor? health,
+  RenewableHttpClient? httpClient,
+  Future<String?> Function() accessToken = _freshAccessToken,
+  Duration silence = _silenceBeforeOffline,
+}) {
+  if (url == null) ClientConfig.validate();
+  final http = httpClient ?? backendHttpClient;
+  final httpLink = HttpLink(url ?? ClientConfig.url, httpClient: http);
 
   // Remplace AuthLink par Link.function
-  final authLink = Link.function((request, [forward]) {
-    final token = Supabase.instance.client.auth.currentSession?.accessToken;
+  final authLink = Link.function((request, [forward]) async* {
+    final token = await accessToken();
     final updatedRequest = request.updateContextEntry<HttpLinkHeaders>(
       (headers) => HttpLinkHeaders(
         headers: {
@@ -31,12 +39,12 @@ Client createClient({BackendHealthMonitor? health}) {
       ),
     );
 
-    return forward!(updatedRequest);
+    yield* forward!(updatedRequest);
   });
 
   final link = Link.from([
     // En tête de chaîne : il voit tout ce qui part et tout ce qui revient.
-    _healthLink(health ?? BackendHealthMonitor.instance),
+    _healthLink(health ?? BackendHealthMonitor.instance, http, silence),
     authLink,
     httpLink,
   ]);
@@ -48,12 +56,47 @@ Client createClient({BackendHealthMonitor? health}) {
   );
 }
 
-Link _healthLink(BackendHealthMonitor health) =>
-    Link.function((request, [forward]) => _watch(forward!(request), health));
+/// Le jeton de la session, renouvelé s'il a expiré pendant une coupure ou en
+/// arrière-plan : le backend répondrait sinon comme à un visiteur.
+Future<String?> _freshAccessToken() async {
+  final auth = Supabase.instance.client.auth;
+  final session = auth.currentSession;
+  if (session == null || !session.isExpired) return session?.accessToken;
+  try {
+    await auth.refreshSession().timeout(_silenceBeforeOffline);
+  } on AuthRetryableFetchException catch (error, stackTrace) {
+    throw _unreachable(error, stackTrace);
+  } on TimeoutException catch (error, stackTrace) {
+    throw _unreachable(error, stackTrace);
+  } on AuthException {
+    // Session refusée : Supabase l'a fermée, on continue en visiteur.
+  }
+  return auth.currentSession?.accessToken;
+}
+
+ServerException _unreachable(Object error, StackTrace stackTrace) =>
+    ServerException(
+      originalException: error,
+      originalStackTrace: stackTrace,
+      parsedResponse: null,
+    );
+
+Link _healthLink(
+  BackendHealthMonitor health,
+  RenewableHttpClient http,
+  Duration silence,
+) => Link.function(
+  (request, [forward]) => _watch(forward!(request), health, http, silence),
+);
 
 /// Observe le flux sans le modifier : une réponse vaut « joignable », une
-/// erreur de transport ou un silence trop long valent « injoignable ».
-Stream<Response> _watch(Stream<Response> upstream, BackendHealthMonitor health) {
+/// erreur de transport ou un silence trop long demandent une vérification.
+Stream<Response> _watch(
+  Stream<Response> upstream,
+  BackendHealthMonitor health,
+  RenewableHttpClient http,
+  Duration silence,
+) {
   late StreamSubscription<Response> subscription;
   late StreamController<Response> controller;
   Timer? watchdog;
@@ -65,7 +108,11 @@ Stream<Response> _watch(Stream<Response> upstream, BackendHealthMonitor health) 
 
   controller = StreamController<Response>(
     onListen: () {
-      watchdog = Timer(_silenceBeforeOffline, health.reportUnreachable);
+      watchdog = Timer(silence, () {
+        // La connexion est peut-être morte : les suivantes en ouvrent une autre.
+        http.renew();
+        health.reportUnreachable();
+      });
       subscription = upstream.listen(
         (response) {
           stopWatchdog();
@@ -101,5 +148,10 @@ Stream<Response> _watch(Stream<Response> upstream, BackendHealthMonitor health) 
 }
 
 /// Une réponse illisible vient quand même du backend : il est joignable, c'est
-/// son contenu qui est en cause. Tout le reste (socket, DNS, TLS, 5xx) non.
-bool _reachedBackend(Object error) => error is ResponseFormatException;
+/// son contenu qui est en cause. Un refus (4xx) aussi. Tout le reste (socket,
+/// DNS, TLS, 5xx) non.
+bool _reachedBackend(Object error) => switch (error) {
+  ResponseFormatException() => true,
+  ServerException(:final statusCode?) => statusCode < 500,
+  _ => false,
+};

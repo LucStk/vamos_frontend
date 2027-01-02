@@ -707,6 +707,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get backendOffline => 'Hors connexion';
 
   @override
+  String get backendStillOffline => 'Toujours hors connexion';
+
+  @override
+  String get backendReconnected => 'Reconnecté';
+
+  @override
   String get backendReconnectingSemantics => 'Reconnexion au serveur en cours';
 
   @override

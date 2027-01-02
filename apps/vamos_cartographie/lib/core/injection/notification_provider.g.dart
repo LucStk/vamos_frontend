@@ -41,7 +41,7 @@ final class NotificationQueueProvider
   }
 }
 
-String _$notificationQueueHash() => r'6095c84418061131160fc3a9b130417b9a2bb091';
+String _$notificationQueueHash() => r'ca7372989793e24545039010a19d20ac84349c0b';
 
 abstract class _$NotificationQueue extends $Notifier<AppNotification?> {
   AppNotification? build();

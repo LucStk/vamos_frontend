@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:ferry/ferry.dart';
 import 'package:flutter/foundation.dart';
@@ -35,6 +37,7 @@ class ExceptionMapper {
       Error e => _unexpected(e, stackTrace),
 
       // --- Exceptions Dart génériques ---
+      TimeoutException _ => ConnectionFailure(),
       Exception e => ServerFailure(e.toString()),
 
       _ => _unexpected(error, stackTrace),

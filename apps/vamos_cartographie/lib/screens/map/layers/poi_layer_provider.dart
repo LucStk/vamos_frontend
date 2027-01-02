@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:domain_core/domain_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:vamos_cartographie/core/network/reconnection.dart';
 import 'package:vamos_cartographie/data/shared/geosearch/data/geosearch_failures.dart';
 import 'package:vamos_cartographie/data/shared/geosearch/domain/poi_area.dart';
 import 'package:vamos_cartographie/data/shared/geosearch/domain/point_of_interest.dart';
@@ -96,6 +97,10 @@ class PoiLayer extends _$PoiLayer {
     ref.onDispose(() {
       sub.cancel();
       _timer?.cancel();
+    });
+
+    ref.listen(reconnectionsProvider, (_, _) {
+      if (state.failed) _refresh(camera, categories);
     });
 
     Future.microtask(() => _refresh(camera, categories));

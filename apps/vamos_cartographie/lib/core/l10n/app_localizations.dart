@@ -1343,6 +1343,18 @@ abstract class AppLocalizations {
   /// **'Hors connexion'**
   String get backendOffline;
 
+  /// No description provided for @backendStillOffline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toujours hors connexion'**
+  String get backendStillOffline;
+
+  /// No description provided for @backendReconnected.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reconnecté'**
+  String get backendReconnected;
+
   /// No description provided for @backendReconnectingSemantics.
   ///
   /// In fr, this message translates to:

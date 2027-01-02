@@ -77,7 +77,10 @@ void ingestTrips(Ref ref, Iterable<TripBundle> bundles) {
       .emit(ref.read(storedFileStoreProvider).upsertRemoteFiles(state.files));
 }
 
-@Riverpod(keepAlive: true)
+/// Seule la réussite est gardée en mémoire, par `keepAlive()` : avec
+/// `@Riverpod(keepAlive: true)`, un échec l'était aussi, et « Réessayer »
+/// rendait le même échec jusqu'au redémarrage.
+@riverpod
 Future<Failure?> ensureTripLoaded(Ref ref, TripId tripId) async {
   final hasTrip = ref.read(tripProvider(tripId)) != null;
   final hasRoute = ref.read(routeStoreProvider(tripId)).route != null;

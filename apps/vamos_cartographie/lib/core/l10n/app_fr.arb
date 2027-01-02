@@ -320,6 +320,8 @@
   "privacyPolicy": "Politique de confidentialité",
   "backendReconnecting": "Reconnexion…",
   "backendOffline": "Hors connexion",
+  "backendStillOffline": "Toujours hors connexion",
+  "backendReconnected": "Reconnecté",
   "backendReconnectingSemantics": "Reconnexion au serveur en cours",
   "backendOfflineSemantics": "Serveur injoignable. Appuyer pour réessayer.",
   "updateAvailable": "Nouvelle version disponible",
