@@ -1,5 +1,6 @@
 import 'package:domain_core/domain_core.dart';
 import 'package:map_engine/map_engine.dart';
+import 'package:trip_map_modes/src/app_scope.dart';
 import 'package:trip_map_modes/src/objects/objects.dart';
 import 'package:trip_map_modes/src/modes/shared/commands/pin_command.dart';
 import 'package:trip_map_modes/src/modes/shared/cursor_actions.dart';
@@ -262,6 +263,21 @@ final class TripEditMode extends TripMode with LineReshaping {
     );
   }
 
+  /// Le curseur lâché sur une aménité s'y pose, comme d'un appui long : le
+  /// pin qu'on y place lui sera lié. Accroché à la route, il y reste.
+  Transition _dropCursor() => Transition.withState((st) {
+    final lowered = Transition.set(liftedPointSlot, null);
+    final cursor = st.slots.get(searchResultMarkerSlot);
+    if (cursor == null || cursor.anchor != null) return lowered;
+    return Transition.withScope<AppCommandScope>((scope) {
+      final poi = scope.poiNear(cursor.point, within: MapPoi.reach);
+      if (poi == null) return lowered;
+      return CursorActions.place(
+        scope.camera.latLngToWorldOffset(poi.position),
+      ).clearSlot(liftedPointSlot);
+    });
+  });
+
   @override
   Transition onDragging(DragUpdateGesture g) => switch ((
     g.source.object,
@@ -303,7 +319,7 @@ final class TripEditMode extends TripMode with LineReshaping {
         .clearSlot(searchResultMarkerSlot)
         .clearSlot(liftedPointSlot)
         .running(CommitPinMove(tripId: tripId, pinId: pin.id)),
-    MapSearchResult() => Transition.set(liftedPointSlot, null),
+    MapSearchResult() => _dropCursor(),
     MapWaypoint(:final id) => Transition.run(
       CommitWaypoint(tripId: tripId, waypointId: id),
     ),

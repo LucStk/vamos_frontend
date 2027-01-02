@@ -1,7 +1,12 @@
 #import "pin_fields.graphql"
 
-mutation CreatePin($tripId: UUID!, $latLng: LatLngInput!, $title: String! = "") {
-    createPin(tripId: $tripId, latLng: $latLng, title: $title) {
+mutation CreatePin(
+    $tripId: UUID!
+    $latLng: LatLngInput!
+    $title: String! = ""
+    $poi: PinPoiInput
+) {
+    createPin(tripId: $tripId, latLng: $latLng, title: $title, poi: $poi) {
         ...PinDetails
     }
 }
@@ -12,6 +17,7 @@ mutation UpdatePin(
     $location: LatLngInput
     $description: String
     $kind: WaypointKind
+    $poi: PinPoiInput
 ) {
     updatePin(
         id: $id
@@ -19,6 +25,7 @@ mutation UpdatePin(
         location: $location
         description: $description
         kind: $kind
+        poi: $poi
     ) {
         ...PinDetails
     }

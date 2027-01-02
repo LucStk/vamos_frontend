@@ -12,6 +12,11 @@ abstract class AppCommandScope implements CommandScope {
   MapCameraController get camera;
   TripEditor get tripEditor; // global : crée/liste les trips
   UserId? get currentUserId;
+
+  /// L'aménité affichée la plus proche de [position], à moins de [within]
+  /// pixels à l'écran : où poser un pin pour qu'il y soit lié. Null s'il n'y
+  /// en a pas.
+  PinPlace? poiNear(WorldOffset position, {required double within});
   TripScope forTrip(TripId tripId);
 }
 

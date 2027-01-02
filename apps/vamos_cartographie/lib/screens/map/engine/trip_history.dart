@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:domain_core/domain_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:latlong2/latlong.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:vamos_cartographie/data/trip/pin/injection/pin_store.dart';
@@ -59,7 +58,7 @@ class TripHistoryNotifier extends Notifier<TripEditHistory>
   // c'est ce qui rend Annuler et Rétablir optimistes.
 
   @override
-  Future<void> movePin(PinId pin, LatLng to) async =>
+  Future<void> movePin(PinId pin, PinPlace to) async =>
       unawaited(ref.read(pinStoreProvider(tripId).notifier).movePin(pin, to));
 
   @override

@@ -1,12 +1,12 @@
 import 'package:ferry/ferry.dart';
 import 'package:gql_tristate_value/gql_tristate_value.dart';
-import 'package:latlong2/latlong.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/core/graphql/graphql.dart';
 import 'package:vamos_cartographie/core/network/ferry_client_x.dart';
 import 'package:vamos_cartographie/data/trip/pin/data/graphql/__generated__/pin_fields.data.gql.dart';
 import 'package:vamos_cartographie/data/trip/pin/data/graphql/__generated__/pin_mutations.req.gql.dart';
 import 'package:vamos_cartographie/data/trip/pin/data/graphql/__generated__/pin_mutations.var.gql.dart';
+import 'package:vamos_cartographie/data/trip/pin/data/mappers/pin_mappers.dart';
 import 'package:vamos_cartographie/data/trip/waypoint/data/mappers/waypoint_enum_mapper.dart';
 
 /// Datasource distant des pins : types GQL bruts, que le repository convertit
@@ -18,15 +18,19 @@ class PinRemoteDatasource {
 
   Future<GPinDetails> createPin({
     required TripId tripId,
-    required LatLng latLng,
+    required PinPlace place,
     required String title,
   }) async {
     final data = await ferryClient.execute(
       GCreatePinReq(
         vars: GCreatePinVars(
           tripId: tripId.value,
-          latLng: GLatLngInput(lat: latLng.latitude, lng: latLng.longitude),
+          latLng: GLatLngInput(
+            lat: place.position.latitude,
+            lng: place.position.longitude,
+          ),
           title: title,
+          poi: Value.present(place.poi?.toGQL()),
         ),
       ),
     );
@@ -35,15 +39,19 @@ class PinRemoteDatasource {
 
   Future<GPinDetails> movePin({
     required PinId id,
-    required LatLng latLng,
+    required PinPlace place,
   }) async {
     final data = await ferryClient.execute(
       GUpdatePinReq(
         vars: GUpdatePinVars(
           id: id.value,
           location: Value.present(
-            GLatLngInput(lat: latLng.latitude, lng: latLng.longitude),
+            GLatLngInput(
+              lat: place.position.latitude,
+              lng: place.position.longitude,
+            ),
           ),
+          poi: Value.present(place.poi?.toGQL()),
         ),
       ),
     );

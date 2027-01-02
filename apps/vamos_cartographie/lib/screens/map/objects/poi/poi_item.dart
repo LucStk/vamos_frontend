@@ -44,7 +44,7 @@ final class PoiItem extends PointItem {
   ScreenLength get visualRadius => _radius.px;
 
   @override
-  ScreenLength get hitRadius => 14.px;
+  ScreenLength get hitRadius => MapPoi.reach.px;
 
   /// Au-dessus des tracés des voyages.
   @override

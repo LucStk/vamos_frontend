@@ -1,5 +1,4 @@
 import 'package:domain_core/domain_core.dart';
-import 'package:latlong2/latlong.dart';
 import 'package:trip_application/src/pin/domain/pin_model.dart';
 import 'package:path_editor/path_editor.dart';
 import 'package:trip_application/src/waypoint/domain/domain.dart';
@@ -22,8 +21,8 @@ final class PinMoveStep extends EditStep {
   const PinMoveStep({required this.pin, required this.from, required this.to});
 
   final PinId pin;
-  final LatLng from;
-  final LatLng to;
+  final PinPlace from;
+  final PinPlace to;
 }
 
 /// Une étape modifiée — déplacée, renommée, d'une autre nature : telle
@@ -82,7 +81,7 @@ mixin TripHistory on HistoryRunner<EditStep> implements SketchRecorder {
   Future<void> replaySketch(SketchStep step, {required bool back});
 
   /// Pose le pin [pin] en [to], ici et au serveur.
-  Future<void> movePin(PinId pin, LatLng to);
+  Future<void> movePin(PinId pin, PinPlace to);
 
   /// Remet les calques comme [snapshot] les montre (voir `LayerEditor`).
   Future<void> restoreLayers(LayerSnapshot snapshot);

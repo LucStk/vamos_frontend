@@ -875,6 +875,74 @@ class GMoveRouteInput {
   }
 }
 
+class GPinPoiInput {
+  const GPinPoiInput({
+    required this.id,
+    required this.category,
+    this.name = const Value.absent(),
+  });
+
+  factory GPinPoiInput.fromJson(Map<String, dynamic> json) {
+    return GPinPoiInput(
+      id: (json['id'] as String),
+      category: (json['category'] as String),
+      name: json.containsKey('name')
+          ? Value.present(
+              json['name'] == null ? null : (json['name'] as String))
+          : Value.absent(),
+    );
+  }
+
+  final String id;
+
+  final String category;
+
+  final Value<String> name;
+
+  Map<String, dynamic> toJson() {
+    final _$result = <String, dynamic>{};
+    final _$idValue = this.id;
+    _$result['id'] = _$idValue;
+    final _$categoryValue = this.category;
+    _$result['category'] = _$categoryValue;
+    final _$nameValue = this.name;
+    if (_$nameValue.isPresent) {
+      final _$nameRequired = _$nameValue.requireValue;
+      _$result['name'] = _$nameRequired == null ? null : _$nameRequired;
+    }
+    return _$result;
+  }
+
+  GPinPoiInput copyWith({
+    String? id,
+    String? category,
+    Value<String>? name,
+  }) {
+    return GPinPoiInput(
+      id: id ?? this.id,
+      category: category ?? this.category,
+      name: name ?? this.name,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is GPinPoiInput &&
+            _gqlUtils.deepEquals(toJson(), other.toJson()));
+  }
+
+  @override
+  int get hashCode {
+    return Object.hash(runtimeType, _gqlUtils.deepHash(toJson()));
+  }
+
+  @override
+  String toString() {
+    return 'GPinPoiInput(id: $id, category: $category, name: $name)';
+  }
+}
+
 enum GRefinementFailure {
   ROUTER_UNAVAILABLE,
   NO_ROUTE_FOUND,

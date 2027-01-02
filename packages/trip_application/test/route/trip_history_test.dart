@@ -17,7 +17,7 @@ final class _History with HistoryRunner<EditStep>, TripHistory {
       throw UnimplementedError();
 
   @override
-  Future<void> movePin(PinId pin, LatLng to) => throw UnimplementedError();
+  Future<void> movePin(PinId pin, PinPlace to) => throw UnimplementedError();
 
   @override
   Future<void> restoreLayers(LayerSnapshot snapshot) =>

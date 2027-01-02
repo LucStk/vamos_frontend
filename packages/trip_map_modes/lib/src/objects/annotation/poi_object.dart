@@ -7,6 +7,10 @@ import 'package:map_engine/map_engine.dart';
 final class MapPoi extends MapObject {
   const MapPoi({required this.id, required this.position});
 
+  /// À quelle distance à l'écran, en pixels, le doigt touche un point
+  /// d'intérêt, et ce qu'on y lâche s'y pose.
+  static const reach = 14.0;
+
   /// Identifiant OSM : "node/123", "way/456".
   final String id;
 

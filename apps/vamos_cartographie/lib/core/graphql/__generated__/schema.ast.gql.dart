@@ -1804,6 +1804,15 @@ const Mutation = _i1.ObjectTypeDefinitionNode(
             isBlock: false,
           ),
         ),
+        _i1.InputValueDefinitionNode(
+          name: _i1.NameNode(value: 'poi'),
+          directives: [],
+          type: _i1.NamedTypeNode(
+            name: _i1.NameNode(value: 'PinPoiInput'),
+            isNonNull: false,
+          ),
+          defaultValue: _i1.NullValueNode(),
+        ),
       ],
       type: _i1.NamedTypeNode(
         name: _i1.NameNode(value: 'PinType'),
@@ -1858,6 +1867,15 @@ const Mutation = _i1.ObjectTypeDefinitionNode(
             isNonNull: false,
           ),
           defaultValue: null,
+        ),
+        _i1.InputValueDefinitionNode(
+          name: _i1.NameNode(value: 'poi'),
+          directives: [],
+          type: _i1.NamedTypeNode(
+            name: _i1.NameNode(value: 'PinPoiInput'),
+            isNonNull: false,
+          ),
+          defaultValue: _i1.NullValueNode(),
         ),
       ],
       type: _i1.NamedTypeNode(
@@ -2686,6 +2704,73 @@ const Mutation = _i1.ObjectTypeDefinitionNode(
     ),
   ],
 );
+const PinPoiInput = _i1.InputObjectTypeDefinitionNode(
+  name: _i1.NameNode(value: 'PinPoiInput'),
+  directives: [],
+  fields: [
+    _i1.InputValueDefinitionNode(
+      name: _i1.NameNode(value: 'id'),
+      directives: [],
+      type: _i1.NamedTypeNode(
+        name: _i1.NameNode(value: 'String'),
+        isNonNull: true,
+      ),
+      defaultValue: null,
+    ),
+    _i1.InputValueDefinitionNode(
+      name: _i1.NameNode(value: 'category'),
+      directives: [],
+      type: _i1.NamedTypeNode(
+        name: _i1.NameNode(value: 'String'),
+        isNonNull: true,
+      ),
+      defaultValue: null,
+    ),
+    _i1.InputValueDefinitionNode(
+      name: _i1.NameNode(value: 'name'),
+      directives: [],
+      type: _i1.NamedTypeNode(
+        name: _i1.NameNode(value: 'String'),
+        isNonNull: false,
+      ),
+      defaultValue: _i1.NullValueNode(),
+    ),
+  ],
+);
+const PinPoiType = _i1.ObjectTypeDefinitionNode(
+  name: _i1.NameNode(value: 'PinPoiType'),
+  directives: [],
+  interfaces: [],
+  fields: [
+    _i1.FieldDefinitionNode(
+      name: _i1.NameNode(value: 'id'),
+      directives: [],
+      args: [],
+      type: _i1.NamedTypeNode(
+        name: _i1.NameNode(value: 'String'),
+        isNonNull: true,
+      ),
+    ),
+    _i1.FieldDefinitionNode(
+      name: _i1.NameNode(value: 'category'),
+      directives: [],
+      args: [],
+      type: _i1.NamedTypeNode(
+        name: _i1.NameNode(value: 'String'),
+        isNonNull: true,
+      ),
+    ),
+    _i1.FieldDefinitionNode(
+      name: _i1.NameNode(value: 'name'),
+      directives: [],
+      args: [],
+      type: _i1.NamedTypeNode(
+        name: _i1.NameNode(value: 'String'),
+        isNonNull: false,
+      ),
+    ),
+  ],
+);
 const PinType = _i1.ObjectTypeDefinitionNode(
   name: _i1.NameNode(value: 'PinType'),
   directives: [],
@@ -2734,6 +2819,15 @@ const PinType = _i1.ObjectTypeDefinitionNode(
       type: _i1.NamedTypeNode(
         name: _i1.NameNode(value: 'LatLngType'),
         isNonNull: true,
+      ),
+    ),
+    _i1.FieldDefinitionNode(
+      name: _i1.NameNode(value: 'poi'),
+      directives: [],
+      args: [],
+      type: _i1.NamedTypeNode(
+        name: _i1.NameNode(value: 'PinPoiType'),
+        isNonNull: false,
       ),
     ),
     _i1.FieldDefinitionNode(
@@ -5392,6 +5486,8 @@ const document = _i1.DocumentNode(definitions: [
   MobilityType,
   MoveRouteInput,
   Mutation,
+  PinPoiInput,
+  PinPoiType,
   PinType,
   PlaceResult,
   PointOfInterest,

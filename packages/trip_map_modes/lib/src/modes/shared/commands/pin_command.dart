@@ -2,10 +2,11 @@ import 'package:domain_core/domain_core.dart';
 import 'package:map_engine/map_engine.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:trip_map_modes/src/app_scope.dart';
+import 'package:trip_map_modes/src/objects/objects.dart';
 import 'package:path_editor/path_editor.dart';
 
-/// Pose un pin du voyage [tripId] en [position]. Renvoie son identifiant,
-/// null si le serveur a refusé.
+/// Pose un pin du voyage [tripId] en [position], lié à l'aménité qui s'y
+/// trouve. Renvoie son identifiant, null si le serveur a refusé.
 final class CreatePin extends Command<PinId> {
   const CreatePin({required this.tripId, required this.position});
   final TripId tripId;
@@ -16,7 +17,12 @@ final class CreatePin extends Command<PinId> {
     h
         .forTrip(tripId)
         .pinEditor
-        .createPin(h.camera.worldOffsetToLatLng(position))
+        .createPin(
+          // Sur le point même : le curseur s'y pose déjà exactement, et un
+          // lieu cherché tout près ne doit pas s'y lier.
+          h.poiNear(position, within: 1) ??
+              (position: h.camera.worldOffsetToLatLng(position), poi: null),
+        )
         .then((r) => r.map((pin) => pin.id)),
   );
 }
@@ -44,7 +50,8 @@ final class PatchPinPosition extends Command<Done> {
 }
 
 /// Le pin [pinId] est lâché : sa position part au serveur, et le
-/// déplacement devient un pas d'Annuler / Rétablir.
+/// déplacement devient un pas d'Annuler / Rétablir. Lâché sur une aménité, il
+/// s'y pose et lui est lié ; ailleurs, il n'est plus lié à rien.
 final class CommitPinMove extends Command<Done> {
   const CommitPinMove({required this.tripId, required this.pinId});
   final TripId tripId;
@@ -53,13 +60,18 @@ final class CommitPinMove extends Command<Done> {
   @override
   Future<Done?> handle(AppCommandScope h) async {
     final trip = h.forTrip(tripId);
-    final from = trip.pinEditor.serverPosition(pinId);
-    final result = await trip.pinEditor.commitPin(pinId);
+    final dropped = trip.pinEditor.currentPosition(pinId);
+    if (dropped == null) return null;
+    final from = trip.pinEditor.serverPlace(pinId);
+    final result = await trip.pinEditor.movePin(
+      pinId,
+      h.poiNear(h.camera.latLngToWorldOffset(dropped), within: MapPoi.reach) ??
+          (position: dropped, poi: null),
+    );
     result.fold((_) {}, (pin) {
-      if (from != null && from != pin.position) {
-        trip.history.recordAfter(
-          PinMoveStep(pin: pinId, from: from, to: pin.position),
-        );
+      final to = (position: pin.position, poi: pin.poi);
+      if (from != null && from != to) {
+        trip.history.recordAfter(PinMoveStep(pin: pinId, from: from, to: to));
       }
     });
     return const Done();

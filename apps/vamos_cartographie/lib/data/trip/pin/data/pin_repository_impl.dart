@@ -1,6 +1,5 @@
 import 'package:dartz/dartz.dart';
 import 'package:domain_core/domain_core.dart';
-import 'package:latlong2/latlong.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/core/erreur_handler.dart';
 import 'package:vamos_cartographie/data/trip/pin/data/mappers/pin_mappers.dart';
@@ -14,13 +13,13 @@ class PinRepositoryImpl extends PinRepository {
   @override
   Future<Either<Failure, PinRemoteModel>> createPin({
     required TripId tripId,
-    required LatLng latLng,
+    required PinPlace place,
     String title = '',
   }) {
     return guard(() async {
       final gqlResult = await remote.createPin(
         tripId: tripId,
-        latLng: latLng,
+        place: place,
         title: title,
       );
       return gqlResult.toDomain();
@@ -30,9 +29,9 @@ class PinRepositoryImpl extends PinRepository {
   @override
   Future<Either<Failure, PinRemoteModel>> movePin({
     required PinId id,
-    required LatLng latLng,
+    required PinPlace place,
   }) => guard(() async {
-    final gqlResult = await remote.movePin(id: id, latLng: latLng);
+    final gqlResult = await remote.movePin(id: id, place: place);
     return gqlResult.toDomain();
   });
 

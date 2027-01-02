@@ -292,8 +292,8 @@ type Mutation {
   updateWaypoint(id: UUID!, input: WaypointUpdateInput!): WaypointType!
   createBlankWaypointFromPosition(tripId: UUID!, latLng: LatLngInput!): WaypointType!
   deleteWaypoint(id: UUID!): Boolean!
-  createPin(tripId: UUID!, latLng: LatLngInput!, title: String! = ""): PinType!
-  updatePin(id: UUID!, title: String, location: LatLngInput, description: String, kind: WaypointKind): PinType!
+  createPin(tripId: UUID!, latLng: LatLngInput!, title: String! = "", poi: PinPoiInput = null): PinType!
+  updatePin(id: UUID!, title: String, location: LatLngInput, description: String, kind: WaypointKind, poi: PinPoiInput = null): PinType!
   deletePin(id: UUID!): Boolean!
   pinToWaypoint(id: UUID!): WaypointType!
   waypointToPin(id: UUID!): PinType!
@@ -326,12 +326,25 @@ type Mutation {
   retreatRoute(tripId: UUID!, input: MoveRouteInput!): EditRoutePayload!
 }
 
+input PinPoiInput {
+  id: String!
+  category: String!
+  name: String = null
+}
+
+type PinPoiType {
+  id: String!
+  category: String!
+  name: String
+}
+
 type PinType {
   id: UUID!
   title: String!
   kind: WaypointKind
   layer: String
   location: LatLngType!
+  poi: PinPoiType
   description: String!
 }
 

@@ -2,6 +2,14 @@ import 'package:domain_core/domain_core.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:trip_application/src/waypoint/domain/waypoint_kind.dart';
 
+/// L'aménité OpenStreetMap (camping, point d'eau...) sur laquelle un pin est
+/// posé : [id] est "node/123" ou "way/456", [category] une clé du serveur
+/// (`geosearch/poi_categories.py`).
+typedef PinPoi = ({String id, String category, String? name});
+
+/// Où est un pin : sur une aménité ([poi]), ou nulle part en particulier.
+typedef PinPlace = ({LatLng position, PinPoi? poi});
+
 /// Épingle flottante : un marqueur posé librement sur la carte, non ancré
 /// à la route.
 sealed class PinFields implements HasId {
@@ -17,6 +25,10 @@ sealed class PinFields implements HasId {
   /// Le calque sur lequel le pin est posé (son id), null s'il est libre :
   /// quand la route l'atteint, il devient une étape.
   String? get layer;
+
+  /// L'aménité sur laquelle le pin est posé, null s'il n'est sur aucune. Le
+  /// glisser ailleurs l'en détache.
+  PinPoi? get poi;
 }
 
 typedef PinId = Id<PinFields>;
@@ -30,6 +42,7 @@ final class PinRemoteModel implements PinFields {
     this.description = '',
     this.kind,
     this.layer,
+    this.poi,
   });
 
   @override
@@ -44,6 +57,8 @@ final class PinRemoteModel implements PinFields {
   final LatLng position;
   @override
   final String? layer;
+  @override
+  final PinPoi? poi;
 
   PinRemoteModel copyWith({
     PinId? id,
@@ -51,6 +66,7 @@ final class PinRemoteModel implements PinFields {
     String? description,
     WaypointKind? Function()? kind,
     LatLng? position,
+    PinPoi? Function()? poi,
   }) => PinRemoteModel(
     id: id ?? this.id,
     title: title ?? this.title,
@@ -58,6 +74,7 @@ final class PinRemoteModel implements PinFields {
     kind: kind == null ? this.kind : kind(),
     position: position ?? this.position,
     layer: layer,
+    poi: poi == null ? this.poi : poi(),
   );
 }
 
@@ -70,6 +87,7 @@ final class PinPatchModel implements Patch<PinRemoteModel>, PinFields {
     this.description = '',
     this.kind,
     this.layer,
+    this.poi,
     this.recomputing = false,
     this.error,
   });
@@ -85,6 +103,7 @@ final class PinPatchModel implements Patch<PinRemoteModel>, PinFields {
     kind: fields.kind,
     position: fields.position,
     layer: fields.layer,
+    poi: fields.poi,
     recomputing: recomputing,
     error: error,
   );
@@ -102,6 +121,8 @@ final class PinPatchModel implements Patch<PinRemoteModel>, PinFields {
   @override
   final String? layer;
   @override
+  final PinPoi? poi;
+  @override
   final bool recomputing;
   @override
   final Object? error;
@@ -112,6 +133,7 @@ final class PinPatchModel implements Patch<PinRemoteModel>, PinFields {
     String? description,
     WaypointKind? Function()? kind,
     LatLng? position,
+    PinPoi? Function()? poi,
     bool? recomputing,
     Object? error,
   }) => PinPatchModel(
@@ -121,6 +143,7 @@ final class PinPatchModel implements Patch<PinRemoteModel>, PinFields {
     kind: kind == null ? this.kind : kind(),
     position: position ?? this.position,
     layer: layer,
+    poi: poi == null ? this.poi : poi(),
     recomputing: recomputing ?? this.recomputing,
     error: error ?? this.error,
   );

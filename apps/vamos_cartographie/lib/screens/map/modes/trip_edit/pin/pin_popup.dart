@@ -4,7 +4,9 @@ import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/experimental/scope.dart';
 import 'package:trip_application/trip_application.dart';
+import 'package:vamos_cartographie/data/shared/geosearch/domain/point_of_interest.dart';
 import 'package:vamos_cartographie/data/trip/pin/injection/pin_store.dart';
+import 'package:vamos_cartographie/screens/shared/geosearch/poi_category_display.dart';
 import 'package:vamos_cartographie/screens/shared/waypoint/waypoint_kind_display.dart';
 import 'package:vamos_cartographie/screens/map/camera/map_camera_provider.dart';
 import 'package:vamos_cartographie/screens/map/engine/mode_machine.dart';
@@ -46,7 +48,7 @@ class PinPopup extends ConsumerWidget {
     final camera = ref.watch(mapCameraProvider);
     return MapPointMenu(
       at: camera.latLngToWorldOffset(fields.position),
-      title: fields.title.isEmpty ? context.l10n.pinUntitled : fields.title,
+      title: _title(context.l10n, fields),
       description: _description(context.l10n, fields),
       actions: [
         MapMenuAction(
@@ -71,9 +73,30 @@ class PinPopup extends ConsumerWidget {
     );
   }
 
-  /// Sa description, et s'il est posé sur un calque, ce que ça lui promet.
+  static String? _category(AppLocalizations l10n, PinFields fields) =>
+      PoiCategory.fromKey(fields.poi?.category ?? '')?.label(l10n);
+
+  /// Son titre ; à défaut, le nom de l'aménité où il est posé, ou ce qu'elle
+  /// est.
+  static String _title(AppLocalizations l10n, PinFields fields) {
+    if (fields.title.isNotEmpty) return fields.title;
+    return fields.poi?.name ?? _category(l10n, fields) ?? l10n.pinUntitled;
+  }
+
+  /// L'aménité où il est posé, sans redire ce que le titre montre déjà.
+  static String? _poi(AppLocalizations l10n, PinFields fields) {
+    final parts = [
+      ?_category(l10n, fields),
+      ?fields.poi?.name,
+    ].where((part) => part != _title(l10n, fields));
+    return parts.isEmpty ? null : parts.join(' · ');
+  }
+
+  /// L'aménité liée, sa description, et s'il est posé sur un calque, ce que ça
+  /// lui promet.
   static String? _description(AppLocalizations l10n, PinFields fields) {
     final lines = [
+      ?_poi(l10n, fields),
       if (fields.description.isNotEmpty) fields.description,
       if (fields.layer != null)
         l10n.pinOnLayer,
@@ -169,7 +192,10 @@ class _PinEditDialogState extends State<_PinEditDialog> {
             controller: _title,
             autofocus: true,
             textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(labelText: context.l10n.contentTitleHint),
+            decoration: InputDecoration(
+              labelText: context.l10n.contentTitleHint,
+              hintText: widget.fields.poi?.name,
+            ),
           ),
           TextField(
             controller: _description,

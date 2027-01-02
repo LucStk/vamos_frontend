@@ -151,9 +151,10 @@ final class _History with HistoryRunner<EditStep>, TripHistory {
   Future<void> replaySketch(SketchStep step, {required bool back}) =>
       editor.replaySketch(step, back: back);
 
-  final movedPins = <(PinId, LatLng)>[];
+  final movedPins = <(PinId, PinPlace)>[];
   @override
-  Future<void> movePin(PinId pin, LatLng to) async => movedPins.add((pin, to));
+  Future<void> movePin(PinId pin, PinPlace to) async =>
+      movedPins.add((pin, to));
 
   final restoredLayers = <LayerSnapshot>[];
   @override
@@ -919,19 +920,22 @@ void main() {
   group('pins et arêtes désignées', () {
     test("un pin déplacé s'annule et se rétablit", () async {
       final pin = PinId('p');
-      editor.history.recordAfter(
-        PinMoveStep(pin: pin, from: const LatLng(0, 0), to: const LatLng(1, 1)),
+      const from = (
+        position: LatLng(0, 0),
+        poi: (id: 'way/42', category: 'camping', name: 'Camping du Lac'),
       );
+      const to = (position: LatLng(1, 1), poi: null);
+      editor.history.recordAfter(PinMoveStep(pin: pin, from: from, to: to));
       await editor.writes;
       expect(editor.history.state.canUndo, isTrue);
 
       editor.undo();
       await editor.writes;
-      expect(editor.history.movedPins.last, (pin, const LatLng(0, 0)));
+      expect(editor.history.movedPins.last, (pin, from));
 
       editor.redo();
       await editor.writes;
-      expect(editor.history.movedPins.last, (pin, const LatLng(1, 1)));
+      expect(editor.history.movedPins.last, (pin, to));
     });
 
     test("supprimer un calque désigné s'annule", () async {

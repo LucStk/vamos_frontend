@@ -13,7 +13,8 @@ class GCreatePinVars {
   const GCreatePinVars({
     required this.tripId,
     required this.latLng,
-    required this.title,
+    this.title,
+    this.poi = const Value.absent(),
   });
 
   factory GCreatePinVars.fromJson(Map<String, dynamic> json) {
@@ -21,7 +22,13 @@ class GCreatePinVars {
       tripId: (json['tripId'] as String),
       latLng:
           _i1.GLatLngInput.fromJson((json['latLng'] as Map<String, dynamic>)),
-      title: (json['title'] as String),
+      title: json['title'] == null ? null : (json['title'] as String),
+      poi: json.containsKey('poi')
+          ? Value.present(json['poi'] == null
+              ? null
+              : _i1.GPinPoiInput.fromJson(
+                  (json['poi'] as Map<String, dynamic>)))
+          : Value.absent(),
     );
   }
 
@@ -29,7 +36,9 @@ class GCreatePinVars {
 
   final _i1.GLatLngInput latLng;
 
-  final String title;
+  final String? title;
+
+  final Value<_i1.GPinPoiInput> poi;
 
   Map<String, dynamic> toJson() {
     final _$result = <String, dynamic>{};
@@ -38,7 +47,14 @@ class GCreatePinVars {
     final _$latLngValue = this.latLng;
     _$result['latLng'] = _$latLngValue.toJson();
     final _$titleValue = this.title;
-    _$result['title'] = _$titleValue;
+    if (_$titleValue != null) {
+      _$result['title'] = _$titleValue;
+    }
+    final _$poiValue = this.poi;
+    if (_$poiValue.isPresent) {
+      final _$poiRequired = _$poiValue.requireValue;
+      _$result['poi'] = _$poiRequired == null ? null : _$poiRequired.toJson();
+    }
     return _$result;
   }
 
@@ -46,11 +62,14 @@ class GCreatePinVars {
     String? tripId,
     _i1.GLatLngInput? latLng,
     String? title,
+    bool titleIsSet = false,
+    Value<_i1.GPinPoiInput>? poi,
   }) {
     return GCreatePinVars(
       tripId: tripId ?? this.tripId,
       latLng: latLng ?? this.latLng,
-      title: title ?? this.title,
+      title: title != null || titleIsSet ? title : this.title,
+      poi: poi ?? this.poi,
     );
   }
 
@@ -68,7 +87,7 @@ class GCreatePinVars {
 
   @override
   String toString() {
-    return 'GCreatePinVars(tripId: $tripId, latLng: $latLng, title: $title)';
+    return 'GCreatePinVars(tripId: $tripId, latLng: $latLng, title: $title, poi: $poi)';
   }
 }
 
@@ -79,6 +98,7 @@ class GUpdatePinVars {
     this.location = const Value.absent(),
     this.description = const Value.absent(),
     this.kind = const Value.absent(),
+    this.poi = const Value.absent(),
   });
 
   factory GUpdatePinVars.fromJson(Map<String, dynamic> json) {
@@ -104,6 +124,12 @@ class GUpdatePinVars {
               ? null
               : _i1.GWaypointKind.fromJson((json['kind'] as String)))
           : Value.absent(),
+      poi: json.containsKey('poi')
+          ? Value.present(json['poi'] == null
+              ? null
+              : _i1.GPinPoiInput.fromJson(
+                  (json['poi'] as Map<String, dynamic>)))
+          : Value.absent(),
     );
   }
 
@@ -116,6 +142,8 @@ class GUpdatePinVars {
   final Value<String> description;
 
   final Value<_i1.GWaypointKind> kind;
+
+  final Value<_i1.GPinPoiInput> poi;
 
   Map<String, dynamic> toJson() {
     final _$result = <String, dynamic>{};
@@ -144,6 +172,11 @@ class GUpdatePinVars {
       _$result['kind'] =
           _$kindRequired == null ? null : _$kindRequired.toJson();
     }
+    final _$poiValue = this.poi;
+    if (_$poiValue.isPresent) {
+      final _$poiRequired = _$poiValue.requireValue;
+      _$result['poi'] = _$poiRequired == null ? null : _$poiRequired.toJson();
+    }
     return _$result;
   }
 
@@ -153,6 +186,7 @@ class GUpdatePinVars {
     Value<_i1.GLatLngInput>? location,
     Value<String>? description,
     Value<_i1.GWaypointKind>? kind,
+    Value<_i1.GPinPoiInput>? poi,
   }) {
     return GUpdatePinVars(
       id: id ?? this.id,
@@ -160,6 +194,7 @@ class GUpdatePinVars {
       location: location ?? this.location,
       description: description ?? this.description,
       kind: kind ?? this.kind,
+      poi: poi ?? this.poi,
     );
   }
 
@@ -177,7 +212,7 @@ class GUpdatePinVars {
 
   @override
   String toString() {
-    return 'GUpdatePinVars(id: $id, title: $title, location: $location, description: $description, kind: $kind)';
+    return 'GUpdatePinVars(id: $id, title: $title, location: $location, description: $description, kind: $kind, poi: $poi)';
   }
 }
 

@@ -66,7 +66,7 @@ final class PinItemProvider
   }
 }
 
-String _$pinItemHash() => r'76f1d4873baf69c7a99fb609060c8f9454271d02';
+String _$pinItemHash() => r'1cf0b2d660d1c0394474316e41e18cc40ce64e2f';
 
 final class PinItemFamily extends $Family
     with $FunctionalFamilyOverride<PinItem, (TripId, PinId, MapCameraReader)> {

@@ -6,6 +6,11 @@ fragment PinDetails on PinType {
     kind
     layer
     description
+    poi {
+        id
+        category
+        name
+    }
     location {
         ...LatLng
     }
