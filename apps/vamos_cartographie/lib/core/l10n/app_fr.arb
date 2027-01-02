@@ -512,6 +512,46 @@
   "magnetNoWay": "Aucune voie à suivre ici, trait non recalé",
   "magnetOffline": "Réseau indisponible, trait non recalé",
   "magnetFailed": "Le recalage a échoué, trait non recalé",
+  "pencilLayer": "{layer} · {mobility}",
+  "@pencilLayer": {
+    "placeholders": {
+      "layer": { "type": "String" },
+      "mobility": { "type": "String" }
+    }
+  },
+  "pencilContinues": "Prolonge {layer}",
+  "@pencilContinues": {
+    "placeholders": {
+      "layer": { "type": "String" }
+    }
+  },
+  "pencilRedraws": "Redessine {layer}",
+  "@pencilRedraws": {
+    "placeholders": {
+      "layer": { "type": "String" }
+    }
+  },
+  "pencilNewLayer": "Nouveau calque · {mobility}",
+  "@pencilNewLayer": {
+    "placeholders": {
+      "mobility": { "type": "String" }
+    }
+  },
+  "pencilNewLayerAfter": "Nouveau calque · {mobility}, à la suite de {layer}",
+  "@pencilNewLayerAfter": {
+    "placeholders": {
+      "mobility": { "type": "String" },
+      "layer": { "type": "String" }
+    }
+  },
+  "pencilNewLayerFrom": "Nouveau calque · {mobility}, depuis {layer}",
+  "@pencilNewLayerFrom": {
+    "placeholders": {
+      "mobility": { "type": "String" },
+      "layer": { "type": "String" }
+    }
+  },
+  "pencilIdle": "Tracez depuis un tracé ou la route",
   "undo": "Annuler",
   "redo": "Rétablir",
   "pinPlace": "Placer un pin",

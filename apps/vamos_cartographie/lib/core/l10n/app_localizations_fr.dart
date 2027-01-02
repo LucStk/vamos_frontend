@@ -1122,6 +1122,39 @@ class AppLocalizationsFr extends AppLocalizations {
   String get magnetFailed => 'Le recalage a échoué, trait non recalé';
 
   @override
+  String pencilLayer(String layer, String mobility) {
+    return '$layer · $mobility';
+  }
+
+  @override
+  String pencilContinues(String layer) {
+    return 'Prolonge $layer';
+  }
+
+  @override
+  String pencilRedraws(String layer) {
+    return 'Redessine $layer';
+  }
+
+  @override
+  String pencilNewLayer(String mobility) {
+    return 'Nouveau calque · $mobility';
+  }
+
+  @override
+  String pencilNewLayerAfter(String mobility, String layer) {
+    return 'Nouveau calque · $mobility, à la suite de $layer';
+  }
+
+  @override
+  String pencilNewLayerFrom(String mobility, String layer) {
+    return 'Nouveau calque · $mobility, depuis $layer';
+  }
+
+  @override
+  String get pencilIdle => 'Tracez depuis un tracé ou la route';
+
+  @override
   String get undo => 'Annuler';
 
   @override

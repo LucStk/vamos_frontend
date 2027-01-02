@@ -25,8 +25,9 @@ import 'package:path_editor/src/model/mobility_type.dart';
 /// suffit, puisqu'une intention qui ne change rien rend déjà `this`.
 /// Le trait en cours, s'il est parti d'une arête gardée : combien de ses
 /// premiers points sont restés posés sur elle, où sur elle était le dernier,
-/// et si le doigt l'a quittée depuis.
-typedef SketchTrail = ({int count, double position, bool left});
+/// si le doigt l'a quittée depuis, et s'il est sur elle maintenant ([on]) :
+/// l'ayant quittée, il peut y revenir.
+typedef SketchTrail = ({int count, double position, bool left, bool on});
 
 final class SketchEditorState {
   const SketchEditorState({
@@ -121,24 +122,32 @@ final class SketchEditorState {
 
   /// Le tracé vient de s'ouvrir sur une arête gardée, en [position] sur elle.
   SketchEditorState leavingFrom(double position) =>
-      _withTrail((count: 0, position: position, left: false));
+      _withTrail((count: 0, position: position, left: false, on: true));
 
   /// Le doigt parti d'une arête gardée est encore sur elle, en [position].
   SketchEditorState alongTrail(double position) => switch (trail) {
-    (:final count, left: false, position: _) => _withTrail((
+    (:final count, left: false, position: _, on: _) => _withTrail((
       count: count + 1,
       position: position,
       left: false,
+      on: true,
     )),
-    _ => this,
+    final back? => _withTrail((
+      count: back.count,
+      position: back.position,
+      left: true,
+      on: true,
+    )),
+    null => this,
   };
 
   /// Le doigt parti d'une arête gardée l'a quittée.
   SketchEditorState offTrail() => switch (trail) {
-    (:final count, :final position, left: false) => _withTrail((
+    (:final count, :final position, left: _, on: true) => _withTrail((
       count: count,
       position: position,
       left: true,
+      on: false,
     )),
     _ => this,
   };

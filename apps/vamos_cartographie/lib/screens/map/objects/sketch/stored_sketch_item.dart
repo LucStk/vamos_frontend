@@ -22,6 +22,7 @@ final class StoredSketchItem extends LineItem {
     required this.polyline,
     this.focused = false,
     this.muted = false,
+    this.faded = false,
   });
 
   @override
@@ -43,6 +44,9 @@ final class StoredSketchItem extends LineItem {
 
   /// Voir la documentation de la classe.
   final bool muted;
+
+  /// Pâlie : le crayon dessine dans un autre calque.
+  final bool faded;
 
   @override
   bool isHitAt(WorldOffset p, double zoomScale) =>
@@ -69,14 +73,14 @@ final class StoredSketchItem extends LineItem {
     // Le moteur a déjà lissé le poids : il n'y a qu'à composer.
     radius: muted
         ? 2.5.px
-        : (2.5 +
-                  2 *
-                      (focused
-                          ? 1.0
-                          : context.weights[VisualTrait.selected]))
+        : (2.5 + 2 * (focused ? 1.0 : context.weights[VisualTrait.selected]))
               .px,
     time: context.time,
     // Sans teinte, le style rend son gris transparent.
-    tint: muted ? null : MobilityAppearances.of(mobility).color,
+    tint: muted
+        ? null
+        : MobilityAppearances.of(
+            mobility,
+          ).color.withValues(alpha: faded ? 0.35 : 1),
   );
 }

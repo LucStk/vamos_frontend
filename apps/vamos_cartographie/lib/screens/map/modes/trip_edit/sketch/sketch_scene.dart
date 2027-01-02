@@ -1,9 +1,11 @@
 // scene_composition.dart
+import 'package:path_editor/path_editor.dart';
 import 'package:riverpod/riverpod.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/screens/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/screens/map/engine/sketch_editor.dart';
 import 'package:vamos_cartographie/screens/map/modes/trip_edit/sketch/magnet/magnet_item.dart';
+import 'package:vamos_cartographie/screens/map/modes/trip_edit/sketch/pencil_line.dart';
 import 'package:vamos_cartographie/screens/map/objects/annotations/providers/localization_item_provider.dart';
 import 'package:vamos_cartographie/screens/map/objects/annotations/providers/search_result_item_provider.dart';
 import 'package:vamos_cartographie/screens/map/objects/pencil/eraser_item.dart';
@@ -35,6 +37,7 @@ SceneSpec sketchScene(TripId tripId) => SceneSpec(
       ref,
       tripId,
       cam,
+      handles: true,
       except: _drawsLive(ref)
           ? ref.watch(
               currentSketchEditorProvider.select((e) => e.draft?.target),
@@ -47,6 +50,12 @@ SceneSpec sketchScene(TripId tripId) => SceneSpec(
       ref,
       tripId,
       cam,
+      drawnIn: switch (ref.watch(pencilAimProvider(tripId))) {
+        AimContinue(:final sketchId) || AimRedraw(:final sketchId) => sketchId,
+        // Le calque neuf n'est pas encore gardé : celui d'où il part reste.
+        AimNew(:final from) => from,
+        null => null,
+      },
       // L'arête du tracé vivant : c'est l'engine qui la montre, pas le
       // disque. Son tracé, lui, reste affiché : une branche se dessine à côté
       // de son hôte.

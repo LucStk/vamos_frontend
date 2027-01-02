@@ -216,13 +216,15 @@ void main() {
       'compte ses points sur l\'arête, puis retient qu\'il l\'a quittée',
       () {
         var e = _started().leavingFrom(2);
-        expect(e.trail, (count: 0, position: 2.0, left: false));
+        expect(e.trail, (count: 0, position: 2.0, left: false, on: true));
         e = e.extended(_w(1, 0)).alongTrail(2.5);
-        expect(e.trail, (count: 1, position: 2.5, left: false));
+        expect(e.trail, (count: 1, position: 2.5, left: false, on: true));
         e = e.extended(_w(2, 0)).offTrail();
-        expect(e.trail, (count: 1, position: 2.5, left: true));
-        // Parti, le doigt qui repasse sur l'arête ne compte plus.
-        expect(e.alongTrail(3), same(e));
+        expect(e.trail, (count: 1, position: 2.5, left: true, on: false));
+        // Parti, le doigt qui repasse sur l'arête ne compte plus : on sait
+        // seulement qu'il y est.
+        e = e.alongTrail(3);
+        expect(e.trail, (count: 1, position: 2.5, left: true, on: true));
       },
     );
 

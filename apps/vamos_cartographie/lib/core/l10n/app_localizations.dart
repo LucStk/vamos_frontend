@@ -2099,6 +2099,48 @@ abstract class AppLocalizations {
   /// **'Le recalage a échoué, trait non recalé'**
   String get magnetFailed;
 
+  /// No description provided for @pencilLayer.
+  ///
+  /// In fr, this message translates to:
+  /// **'{layer} · {mobility}'**
+  String pencilLayer(String layer, String mobility);
+
+  /// No description provided for @pencilContinues.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prolonge {layer}'**
+  String pencilContinues(String layer);
+
+  /// No description provided for @pencilRedraws.
+  ///
+  /// In fr, this message translates to:
+  /// **'Redessine {layer}'**
+  String pencilRedraws(String layer);
+
+  /// No description provided for @pencilNewLayer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau calque · {mobility}'**
+  String pencilNewLayer(String mobility);
+
+  /// No description provided for @pencilNewLayerAfter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau calque · {mobility}, à la suite de {layer}'**
+  String pencilNewLayerAfter(String mobility, String layer);
+
+  /// No description provided for @pencilNewLayerFrom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau calque · {mobility}, depuis {layer}'**
+  String pencilNewLayerFrom(String mobility, String layer);
+
+  /// No description provided for @pencilIdle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tracez depuis un tracé ou la route'**
+  String get pencilIdle;
+
   /// No description provided for @undo.
   ///
   /// In fr, this message translates to:

@@ -1268,6 +1268,62 @@ void main() {
     });
   });
 
+  group('dans quel calque va le trait', () {
+    PencilAim? aim() => PencilAim.of(editor.state, repo.sketches);
+
+    test('calque neuf, puis ce calque, jusqu\'à ce qu\'on l\'annule', () async {
+      expect(aim(), isNull);
+      editor.dispatch(.start(_anchor));
+      expect(aim(), const AimNew());
+      _stroke(editor, [_w(1, 0), _w(2, 0)]);
+      await editor.writes;
+      expect(aim(), AimContinue(repo.sketches.single.id));
+      editor.undo();
+      await editor.writes;
+      expect(aim(), const AimNew());
+    });
+
+    test('changer de mobilité annonce un calque à la suite', () async {
+      editor.dispatch(.chooseMobility(MobilityType.bike));
+      editor.dispatch(.start(_anchor));
+      _stroke(editor, [_w(1, 0), _w(2, 0)]);
+      await editor.writes;
+      final id = repo.sketches.single.id;
+      editor.dispatch(.chooseMobility(MobilityType.train));
+      await editor.writes;
+      expect(aim(), AimNew(from: id, atEnd: true));
+      editor.dispatch(.chooseMobility(MobilityType.bike));
+      expect(aim(), AimContinue(id));
+    });
+
+    test(
+      'parti d\'un tracé : redessin sur lui, calque neuf ailleurs',
+      () async {
+        editor.dispatch(.start(_anchor));
+        _stroke(editor, [_w(1, 0), _w(2, 0), _w(3, 0)]);
+        await editor.writes;
+        editor.dispatch(const .forgetInMemory());
+        final sketch = repo.sketches.single;
+        editor.dispatch(
+          .startOnSketch(
+            sketchId: sketch.id,
+            edgeId: sketch.edges.single.id,
+            position: 1,
+          ),
+        );
+        editor.dispatch(.alongSketch(_w(1.5, 0), position: 1.5));
+        expect(aim(), AimRedraw(sketch.id));
+        editor.dispatch(.offSketch(_w(1.6, 2)));
+        expect(aim(), AimNew(from: sketch.id));
+        // Revenu dessus : il la redessine.
+        editor.dispatch(.alongSketch(_w(2, 0), position: 2));
+        expect(aim(), AimRedraw(sketch.id));
+        editor.dispatch(.offSketch(_w(2, 2)));
+        expect(aim(), AimNew(from: sketch.id));
+      },
+    );
+  });
+
   group('le reste des intentions', () {
     test('le crayon se sème sans remplacer un choix', () {
       editor.dispatch(.seedMobility(MobilityType.train));

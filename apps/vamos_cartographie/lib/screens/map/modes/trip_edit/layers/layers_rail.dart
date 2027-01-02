@@ -10,10 +10,10 @@ import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/screens/shared/trip/mobility_type_display.dart';
 import 'package:vamos_cartographie/data/trip/route/injection/stored_sketches_store.dart';
 import 'package:vamos_cartographie/screens/map/camera/map_camera_provider.dart';
-import 'package:vamos_cartographie/screens/map/engine/sketch_editor.dart';
 import 'package:vamos_cartographie/screens/map/engine/mode_machine.dart';
 import 'package:vamos_cartographie/screens/map/modes/trip_edit/gps/gps_confrontation_dialog.dart';
 import 'package:vamos_cartographie/screens/map/modes/trip_edit/layers/hidden_layers.dart';
+import 'package:vamos_cartographie/screens/map/modes/trip_edit/sketch/pencil_line.dart';
 import 'package:vamos_cartographie/screens/map/objects/route/segment/appearance/mobility_appearance.dart';
 import 'package:vamos_cartographie/core/l10n/l10n.dart';
 import 'package:vamos_cartographie/ui_kit/views/anchored_popup.dart';
@@ -41,7 +41,8 @@ class LayersRail extends ConsumerStatefulWidget {
 
   final TripId tripId;
 
-  /// Le mode d'édition : le crayon en main, le calque qu'il redessine se voit.
+  /// Le mode d'édition : le crayon en main, la ligne qui dit où il dessine
+  /// ([PencilLine]) prend la place des calques.
   final TripMode mode;
 
   @override
@@ -96,6 +97,9 @@ class _LayersRailState extends ConsumerState<LayersRail> {
       _gapAt = gap;
     });
   }
+
+  /// Le dernier calque où le crayon a dessiné, une fois reposé.
+  Id<StoredSketch>? _drawn;
 
   /// La carte bouge sous la main de l'utilisateur.
   bool _moving = false;
@@ -380,8 +384,29 @@ class _LayersRailState extends ConsumerState<LayersRail> {
     if (_open == key) setState(() => _open = null);
   }
 
+  /// Le crayon pris : les fiches et la sélection se referment, la carte ne
+  /// met plus en avant que le calque où il dessine.
+  @override
+  void didUpdateWidget(LayersRail old) {
+    super.didUpdateWidget(old);
+    if (widget.mode is! SketchToolMode || old.mode is SketchToolMode) return;
+    _open = null;
+    _selected = null;
+    _drawn = null;
+    final focus = ref.read(layersInFocusProvider(_tripId).notifier);
+    WidgetsBinding.instance.addPostFrameCallback((_) => focus.show(const {}));
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (widget.mode is SketchToolMode) {
+      switch (ref.watch(pencilAimProvider(_tripId))) {
+        case AimContinue(:final sketchId) || AimRedraw(:final sketchId):
+          _drawn = sketchId;
+        case _:
+      }
+      return PencilLine(_tripId);
+    }
     final scheme = Theme.of(context).colorScheme;
     final sketches =
         ref.watch(storedSketchesProvider(_tripId)).value ?? const [];
@@ -400,11 +425,8 @@ class _LayersRailState extends ConsumerState<LayersRail> {
         f.title ?? context.l10n.layerFolderNumbered(folders.indexOf(f) + 1);
     // Le numéro d'un calque suit sa naissance, pas sa place : il ne change
     // pas quand on le range.
-    final sketchIds = [for (final p in sketches) p.id.value];
     final compositionIds = [for (final c in compositions) c.id.value];
-    String nameOf(StoredSketch p) =>
-        p.title ??
-        context.l10n.layerNumbered(numberByBirth(p.id.value, sketchIds));
+    String nameOf(StoredSketch p) => layerNameOf(context.l10n, p, sketches);
     String compositionName(StoredComposition c) =>
         c.title ??
         context.l10n.layerAssemblyNumbered(
@@ -414,16 +436,11 @@ class _LayersRailState extends ConsumerState<LayersRail> {
     bool anyShown(Iterable<String> ids) =>
         ids.any((id) => !hidden.contains(Id<StoredSketch>(id)));
 
-    final pencil = widget.mode is SketchEdition;
-    final sourceId = ref.watch(
-      currentSketchEditorProvider.select((s) => s.target?.sketchId),
-    );
-
-    // Le calque désigné sur la carte, ou celui que le crayon redessine : la
-    // barre le montre comme tel.
+    // Le calque désigné sur la carte, ou celui que le crayon vient de quitter :
+    // la barre le montre comme tel.
     final selectedSketch = switch (ref.watch(modeSelectionProvider)) {
       MapSketchEdge(:final sketchId) => sketchId,
-      _ => pencil ? sourceId : null,
+      _ => _open == null && _selected == null ? _drawn : null,
     };
 
     // Les groupes ouverts : un fond grisé, d'autant plus soutenu qu'il est

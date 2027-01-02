@@ -11,6 +11,7 @@ import 'package:map_canvas/map_canvas.dart';
 import 'package:vamos_cartographie/screens/map/objects/sketch/sketch_node_item.dart';
 import 'package:vamos_cartographie/screens/map/objects/sketch/sketch_tip_item.dart';
 import 'package:vamos_cartographie/screens/map/objects/sketch/stored_sketch_item.dart';
+import 'package:vamos_cartographie/screens/map/objects/route/segment/appearance/mobility_appearance.dart';
 import 'package:vamos_cartographie/screens/map/objects/shared/mobility_runs.dart';
 import 'package:path_editor/path_editor.dart';
 
@@ -24,13 +25,15 @@ import 'package:path_editor/path_editor.dart';
 ///
 /// Chaque arête se désigne d'un toucher : `TripEditMode` la sélectionne, et le
 /// dock propose d'en faire quelque chose. [muted] : en lecture, un fond gris
-/// transparent que le doigt ne voit pas.
+/// transparent que le doigt ne voit pas. [drawnIn] : le calque où le crayon
+/// dessine ; les autres pâlissent.
 List<StoredSketchItem> storedSketchItems(
   Ref ref,
   TripId tripId,
   MapCameraReader camera, {
   SketchTarget? except,
   bool muted = false,
+  Id<StoredSketch>? drawnIn,
 }) {
   // La gomme montre ce qu'elle laisse avant que le disque ne l'ait. Sinon,
   // pas encore lu ou illisible : la carte montre la route seule.
@@ -83,6 +86,7 @@ List<StoredSketchItem> storedSketchItems(
             polyline: RoutePolyline(world),
             focused: focus.contains(sketch.id),
             muted: muted,
+            faded: drawnIn != null && sketch.id != drawnIn,
           ),
         );
       }
@@ -95,12 +99,13 @@ List<StoredSketchItem> storedSketchItems(
 /// prolonge un tracé.
 ///
 /// Mêmes tracés que [storedSketchItems], et même arête retirée ([except]) : son
-/// bout est la pointe du crayon.
+/// bout est la pointe du crayon. [handles] : les bouts libres se voient.
 List<SceneItem> sketchNodeItems(
   Ref ref,
   TripId tripId,
   MapCameraReader camera, {
   SketchTarget? except,
+  bool handles = false,
 }) {
   final route = ref.watch(routeStoreProvider(tripId)).route?.current;
   if (route == null) return const [];
@@ -144,6 +149,9 @@ List<SceneItem> sketchNodeItems(
             edgeId: edge.id,
           ),
           worldPosition: camera.latLngToWorldOffset(sketch.node(edge.to).point),
+          color: handles
+              ? MobilityAppearances.of(edge.mobilities.last.value).color
+              : null,
         ),
       );
     }

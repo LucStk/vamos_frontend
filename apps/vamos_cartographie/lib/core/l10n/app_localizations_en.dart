@@ -1109,6 +1109,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get magnetFailed => 'Snapping failed, line not snapped';
 
   @override
+  String pencilLayer(String layer, String mobility) {
+    return '$layer · $mobility';
+  }
+
+  @override
+  String pencilContinues(String layer) {
+    return 'Extends $layer';
+  }
+
+  @override
+  String pencilRedraws(String layer) {
+    return 'Redraws $layer';
+  }
+
+  @override
+  String pencilNewLayer(String mobility) {
+    return 'New layer · $mobility';
+  }
+
+  @override
+  String pencilNewLayerAfter(String mobility, String layer) {
+    return 'New layer · $mobility, following $layer';
+  }
+
+  @override
+  String pencilNewLayerFrom(String mobility, String layer) {
+    return 'New layer · $mobility, from $layer';
+  }
+
+  @override
+  String get pencilIdle => 'Draw from a line or the route';
+
+  @override
   String get undo => 'Undo';
 
   @override

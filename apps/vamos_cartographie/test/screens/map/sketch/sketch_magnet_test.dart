@@ -285,4 +285,48 @@ void main() {
     expect(asked, isEmpty);
     expect(draft().sources.single.value, GeometrySource.drawn);
   });
+
+  testWidgets('crayon en main, une ligne dit dans quel calque il dessine', (
+    tester,
+  ) async {
+    await pumpPencil(tester);
+    final editor = container.read(sketchEditorProvider(_trip).notifier);
+    editor.dispatch(const .chooseMobility(MobilityType.bike));
+    await settle(tester);
+    expect(find.text('Nouveau calque · vélo'), findsOneWidget);
+    expect(find.byTooltip('Calques'), findsNothing);
+
+    await draw(tester, const Offset(0, -60));
+    expect(find.text('Calque 1 · vélo'), findsOneWidget);
+
+    // Le doigt dessine.
+    final camera = container.read(mapCameraProvider);
+    final finger = await tester.startGesture(
+      camera.worldToScreen(draft().tip).value,
+    );
+    await finger.moveBy(const Offset(30, 0));
+    await finger.moveBy(const Offset(30, 0));
+    await tester.pump();
+    expect(find.text('Prolonge Calque 1'), findsOneWidget);
+    await finger.up();
+    await settle(tester);
+
+    editor.dispatch(const .chooseMobility(MobilityType.train));
+    await settle(tester);
+    expect(
+      find.text('Nouveau calque · train, à la suite de Calque 1'),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+    final pencil = tester.getRect(find.byTooltip('Crayon'));
+
+    // Reposé : les calques reviennent, sans que les outils bougent.
+    await tester.tap(find.byTooltip('Crayon'));
+    await settle(tester);
+    expect(find.byTooltip('Calque 1'), findsOneWidget);
+    expect(
+      tester.getRect(find.byTooltip('Crayon')).center.dy,
+      pencil.center.dy,
+    );
+  });
 }

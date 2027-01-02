@@ -24,6 +24,7 @@ export 'src/bridge/sketch_restore.dart';
 
 export 'src/eraser/sketch_rub.dart';
 
+export 'src/editor/pencil_aim.dart';
 export 'src/editor/sketch_editor.dart';
 export 'src/editor/sketch_editor_state.dart';
 export 'src/editor/sketch_step.dart';
