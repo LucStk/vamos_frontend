@@ -255,7 +255,7 @@ CursorMove? moveRouteCursor(
   List<LatLng>? oriented(RoutePiece piece) {
     final line = lines[piece.layer];
     if (line == null) return null;
-    return piece.reversed ? line.reversed.toList() : line;
+    return piece.reversed ? _reversed(line) : line;
   }
 
   if (source != null) {
@@ -395,7 +395,7 @@ List<RoutePiece>? _pathTo(
       if (used.contains(id)) continue;
       for (final reversed in [false, true]) {
         if (seen.contains((id, reversed))) continue;
-        final ahead = reversed ? other.reversed.toList() : other;
+        final ahead = reversed ? _reversed(other) : other;
         List<RoutePiece>? path;
         LatLng? entry;
         if (_planar(end, ahead.first) <= joinDistance) {
@@ -467,9 +467,22 @@ const _targetTie = 1e-9;
 
 List<LatLng>? _lineOf(StoredSketch? sketch, bool reversed) {
   if (sketch == null || sketch.edges.length != 1) return null;
-  final line = sketch.line;
-  return reversed ? line.reversed.toList() : line;
+  return reversed ? _reversed(sketch.line) : sketch.line;
 }
+
+/// [line] à rebours. Gardée avec elle : pendant qu'on tient le curseur, les
+/// mêmes calques se relisent à chaque image.
+List<LatLng> _reversed(List<LatLng> line) =>
+    _reversedLines[line] ??= List.unmodifiable(line.reversed);
+
+final _reversedLines = Expando<List<LatLng>>();
+
+/// La longueur de chaque arête de [line], gardée avec elle.
+List<double> _lengthsOf(List<LatLng> line) => _edgeLengths[line] ??= [
+  for (var i = 0; i + 1 < line.length; i++) _planar(line[i], line[i + 1]),
+];
+
+final _edgeLengths = Expando<List<double>>();
 
 /// Les portions de mobilité du calque, dans le sens du morceau.
 List<StoredSpan<MobilityType>> _spansOf(
@@ -513,34 +526,37 @@ _At? _locateWithin(
   double? before,
   double tie = _tieDistance,
 }) {
-  final lengths = [
-    for (var i = 0; i + 1 < line.length; i++) _planar(line[i], line[i + 1]),
-  ];
+  final lengths = _lengthsOf(line);
   final total = lengths.fold<double>(0, (a, b) => a + b);
-  final candidates = <(double, _At)>[];
+  final candidates = <({double d, int edge, double offset, double along})>[];
+  var best = double.infinity;
   var walked = 0.0;
   for (var i = 0; i < lengths.length; i++) {
     final (t, d) = projectOnSegment(point, line[i], line[i + 1]);
-    final a = line[i];
-    final b = line[i + 1];
-    final p = LatLng(
-      a.latitude + (b.latitude - a.latitude) * t,
-      a.longitude + (b.longitude - a.longitude) * t,
-    );
     final f = total > 0 ? (walked + lengths[i] * t) / total : 0.0;
     walked += lengths[i];
     if (after != null && f <= after + _eps) continue;
     if (before != null && f >= before - _eps) continue;
-    candidates.add((d, (edge: i, offset: t, point: p, along: f)));
+    if (d > best + tie) continue;
+    if (d < best) best = d;
+    candidates.add((d: d, edge: i, offset: t, along: f));
   }
   if (candidates.isEmpty) return null;
-  final best = candidates.map((c) => c.$1).reduce(math.min);
-  final ties = [
-    for (final (d, at) in candidates)
-      if (d <= best + tie) at,
-  ];
-  return ties.reduce(
-    (a, b) => (a.along - along).abs() <= (b.along - along).abs() ? a : b,
+  final at = candidates
+      .where((c) => c.d <= best + tie)
+      .reduce(
+        (a, b) => (a.along - along).abs() <= (b.along - along).abs() ? a : b,
+      );
+  final a = line[at.edge];
+  final b = line[at.edge + 1];
+  return (
+    edge: at.edge,
+    offset: at.offset,
+    point: LatLng(
+      a.latitude + (b.latitude - a.latitude) * at.offset,
+      a.longitude + (b.longitude - a.longitude) * at.offset,
+    ),
+    along: at.along,
   );
 }
 

@@ -1,12 +1,12 @@
+import 'dart:math' as math;
+
 import 'package:trip_map_modes/trip_map_modes.dart';
 import 'package:riverpod/riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:trip_application/trip_application.dart';
 import 'package:vamos_cartographie/data/trip/route/injection/route_polyline_provider.dart';
-import 'package:vamos_cartographie/data/trip/route/injection/route_store.dart';
 import 'package:vamos_cartographie/data/trip/route/injection/span_queries.dart';
 import 'package:vamos_cartographie/data/trip/route/injection/span_ranges_provider.dart';
-import 'package:vamos_cartographie/screens/map/modes/shared/helpers/section_slice.dart';
 import 'package:vamos_cartographie/screens/map/objects/route/segment/appearance/route_appearance.dart';
 import 'package:vamos_cartographie/screens/map/objects/route/segment/segment_item.dart';
 
@@ -30,25 +30,22 @@ SegmentItem? segmentItem(
     mobilitySpanExtentsProvider(tripId).select((m) => m[id]?.vertices),
   );
 
-  final geometry = ref.watch(
-    routeStoreProvider(tripId).select((s) => s.route?.current.geometry),
-  );
   final polyline = ref.watch(routePolylineProvider(tripId, cameraReader));
-  if (range == null || geometry == null || polyline == null) return null;
+  if (range == null || polyline == null) return null;
 
-  final slice = sliceBetweenPositions(
-    geometry,
-    range.first.toDouble(),
-    range.last.toDouble(),
-  );
-  if (slice == null) return null;
+  // La route est déjà projetée : on y prend les segments de la plage.
+  final points = polyline.points;
+  final last = math.min(range.last, points.length - 1);
+  if (range.first >= last) return null;
 
   return SegmentItem(
     polyline: polyline,
     // Sur les calques, une sélection grise ; pour un visiteur, la couleur de
     // la mobilité (voir `routeAppearance`).
     appearance: routeAppearance(ref, mobilityType),
-    worldSegments: projectLine(slice, cameraReader.latLngToWorldOffset),
+    worldSegments: [
+      for (var i = range.first; i < last; i++) (points[i], points[i + 1]),
+    ],
     object: MapMobilitySpan(tripId: tripId, id: id),
   );
 }

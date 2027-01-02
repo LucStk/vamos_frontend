@@ -33,10 +33,9 @@ final class LodLevel {
     final path = Path();
     for (final line in lines) {
       if (line.isEmpty) continue;
-      path.moveTo(line.first.dx, line.first.dy);
-      for (final p in line.skip(1)) {
-        path.lineTo(p.dx, p.dy);
-      }
+      // D'un seul appel au moteur : un `lineTo` par sommet en coûtait des
+      // milliers.
+      path.addPolygon(line, false);
     }
     return path;
   }
@@ -60,12 +59,17 @@ final class LodPath {
   LodPath._(this._lines, this._build);
 
   /// Le tracé complet des [lines], avec ses niveaux de détail attachés.
+  ///
+  /// Le tracé complet relie les sommets tout droit, sans [build] : seuls les
+  /// niveaux de détail se dessinent, et arrondir chaque virage d'une longue
+  /// route pour rien coûtait l'essentiel de l'image à chaque fois qu'elle
+  /// bouge.
   static Path polylines(
     List<List<Offset>> lines, {
     PolylineBuilder build = straightPolyline,
   }) {
     final lod = LodPath._(lines, build);
-    final full = lod._compose(null).path;
+    final full = LodLevel(lines).path;
     _attached[full] = lod;
     return full;
   }
@@ -92,21 +96,11 @@ final class LodPath {
     );
   }
 
-  /// Le tracé complet garde tous les sommets, et aplatit ses courbes comme
-  /// au zoom 22 : plus fin que tout ce que la carte affiche.
-  static final _fullTolerance = tolerancePx / math.pow(2, 22).toDouble();
-
-  /// [tolerance] en unités monde ; null : tous les sommets.
-  LodLevel _compose(double? tolerance) => LodLevel([
+  /// [tolerance] en unités monde.
+  LodLevel _compose(double tolerance) => LodLevel([
     for (final line in _lines)
       if (line.isNotEmpty)
-        _build(
-          line,
-          tolerance == null
-              ? List<int>.generate(line.length, (i) => i)
-              : simplifiedIndices(line, tolerance),
-          tolerance ?? _fullTolerance,
-        ),
+        _build(line, simplifiedIndices(line, tolerance), tolerance),
   ]);
 }
 

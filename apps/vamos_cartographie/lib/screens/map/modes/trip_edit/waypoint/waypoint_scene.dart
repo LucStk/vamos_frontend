@@ -55,7 +55,7 @@ SceneSpec tripEditScene(TripId tripId, {bool handles = false}) => SceneSpec(
     // Les tracés non validés : on les voit sans être dans l'outil, donc on sait
     // ce qui reste à décider.
     (ref, cam) => sketchNodeItems(ref, tripId, cam),
-    (ref, cam) => storedSketchItems(ref, tripId, cam),
+    (ref, cam) => ref.watch(keptSketchItemsProvider((tripId, cam))),
     (ref, cam) => ref.watch(allSegmentItemProvider(tripId, cam)),
   ],
 );

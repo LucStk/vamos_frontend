@@ -238,8 +238,11 @@ final class StoredSketch {
   /// Sa mobilité.
   MobilityType get mobility => edge.mobilities.first.value;
 
-  /// Sa polyligne, bouts compris.
-  List<LatLng> get line => lineOf(edge);
+  /// Sa polyligne, bouts compris. Toujours la même liste : ce qui s'en déduit
+  /// peut se garder avec elle.
+  List<LatLng> get line => _lines[this] ??= List.unmodifiable(lineOf(edge));
+
+  static final _lines = Expando<List<LatLng>>();
 
   /// Le calque après que sa ligne a reçu une nouvelle géométrie et de
   /// nouvelles portions, [points] allant d'un bout à l'autre.

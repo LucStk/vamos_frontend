@@ -154,32 +154,36 @@ LatLng? nearestOnLayers(
   Offset screen,
   List<List<LatLng>> lines,
 ) {
+  // Dans le monde : du monde à l'écran, tout s'agrandit d'autant, le plus
+  // proche y est le même. Et ces points-là ne changent pas avec la vue.
+  final finger = camera.screenToWorld(ScreenOffset(screen)).value;
   Offset? best;
   var bestDistance = double.infinity;
   for (final line in lines) {
-    final points = [
-      for (final p in line)
-        camera.worldToScreen(camera.latLngToWorldOffset(p)).value,
+    final points = _worldLines[line] ??= [
+      for (final p in line) camera.latLngToWorldOffset(p).value,
     ];
     for (var i = 0; i + 1 < points.length; i++) {
       final a = points[i];
-      final b = points[i + 1];
-      final ab = b - a;
-      final len2 = ab.dx * ab.dx + ab.dy * ab.dy;
+      final ab = points[i + 1] - a;
+      final len2 = ab.distanceSquared;
       final t = len2 == 0
           ? 0.0
-          : (((screen - a).dx * ab.dx + (screen - a).dy * ab.dy) / len2).clamp(
+          : (((finger - a).dx * ab.dx + (finger - a).dy * ab.dy) / len2).clamp(
               0.0,
               1.0,
             );
       final p = a + ab * t;
-      final d = (p - screen).distance;
+      final d = (p - finger).distanceSquared;
       if (d < bestDistance) {
         bestDistance = d;
         best = p;
       }
     }
   }
-  if (best == null) return null;
-  return camera.worldOffsetToLatLng(camera.screenToWorld(ScreenOffset(best)));
+  return best == null ? null : camera.worldOffsetToLatLng(WorldOffset(best));
 }
+
+/// Les lignes des calques en coordonnées monde, gardées avec elles : le doigt
+/// les cherche à chaque image.
+final _worldLines = Expando<List<Offset>>();

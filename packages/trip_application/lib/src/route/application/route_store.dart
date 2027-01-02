@@ -136,13 +136,16 @@ extension RouteStoreActions on RouteStore {
           source: source,
         ),
       ),
-      mobilitySpans: derived.mobilities.fold(
+      mobilitySpans: derived.mobilities.indexed.fold(
         const GraphCollectionStore<MobilitySpanFields>(),
-        (acc, m) => acc.replaceNode(
+        (acc, span) => acc.replaceNode(
           GraphNode<MobilitySpanFields>.initial(
             MobilitySpanPatchModel(
-              startIndex: m.startIndex,
-              mobilityType: m.mobility,
+              // Le même d'un recalcul à l'autre : sous le doigt, il y en a un
+              // par image, et chaque id neuf laissait ses providers derrière.
+              id: Id('derived-${span.$1}'),
+              startIndex: span.$2.startIndex,
+              mobilityType: span.$2.mobility,
             ),
           ),
         ),

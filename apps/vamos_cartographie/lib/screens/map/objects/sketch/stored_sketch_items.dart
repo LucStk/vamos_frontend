@@ -15,6 +15,13 @@ import 'package:vamos_cartographie/screens/map/objects/route/segment/appearance/
 import 'package:vamos_cartographie/screens/map/objects/shared/mobility_runs.dart';
 import 'package:path_editor/path_editor.dart';
 
+/// [storedSketchItems] de l'édition, gardés tant que les calques ne changent
+/// pas : glisser la fin de la route refait la scène à chaque image, pas eux.
+final keptSketchItemsProvider =
+    Provider.family<List<StoredSketchItem>, (TripId, MapCameraReader)>(
+      (ref, key) => storedSketchItems(ref, key.$1, key.$2),
+    );
+
 /// Les tracés gardés du voyage, dessinés en croquis : ce n'est pas encore de la
 /// route, et c'est ce que le style hachuré dit.
 ///
